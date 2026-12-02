@@ -264,7 +264,6 @@ impl MessageReferenceOptions {
     }
 }
 
-/// The content of a message to send (`AdvancedMessageContent`).
 /// An attachment of a message being sent or edited (`PartialAttachment`): a new upload by its
 /// index in the files, or an attachment the message keeps by its id.
 #[derive(Debug, Clone, PartialEq, Default, Serialize)]
@@ -308,6 +307,7 @@ impl Default for PartialAttachmentId {
     }
 }
 
+/// The content of a message to send (`AdvancedMessageContent`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct AdvancedMessageContent {
     /// Which mentions ping (the client's default when absent).
