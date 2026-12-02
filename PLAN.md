@@ -220,7 +220,7 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 113 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix A: 114 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
 - **Appendix B: 45 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
@@ -345,7 +345,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-113 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+114 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -363,6 +363,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.getPruneCount` | `include-roles-format` | Eris passes includeRoles as an array, which the query builder repeats per id; Discord documents a comma-delimited list, which the Rust port sends |
 | `Client.js` | `Client.getRESTGuildRole` | `rust-guild-id` | the Rust Role keeps the requested guild id |
 | `Client.js` | `Client.getRESTGuildRoles` | `response` | resolves with a Role per role, built without guild (Eris roles then throw on iconURL; the Rust roles keep the guild id and the client) |
+| `Client.js` | `Client.validateDiscoverySearchTerm` | `query` | ?term=<term> appended with encodeURI (not component encoding), so &, =, # and / in the term pass as is: a term can add query parameters or cut the URL; the Rust port encodes it as a URI component, so it stays one query value; security |
 | `command/Command.js` | `Command.permissionCheck` | `role-names-validation` | Eris checks the member's names instead of the requirement, so a non-array requirement is iterated as is; the Rust port rejects it with "Role names requirement is not an array" |
 | `command/Command.js` | `Command.permissionCheck` | `no-member` | a guild message without member (webhook) counts as having no role (Eris throws a TypeError) |
 | `command/Command.js` | `Command.process` | `fire-and-forget` | deletions and check replies are not awaited; Eris leaves their failures unhandled, the Rust port emits them as error |
@@ -567,7 +568,7 @@ Full list, one line per item with its reason: `parity/excluded.toml`.
 | deprecated | `js.module_export` | 1 |
 | etf | `js.require` | 2 |
 
-Registry cases excluded: 74 (browser 1, deprecated 73).
+Registry cases excluded: 75 (browser 1, deprecated 74).
 
 Whole functions excluded (deprecated): `Client.createThreadWithoutMessage`, `Client.editNickname`, `Client.get:privateChannelMap`, `Client.get:privateChannels`, `Client.getGuildAuditLogs`, `Client.getNitroStickerPacks`, `Client.getOpenIDUserInfo`, `Guild.editNickname`, `Guild.getAuditLogs`, `Invite.constructor/call:map`, `Member.get:permission`, `RequestHandler.constructor/once:shardPreReady`, `TextChannel.createThreadWithoutMessage`, `VoiceConnection._sendAudioPacket`, `exports`.
 

@@ -1,12 +1,16 @@
-//! Guild settings Eris returns as Discord sends them: onboarding, widget, vanity URL, discovery
-//! and voice regions, with the options that edit them.
+//! Guild settings: onboarding, widget, vanity URL, discovery, voice regions, join requests and
+//! the new member welcome, with the options that edit them.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use crate::constants::{GuildOnboardingMode, GuildOnboardingPromptType};
-use crate::id::{ChannelId, EmojiId, GuildId, RoleId, Snowflake};
+use crate::constants::{
+    GuildJoinRequestStatus, GuildMemberVerificationFormFieldType, GuildOnboardingMode, GuildOnboardingPromptType,
+    NewMemberActionType,
+};
+use crate::id::{ChannelId, EmojiId, GuildId, RoleId, Snowflake, UserId};
 use crate::types::message::PartialEmoji;
+use crate::util::json;
 
 /// The onboarding of a guild (`GuildOnboarding`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -328,4 +332,167 @@ pub struct VoiceRegion {
     /// Whether it is for VIP servers.
     #[serde(default)]
     pub vip: bool,
+}
+
+/// The new incident actions of a guild (`EditGuildIncidentDataOptions`): times in Unix
+/// milliseconds, sent as ISO strings; `Some(None)` clears one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct EditGuildIncidentDataOptions {
+    /// Until when DMs are disabled.
+    pub dms_disabled_until: Option<Option<u64>>,
+    /// Until when invites are disabled.
+    pub invites_disabled_until: Option<Option<u64>>,
+}
+
+/// An answer of a member verification form (`GuildJoinRequestFormResponse`), converted by Eris.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct GuildJoinRequestFormResponse {
+    /// Choices of a multiple choice field.
+    pub choices: Option<Vec<String>>,
+    /// Description.
+    pub description: Option<String>,
+    /// Type of field.
+    #[serde(rename = "fieldType")]
+    pub field_type: Option<GuildMemberVerificationFormFieldType>,
+    /// Label.
+    pub label: Option<String>,
+    /// Placeholder.
+    pub placeholder: Option<String>,
+    /// Whether the field is required.
+    pub required: Option<bool>,
+    /// The answer (a boolean, a number or a string).
+    pub response: Option<Value>,
+    /// Values of the field.
+    pub values: Option<Vec<String>>,
+}
+
+impl GuildJoinRequestFormResponse {
+    pub(crate) fn from_payload(data: &Value) -> Self {
+        Self {
+            choices: json::typed(data, "choices"),
+            description: json::string(data, "description"),
+            field_type: json::string(data, "field_type").map(GuildMemberVerificationFormFieldType::from),
+            label: json::string(data, "label"),
+            placeholder: json::string(data, "placeholder"),
+            required: data.get("required").and_then(Value::as_bool),
+            response: data.get("response").cloned(),
+            values: json::typed(data, "values"),
+        }
+    }
+}
+
+/// The new state of a join request (`EditGuildJoinRequestOptions`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct EditGuildJoinRequestOptions {
+    /// `APPROVED` or `REJECTED`.
+    pub action: Option<GuildJoinRequestStatus>,
+    /// Why the request is rejected (`Some(None)` sends `null`).
+    pub rejection_reason: Option<Option<String>>,
+}
+
+/// Options of the join request list (`GetGuildJoinRequestsOptions`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct GetGuildJoinRequestsOptions {
+    /// Only requests after this one.
+    pub after: Option<Snowflake>,
+    /// Only requests before this one.
+    pub before: Option<Snowflake>,
+    /// Maximum number of requests.
+    pub limit: Option<u64>,
+    /// Only requests with this status.
+    pub status: Option<GuildJoinRequestStatus>,
+}
+
+/// A channel of the new member welcome (`GuildResourceChannel`), converted by Eris.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct GuildResourceChannel {
+    /// The channel.
+    #[serde(rename = "channelID")]
+    pub channel_id: Option<ChannelId>,
+    /// Description.
+    pub description: Option<String>,
+    /// Emoji.
+    pub emoji: Option<PartialEmoji>,
+    /// Icon hash.
+    pub icon: Option<String>,
+    /// Title.
+    pub title: Option<String>,
+}
+
+impl GuildResourceChannel {
+    fn from_payload(data: &Value) -> Self {
+        Self {
+            channel_id: json::id(data, "channel_id"),
+            description: json::string(data, "description"),
+            emoji: json::typed(data, "emoji"),
+            icon: json::string(data, "icon"),
+            title: json::string(data, "title"),
+        }
+    }
+}
+
+/// A to-do of the new member welcome (`GuildNewMemberAction`), converted by Eris.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct GuildNewMemberAction {
+    /// What the member has to do.
+    #[serde(rename = "actionType")]
+    pub action_type: Option<NewMemberActionType>,
+    /// The channel, description, emoji, icon and title.
+    #[serde(flatten)]
+    pub channel: GuildResourceChannel,
+}
+
+/// The welcome message of the new member welcome.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct GuildWelcomeMessage {
+    /// The authors shown.
+    #[serde(rename = "authorIDs")]
+    pub author_ids: Vec<UserId>,
+    /// The message.
+    pub message: Option<String>,
+}
+
+/// The new member welcome settings of a guild (`GuildNewMemberWelcome`), converted by Eris.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct GuildNewMemberWelcome {
+    /// Whether it is enabled.
+    pub enabled: Option<bool>,
+    /// The guild.
+    #[serde(rename = "guildID")]
+    pub guild_id: Option<GuildId>,
+    /// To-dos.
+    #[serde(rename = "newMemberActions")]
+    pub new_member_actions: Vec<GuildNewMemberAction>,
+    /// Resource channels.
+    #[serde(rename = "resourceChannels")]
+    pub resource_channels: Vec<GuildResourceChannel>,
+    /// The welcome message, when set.
+    #[serde(rename = "welcomeMessage")]
+    pub welcome_message: Option<GuildWelcomeMessage>,
+}
+
+impl GuildNewMemberWelcome {
+    pub(crate) fn from_payload(data: &Value) -> Self {
+        let list = |key: &str| data.get(key).and_then(Value::as_array).into_iter().flatten();
+        Self {
+            enabled: data.get("enabled").and_then(Value::as_bool),
+            guild_id: json::id(data, "guild_id"),
+            new_member_actions: list("new_member_actions")
+                .map(|a| GuildNewMemberAction {
+                    action_type: json::uint(a, "action_type").map(NewMemberActionType::from_value),
+                    channel: GuildResourceChannel::from_payload(a),
+                })
+                .collect(),
+            resource_channels: list("resource_channels")
+                .map(GuildResourceChannel::from_payload)
+                .collect(),
+            welcome_message: data
+                .get("welcome_message")
+                .filter(|m| json::is_truthy(m))
+                .map(|m| GuildWelcomeMessage {
+                    author_ids: json::typed(m, "author_ids").unwrap_or_default(),
+                    message: json::string(m, "message"),
+                }),
+        }
+    }
 }

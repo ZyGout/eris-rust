@@ -3222,7 +3222,7 @@ lines = "5130-5132"
 read = true
 summary = "Checks whether a discovery search term is allowed."
 [fn.cases]
-query = "?term=<term> appended with encodeURI (not component encoding)"
+query = "?term=<term> appended with encodeURI (not component encoding), so &, =, # and / in the term pass as is: a term can add query parameters or cut the URL; the Rust port encodes it as a URI component, so it stays one query value (divergence noted in PLAN.md: security)"
 response = "resolves with the raw { valid }"
 endpoint = "GET DISCOVERY_VALIDATION = /discovery/valid-term (auth)"
 
