@@ -220,7 +220,7 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 112 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix A: 113 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
 - **Appendix B: 37 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
@@ -233,6 +233,7 @@ The registry records every place where the port does not do what Eris does. Each
 - **Timestamps** are Unix milliseconds (`u64`); one Eris would parse to `NaN` is `None`.
 - **Caches**: `util::collection::Collection` with the `Cached`/`FromPayload` traits (`FromPayload::build` is Eris's constructor and may fail like it); `ToJson` gives Eris's `toJSON` form.
 - **Data types** of `index.d.ts` that are not classes live in `src/types/<domain>.rs`: raw Discord objects keep Discord's keys, objects Eris converts serialize with Eris's keys.
+- **URLs**: every argument of a REST or client path is one path segment (`/`, `\`, `?`, `#` and dot segments are percent-encoded), so a string argument such as an invite code or a reaction cannot lead a request to another endpoint; Eris inserts them as given.
 - **Tests** sit next to the code (`#[cfg(test)] mod tests`) or in `tests/`; each one names what it proves in a `// parity: <function>:<case>` comment. `crate::test_util::client()` gives a client with default options.
 
 ## 9. Exclusions
@@ -343,10 +344,11 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-112 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+113 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
+| `Client.js` | `Client.addMessageReaction` | `encode` | a reaction that is not already URI-encoded (equal to its decoded form) is URI-component-encoded; Eris sends an already encoded one as is, so a / in it can lead the request to another endpoint, while the Rust port decodes it and encodes it again as a whole, which gives the same URL for valid reactions; security |
 | `Client.js` | `Client.createThread` | `reason-with-file` | with a file, reason stays inside payload_json, so Eris sends no X-Audit-Log-Reason header and the reason is lost; the Rust port sends the header in both cases |
 | `Client.js` | `Client.editChannelPosition` | `guild-not-cached` | Eris throws a TypeError when the channel's guild is not cached; the Rust port returns an error |
 | `Client.js` | `Client.editGuildWelcomeScreen` | `welcome-channels-absent` | Eris throws a TypeError when welcomeChannels is absent; the Rust port omits welcome_channels |

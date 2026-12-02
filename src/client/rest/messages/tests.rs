@@ -265,4 +265,12 @@ async fn add_message_reaction() {
             .await
             .is_err()
     );
+    c.add_message_reaction(ChannelId::new(10), MessageId::new(20), "%41/../../guilds/1")
+        .await
+        .unwrap();
+    assert_eq!(
+        server.requests()[3].path,
+        "/api/v10/channels/10/messages/20/reactions/A%2F..%2F..%2Fguilds%2F1/@me",
+        "an encoded reaction cannot leave its segment"
+    );
 }

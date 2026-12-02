@@ -12,7 +12,7 @@ use crate::rest::{RequestFiles, endpoints};
 use crate::structures::message::Message;
 use crate::types::message::{PollAnswer, PollMedia};
 use crate::util::json::JsonOut;
-use crate::util::uri::{decode_uri, encode_uri_component};
+use crate::util::uri::{decode_uri_component, encode_uri_component};
 
 /// Who a list of mentions may ping: everyone of the kind, or only the listed ones.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -425,14 +425,12 @@ impl Client {
     }
 }
 
-/// A reaction as Eris puts it in a URL: encoded unless `decodeURI` leaves it unchanged.
+/// A reaction as one URL segment: decoded when it is already URI-encoded, then encoded as a
+/// whole, so that the result is the same as Eris's for valid reactions and nothing in it can
+/// reach another endpoint.
 pub(crate) fn encode_reaction(reaction: &str) -> Result<String> {
-    let decoded = decode_uri(reaction).ok_or_else(|| Error::Invalid("URI malformed".to_string()))?;
-    Ok(if decoded == reaction {
-        encode_uri_component(reaction)
-    } else {
-        reaction.to_string()
-    })
+    let decoded = decode_uri_component(reaction).ok_or_else(|| Error::Invalid("URI malformed".to_string()))?;
+    Ok(encode_uri_component(&decoded))
 }
 
 #[cfg(test)]

@@ -594,12 +594,34 @@ fn endpoints(p: &Parity) -> Result<String, String> {
 ",
     );
     out.push_str(
-        "//! [`CLIENT_URL`]. Arguments are inserted as given (Eris does not encode them either).
+        "//! [`CLIENT_URL`]. Each argument of a REST or client path is one path segment: `/`, `\\`, `?` and `#` in it are
+//! percent-encoded, and so is an argument that is `.` or `..`, so that no argument can lead the
+//! request to another endpoint (Eris inserts arguments as given). CDN paths take Discord's asset
+//! hashes and paths as given.
 
 ",
     );
     out.push_str(
         "use std::fmt::Display;
+
+/// An argument as one path segment.
+fn segment(value: impl Display) -> String {
+    let s = value.to_string();
+    if s == \".\" || s == \"..\" {
+        return s.replace('.', \"%2E\");
+    }
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '/' => out.push_str(\"%2F\"),
+            '\\\\' => out.push_str(\"%5C\"),
+            '?' => out.push_str(\"%3F\"),
+            '#' => out.push_str(\"%23\"),
+            c => out.push(c),
+        }
+    }
+    out
+}
 
 ",
     );
@@ -613,6 +635,8 @@ fn endpoints(p: &Parity) -> Result<String, String> {
             .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
             .unwrap_or_default();
         let doc = format!("`{name}`: `{template}`.");
+        // CDN paths take asset paths from Discord (nameplates have slashes), inserted as given.
+        let cdn = e.fields.get("cdn").and_then(Value::as_bool).unwrap_or(false);
         if params.is_empty() {
             let _ = writeln!(
                 out,
@@ -628,6 +652,7 @@ pub const {name}: &str = {};
             .map(|p| format!("{}: impl Display", param_ident(p)))
             .collect();
         let mut body = String::new();
+        let mut used: Vec<String> = Vec::new();
         let mut rest = template;
         while let Some(start) = rest.find('{') {
             let end = rest[start..]
@@ -639,9 +664,12 @@ pub const {name}: &str = {};
             if !params.iter().any(|p| p == param) {
                 return Err(format!("{name}: template names {param}, which is not a parameter"));
             }
-            body.push('{');
-            body.push_str(&param_ident(param));
-            body.push('}');
+            body.push_str("{}");
+            if cdn {
+                used.push(param_ident(param));
+            } else {
+                used.push(format!("segment({})", param_ident(param)));
+            }
             rest = &rest[end + 1..];
         }
         body.push_str(&rest.replace('{', "{{").replace('}', "}}"));
@@ -649,12 +677,13 @@ pub const {name}: &str = {};
             out,
             "/// {doc}
 pub fn {}({}) -> String {{
-    format!({})
+    format!({}, {})
 }}
 ",
             snake(name),
             args.join(", "),
-            rust_string(&body)
+            rust_string(&body),
+            used.join(", ")
         );
     }
     Ok(out)

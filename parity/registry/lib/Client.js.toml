@@ -148,7 +148,7 @@ read = true
 summary = "Adds the bot's reaction to a message."
 [fn.cases]
 request = "PUT /channels/{channelID}/messages/{messageID}/reactions/{reaction}/@me (auth)"
-encode = "a reaction that is not already URI-encoded (equal to its decoded form) is URI-component-encoded; an already encoded one is sent as is"
+encode = "a reaction that is not already URI-encoded (equal to its decoded form) is URI-component-encoded; Eris sends an already encoded one as is, so a / in it can lead the request to another endpoint, while the Rust port decodes it and encodes it again as a whole, which gives the same URL for valid reactions (divergence noted in PLAN.md: security)"
 custom-emoji = "custom emojis are passed as name:id"
 endpoint = "PUT CHANNEL_MESSAGE_REACTION_USER = /channels/{channelID}/messages/{messageID}/reactions/{reaction}/{\"@me\"} (auth)"
 
