@@ -56,6 +56,70 @@ pub struct RestOptions {
     /// How long a request may take, in milliseconds (default 15000).
     #[serde(rename = "requestTimeout")]
     pub request_timeout: u64,
+    /// The connection settings of the HTTP client (Eris's `agent`, a Node.js HTTPS agent); the
+    /// defaults of hyper when `None`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent: Option<HttpAgent>,
+}
+
+/// The connection settings of the REST client (Eris's `rest.agent`, which takes a Node.js
+/// `https.Agent`): the Node.js agent options that have a meaning for hyper.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize)]
+pub struct HttpAgent {
+    /// Extra trusted root certificates, in DER (Node's `ca`), added to Mozilla's roots;
+    /// certificates that do not parse are skipped.
+    #[serde(skip)]
+    pub ca: Vec<Vec<u8>>,
+    /// TCP keep-alive interval of the connections, in milliseconds (Node's `keepAlive` and
+    /// `keepAliveMsecs`).
+    #[serde(rename = "keepAliveMsecs", skip_serializing_if = "Option::is_none")]
+    pub keep_alive_msecs: Option<u64>,
+    /// How many idle connections are kept per host (Node's `maxFreeSockets`).
+    #[serde(rename = "maxFreeSockets", skip_serializing_if = "Option::is_none")]
+    pub max_free_sockets: Option<usize>,
+    /// How long an idle connection is kept, in milliseconds.
+    #[serde(rename = "freeSocketTimeout", skip_serializing_if = "Option::is_none")]
+    pub free_socket_timeout: Option<u64>,
+    /// How long connecting may take, in milliseconds (Node's `timeout`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub timeout: Option<u64>,
+}
+
+impl HttpAgent {
+    /// The HTTPS client these settings describe.
+    fn build(agent: Option<&HttpAgent>) -> HttpClient<Https, Full<Bytes>> {
+        let default = HttpAgent::default();
+        let agent = agent.unwrap_or(&default);
+        let mut http = HttpConnector::new();
+        http.enforce_http(false);
+        http.set_keepalive(agent.keep_alive_msecs.map(Duration::from_millis));
+        http.set_connect_timeout(agent.timeout.map(Duration::from_millis));
+        let mut roots = rustls::RootCertStore {
+            roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
+        };
+        roots.add_parsable_certificates(
+            agent
+                .ca
+                .iter()
+                .map(|der| rustls::pki_types::CertificateDer::from(der.clone())),
+        );
+        let tls = rustls::ClientConfig::builder()
+            .with_root_certificates(roots)
+            .with_no_client_auth();
+        let https = hyper_rustls::HttpsConnectorBuilder::new()
+            .with_tls_config(tls)
+            .https_or_http()
+            .enable_http1()
+            .wrap_connector(http);
+        let mut builder = HttpClient::builder(TokioExecutor::new());
+        if let Some(n) = agent.max_free_sockets {
+            builder.pool_max_idle_per_host(n);
+        }
+        if let Some(ms) = agent.free_socket_timeout {
+            builder.pool_idle_timeout(Duration::from_millis(ms));
+        }
+        builder.build(https)
+    }
 }
 
 impl Default for RestOptions {
@@ -68,6 +132,7 @@ impl Default for RestOptions {
             latency_threshold: 30000,
             ratelimiter_offset: 0,
             request_timeout: 15000,
+            agent: None,
         }
     }
 }
@@ -207,12 +272,7 @@ impl RequestHandler {
     /// A handler for a client.
     pub(crate) fn new(client: ClientRef, options: RestOptions) -> Self {
         let _ = rustls::crypto::ring::default_provider().install_default();
-        let https = hyper_rustls::HttpsConnectorBuilder::new()
-            .with_webpki_roots()
-            .https_or_http()
-            .enable_http1()
-            .build();
-        let http = HttpClient::builder(TokioExecutor::new()).build(https);
+        let http = HttpAgent::build(options.agent.as_ref());
         let latency_ref = LatencyRef::with_latency(options.ratelimiter_offset);
         Self {
             inner: Arc::new(Inner {

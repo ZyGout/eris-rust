@@ -765,3 +765,36 @@ async fn timeouts() {
     let err = c.request_handler().request(get("/slow")).await.unwrap_err();
     assert_eq!(err.to_string(), "Request timed out (>100ms) on GET /slow");
 }
+
+// parity: RequestHandler.request:https-target
+#[tokio::test]
+async fn an_agent_configures_the_connections() {
+    let server = MockServer::start().await;
+    let agent = HttpAgent {
+        ca: vec![b"not a certificate".to_vec()],
+        keep_alive_msecs: Some(1000),
+        max_free_sockets: Some(2),
+        free_socket_timeout: Some(5000),
+        timeout: Some(3000),
+    };
+    let options = RestOptions {
+        domain: server.domain(),
+        agent: Some(agent),
+        ..Default::default()
+    };
+    let c = client_with_rest(&server, options);
+    server.respond_json(json!({ "ok": true }));
+    let answer = c.request_handler().request(get("/gateway")).await.unwrap();
+    assert_eq!(answer, json!({ "ok": true }), "an unparsable certificate is skipped");
+    assert_eq!(server.single().path, "/api/v10/gateway");
+    assert_eq!(
+        c.request_handler().to_json()["options"]["agent"],
+        json!({ "keepAliveMsecs": 1000, "maxFreeSockets": 2, "freeSocketTimeout": 5000, "timeout": 3000 })
+    );
+    assert!(
+        crate::test_util::client().request_handler().to_json()["options"]
+            .get("agent")
+            .is_none(),
+        "no agent by default"
+    );
+}

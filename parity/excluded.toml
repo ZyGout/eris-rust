@@ -2272,6 +2272,26 @@ category = "deprecated"
 reason = "@deprecated JSDoc; former name of _sendAudioFrame"
 
 [[entry]]
+id = "option:Client.options.agent"
+category = "deprecated"
+reason = "the top-level options.agent is [DEPRECATED] (moved under options.rest); its dts and JSDoc entries are excluded"
+
+[[entry]]
+id = "option:Client.options.latencyThreshold"
+category = "deprecated"
+reason = "the top-level options.latencyThreshold is [DEPRECATED] (moved under options.rest); its dts and JSDoc entries are excluded"
+
+[[entry]]
+id = "option:Client.options.ratelimiterOffset"
+category = "deprecated"
+reason = "the top-level options.ratelimiterOffset is [DEPRECATED] (moved under options.rest); its dts and JSDoc entries are excluded"
+
+[[entry]]
+id = "option:RequestHandler.options.forceQueueing"
+category = "deprecated"
+reason = "only set by the deprecated (client, forceQueueing) constructor (RequestHandlerOptions has no forceQueueing)"
+
+[[entry]]
 id = "param:js:lib/Client.js#Client.createThreadWithoutMessage/options.autoArchiveDuration"
 category = "deprecated"
 reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"

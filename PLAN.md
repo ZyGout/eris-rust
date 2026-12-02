@@ -12,7 +12,7 @@ This document was the stop point before any crate code was written. Everything a
 | Inventory, extracted by AST (TypeScript compiler API 5.9.3 from the source's `node_modules`) | `tools/extract/extract.js` → `parity/inventory.json`, 17,635 entries with stable ids | done |
 | Manual review list of the inventory (what the script cannot resolve statically) | 111 items, each with a status in `parity/review.toml` | done: all 111 `covered`, each pointing to the registry cases that specify it |
 | Behavior registry, function by function | `parity/registry/lib/**/*.js.toml`: 79 files, 1,007 functions and 454 nested callbacks, timers and handlers, 3,503 edge cases | done: every function read in full, 0 problems in the coverage check |
-| Exclusions (deprecated, browser, ETF only) | `parity/excluded.toml`, one line per item with its reason | done: 499 entries and 74 registry cases, plus 17 deprecated-flagged entries kept with one behavior excluded |
+| Exclusions (deprecated, browser, ETF only) | `parity/excluded.toml`, one line per item with its reason | done: 503 entries and 75 registry cases, plus 17 deprecated-flagged entries kept with one behavior excluded |
 | Voice feasibility study | section 7, `tools/voice-probe` | done: 19 of 19 checks pass on Windows |
 
 Re-running the extractor overwrites `inventory.json` only; the registry, `review.toml` and `excluded.toml` are written by hand (or by checked scripts) and are validated against the inventory by `cargo xtask parity`.
@@ -221,7 +221,7 @@ Eris's own error messages are kept word for word wherever the registry records t
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
 - **Appendix A: 115 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
-- **Appendix B: 51 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
+- **Appendix B: 52 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
 ### 8.10 Porting conventions (as built)
@@ -242,14 +242,15 @@ Only your three categories are excluded. Everything excluded stays in the invent
 
 | Category | Inventory entries | Registry cases |
 |---|---|---|
-| deprecated | 435 | 73 |
+| deprecated | 439 | 74 |
 | browser (BrowserWebSocket) | 62 | 1 |
 | etf (erlpack) | 2 | 0 |
 
-- **Deprecated entries.** The 435 entries cover:
+- **Deprecated entries.** The 439 entries cover:
   - the 245 entries flagged deprecated by the extractor (index.d.ts `@deprecated`, JSDoc `[DEPRECATED]`), with their parameters;
   - 12 functions deprecated as a whole, with all their nested code, and `emitDeprecation` (section 12), with its export and the 3 requires that load it;
   - 2 endpoints used only by those functions (`GUILD_MEMBER_NICK`, `OAUTH2_USERINFO`);
+  - the top-level `agent`, `latencyThreshold` and `ratelimiterOffset` client options (moved under `rest`) and the `forceQueueing` handler option;
   - the `shardPreReady` listener of the `RequestHandler` constructor, only reachable through `forceQueueing`, which only the deprecated `(client, forceQueueing)` constructor sets (`RequestHandlerOptions` has no such option);
   - the code that only fills a deprecated property (`Guild.nsfw`, `Invite.stageInstance`, `Message.interaction`, `Message.stickers`, `ApplicationCommand.dmPermission` and `.defaultPermission`): its assignments, the payload reads that feed them and the nested functions that build them, named one by one, with the documented sub-properties of those properties and the two interfaces whose only use is to type them (`InviteStageInstance`, `MessageInteraction`).
 - **Constants.** A deprecated constant that is an alias keeps its current name with the same value. A deprecated value with no current name (`InteractionResponseTypes.PREMIUM_REQUIRED`, `AutoModerationTriggerTypes.HARMFUL_LINK`...) still deserializes, as `Unknown(raw)`.
@@ -467,7 +468,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix B. Other Rust-side notes in the registry
 
-51 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
+52 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -495,6 +496,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `gateway/Shard.js` | `Shard.identify` | `compress-missing` | with compress but no zlib implementation, emits error "pako/zlib-sync not found, cannot decompress data" and stops (Rust: the compression feature is compiled in, so this cannot happen) |
 | `gateway/Shard.js` | `Shard.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation without the token) |
 | `rest/RequestHandler.js` | `RequestHandler.request` | `query-dates-iso` | Date values are sent as ISO strings without URI-encoding (Rust: there is no Date value; a time is passed as its ISO string, which is URI-encoded like every string (':' becomes %3A), the same value once decoded) |
+| `rest/RequestHandler.js` | `RequestHandler.request` | `https-target` | the request goes to https://<domain><baseURL><url> with the configured agent (Rust: the agent is an HttpAgent: TCP keep-alive, idle connections kept, connect timeout and extra root certificates of the hyper client) |
 | `structures/AutoModerationRule.js` | `AutoModerationRule.update` | `trigger-metadata-mutates` | Eris renames the keys in the raw payload object itself (mutation); the Rust port deserializes into a typed struct, without side effect |
 | `structures/Guild.js` | `Guild.constructor` | `shard-formula` | otherwise shard (id >> 22) % maxShards (Eris computes it on a float, losing precision on large snowflakes; the Rust port uses the exact integer shift) |
 | `structures/Guild.js` | `Guild.constructor` | `joined-at` | joined_at parsed to a timestamp (NaN when absent in Eris; Rust: None) |
@@ -562,6 +564,7 @@ Full list, one line per item with its reason: `parity/excluded.toml`.
 | deprecated | `js.jsdoc_prop` | 15 |
 | deprecated | `dts.property` | 11 |
 | deprecated | `js.field_assign` | 10 |
+| deprecated | `option` | 4 |
 | deprecated | `dts.type` | 3 |
 | deprecated | `js.require` | 3 |
 | deprecated | `js.rest_call` | 3 |

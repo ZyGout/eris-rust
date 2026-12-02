@@ -6,4 +6,6 @@ pub mod request_handler;
 #[cfg(test)]
 mod endpoint_tests;
 
-pub use request_handler::{FileContent, RequestFiles, RequestHandler, RequestOptions, RestOptions, RestRequest};
+pub use request_handler::{
+    FileContent, HttpAgent, RequestFiles, RequestHandler, RequestOptions, RestOptions, RestRequest,
+};

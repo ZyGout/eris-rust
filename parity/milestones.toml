@@ -86,6 +86,12 @@ id = '^dts:class:(TextChannel|VoiceChannel)#method:(createWebhook|getWebhooks)\(
 milestone = "m4"
 id = '^endpoint:(COMMAND|COMMANDS|COMMAND_PERMISSIONS|GUILD_COMMAND|GUILD_COMMANDS|GUILD_COMMAND_PERMISSIONS)$'
 
+# The top-level requestTimeout still times the gateway requests (its REST fallback is
+# deprecated), so it is ported with the gateway.
+[[entry_rule]]
+milestone = "m3"
+id = '^option:Client\.options\.requestTimeout$'
+
 # ------------------------------------------------------------------------------ m6: voice
 
 [[rule]]

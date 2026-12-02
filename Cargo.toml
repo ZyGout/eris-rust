@@ -34,6 +34,7 @@ rustls = { version = "0.23", default-features = false, features = ["ring", "std"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 tokio = { version = "1", features = ["sync", "time", "rt"] }
+webpki-roots = "1"
 
 [dev-dependencies]
 hyper = { version = "1", features = ["server", "http1"] }
