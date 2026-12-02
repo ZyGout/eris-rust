@@ -220,7 +220,7 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 110 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix A: 112 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
 - **Appendix B: 37 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
@@ -343,7 +343,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-110 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+112 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -433,6 +433,8 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `structures/TextChannel.js` | `TextChannel.createThread` | `eris-bug-this-client` | Eris calls it with this = this.client (undefined) instead of this._client, so the method throws in JS; the Rust port performs the documented call |
 | `structures/ThreadMember.js` | `ThreadMember.constructor` | `uncached-guild` | Eris throws when the thread's guild is not cached; the Rust port leaves guildMember empty instead |
 | `structures/VoiceState.js` | `VoiceState.update` | `request-to-speak` | request_to_speak_timestamp parsed to a timestamp when present; Eris turns null into NaN, the Rust port gives None |
+| `util/MultipartData.js` | `MultipartData.constructor` | `fixed-boundary` | the boundary is the constant ----------------Eris, so a part whose data contains it can end the part and inject others; the Rust port appends 16 random characters to it for each body; security |
+| `util/MultipartData.js` | `MultipartData.attach` | `filename-param` | a filename adds ; filename="name" to Content-Disposition; Eris inserts field and file names as is, so a quote or a line break in them can inject headers or parts, while the Rust port percent-encodes ", CR and LF in both, as browsers do; security |
 | `voice/Piper.js` | `Piper.encode` | `opus-packets-string` | Eris throws a TypeError for format "opusPackets" with a string source; the Rust port emits error "Invalid source type" and returns false |
 | `voice/Piper.js` | `Piper.encode` | `missing-converter` | Eris throws "Invalid converter command" when no converter exists without inlineVolume; the Rust port emits error "FFmpeg/avconv was not found on this system. Playback of this audio format is impossible" and returns false |
 | `voice/Piper.js` | `Piper.encode` | `pcm-no-libopus` | Eris passes raw PCM through FFmpeg without its input format when libopus is missing, which FFmpeg cannot probe; the Rust port encodes the PCM directly |

@@ -15,7 +15,8 @@ pub enum PartData {
 /// A `multipart/form-data` body under construction.
 #[derive(Debug, Clone)]
 pub struct MultipartData {
-    /// The boundary between parts, always `----------------Eris`.
+    /// The boundary between parts: Eris's `----------------Eris` followed by 16 random
+    /// characters, so that no part can contain it.
     pub boundary: String,
     bufs: Vec<Vec<u8>>,
 }
@@ -26,11 +27,18 @@ impl Default for MultipartData {
     }
 }
 
+/// A field or file name with `"`, CR and LF percent-encoded, as browsers do, so that it can
+/// neither end its header nor start another part.
+fn escape(name: &str) -> String {
+    name.replace('"', "%22").replace('\r', "%0D").replace('\n', "%0A")
+}
+
 impl MultipartData {
-    /// An empty body with Eris's boundary.
+    /// An empty body with a fresh boundary.
     pub fn new() -> Self {
+        let suffix: String = std::iter::repeat_with(fastrand::alphanumeric).take(16).collect();
         Self {
-            boundary: "----------------Eris".to_string(),
+            boundary: format!("----------------Eris{suffix}"),
             bufs: Vec::new(),
         }
     }
@@ -40,12 +48,13 @@ impl MultipartData {
     pub fn attach(&mut self, field_name: &str, data: Option<PartData>, filename: Option<&str>) {
         let Some(data) = data else { return };
         let mut head = format!(
-            "\r\n--{}\r\nContent-Disposition: form-data; name=\"{field_name}\"",
-            self.boundary
+            "\r\n--{}\r\nContent-Disposition: form-data; name=\"{}\"",
+            self.boundary,
+            escape(field_name)
         );
         let mut content_type = None;
         if let Some(name) = filename.filter(|n| !n.is_empty()) {
-            head.push_str(&format!("; filename=\"{name}\""));
+            head.push_str(&format!("; filename=\"{}\"", escape(name)));
             content_type = type_of_name(name);
         }
         let bytes = match (&content_type, data) {
@@ -114,13 +123,35 @@ mod tests {
     #[test]
     fn text_fields_and_closing_boundary() {
         let mut d = MultipartData::new();
-        assert_eq!(d.boundary, "----------------Eris");
+        let b = d.boundary.clone();
+        assert!(b.starts_with("----------------Eris") && b.len() == 36, "{b}");
+        assert_ne!(MultipartData::new().boundary, b, "a fresh boundary per body");
         d.attach("content", Some(PartData::Value(json!("hello"))), None);
         d.attach("n", Some(PartData::Value(json!(3))), None);
         assert_eq!(
             text(d),
-            "\r\n------------------Eris\r\nContent-Disposition: form-data; name=\"content\"\r\n\r\nhello\r\n------------------Eris\r\nContent-Disposition: form-data; name=\"n\"\r\n\r\n3\r\n------------------Eris--"
+            format!(
+                "\r\n--{b}\r\nContent-Disposition: form-data; name=\"content\"\r\n\r\nhello\r\n--{b}\r\nContent-Disposition: form-data; name=\"n\"\r\n\r\n3\r\n--{b}--"
+            )
         );
+    }
+
+    // parity: MultipartData.attach:filename-param
+    #[test]
+    fn names_cannot_break_out_of_their_header() {
+        let mut d = MultipartData::new();
+        let b = d.boundary.clone();
+        d.attach(
+            "f\"\r\nX: 1",
+            Some(PartData::Binary(b"x".to_vec())),
+            Some("a\".png\r\n--injected"),
+        );
+        let s = text(d);
+        assert!(
+            s.contains("name=\"f%22%0D%0AX: 1\"; filename=\"a%22.png%0D%0A--injected\""),
+            "{s}"
+        );
+        assert_eq!(s.matches(&format!("--{b}")).count(), 2, "one part and the end");
     }
 
     // parity: MultipartData.attach:undefined-skipped, MultipartData.attach:object-json, MultipartData.attach:binary-octet-stream

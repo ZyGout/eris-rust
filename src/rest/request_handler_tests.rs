@@ -477,11 +477,11 @@ async fn multipart_uploads() {
     .await
     .unwrap();
     let r = &server.requests()[0];
-    assert_eq!(
-        r.header("content-type"),
-        Some("multipart/form-data; boundary=----------------Eris")
-    );
+    let content_type = r.header("content-type").unwrap();
+    let boundary = content_type.strip_prefix("multipart/form-data; boundary=").unwrap();
+    assert!(boundary.starts_with("----------------Eris"), "{content_type}");
     let t = r.text();
+    assert!(t.starts_with(&format!("\r\n--{boundary}\r\n")) && t.ends_with(&format!("\r\n--{boundary}--")));
     assert!(
         t.contains("name=\"files[0]\"; filename=\"a.png\"\r\nContent-Type: image/png\r\n\r\nA"),
         "{t}"
