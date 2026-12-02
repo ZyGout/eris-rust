@@ -1,0 +1,48 @@
+# Behavior registry of lib/util/SequentialBucket.js (read in full at 4e7d487)
+# Its JSDoc carries "TODO: add latencyref" although latencyRef is already used as the offset.
+source = "lib/util/SequentialBucket.js"
+
+[[fn]]
+id = "js:lib/util/SequentialBucket.js#SequentialBucket.constructor"
+lines = "22-28"
+read = true
+summary = "Per-route REST rate limit bucket that releases one request at a time."
+[fn.cases]
+limit-and-remaining = "limit and remaining both start at the given limit"
+latency-ref-default = "latencyRef defaults to { latency: 0 }"
+initial-state = "reset = 0, processing = false, empty queue"
+
+[[fn]]
+id = "js:lib/util/SequentialBucket.js#SequentialBucket.check"
+lines = "30-64"
+read = true
+summary = "Runs the next queued request when a token remains, otherwise waits until the reset timestamp shifted by the latency."
+[fn.nested]
+"setTimeout#1" = "clears processing then calls check(true) once the reset time is reached"
+"call:this._queue.shift()#1" = "done callback given to the request: continues with check(true) or marks the bucket idle"
+[fn.cases]
+empty-clears-timer = "with an empty queue, a pending processing timer is cleared and processing set to false"
+busy-without-override = "returns while processing unless called with override = true"
+refill-when-reset-passed = "when reset is 0 or reset < now - latency: reset = now - latency and remaining = limit"
+exhausted-waits = "when remaining <= 0, waits max(0, reset - now + latency) + 1 ms before retrying"
+one-at-a-time = "decrements remaining, sets processing and calls the next function with a done callback; the next request starts only after done is called"
+done-continues = "done() calls check(true) when items remain, else sets processing = false"
+last-timestamp = "records last = now on each processing attempt"
+
+[[fn]]
+id = "js:lib/util/SequentialBucket.js#SequentialBucket.queue"
+lines = "70-77"
+read = true
+summary = "Queues a request function; short requests jump to the head of the queue."
+[fn.cases]
+short-unshift = "short = true puts the function at the head (used to retry a request first)"
+normal-push = "otherwise the function is appended"
+check-after-queue = "check() runs right after queueing"
+
+[[fn]]
+id = "js:lib/util/SequentialBucket.js#SequentialBucket.[util.inspect.custom]"
+lines = "79-81"
+read = true
+summary = "Node inspect hook delegating to Base's."
+[fn.cases]
+inspect-like-base = "debug output shows the public fields, without _queue"

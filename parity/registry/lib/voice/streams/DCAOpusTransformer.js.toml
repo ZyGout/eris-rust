@@ -1,0 +1,36 @@
+# Behavior registry of lib/voice/streams/DCAOpusTransformer.js (read in full at 4e7d487)
+source = "lib/voice/streams/DCAOpusTransformer.js"
+
+[[fn]]
+id = "js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer.constructor"
+lines = "6-10"
+read = true
+summary = "Demuxer of DCA files (DCA0 raw or DCA1 with JSON metadata) into Opus packets."
+[fn.cases]
+state = "no remainder and no header seen yet"
+
+[[fn]]
+id = "js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer.process"
+lines = "12-26"
+read = true
+summary = "Reads one length-prefixed Opus packet."
+[fn.cases]
+need-length = "fewer than 2 bytes left means more data is needed"
+length = "the packet length is a little-endian 16-bit integer"
+need-packet = "fewer bytes left than the length means more data is needed (the caller retries from the length prefix)"
+push = "the packet bytes are pushed as one Opus packet"
+negative-length = "Eris reads the length as signed, so a negative length moves backwards and loops on empty packets; the Rust port fails the stream with an invalid packet length error (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer._transform"
+lines = "28-75"
+read = true
+summary = "Detects the DCA header, then splits the stream into Opus packets."
+[fn.cases]
+remainder = "the bytes left from the previous chunk are prepended"
+header-wait = "before the header, fewer than 4 bytes are kept for later"
+dca0 = "data not starting with \"DCA\" is played as DCA0 (bare length-prefixed packets)"
+dca1 = "\"DCA1\" reads a 32-bit little-endian JSON length at bytes 4-8, waits for the whole metadata, emits it as debug (raw bytes), then starts the packets after it"
+unsupported-version = "another \"DCA\" version emits error \"Unsupported DCA version: <4 header bytes>\"; Eris then keeps parsing the header as packets and re-checks the header on each chunk, the Rust port fails the stream (divergence noted in PLAN.md)"
+incomplete = "an incomplete packet keeps the bytes from its length prefix and completes the step at once"
+complete = "a fully consumed chunk completes the step through setTransformCB"

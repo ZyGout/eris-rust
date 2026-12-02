@@ -1,0 +1,48 @@
+# Behavior registry of lib/voice/streams/OggOpusTransformer.js (read in full at 4e7d487)
+source = "lib/voice/streams/OggOpusTransformer.js"
+
+[[fn]]
+id = "js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer.constructor"
+lines = "6-11"
+read = true
+summary = "Demuxer of Ogg Opus streams into Opus packets."
+[fn.cases]
+state = "no remainder, no bitstream, no head"
+
+[[fn]]
+id = "js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer.process"
+lines = "13-74"
+read = true
+summary = "Reads one Ogg page and pushes its Opus packets."
+[fn.cases]
+need-header = "26 bytes or fewer left means more data is needed"
+magic = "a page not starting with \"OggS\" gives Error \"Invalid OGG magic string: <4 bytes>\""
+continued-page = "a page whose header type is exactly 1 (continued packet) gives Error \"OGG continued page not supported\""
+need-segments = "waits until the whole segment table is present"
+lacing = "lacing values of 255 extend a packet, a value below 255 ends it"
+need-body = "waits until the whole page body is present"
+head = "before the head, an \"OpusHead\" packet records the stream serial number and is emitted as debug"
+invalid-codec = "before the head, another packet emits debug \"Invalid codec: <first 8 bytes>\""
+tags = "after the head, an \"OpusTags\" packet is emitted as debug"
+packets = "after the head, packets of the recorded serial number are pushed; other logical streams are ignored"
+spanning-packet = "a packet continued on the next page (last lacing value 255) is not skipped by Eris, so the next page fails with \"Invalid OGG magic string\"; the Rust port joins it with its continuation on the next page (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer._final"
+lines = "76-81"
+read = true
+summary = "Reports a stream without Opus at the end."
+[fn.cases]
+no-opus = "without an Opus head, emits error \"No Opus stream was found\""
+end = "then ends normally"
+
+[[fn]]
+id = "js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer._transform"
+lines = "83-105"
+read = true
+summary = "Splits the stream into Ogg pages."
+[fn.cases]
+remainder = "the bytes left from the previous chunk are prepended"
+incomplete = "an incomplete page keeps its bytes and completes the step at once"
+error = "a page error is emitted as error; Eris keeps the bad bytes and fails again on every chunk, the Rust port fails the stream (divergence noted in PLAN.md)"
+complete = "a fully consumed chunk completes the step through setTransformCB"

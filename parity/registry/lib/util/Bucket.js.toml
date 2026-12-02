@@ -1,0 +1,46 @@
+# Behavior registry of lib/util/Bucket.js (read in full at 4e7d487)
+source = "lib/util/Bucket.js"
+
+[[fn]]
+id = "js:lib/util/Bucket.js#Bucket.constructor"
+lines = "25-32"
+read = true
+summary = "Token bucket used by the gateway send queues (global and presence)."
+[fn.cases]
+latency-ref-default = "options.latencyRef defaults to { latency: 0 } when absent"
+reserved-default = "options.reservedTokens defaults to 0"
+counters-start-at-zero = "lastReset, tokens and lastSend start at 0; the queue starts empty"
+
+[[fn]]
+id = "js:lib/util/Bucket.js#Bucket.check"
+lines = "34-69"
+read = true
+summary = "Drains the queue while tokens remain, spacing sends by latencyRef.latency, and re-arms a timer when items remain."
+[fn.nested]
+"setTimeout#1" = "runs a dequeued item later when the latency spacing is not yet elapsed"
+"setTimeout#2" = "clears this.timeout then re-runs check()"
+[fn.cases]
+noop-when-timer-or-empty = "returns immediately when a timer is already armed or the queue is empty"
+reset-window = "when lastReset + interval + tokenLimit * latency < now: lastReset = now and tokens = max(0, tokens - tokenLimit) (a refund of one window, not a reset to zero)"
+reserved-tokens-for-priority = "non-priority items only run while tokens < tokenLimit - reservedTokens; priority items may use the reserved tokens (tokens < tokenLimit)"
+priority-only-at-head = "once only reserved tokens remain, the loop stops at the first non-priority item even if priority items follow it"
+latency-spacing = "an item runs now when latency is 0 or latency - now + lastSend <= 0; otherwise it is delayed by that amount and lastSend moves to now + delay"
+rearm-delay = "when items remain, the timer delay is latency if tokens < tokenLimit, else max(0, lastReset + interval + tokenLimit * latency - now)"
+
+[[fn]]
+id = "js:lib/util/Bucket.js#Bucket.queue"
+lines = "76-83"
+read = true
+summary = "Queues a callback, at the head when priority, then checks the bucket."
+[fn.cases]
+priority-unshift = "priority items go to the head of the queue (LIFO among priority items)"
+normal-push = "non-priority items are appended"
+check-after-queue = "check() runs synchronously after queueing, so an item can run before queue() returns"
+
+[[fn]]
+id = "js:lib/util/Bucket.js#Bucket.[util.inspect.custom]"
+lines = "85-87"
+read = true
+summary = "Node inspect hook delegating to Base's, which hides underscore-prefixed fields."
+[fn.cases]
+inspect-like-base = "debug output shows the class name and public fields, without _queue"

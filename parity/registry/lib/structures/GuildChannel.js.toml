@@ -1,0 +1,59 @@
+# Behavior registry of lib/structures/GuildChannel.js (read in full at 4e7d487)
+source = "lib/structures/GuildChannel.js"
+
+[[fn]]
+id = "js:lib/structures/GuildChannel.js#GuildChannel.constructor"
+lines = "17-24"
+read = true
+summary = "Guild channel bound to its cached guild, or to { id } when the guild is not cached."
+[fn.cases]
+guild-from-cache = "guild is the cached guild of guild_id"
+guild-uncached = "an uncached guild is represented by { id: guild_id }"
+
+[[fn]]
+id = "js:lib/structures/GuildChannel.js#GuildChannel.update"
+lines = "26-39"
+read = true
+summary = "Partial update: type, name, parent_id and flags only when present."
+[fn.cases]
+partial = "each of type, name, parent_id -> parentID, flags is updated only when present in the payload"
+parent-null = "parent_id: null clears parentID (null is present, not undefined)"
+
+[[fn]]
+id = "js:lib/structures/GuildChannel.js#GuildChannel.delete"
+lines = "46-48"
+read = true
+summary = "Deletes the channel through Client.deleteChannel."
+[fn.cases]
+delegates = "calls deleteChannel(id, reason)"
+
+[[fn]]
+id = "js:lib/structures/GuildChannel.js#GuildChannel.edit"
+lines = "80-82"
+read = true
+summary = "Edits the channel through Client.editChannel."
+[fn.cases]
+delegates = "calls editChannel(id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/GuildChannel.js#GuildChannel.permissionsOf"
+lines = "89-114"
+read = true
+summary = "Channel permissions of a member: guild base permissions, then @everyone, role and member overwrites (threads use their parent's overwrites)."
+[fn.cases]
+member-by-id = "a string argument is looked up in the guild member cache; otherwise the argument is used as the member"
+administrator-all = "a member whose guild permissions include administrator gets every permission"
+thread-uses-parent = "a thread channel computes from its parent channel's overwrites"
+everyone-overwrite = "the @everyone overwrite (id = guild id) applies first: (perm & ~deny) | allow"
+role-overwrites-aggregated = "the overwrites of all the member's roles are OR-ed together, then applied as (perm & ~deny) | allow"
+member-overwrite-last = "the member's own overwrite applies last"
+missing-parent = "a thread whose parent is not cached gets the guild-level permissions only"
+returns-permission = "returns a Permission with allow = result and deny = 0"
+
+[[fn]]
+id = "js:lib/structures/GuildChannel.js#GuildChannel.toJSON"
+lines = "116-124"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds flags, name, parentID, type"

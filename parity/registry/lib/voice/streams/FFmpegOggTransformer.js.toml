@@ -1,0 +1,17 @@
+# Behavior registry of lib/voice/streams/FFmpegOggTransformer.js (read in full at 4e7d487)
+source = "lib/voice/streams/FFmpegOggTransformer.js"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegOggTransformer.js#exports"
+lines = "5-35"
+read = true
+summary = "Spawns FFmpeg converting any input to Ogg Opus."
+[fn.cases]
+no-command = "without options.command, throws \"Invalid converter command\""
+frame-duration = "frameDuration defaults to 60 (ms)"
+input-args = "-analyzeduration 0 -loglevel 24, then options.inputArgs"
+pcm-input = "format \"pcm\" adds -f s16le -ar 48000 -ac 2 before the input"
+input = "-i <options.input or \"-\" for stdin> -vn"
+output-args = "options.encoderArgs, then -c:a libopus -vbr on -frame_duration <frameDuration> -f ogg -"
+spawn = "returns FFmpegDuplex.spawn(command, args)"
+options-default = "options default to {}"

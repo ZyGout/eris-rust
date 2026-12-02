@@ -1,0 +1,3 @@
+# Behavior registry of lib/structures/NewsThreadChannel.js (read in full at 4e7d487)
+source = "lib/structures/NewsThreadChannel.js"
+# No function: NewsThreadChannel is an empty subclass of ThreadChannel (type 10).

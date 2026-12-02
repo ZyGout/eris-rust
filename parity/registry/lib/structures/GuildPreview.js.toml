@@ -1,0 +1,73 @@
+# Behavior registry of lib/structures/GuildPreview.js (read in full at 4e7d487)
+source = "lib/structures/GuildPreview.js"
+
+[[fn]]
+id = "js:lib/structures/GuildPreview.js#GuildPreview.constructor"
+lines = "27-42"
+read = true
+summary = "Public preview of a guild."
+[fn.cases]
+fields = "name, icon, description, splash, discovery_splash -> discoverySplash, features, approximate_member_count, approximate_presence_count, emojis (raw) and stickers (raw) kept"
+home-header = "home_header -> homeHeader, null when absent"
+
+[[fn]]
+id = "js:lib/structures/GuildPreview.js#GuildPreview.get:iconURL"
+lines = "44-46"
+read = true
+summary = "Guild icon URL."
+[fn.cases]
+null-without-icon = "null without icon"
+url = "/icons/<id>/<icon> with the default format and size"
+
+[[fn]]
+id = "js:lib/structures/GuildPreview.js#GuildPreview.get:splashURL"
+lines = "48-50"
+read = true
+summary = "Guild splash URL."
+[fn.cases]
+null-without-splash = "null without splash"
+url = "/splashes/<id>/<splash> with the default format and size"
+
+[[fn]]
+id = "js:lib/structures/GuildPreview.js#GuildPreview.get:discoverySplashURL"
+lines = "52-54"
+read = true
+summary = "Guild discovery splash URL."
+[fn.cases]
+null-without-splash = "null without discovery splash"
+url = "/discovery-splashes/<id>/<hash> with the default format and size"
+
+[[fn]]
+id = "js:lib/structures/GuildPreview.js#GuildPreview.dynamicDiscoverySplashURL"
+lines = "62-64"
+read = true
+summary = "Discovery splash URL with a chosen format and size."
+[fn.cases]
+null-without-splash = "null without discovery splash"
+formatted = "otherwise formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/GuildPreview.js#GuildPreview.dynamicIconURL"
+lines = "72-74"
+read = true
+summary = "Icon URL with a chosen format and size."
+[fn.cases]
+null-without-icon = "null without icon"
+formatted = "otherwise formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/GuildPreview.js#GuildPreview.dynamicSplashURL"
+lines = "82-84"
+read = true
+summary = "Splash URL with a chosen format and size."
+[fn.cases]
+null-without-splash = "null without splash"
+formatted = "otherwise formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/GuildPreview.js#GuildPreview.toJSON"
+lines = "86-99"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds approximateMemberCount, approximatePresenceCount, description, discoverySplash, emojis, features, icon, name, splash (homeHeader and stickers are not listed)"

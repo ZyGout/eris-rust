@@ -1,0 +1,66 @@
+# Behavior registry of lib/structures/Base.js (read in full at 4e7d487)
+source = "lib/structures/Base.js"
+
+[[fn]]
+id = "js:lib/structures/Base.js#Base.constructor"
+lines = "12-16"
+read = true
+summary = "Base of every structure: stores the snowflake id."
+[fn.cases]
+falsy-id-unset = "a falsy id leaves id unset"
+
+[[fn]]
+id = "js:lib/structures/Base.js#Base.get:createdAt"
+lines = "18-20"
+read = true
+summary = "Creation timestamp derived from the id."
+[fn.cases]
+from-id = "createdAt = getCreatedAt(id)"
+
+[[fn]]
+id = "js:lib/structures/Base.js#Base.static:getCreatedAt"
+lines = "27-29"
+read = true
+summary = "Snowflake to Unix timestamp in milliseconds."
+[fn.cases]
+discord-epoch = "returns (id >> 22) + 1420070400000 (Discord epoch, 2015-01-01)"
+
+[[fn]]
+id = "js:lib/structures/Base.js#Base.static:getDiscordEpoch"
+lines = "36-38"
+read = true
+summary = "Milliseconds since the Discord epoch encoded in a snowflake."
+[fn.cases]
+shift-22 = "returns floor(id / 2^22), i.e. the top 42 bits of the snowflake"
+precision = "computed exactly on the 64-bit id (JS divides a float, exact enough for the timestamp bits)"
+
+[[fn]]
+id = "js:lib/structures/Base.js#Base.[util.inspect.custom]"
+lines = "40-49"
+read = true
+summary = "Debug view: own fields that do not start with an underscore and are not undefined, under the class name."
+[fn.cases]
+hides-private = "fields starting with _ are hidden from debug output"
+hides-undefined = "undefined fields are hidden"
+
+[[fn]]
+id = "js:lib/structures/Base.js#Base.toString"
+lines = "51-53"
+read = true
+summary = "String form [ClassName id]."
+[fn.cases]
+format = "formats as [ClassName <id>]"
+
+[[fn]]
+id = "js:lib/structures/Base.js#Base.toJSON"
+lines = "55-79"
+read = true
+summary = "JSON form: id and createdAt, then the listed properties."
+[fn.cases]
+id-and-created-at = "id and createdAt are included when the id is set"
+skip-undefined = "undefined properties are omitted"
+scalars-and-null = "scalars and null are copied as is"
+nested-to-json = "values with a toJSON method are serialized through it"
+iterables-to-array = "Map-like values (with values()) become arrays of their values"
+bigint-to-string = "bigints are serialized as strings"
+plain-objects = "plain objects are copied as is"

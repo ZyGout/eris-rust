@@ -1,0 +1,74 @@
+# Behavior registry of lib/structures/Interaction.js (read in full at 4e7d487)
+source = "lib/structures/Interaction.js"
+
+[[fn]]
+id = "js:lib/structures/Interaction.js#Interaction.constructor"
+lines = "31-60"
+read = true
+summary = "Common interaction fields; acknowledged starts false."
+[fn.nested]
+"call:map#1" = "builds one Entitlement per raw entitlement with the client"
+[fn.cases]
+base-fields = "application_id -> applicationID, token, type and version kept"
+acknowledged-false = "acknowledged starts false"
+app-permissions = "app_permissions, when present, becomes a Permission"
+attachment-size-limit = "attachment_size_limit -> attachmentSizeLimit only when present"
+integration-owners = "authorizing_integration_owners keyed by integration type becomes { guildInstall: owners[\"0\"], userInstall: owners[\"1\"] }, both undefined when the map is absent (Rust: Option)"
+context = "context kept, null when absent"
+entitlements = "entitlements mapped to Entitlement objects, empty array when absent"
+guild-locale-partial = "guild_locale -> guildLocale only when present"
+locale-partial = "locale kept only when present"
+
+[[fn]]
+id = "js:lib/structures/Interaction.js#Interaction.update"
+lines = "62-64"
+read = true
+summary = "Marks the interaction acknowledged."
+[fn.cases]
+acknowledged = "sets acknowledged to true (called after the first successful response)"
+
+[[fn]]
+id = "js:lib/structures/Interaction.js#Interaction._resolveChannel"
+lines = "73-104"
+read = true
+summary = "Builds a channel object from a resolved or partial interaction channel."
+[fn.cases]
+dm-without-recipients = "a DM or group DM without recipients becomes a generic Channel (DMChannel and GroupChannel need recipients)"
+guild-id-filled = "a partial channel without guild_id inherits the interaction guild_id, so a guild channel finds its guild"
+typed-channel = "otherwise built with Channel.from (typed by channel type)"
+overwrites-copied = "a guild non-thread channel without permission_overwrites gets a copy of the cached channel's overwrites (empty when not cached); changes made through the interaction never reach the cache"
+thread-no-overwrites = "a thread channel never gets copied overwrites (threads use their parent's)"
+permissions = "channel.permissions, when present, becomes a Permission"
+app-permissions = "channel.app_permissions, when present, becomes a Permission (appPermissions)"
+
+[[fn]]
+id = "js:lib/structures/Interaction.js#Interaction._resolveGuild"
+lines = "112-126"
+read = true
+summary = "Guild of the interaction: channel guild, cached guild, or a partial guild built once."
+[fn.cases]
+channel-guild = "the channel's guild when it is a real Guild"
+cached-guild = "otherwise the cached guild of guild_id"
+partial-guild = "otherwise a Guild built from data.guild (partial: locale, features) with id = guild_id, kept for the lifetime of the interaction (built once)"
+
+[[fn]]
+id = "js:lib/structures/Interaction.js#Interaction._resolveMember"
+lines = "135-141"
+read = true
+summary = "Member of the interaction, merged into the resolved guild's member cache."
+[fn.cases]
+id-from-user = "member.id is set from member.user.id when user is present"
+cached-update = "the member is updated (or added) in the resolved guild's member collection"
+
+[[fn]]
+id = "js:lib/structures/Interaction.js#Interaction.static:from"
+lines = "143-164"
+read = true
+summary = "Builds the interaction class matching the payload type."
+[fn.cases]
+ping = "type 1 builds a PingInteraction"
+command = "type 2 builds a CommandInteraction"
+component = "type 3 builds a ComponentInteraction"
+autocomplete = "type 4 builds an AutocompleteInteraction"
+modal-submit = "type 5 builds a ModalSubmitInteraction"
+unknown = "any other type emits warn with \"Unknown interaction type: <type>\" and the raw JSON, then builds an UnknownInteraction keeping the raw payload"

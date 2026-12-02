@@ -1,0 +1,58 @@
+# Behavior registry of lib/structures/Permission.js (read in full at 4e7d487)
+source = "lib/structures/Permission.js"
+
+[[fn]]
+id = "js:lib/structures/Permission.js#Permission.constructor"
+lines = "24-32"
+read = true
+summary = "Allow/deny permission pair from numbers, strings, bigints or an { allow, deny } object."
+[fn.cases]
+from-object = "an object argument is read with update()"
+from-values = "otherwise allow and deny (default 0) are converted to 64-bit integers"
+string-input = "string inputs (as sent by Discord) are parsed as integers"
+
+[[fn]]
+id = "js:lib/structures/Permission.js#Permission.update"
+lines = "34-37"
+read = true
+summary = "Reads allow and deny from an object."
+[fn.cases]
+deny-default = "deny defaults to 0 when missing or falsy"
+
+[[fn]]
+id = "js:lib/structures/Permission.js#Permission.get:json"
+lines = "39-53"
+read = true
+summary = "Map of permission name to true (allowed) or false (denied), computed once and cached."
+[fn.cases]
+allowed-true = "a permission in allow maps to true"
+denied-false = "a permission in deny but not allow maps to false"
+unset-absent = "a permission in neither is absent"
+skip-aggregates = "aggregate names starting with 'all' (all, allGuild, allText, allVoice) are skipped"
+cached = "the map is computed once; later changes to allow/deny are not reflected"
+
+[[fn]]
+id = "js:lib/structures/Permission.js#Permission.has"
+lines = "60-65"
+read = true
+summary = "Whether the allow bits contain a permission name or every bit of a mask."
+[fn.cases]
+by-name = "a permission name checks its single bit"
+by-mask = "a bigint mask requires every bit of the mask"
+unknown-name = "an unknown name is false"
+
+[[fn]]
+id = "js:lib/structures/Permission.js#Permission.toString"
+lines = "67-69"
+read = true
+summary = "String form."
+[fn.cases]
+format = "formats as [Permission +allow -deny]"
+
+[[fn]]
+id = "js:lib/structures/Permission.js#Permission.toJSON"
+lines = "71-77"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds allow and deny, serialized as strings"

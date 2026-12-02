@@ -1,0 +1,540 @@
+# Behavior registry of lib/voice/VoiceConnection.js (read in full at 4e7d487)
+source = "lib/voice/VoiceConnection.js"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#loadLibraries"
+lines = "40-63"
+read = true
+summary = "Loads the optional crypto and DAVE libraries once."
+[fn.cases]
+once = "runs only on the first call"
+aes = "AES-256-GCM is available when the runtime crypto has aes-256-gcm"
+xchacha = "XChaCha20-Poly1305 comes from sodium-native (when it has the function), else from @stablelib/xchacha20poly1305"
+dave = "DAVE comes from @snazzah/davey when installed"
+rust = "the Rust voice feature compiles AES-256-GCM, XChaCha20-Poly1305 and DAVE (davey crate) in, so every library is always available and nothing is loaded at run time"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#getAvailableEncryptionModes"
+lines = "66-75"
+read = true
+summary = "Transport encryption modes this process supports, by preference."
+[fn.cases]
+order = "aead_aes256_gcm_rtpsize first when AES-256-GCM is available, then aead_xchacha20_poly1305_rtpsize when an XChaCha20 implementation is"
+rust = "both modes are always available in the Rust port"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#isDaveFrame"
+lines = "78-80"
+read = true
+summary = "Whether a frame carries the DAVE end-to-end encryption marker."
+[fn.cases]
+marker = "longer than 2 bytes and ending with 0xFA 0xFA"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#isSilenceFrame"
+lines = "83-85"
+read = true
+summary = "Whether a frame is the Opus silence frame (never end-to-end encrypted)."
+[fn.cases]
+silence = "exactly the 3 bytes F8 FF FE"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#converterCommand.pickCommand"
+lines = "92-110"
+read = true
+summary = "Finds the FFmpeg (or avconv) command and whether it has libopus."
+[fn.cases]
+candidates = "tries ./ffmpeg, ./avconv, ffmpeg, avconv in that order, running each with -encoders"
+libopus = "the first one whose encoder list contains libopus is chosen, with libopus = true"
+fallback = "otherwise the last one that ran is chosen, with libopus = false"
+none = "when none runs, no command is set"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.constructor"
+lines = "149-236"
+read = true
+summary = "Voice connection of one guild: voice gateway, UDP transport, encryption, DAVE, playback and receive."
+[fn.nested]
+"new:Piper#1" = "creates one Opus encoder with the connection's sampling rate, channels and bitrate"
+"on:error#1" = "relays a piper error as error"
+[fn.cases]
+browser = "in a browser, throws \"Voice is not supported in browsers at this time\" (browser support is an excluded category)"
+no-encryption = "without any encryption mode, throws \"No voice encryption available. Use a Node.js build supporting AES-256-GCM, or install sodium-native or @stablelib/xchacha20poly1305\" (cannot happen in the Rust port)"
+audio-defaults = "samplingRate 48000, channels 2, frameDuration 20, frameSize 960, pcmSize 3840, bitrate 64000"
+options = "shared and opusOnly as booleans, shard (or none)"
+dave-enabled = "DAVE is enabled unless options.daveEncryption is false (and, in Eris, unless davey is missing)"
+failure-tolerance = "decryptionFailureTolerance defaults to 36"
+decoders = "an Opus decoder map (one per user) unless opusOnly or shared"
+state = "no channel, paused, not speaking, sequence 0, timestamp 0, no SSRC mapping, not connecting, reconnecting, resuming or ready, no session or token, voice sequence -1, DAVE protocol version 0 and no DAVE session"
+rtp-header = "the send header is 12 bytes starting with 0x80 (RTP version 2) and 0x78 (payload type 120)"
+piper = "an unshared connection picks the converter command when needed and gets its own Piper (Opus encoder 48000 Hz, 2 channels, 64000 bit/s), whose errors are emitted as error"
+libopus = "without libopus in the converter, the piper encodes Opus itself"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.get:voicePrivacyCode"
+lines = "238-240"
+read = true
+summary = "Voice privacy code of the DAVE session (to compare with other clients)."
+[fn.cases]
+code = "the DAVE session's code, or null without DAVE session or code"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.get:volume"
+lines = "242-244"
+read = true
+summary = "Current volume of the inline volume transformer."
+[fn.cases]
+piper = "returns piper.volumeLevel"
+shared = "Eris throws a TypeError on a shared connection (no piper); the Rust port returns none (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.connect"
+lines = "246-630"
+read = true
+summary = "Connects to the voice server given by VOICE_SERVER_UPDATE (or reconnects)."
+[fn.nested]
+"setTimeout#1" = "retries the connection 500 ms after closing the previous socket, unless it reconnected meanwhile"
+"setTimeout#2" = "disconnects with \"Voice connection timeout\" when still connecting"
+"on:open#1" = "resumes or identifies once the socket is open"
+"on:message#1" = "handles one voice gateway message"
+"on:message#1/call:find#1" = "passes the response to packet.d.modes.includes"
+"on:message#1/on:error#1" = "reports a UDP error and disconnects when active"
+"on:message#1/once:message#1" = "reads the IP discovery answer and selects the protocol"
+"on:message#1/on:close#1" = "reports a UDP close and disconnects when active"
+"on:message#1/setTimeout#1" = "disconnects with \"Voice IP discovery timeout\" when the answer did not come"
+"on:message#1/setInterval#1" = "sends a heartbeat every heartbeat_interval"
+"on:error#1" = "relays a voice socket error"
+"on:close#1" = "decides between reconnecting, resuming and stopping after a voice socket close"
+"on:close#1/setTimeout#1" = "reconnects 500 ms after the close unless already reconnected"
+[fn.cases]
+connecting = "sets connecting"
+existing-socket = "with a socket that is not closed, disconnects for a reconnect and retries after 500 ms unless it got connecting or ready meanwhile"
+timeout = "arms the connection timeout (client connectionTimeout, 30000 ms without client): when still connecting, disconnects with Error \"Voice connection timeout\""
+no-endpoint = "a null endpoint returns and waits for the next voice server update"
+malformed = "a missing token, session_id or user_id disconnects with Error \"Malformed voice server update: <data JSON>\""
+channel = "channelID and the user id come from the data"
+endpoint = "the endpoint becomes wss://<endpoint> without port 80, with ?v=<VOICE_VERSION>"
+resume-decision = "resumes only when reconnecting with a UDP socket, the same session id, the same token and the same endpoint host"
+debug-connection = "emits debug \"Connection: <data JSON>\"; Eris includes the voice token, the Rust port prints it redacted (divergence noted in PLAN.md)"
+open-stale = "events of a socket that was replaced are ignored"
+open = "on open, emits connect and clears the connection timeout"
+open-resume = "when resuming, emits debug \"Resuming session (sequence <n>)\" and sends RESUME { server_id, session_id, token, seq_ack }"
+open-identify = "otherwise closes the UDP socket, forgets the connected users and decryption failures, resets the voice sequence to -1 and sends IDENTIFY { server_id, user_id, session_id, token, max_dave_protocol_version (DAVE version, 0 when disabled) }"
+dave-warning = "without DAVE, warns once per connection \"End-to-end encryption (DAVE protocol) is not available, install @snazzah/davey to enable it. Discord will refuse the connection for channels requiring it\" (without the install hint when davey is present but disabled)"
+message-stale = "messages of a replaced socket are ignored"
+binary = "a binary message (DAVE opcodes) goes to _handleBinaryMessage"
+json = "a text message is parsed as JSON and emitted as debug \"Rec: <packet JSON>\""
+invalid-json = "Eris throws out of the socket handler on invalid JSON (uncaught); the Rust port emits error and ignores the message (divergence noted in PLAN.md)"
+sequence = "a packet with seq updates the voice sequence (acknowledged in heartbeats and RESUME)"
+ready-ssrc = "READY (op 2) stores the SSRC and writes it into the RTP header"
+ready-mode = "picks the first supported mode in preference order that the server offers; none disconnects with Error \"No supported voice encryption mode found. Available modes: <modes joined by ', '>\""
+ready-session = "stores the UDP address and port, the session id and the token, and emits debug \"Connecting to UDP: <ip>:<port>\""
+ready-socket = "opens a UDP socket (IPv6 when the address is IPv6)"
+udp-error = "a UDP error emits error, debug \"Voice UDP error: <message>\" when given, and disconnects when ready or connecting"
+ip-discovery = "sends the 74-byte IP discovery request (type 1, length 70, SSRC) and waits 10 s for the answer, else disconnects with Error \"Voice IP discovery timeout\" when not ready"
+ip-discovery-answer = "the first UDP message gives the external address (ASCII from byte 8 to the first zero byte) and port (last 2 bytes, big-endian), emits debug \"Discovered IP: <ip>:<port> (<hex>)\" and sends SELECT_PROTOCOL { protocol: \"udp\", data: { address, port, mode } }"
+ip-discovery-malformed = "Eris loops forever on an answer without zero byte; the Rust port rejects it with Error \"Voice IP discovery failed\" and disconnects (divergence noted in PLAN.md)"
+udp-close = "a UDP close warns \"Voice UDP close: <error>\" when an error is given, and disconnects when ready or connecting"
+resumed = "RESUMED (op 9) clears connecting, reconnecting and resuming, sets ready, emits resumed and resumes the playback"
+session-description = "SESSION_DESCRIPTION (op 4) stores the mode and the secret key, resets the nonce counter (12-byte nonces for AES-256-GCM, 24-byte for XChaCha20)"
+session-dave = "the DAVE protocol version comes from dave_protocol_version (0 when absent, which means downgraded to transport-only encryption) and the DAVE session is reinitialised"
+session-ready = "clears connecting, reconnecting and resuming, sets ready, sends one silence frame (so receive works), emits ready, resumes the playback and starts receiving when a receive stream exists"
+heartbeat-ack = "HEARTBEAT_ACK (op 6) emits pong(now - d.t), d being an object, or now - d for a bare number"
+speaking = "SPEAKING (op 5) maps the SSRC to the user and emits speakingStart(userID) when speaking is non-zero, speakingStop(userID) otherwise"
+hello = "HELLO (op 8) replaces the heartbeat interval with heartbeat_interval and sends a heartbeat at once"
+clients-connect = "CLIENTS_CONNECT (op 11) adds the user ids to the connected users and emits usersConnect(userIDs)"
+client-disconnect = "CLIENT_DISCONNECT (op 13) frees and forgets the user's Opus decoder, forgets the user in the connected users, the decryption failures and the SSRC map, and emits userDisconnect(userID)"
+dave-prepare-transition = "DAVE_PREPARE_TRANSITION (op 21) emits debug \"Preparing DAVE transition <id> (protocol version <v>)\", records the pending transition, prepares it in the DAVE session (passthrough mode for version 0)"
+dave-transition-zero = "transition 0 is executed at once; another one is acknowledged with DAVE_TRANSITION_READY (op 23) { transition_id }"
+dave-execute-transition = "DAVE_EXECUTE_TRANSITION (op 22) executes the transition"
+dave-prepare-epoch = "DAVE_PREPARE_EPOCH (op 24) emits debug \"Preparing DAVE epoch <epoch> (protocol version <v>)\"; epoch 1 (new MLS group) sets the protocol version and reinitialises the DAVE session"
+unknown-op = "any other op emits unknown(packet)"
+ws-error = "a socket error emits error (stale sockets ignored)"
+close-warn = "a socket close warns \"Voice WS close <code>: <reason>\"; the error is null for no code or 1000, else Error \"<code>: <reason>\""
+close-idle = "nothing more happens unless connecting or ready"
+close-no-reconnect = "codes 1000, 4004, 4006, 4016 and 4021 disconnect without reconnecting"
+close-4017 = "4017 (end-to-end encryption required) disconnects without reconnecting with Error \"<code>: <reason>\" plus \" (end-to-end encryption is disabled by the daveEncryption option)\" when DAVE is disabled (Eris adds \" (end-to-end encryption requires the @snazzah/davey package)\" when davey is missing, which cannot happen in the Rust port)"
+close-4014-4022 = "4014 and 4022 wait for a new voice server (endpoint cleared, no error) when a channel is set, and disconnect without reconnecting otherwise"
+close-resumable = "other closes reconnect; no code, codes below 4000 and 4015 are resumable and report no error (already warned)"
+close-not-resumable = "a reconnect that cannot resume forgets the session id, token and sequence and closes the UDP socket"
+close-reconnect = "the reconnect happens after 500 ms unless the connection got connecting or ready meanwhile"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.disconnect"
+lines = "632-712"
+read = true
+summary = "Closes the voice connection, for good or for a reconnect."
+[fn.cases]
+flags = "clears connecting, resuming and ready; reconnecting becomes the given value"
+timers = "clears the connection and IP discovery timeouts and the heartbeat interval"
+playback = "a reconnect pauses the playback, a final disconnect stops it; errors are emitted as error"
+final-reset = "a final disconnect clears speaking, timestamp and sequence and closes the UDP socket"
+close-reconnect = "a reconnect closes an open socket with 4901 \"Eris: reconnect\" or terminates a socket that is not open with debug \"Terminating websocket (state: <state>)\""
+close-final = "a final disconnect closes the socket with 1000 \"Eris: normal\""
+close-error = "an error while closing is emitted as error"
+reconnect-error = "a reconnect emits the given error as error"
+final-state = "a final disconnect forgets the channel, session, token, sequence, DAVE session and state, connected users and decryption failures"
+final-leave = "a final disconnect sends a voice state update without channel (leaves the channel) and emits disconnect(error)"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.getVerificationCode"
+lines = "719-724"
+read = true
+summary = "DAVE verification code shared with one user."
+[fn.cases]
+not-e2ee = "without DAVE session, rejects with \"The call is not end-to-end encrypted\""
+code = "otherwise resolves with the DAVE session's code for that user"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.heartbeat"
+lines = "726-735"
+read = true
+summary = "Sends a voice heartbeat."
+[fn.cases]
+payload = "HEARTBEAT (op 3) { t: now, seq_ack: voice sequence }"
+keep-alive = "with a UDP socket, also sends the UDP keep-alive packet 80 C8 00 00"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.pause"
+lines = "740-752"
+read = true
+summary = "Pauses the playback."
+[fn.cases]
+paused = "sets paused and sends speaking 0"
+timer = "records when the pause started (first pause only) and stops the frame timer"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.play"
+lines = "768-813"
+read = true
+summary = "Plays a source on this connection."
+[fn.cases]
+shared = "a shared connection throws \"Cannot play stream on shared voice connection\""
+not-ready = "a connection that is not ready throws \"Not ready yet\""
+defaults = "same option defaults as SharedStream.play (format null, voiceDataTimeout 2000, inlineVolume boolean, inputArgs and encoderArgs [], samplingRate and frameDuration from the connection, frameSize, pcmSize)"
+encode-failure = "a source the piper cannot encode (also while already playing) emits error \"Unable to encode source\" and does not start"
+state = "resets the playback state, clears ended, sets playing, emits start and sends the first frame"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.receive"
+lines = "820-839"
+read = true
+summary = "Returns the receive stream of a type, starting to receive when needed."
+[fn.cases]
+pcm = "\"pcm\" creates the PCM stream once and starts receiving when no Opus stream exists"
+opus = "\"opus\" creates the Opus stream once and starts receiving when no PCM stream exists"
+unsupported = "another type throws \"Unsupported voice data type: <type>\""
+returns = "returns the stream of that type"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.registerReceiveEventHandler"
+lines = "841-852"
+read = true
+summary = "Listens to incoming UDP packets once per UDP socket."
+[fn.nested]
+"on:message#1" = "passes one UDP packet to _onUDPMessage while the socket is current"
+[fn.cases]
+no-socket = "does nothing without UDP socket or when already listening to that socket"
+listen = "each message of the current socket goes to _onUDPMessage"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.resume"
+lines = "857-869"
+read = true
+summary = "Resumes the playback."
+[fn.cases]
+paused = "clears paused"
+playing = "with a playback, sends speaking 1, adds the paused duration and sends the next frame"
+idle = "without playback, sends speaking 0"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.sendAudioFrame"
+lines = "876-881"
+read = true
+summary = "Sends one Opus frame, advancing the RTP counters."
+[fn.cases]
+counters = "timestamp += frameSize (modulo 2^32), sequence += 1 (modulo 65536)"
+frame-size-default = "frameSize defaults to the connection's (960)"
+send = "sends the frame through _sendAudioFrame"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.sendUDPPacket"
+lines = "887-895"
+read = true
+summary = "Sends a raw UDP packet to the voice server."
+[fn.cases]
+send = "sends it to the server address when a UDP socket exists"
+error = "a send error is emitted as error"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.sendWS"
+lines = "897-903"
+read = true
+summary = "Sends a JSON voice gateway command."
+[fn.cases]
+open = "only when the socket is open"
+payload = "{ op, d }"
+debug = "emits debug with the JSON sent; Eris includes the token of IDENTIFY and RESUME, the Rust port redacts it (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.sendWSBinary"
+lines = "910-918"
+read = true
+summary = "Sends a binary voice gateway message (DAVE)."
+[fn.cases]
+open = "only when the socket is open"
+payload = "the opcode byte followed by the data"
+debug = "emits debug \"Sent binary opcode <op> (<length> bytes)\""
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.setSpeaking"
+lines = "920-927"
+read = true
+summary = "Sets and sends the speaking state."
+[fn.cases]
+value = "speaking becomes 1 for true, 0 for false, the value itself otherwise"
+payload = "sends SPEAKING (op 5) { speaking, delay, ssrc }; Eris sends a boolean as given, the Rust port sends the integer flags (divergence noted in PLAN.md)"
+delay-default = "delay defaults to 0"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.setVolume"
+lines = "933-935"
+read = true
+summary = "Sets the inline volume."
+[fn.cases]
+piper = "calls piper.setVolume(volume)"
+shared = "Eris throws a TypeError on a shared connection; the Rust port returns an error \"Cannot set volume on shared voice connection\" (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.stopPlaying"
+lines = "940-968"
+read = true
+summary = "Stops the playback."
+[fn.cases]
+ended = "does nothing when ended"
+never-played = "Eris does not initialise ended, so the first stop without playback (e.g. a disconnect) still emits end; the Rust port emits end only after a playback (divergence noted in PLAN.md)"
+timer = "clears the frame timer and the playback state"
+piper = "stops the piper and drops its packets"
+silence = "once a session key exists, sends 5 silence frames so the receivers do not interpolate"
+end = "playing becomes false, speaking 0 is sent and end is emitted"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.switchChannel"
+lines = "974-987"
+read = true
+summary = "Records a channel change, sending it to Discord unless it came from Discord."
+[fn.cases]
+same = "the same channel does nothing"
+channel = "stores the channel id"
+reactive = "a change reported by Discord (VOICE_STATE_UPDATE) only disconnects when reconnecting without channel"
+requested = "a change asked by the user sends a voice state update"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.updateVoiceState"
+lines = "994-1003"
+read = true
+summary = "Sends a gateway voice state update for this connection."
+[fn.cases]
+payload = "VOICE_STATE_UPDATE (op 4) { guild_id (null for a \"call\" connection), channel_id (null when none), self_mute, self_deaf } on the connection's shard"
+no-shard = "does nothing without shard"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._closeUDP"
+lines = "1005-1017"
+read = true
+summary = "Closes and forgets the UDP socket."
+[fn.cases]
+close = "a UDP socket is forgotten, then closed"
+error = "a close error other than \"Not running\" is emitted as error"
+none = "does nothing without UDP socket"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._daveDecrypt"
+lines = "1019-1066"
+read = true
+summary = "Removes the DAVE end-to-end encryption of a received frame."
+[fn.cases]
+not-ready-e2ee = "while the DAVE session is not ready and the call expects DAVE (version not 0, not downgraded), the frame is dropped"
+not-ready-plain = "while the session is not ready in a transport-only call, the frame is returned as is"
+unknown-user = "a frame of an unknown sender (no SSRC mapping) is dropped"
+decrypt = "when DAVE is active or the sender may pass through, the frame is decrypted as audio"
+success-tracking = "a success clears that user's failure count and records the time and user of the last success (only tracked while some user fails)"
+encrypted-not-active = "when DAVE is not active and the sender may not pass through, a frame with the DAVE marker is dropped and other frames are returned as is"
+failure-downgraded = "a failure while DAVE is not active emits debug \"Failed to decrypt end-to-end encrypted packet from <user> (session downgraded)\""
+failure-transitioning = "a failure while reinitialising or with pending transitions emits debug \"Failed to decrypt end-to-end encrypted packet from <user> (session transitioning)\""
+failure-counted = "otherwise the user's consecutive failures are counted and debug \"Failed to decrypt end-to-end encrypted packet from <user> (<n> consecutive failures): <message>\" is emitted"
+recovery = "beyond decryptionFailureTolerance failures (when > 0 and a transition was executed), unless another user decrypted within 10 s or a recovery happened within 10 s, warns \"Failed to decrypt <n> consecutive end-to-end encrypted packets from <user>: <message>\" and invalidates the last transition"
+failure-drop = "a failed frame is dropped"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._decryptPacket"
+lines = "1068-1094"
+read = true
+summary = "Removes the transport encryption of a received RTP packet (rtpsize modes)."
+[fn.cases]
+too-short = "a packet whose encrypted part is shorter than the 16-byte tag gives nothing"
+nonce = "the nonce is the 4-byte suffix at the end of the packet, zero-padded to the mode's nonce size"
+aes = "aead_aes256_gcm_rtpsize decrypts with the header as additional data and the 16 bytes before the suffix as tag"
+xchacha = "aead_xchacha20_poly1305_rtpsize decrypts ciphertext and tag with the header as additional data"
+failure = "an authentication or decryption failure gives nothing"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._destroy"
+lines = "1096-1114"
+read = true
+summary = "Frees the resources of a connection that is left."
+[fn.cases]
+decoders = "every user Opus decoder is freed and forgotten"
+piper = "the piper is dropped"
+receive = "the receive streams lose their listeners and are dropped"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._executeDaveTransition"
+lines = "1116-1159"
+read = true
+summary = "Executes a prepared DAVE transition."
+[fn.cases]
+not-prepared = "an unprepared transition warns \"Received DAVE execute transition <id>, but it was not prepared\" and returns false"
+execute = "a transition other than 0 is executed by the DAVE session; a failure warns \"Failed to execute DAVE transition <id>: <message>\"; a transition not executed is forgotten and returns false"
+version = "the protocol version becomes the transition's"
+downgrade = "a change to version 0 marks the call downgraded and emits debug \"DAVE protocol downgraded\""
+upgrade = "a transition other than 0 out of a downgrade clears it, ends the session's passthrough after 10 s and emits debug \"DAVE protocol upgraded\""
+done = "clears reinitialising, records the last transition, emits debug \"DAVE transition <id> executed (protocol version <old> -> <new>)\" and daveTransition(transitionID, protocolVersion), and returns true"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._handleBinaryMessage"
+lines = "1161-1232"
+read = true
+summary = "Handles one binary voice gateway message (DAVE MLS)."
+[fn.cases]
+short = "a message shorter than 3 bytes is ignored"
+header = "bytes 0-1 are the sequence (stored as the voice sequence) and byte 2 the opcode; emits debug \"Rec binary opcode <op> (<payload length> bytes)\""
+external-sender = "DAVE_MLS_EXTERNAL_SENDER (25) stores the payload and sets it on the DAVE session, emitting debug \"Set DAVE MLS external sender\" or warning \"Failed to set DAVE MLS external sender: <message>\""
+no-session = "other opcodes are ignored without DAVE session"
+proposals = "DAVE_MLS_PROPOSALS (27) processes the proposals (operation byte 3, payload from byte 4) with the recognised users and sends DAVE_MLS_COMMIT_WELCOME (28) with the commit, followed by the welcome when there is one"
+proposals-failure = "a failure warns \"Failed to process DAVE MLS proposals: <message>\", then invalidates the last transition (unless already reinitialising) or, before any transition, disconnects with Error \"Failed to process DAVE MLS proposals\""
+commit-welcome = "DAVE_MLS_ANNOUNCE_COMMIT_TRANSITION (29) and DAVE_MLS_WELCOME (30) read the transition id (bytes 3-4) and process the commit or the welcome (payload from byte 5, recognised users for a welcome)"
+commit-ignored = "a commit the session ignores emits debug \"DAVE MLS commit ignored (transition <id>)\""
+commit-prepare = "then prepares the transition with the session's protocol version; transition 0 is executed at once, another is acknowledged with DAVE_TRANSITION_READY (23) { transition_id }"
+commit-failure = "a failure warns \"Failed to process DAVE MLS welcome (transition <id>): <message>\" (or commit) and invalidates that transition"
+other-ops = "other binary opcodes are ignored"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._isDaveActive"
+lines = "1234-1236"
+read = true
+summary = "Whether received and sent frames are end-to-end encrypted now."
+[fn.cases]
+active = "protocol version not 0, not downgraded, and a ready DAVE session"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._onUDPMessage"
+lines = "1238-1293"
+read = true
+summary = "Decrypts one received RTP packet and emits its audio."
+[fn.cases]
+filter = "ignored before the session key, below 32 bytes, when the second byte is not 0x78 (payload type 120 without marker) or the RTP version is not 2"
+header-size = "the unencrypted header is 12 bytes, plus 4 per CSRC, plus the 4-byte extension header when the extension bit is set"
+decrypt-failure = "a packet that fails to decrypt warns \"Failed to decrypt received packet\""
+padding = "with the padding bit, the padding (last byte count, when not larger than the data) is removed"
+extension = "with the extension bit, the extension data (length in 32-bit words from the extension header) is skipped"
+empty = "empty audio is ignored"
+user = "the user comes from the SSRC map (unknown until a SPEAKING for that SSRC)"
+dave = "with a DAVE session, a frame that is not silence goes through _daveDecrypt and is dropped when it gives nothing"
+opus = "the Opus stream emits data(frame, userID, timestamp, sequence)"
+pcm = "the PCM stream decodes the frame with that user's decoder (created on first use, 960 samples) and emits data(pcm, userID, timestamp, sequence); a decoding failure warns \"Failed to decode received packet\""
+pcm-no-decoders = "Eris throws a TypeError for PCM receive on an opusOnly or shared connection (no decoder map); the Rust port creates the decoders anyway (divergence noted in PLAN.md)"
+unknown-user-decoder = "packets of unknown users share one decoder (Eris behavior kept)"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._recognizedUsers"
+lines = "1295-1297"
+read = true
+summary = "Users allowed in the DAVE MLS group."
+[fn.cases]
+users = "the connected users plus the bot's own user id"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._recoverFromInvalidTransition"
+lines = "1299-1307"
+read = true
+summary = "Recovers from a broken DAVE transition by reinitialising the session."
+[fn.cases]
+warn = "warns \"Invalidating DAVE transition <id>\""
+state = "sets reinitialising and clears the decryption failures"
+send = "sends DAVE_MLS_INVALID_COMMIT_WELCOME (op 31) { transition_id }"
+reinit = "reinitialises the DAVE session"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._reinitDaveSession"
+lines = "1309-1335"
+read = true
+summary = "Creates, reinitialises or resets the DAVE session for the current protocol version."
+[fn.cases]
+pending = "forgets the prepared transitions"
+create = "with a version above 0 and DAVE enabled, creates the session (debug \"DAVE session initialized (protocol version <v>)\") or reinitialises it (debug \"DAVE session reinitialized (protocol version <v>)\") with the user and channel ids"
+external-sender = "a known external sender is set again (errors ignored)"
+passthrough = "while downgraded, the session lets unencrypted frames through"
+key-package = "sends DAVE_MLS_KEY_PACKAGE (26) with the session's key package"
+reset = "otherwise an existing session is reset, set to passthrough and debug \"DAVE session reset\" emitted"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._send"
+lines = "1337-1365"
+read = true
+summary = "Sends the next frame of the playback and schedules the following one."
+[fn.cases]
+finished = "when the piper has stopped encoding and has no packet left, stops the playback"
+packet = "with a packet, the start time is set on the first one and a buffering pause ends (speaking 1)"
+buffering = "without packet, the first tick sends speaking 0; every tick adds 4 frame durations of pause, advances the timestamp by 3 frames and retries after 4 frame durations (the sequence does not advance)"
+buffering-limit = "buffering stops the playback once it lasted voiceDataTimeout ms; -1 waits forever"
+send = "sends the packet with sendAudioFrame(frameSize)"
+schedule = "the next frame is scheduled at start + paused + played time"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._sendAudioFrame"
+lines = "1367-1407"
+read = true
+summary = "Encrypts and sends one Opus frame as an RTP packet."
+[fn.cases]
+no-key = "does nothing before the session key"
+dave = "when the call is end-to-end encrypted (version not 0, not downgraded, session present), a frame that is not silence is dropped until the session is ready and can encrypt, then encrypted with DAVE; a failure warns \"Failed to end-to-end encrypt audio frame: <message>\" and drops it"
+header = "the RTP header carries the sequence (bytes 2-3), the timestamp (4-7) and the SSRC (8-11)"
+nonce = "the nonce counter is incremented (modulo 2^32) and written big-endian in the first 4 bytes of the nonce"
+packet = "the packet is header, ciphertext, 16-byte tag and the 4-byte nonce suffix, encrypted with the header as additional data"
+send = "sends it with sendUDPPacket"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._sendAudioPacket"
+lines = "1410-1412"
+read = true
+summary = "Former name of _sendAudioFrame."
+[fn.cases]
+alias = "calls _sendAudioFrame(audio)"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.[util.inspect.custom]"
+lines = "1414-1416"
+read = true
+summary = "Inspection form (borrows Base's)."
+[fn.cases]
+debug = "same output as Base inspection (Rust: Debug implementation without the secret key)"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.toString"
+lines = "1418-1420"
+read = true
+summary = "String form."
+[fn.cases]
+format = "\"[VoiceConnection <channelID>]\""
+
+[[fn]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection.toJSON"
+lines = "1422-1436"
+read = true
+summary = "JSON form (borrows Base.toJSON)."
+[fn.cases]
+props = "adds channelID, connecting, current, daveProtocolVersion, id, mode, paused, playing, ready, volume to the given props"
+secret-hidden = "the secret key, token and session are never serialized"

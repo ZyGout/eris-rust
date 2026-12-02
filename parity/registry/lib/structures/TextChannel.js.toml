@@ -1,0 +1,131 @@
+# Behavior registry of lib/structures/TextChannel.js (read in full at 4e7d487)
+source = "lib/structures/TextChannel.js"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.constructor"
+lines = "19-22"
+read = true
+summary = "Guild text channel."
+[fn.cases]
+update-on-create = "the constructor applies update(data)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.update"
+lines = "24-45"
+read = true
+summary = "Text channel fields: position, permission overwrites, nsfw, topic, default auto-archive duration, last pin timestamp."
+[fn.nested]
+"call:forEach#1" = "adds each raw overwrite to the new collection"
+[fn.cases]
+position-partial = "position updated only when present"
+overwrites-replaced = "permission_overwrites, when present, replaces the whole overwrite collection"
+nsfw-partial = "nsfw updated only when present"
+topic-partial = "topic updated only when present (null clears it)"
+default-archive-partial = "default_auto_archive_duration -> defaultAutoArchiveDuration only when present"
+last-pin-always = "lastPinTimestamp is always recomputed: parsed ISO timestamp in ms, or null when absent (a partial update without it clears it)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createInvite"
+lines = "60-62"
+read = true
+summary = "Delegates to Client.createChannelInvite."
+[fn.cases]
+delegates = "calls Client.createChannelInvite(this.id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThread"
+lines = "75-77"
+read = true
+summary = "Delegates to Client.createThread."
+[fn.cases]
+delegates = "calls Client.createThread(this.id, options)"
+eris-bug-this-client = "Eris calls it with this = this.client (undefined) instead of this._client, so the method throws in JS; the Rust port performs the documented call (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithMessage"
+lines = "89-91"
+read = true
+summary = "Delegates to Client.createThreadWithMessage."
+[fn.cases]
+delegates = "calls Client.createThreadWithMessage(this.id, messageID, options)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+lines = "104-106"
+read = true
+summary = "Delegates to Client.createThreadWithoutMessage."
+[fn.cases]
+delegates = "calls Client.createThreadWithoutMessage(this.id, options)"
+deprecated = "[DEPRECATED] alias of createThread"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.deletePermission"
+lines = "114-116"
+read = true
+summary = "Delegates to Client.deleteChannelPermission."
+[fn.cases]
+delegates = "calls Client.deleteChannelPermission(this.id, overwriteID, reason)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.editPermission"
+lines = "127-129"
+read = true
+summary = "Delegates to Client.editChannelPermission."
+[fn.cases]
+delegates = "calls Client.editChannelPermission(this.id, overwriteID, allow, deny, type, reason)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.getArchivedThreads"
+lines = "139-141"
+read = true
+summary = "Delegates to Client.getArchivedThreads."
+[fn.cases]
+delegates = "calls Client.getArchivedThreads(this.id, type, options)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.getInvites"
+lines = "147-149"
+read = true
+summary = "Delegates to Client.getChannelInvites."
+[fn.cases]
+delegates = "calls Client.getChannelInvites(this.id)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.getJoinedPrivateArchivedThreads"
+lines = "158-160"
+read = true
+summary = "Delegates to Client.getJoinedPrivateArchivedThreads."
+[fn.cases]
+delegates = "calls Client.getJoinedPrivateArchivedThreads(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.getPins"
+lines = "169-171"
+read = true
+summary = "Delegates to Client.getPins."
+[fn.cases]
+delegates = "calls Client.getPins(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.pinMessage"
+lines = "178-180"
+read = true
+summary = "Delegates to Client.pinMessage."
+[fn.cases]
+delegates = "calls Client.pinMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.unpinMessage"
+lines = "187-189"
+read = true
+summary = "Delegates to Client.unpinMessage."
+[fn.cases]
+delegates = "calls Client.unpinMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/TextChannel.js#TextChannel.toJSON"
+lines = "191-200"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds defaultAutoArchiveDuration, nsfw, permissionOverwrites, position, topic"

@@ -1,0 +1,52 @@
+# Behavior registry of lib/structures/SoundboardSound.js (read in full at 4e7d487)
+source = "lib/structures/SoundboardSound.js"
+
+[[fn]]
+id = "js:lib/structures/SoundboardSound.js#SoundboardSound.constructor"
+lines = "18-24"
+read = true
+summary = "Soundboard sound, optionally bound to its guild."
+[fn.cases]
+guild = "with guild_id, guild is the cached guild or { id }; default sounds (no guild_id) have no guild"
+id-from-sound-id = "Discord identifies sounds by sound_id; Eris copies it to id only in the gateway handlers, so sounds from REST have an undefined id. The Rust port always reads sound_id (divergence noted in PLAN.md)"
+fields-on-create = "Eris never calls update() in the constructor, so a new sound has no name, volume, emoji, available or user (the gateway update path fills them later); the Rust port deserializes every field at creation (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/SoundboardSound.js#SoundboardSound.update"
+lines = "26-45"
+read = true
+summary = "Partial update of the sound fields."
+[fn.cases]
+name-partial = "name updated only when present"
+volume-partial = "volume updated only when present"
+emoji-id-partial = "emoji_id -> emojiID only when present"
+emoji-name-partial = "emoji_name -> emojiName only when present"
+available-partial = "available updated only when present"
+user-cached = "user, when present, is merged into the client user cache"
+
+[[fn]]
+id = "js:lib/structures/SoundboardSound.js#SoundboardSound.delete"
+lines = "52-54"
+read = true
+summary = "Delegates to Client.deleteGuildSoundboardSound."
+[fn.cases]
+delegates = "calls Client.deleteGuildSoundboardSound(guild.id, id, reason)"
+default-sound = "on a default sound (no guild) Eris throws a TypeError; the Rust method returns an error without request"
+
+[[fn]]
+id = "js:lib/structures/SoundboardSound.js#SoundboardSound.edit"
+lines = "66-68"
+read = true
+summary = "Delegates to Client.editGuildSoundboardSound."
+[fn.cases]
+delegates = "calls Client.editGuildSoundboardSound(guild.id, id, options)"
+default-sound = "on a default sound (no guild) Eris throws a TypeError; the Rust method returns an error without request"
+
+[[fn]]
+id = "js:lib/structures/SoundboardSound.js#SoundboardSound.send"
+lines = "75-77"
+read = true
+summary = "Plays the sound in a voice channel."
+[fn.cases]
+delegates = "calls Client.sendSoundboardSound(channelID, { soundID: id, sourceGuildID: guild.id })"
+default-sound = "on a default sound (no guild) Eris throws a TypeError; Discord accepts default sounds without source_guild_id, so the Rust port sends them without it (divergence noted in PLAN.md)"

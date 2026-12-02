@@ -1,0 +1,36 @@
+# Behavior registry of lib/util/MultipartData.js (read in full at 4e7d487)
+source = "lib/util/MultipartData.js"
+
+[[fn]]
+id = "js:lib/util/MultipartData.js#MultipartData.constructor"
+lines = "4-7"
+read = true
+summary = "multipart/form-data body builder with a fixed boundary."
+[fn.cases]
+fixed-boundary = "the boundary is the constant ----------------Eris"
+
+[[fn]]
+id = "js:lib/util/MultipartData.js#MultipartData.attach"
+lines = "9-62"
+read = true
+summary = "Appends one form-data part, guessing the Content-Type from the file extension or from the value."
+[fn.cases]
+undefined-skipped = "a field whose data is undefined is not attached"
+part-header = "each part starts with CRLF--boundary CRLF Content-Disposition: form-data; name=\"field\""
+filename-param = "a filename adds ; filename=\"name\" to Content-Disposition"
+image-types = "extensions png, apng, gif, jpg, jpeg, webp give image/<ext>; svg gives image/svg+xml (case-insensitive match, lower-cased type)"
+json-type = "a .json filename gives application/json"
+csv-type = "a .csv filename gives text/csv"
+unknown-extension = "other extensions give no type from the name and fall through to the data-based rules"
+binary-octet-stream = "without an extension type, binary data gets application/octet-stream"
+object-json = "without an extension type, a plain object is JSON-encoded with Content-Type application/json (payload_json)"
+scalar-stringified = "other values (strings, numbers) are sent as text without a Content-Type"
+header-body-separator = "the part header is followed by CRLF CRLF, then the data"
+
+[[fn]]
+id = "js:lib/util/MultipartData.js#MultipartData.finish"
+lines = "64-67"
+read = true
+summary = "Appends the closing boundary and returns the buffers."
+[fn.cases]
+closing-boundary = "appends CRLF--boundary-- with no trailing CRLF"

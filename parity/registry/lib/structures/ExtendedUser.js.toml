@@ -1,0 +1,31 @@
+# Behavior registry of lib/structures/ExtendedUser.js (read in full at 4e7d487)
+source = "lib/structures/ExtendedUser.js"
+
+[[fn]]
+id = "js:lib/structures/ExtendedUser.js#ExtendedUser.constructor"
+lines = "17-20"
+read = true
+summary = "The bot's own user (from READY or OAuth2), with private account fields."
+[fn.cases]
+update-on-create = "the constructor applies update(data)"
+
+[[fn]]
+id = "js:lib/structures/ExtendedUser.js#ExtendedUser.update"
+lines = "22-42"
+read = true
+summary = "User update plus the private account fields."
+[fn.cases]
+email-partial = "email updated only when present"
+verified-partial = "verified updated only when present"
+flags-partial = "flags updated only when present"
+locale-partial = "locale updated only when present"
+mfa-partial = "mfa_enabled -> mfaEnabled only when present"
+premium-type-partial = "premium_type -> premiumType only when present"
+
+[[fn]]
+id = "js:lib/structures/ExtendedUser.js#ExtendedUser.toJSON"
+lines = "44-54"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds email, flags, locale, mfaEnabled, verified; Eris lists 'premium' instead of premiumType, so premiumType is never serialized (the Rust serialization includes premiumType; divergence noted in PLAN.md)"

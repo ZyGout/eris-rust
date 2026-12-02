@@ -1,0 +1,135 @@
+# Behavior registry of lib/voice/SharedStream.js (read in full at 4e7d487)
+source = "lib/voice/SharedStream.js"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream.constructor"
+lines = "28-58"
+read = true
+summary = "One audio source played to several voice connections at once."
+[fn.nested]
+"new:Piper#1" = "creates one Opus encoder with the stream's sampling rate, channels and bitrate"
+"on:error#1" = "relays a piper error as error"
+[fn.cases]
+defaults = "samplingRate 48000, frameDuration 20, channels 2, bitrate 64000"
+connections = "empty collection of voice connections"
+converter = "picks the converter command (ffmpeg or avconv) when none is picked yet"
+piper = "a Piper using that converter and an Opus encoder of 48000 Hz, 2 channels, 64000 bit/s"
+piper-errors = "piper errors are emitted as error"
+libopus = "without libopus support in the converter, the piper encodes Opus itself"
+state = "ended true, playing false, speaking false"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream.get:volume"
+lines = "60-62"
+read = true
+summary = "Current volume of the inline volume transformer."
+[fn.cases]
+piper = "returns piper.volumeLevel"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream.add"
+lines = "68-78"
+read = true
+summary = "Adds a voice connection to the stream."
+[fn.nested]
+"once:ready#1" = "applies the stream's speaking state once the connection is ready"
+[fn.cases]
+add = "the connection is added to voiceConnections and returned"
+speaking-ready = "a ready connection gets the stream's speaking state at once"
+speaking-later = "a connection not ready yet gets it once ready"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream.play"
+lines = "93-131"
+read = true
+summary = "Starts playing a source to every connection."
+[fn.cases]
+format-default = "options.format defaults to null (probe through the converter)"
+voice-data-timeout-default = "voiceDataTimeout defaults to 2000 ms unless numeric"
+inline-volume = "inlineVolume is converted to a boolean"
+args-default = "inputArgs and encoderArgs default to []"
+sampling-default = "samplingRate and frameDuration default to the stream's"
+frame-size = "frameSize defaults to samplingRate * frameDuration / 1000 (960)"
+pcm-size = "pcmSize defaults to frameSize * 2 * channels (3840)"
+encode-failure = "a source the piper cannot encode emits error \"Unable to encode source\" and does not start"
+state = "resets the playback state (start, play, paused and buffering times), sets playing and clears ended"
+start-event = "emits start, then sends the first frame"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream.remove"
+lines = "137-139"
+read = true
+summary = "Removes a voice connection from the stream."
+[fn.cases]
+remove = "removes it from voiceConnections and returns it"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream.setSpeaking"
+lines = "141-148"
+read = true
+summary = "Sets the speaking state of the stream and every connection."
+[fn.cases]
+changed = "a different value is stored and sent to every connection"
+same = "the same value does nothing"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream.setVolume"
+lines = "154-156"
+read = true
+summary = "Sets the inline volume."
+[fn.cases]
+piper = "calls piper.setVolume(volume)"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream.stopPlaying"
+lines = "161-181"
+read = true
+summary = "Stops the playback."
+[fn.cases]
+ended = "does nothing when already ended"
+timer = "clears the frame timer and the playback state"
+piper = "stops the piper and drops its queued packets"
+speaking = "playing and speaking become false"
+end-event = "emits end"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream._incrementSequences"
+lines = "183-187"
+read = true
+summary = "Advances the RTP sequence of every connection."
+[fn.cases]
+wrap = "sequence = (sequence + 1) modulo 65536"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream._incrementTimestamps"
+lines = "189-193"
+read = true
+summary = "Advances the RTP timestamp of every connection."
+[fn.cases]
+wrap = "timestamp = (timestamp + value) modulo 2^32"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream._send"
+lines = "195-232"
+read = true
+summary = "Sends one audio frame to every ready connection and schedules the next one."
+[fn.nested]
+"call:forEach#1" = "sends the current packet to one connection when it is ready"
+[fn.cases]
+finished = "when the piper has stopped encoding and has no packet left, stops the playback"
+counters = "every call advances the timestamps by frameSize and the sequences by 1, even when no packet is sent"
+packet = "with a packet, the start time is set on the first one and a buffering pause ends (speaking again)"
+buffering-first = "without packet, the first buffering tick sets speaking false and still schedules the next frame normally"
+buffering-wait = "later buffering ticks add 4 frame durations of pause, advance the timestamps by 3 more frames and retry after 4 frame durations"
+buffering-limit = "buffering stops the playback once it lasted voiceDataTimeout ms; -1 waits forever"
+send = "the packet is sent to every ready connection"
+schedule = "the next frame is scheduled at start + paused + played time, so timer drift does not accumulate"
+
+[[fn]]
+id = "js:lib/voice/SharedStream.js#SharedStream.[util.inspect.custom]"
+lines = "234-236"
+read = true
+summary = "Inspection form (borrows Base's)."
+[fn.cases]
+debug = "same output as Base inspection (Rust: Debug implementation)"

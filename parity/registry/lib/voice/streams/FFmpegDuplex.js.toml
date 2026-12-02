@@ -1,0 +1,132 @@
+# Behavior registry of lib/voice/streams/FFmpegDuplex.js (read in full at 4e7d487)
+source = "lib/voice/streams/FFmpegDuplex.js"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.constructor"
+lines = "17-47"
+read = true
+summary = "Duplex stream around an FFmpeg process: writes go to its stdin, reads come from its stdout."
+[fn.nested]
+"call:forEach#1" = "replaces one listener method by a version that routes the delegated events to the reader or the writer"
+"call:forEach#1/assign:this[method]#1" = "routes one listener call to the reader, the writer or the duplex itself"
+[fn.cases]
+high-water-mark-default = "highWaterMark defaults to 0"
+halves = "a writer half and a reader half; errors of either are emitted as error"
+event-delegation = "readable, data and end listeners go to the reader, drain and finish to the writer (Rust: AsyncRead and AsyncWrite halves; no event API)"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.destroy"
+lines = "49-50"
+read = true
+summary = "No-op until the process is spawned (then kills it)."
+[fn.cases]
+before-spawn = "does nothing before spawn and after exit"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.end"
+lines = "52-54"
+read = true
+summary = "Ends the input (closes FFmpeg's stdin)."
+[fn.cases]
+writer = "ends the writer half with the optional last chunk"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.kill"
+lines = "56-57"
+read = true
+summary = "No-op until the process is spawned (then kills it)."
+[fn.cases]
+before-spawn = "does nothing before spawn and after exit"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.noop"
+lines = "59-60"
+read = true
+summary = "Does nothing (placeholder for kill and destroy)."
+[fn.cases]
+noop = "no effect"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.pipe"
+lines = "62-64"
+read = true
+summary = "Pipes FFmpeg's output."
+[fn.cases]
+reader = "pipes the reader half"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.read"
+lines = "66-68"
+read = true
+summary = "Reads FFmpeg's output."
+[fn.cases]
+reader = "reads from the reader half"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.setEncoding"
+lines = "70-72"
+read = true
+summary = "Sets the output encoding."
+[fn.cases]
+reader = "applies to the reader half (Rust: output stays bytes)"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn"
+lines = "74-171"
+read = true
+summary = "Starts the FFmpeg process and wires its pipes."
+[fn.nested]
+"var:onStdoutEnd" = "ends the output and emits close once the process has exited"
+"var:onStderrData" = "collects one stderr chunk"
+"var:cleanup" = "forgets the process and makes kill and destroy no-ops"
+"var:onExit" = "reports the exit once (success, failure or kill), then cleans up"
+"var:onError" = "records a process error, closes the outputs and reports the exit"
+"var:kill" = "closes the outputs, sends the kill signal once and schedules SIGKILL"
+"var:kill/setTimeout#1" = "sends SIGKILL if the process is still running"
+[fn.cases]
+spawn = "runs command with args and the spawn options"
+pipes = "the writer feeds stdin; stdout feeds the reader without ending it"
+stdio-errors = "errors on stdin and stdout (e.g. ECONNRESET when FFmpeg stops reading) are ignored"
+stderr = "stderr is collected for the failure message"
+success = "exit code 0 without signal ends the output and emits close"
+failure = "another exit emits error \"Command failed: <stderr>\" with killed, code and signal, then close"
+killed = "after kill, the exit emits close (and the kill error, if any)"
+spawn-error = "Eris replaces a spawn error (e.g. FFmpeg not found) by \"Command failed: <stderr>\" without its reason; the Rust port reports the spawn error itself (divergence noted in PLAN.md)"
+kill = "kill and destroy stop the process with options.killSignal or SIGTERM, then SIGKILL after 2 s if it is still running (Windows has no signals: the process is terminated at once)"
+cleanup = "after exit, kill and destroy become no-ops and the process is forgotten"
+returns = "returns the duplex"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.unpipe"
+lines = "173-175"
+read = true
+summary = "Unpipes FFmpeg's output."
+[fn.cases]
+reader = "unpipes the reader half"
+no-kill = "Eris would kill the process only if unpiping returned nothing, which never happens, so unpiping never kills (Eris behavior kept)"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.write"
+lines = "177-179"
+read = true
+summary = "Writes input to FFmpeg."
+[fn.cases]
+writer = "writes to the writer half"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.[util.inspect.custom]"
+lines = "181-183"
+read = true
+summary = "Inspection form (borrows Base's)."
+[fn.cases]
+debug = "same output as Base inspection (Rust: Debug implementation)"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn~2"
+lines = "188-190"
+read = true
+summary = "Creates the duplex and spawns the process in one call."
+[fn.cases]
+create = "new FFmpegDuplex(command, options).spawn(args, options)"

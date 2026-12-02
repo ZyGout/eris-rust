@@ -1,0 +1,54 @@
+# Behavior registry of lib/structures/CategoryChannel.js (read in full at 4e7d487)
+source = "lib/structures/CategoryChannel.js"
+
+[[fn]]
+id = "js:lib/structures/CategoryChannel.js#CategoryChannel.constructor"
+lines = "16-19"
+read = true
+summary = "Guild category channel."
+[fn.cases]
+update-on-create = "the constructor applies update(data)"
+
+[[fn]]
+id = "js:lib/structures/CategoryChannel.js#CategoryChannel.update"
+lines = "21-32"
+read = true
+summary = "Category fields: position and permission overwrites."
+[fn.nested]
+"call:forEach#1" = "adds each raw overwrite to the new collection"
+[fn.cases]
+position-partial = "position updated only when present"
+overwrites-replaced = "permission_overwrites, when present, replaces the whole overwrite collection"
+
+[[fn]]
+id = "js:lib/structures/CategoryChannel.js#CategoryChannel.get:channels"
+lines = "34-44"
+read = true
+summary = "Channels of the guild cache whose parentID is this category, computed on each access."
+[fn.cases]
+computed = "built from the guild channel cache on each access (a new collection every time)"
+uncached-guild-empty = "empty when the guild or its channel cache is unavailable"
+
+[[fn]]
+id = "js:lib/structures/CategoryChannel.js#CategoryChannel.deletePermission"
+lines = "52-54"
+read = true
+summary = "Delegates to Client.deleteChannelPermission."
+[fn.cases]
+delegates = "calls Client.deleteChannelPermission(this.id, overwriteID, reason)"
+
+[[fn]]
+id = "js:lib/structures/CategoryChannel.js#CategoryChannel.editPermission"
+lines = "65-67"
+read = true
+summary = "Delegates to Client.editChannelPermission."
+[fn.cases]
+delegates = "calls Client.editChannelPermission(this.id, overwriteID, allow, deny, type, reason)"
+
+[[fn]]
+id = "js:lib/structures/CategoryChannel.js#CategoryChannel.toJSON"
+lines = "69-75"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds permissionOverwrites and position"

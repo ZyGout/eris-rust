@@ -1,0 +1,997 @@
+# Behavior registry of lib/structures/Guild.js (read in full at 4e7d487)
+source = "lib/structures/Guild.js"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.constructor"
+lines = "96-238"
+read = true
+summary = "Guild with its caches (roles, channels, threads, members, presences, voice states, stage instances, sounds, events), then update(data)."
+[fn.nested]
+"nextTick#1" = "on the next tick, rejoins the voice channel the bot user was found in (seedVoiceConnections)"
+[fn.cases]
+shard-map = "shard is the client shard of guildShardMap[id] when set and non-zero"
+shard-formula = "otherwise shard (id >> 22) % maxShards (Eris computes it on a float, losing precision on large snowflakes; the Rust port uses the exact integer shift)"
+shard-zero = "when the formula gives 0 or NaN (maxShards not yet a number), shard 0"
+unavailable-bool = "unavailable is a boolean, false when absent"
+joined-at = "joined_at parsed to a timestamp (NaN when absent in Eris; Rust: None)"
+collections = "voiceStates, channels, threads, members, events, stageInstances, soundboardSounds, roles and autoModerationRules start as empty collections"
+member-count = "member_count -> memberCount"
+application-id = "application_id -> applicationID"
+widget-partial = "widget_enabled -> widgetEnabled and widget_channel_id -> widgetChannelID only when present"
+approximate-counts-partial = "approximate_member_count and approximate_presence_count only when present"
+discovery-fields = "auto_removed, emoji_count, primary_category_id, categories and keywords only when present; primary_category only when truthy"
+roles = "every role is added to the role collection bound to the guild"
+channels = "every channel gets guild_id = guild id, is built with Channel.from, bound to this guild, added to channels, and channelGuildMap[channel id] = guild id"
+threads = "every thread gets guild_id = guild id, is built with Channel.from, bound to this guild, added to threads, and threadGuildMap[thread id] = guild id"
+members = "every member gets id = user id and is added to the member collection (users added to the user cache)"
+stage-instances = "every stage instance gets guild_id and is added to stageInstances"
+soundboard-sounds = "every sound gets id = sound_id and is added to soundboardSounds"
+presences = "a presence whose member is cached updates that member (status, activities, client_status)"
+presence-without-member = "a presence without a cached member is skipped and emits debug \"Presence without member. <user id>. In global user cache: <{username, id, discriminator} or undefined>. <presence JSON>\" with the shard id"
+voice-states-skip = "a voice state whose member is not cached is skipped"
+voice-states = "a voice state updates the member (creating the guild voice state) and adds the member to the channel's voiceMembers when the channel is cached and has voiceMembers"
+voice-state-error = "an error while applying a voice state emits error with the shard id and continues with the next one"
+seed-voice = "with options.seedVoiceConnections, a voice state of the bot user in a guild without voice connection schedules joinVoiceChannel(channel id) on the next tick"
+scheduled-events = "every scheduled event is added to events"
+update-on-create = "the constructor finishes with update(data)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.update"
+lines = "240-369"
+read = true
+summary = "Partial update of the guild fields."
+[fn.nested]
+"call:map#1" = "converts one welcome channel to { channelID, description, emojiID, emojiName }"
+[fn.cases]
+name-partial = "name only when present"
+verification-partial = "verification_level -> verificationLevel only when present"
+splash-partial = "splash only when present"
+discovery-splash-partial = "discovery_splash -> discoverySplash only when present"
+banner-partial = "banner only when present"
+owner-partial = "owner_id -> ownerID only when present"
+icon-partial = "icon only when present"
+icon-hash = "icon_hash (template guilds) sets icon, taking precedence over icon when both are present"
+features-partial = "features only when present"
+emojis-raw = "emojis (raw array) only when present"
+stickers-raw = "stickers (raw array) only when present"
+afk-channel-partial = "afk_channel_id -> afkChannelID only when present"
+afk-timeout-partial = "afk_timeout -> afkTimeout only when present"
+notifications-partial = "default_message_notifications -> defaultNotifications only when present"
+mfa-partial = "mfa_level -> mfaLevel only when present"
+large-partial = "large only when present"
+max-presences-partial = "max_presences -> maxPresences only when present"
+content-filter-partial = "explicit_content_filter -> explicitContentFilter only when present"
+system-channel-partial = "system_channel_id -> systemChannelID only when present"
+system-flags-partial = "system_channel_flags -> systemChannelFlags only when present"
+progress-bar-partial = "premium_progress_bar_enabled -> premiumProgressBarEnabled only when present"
+premium-tier-partial = "premium_tier -> premiumTier only when present"
+premium-count-partial = "premium_subscription_count -> premiumSubscriptionCount only when present"
+vanity-partial = "vanity_url_code -> vanityURL only when present"
+home-header-partial = "home_header -> homeHeader only when present"
+locale-partial = "preferred_locale -> preferredLocale only when present"
+description-partial = "description only when present"
+max-members-partial = "max_members -> maxMembers only when present"
+public-updates-partial = "public_updates_channel_id -> publicUpdatesChannelID only when present"
+rules-channel-partial = "rules_channel_id -> rulesChannelID only when present"
+max-video-partial = "max_video_channel_users -> maxVideoChannelUsers only when present"
+max-stage-video-partial = "max_stage_video_channel_users -> maxStageVideoChannelUsers only when present"
+welcome-screen = "welcome_screen -> welcomeScreen { description, welcomeChannels: [{ channelID (from channel), description, emojiID, emojiName }] }"
+welcome-screen-null = "Eris throws a TypeError on welcome_screen null; the Rust port gives None (divergence noted in PLAN.md)"
+nsfw-partial = "nsfw only when present"
+nsfw-level-partial = "nsfw_level -> nsfwLevel only when present"
+safety-alerts-partial = "safety_alerts_channel_id -> safetyAlertsChannelID only when present"
+incidents-null = "incidents_data null gives null"
+incidents = "incidents_data -> incidentsData { dmsDisabledUntil, dmSpamDetectedAt, invitesDisabledUntil, raidDetectedAt }, each parsed to a timestamp, null kept"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.get:bannerURL"
+lines = "371-373"
+read = true
+summary = "Guild banner URL."
+[fn.cases]
+null-without-banner = "null without banner"
+url = "/banners/<id>/<banner> with the default format and size"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.get:iconURL"
+lines = "375-377"
+read = true
+summary = "Guild icon URL."
+[fn.cases]
+null-without-icon = "null without icon"
+url = "/icons/<id>/<icon> with the default format and size"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.get:splashURL"
+lines = "379-381"
+read = true
+summary = "Guild splash URL."
+[fn.cases]
+null-without-splash = "null without splash"
+url = "/splashes/<id>/<splash> with the default format and size"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.get:discoverySplashURL"
+lines = "383-385"
+read = true
+summary = "Guild discovery splash URL."
+[fn.cases]
+null-without-splash = "null without discovery splash"
+url = "/discovery-splashes/<id>/<hash> with the default format and size"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.addDiscoverySubcategory"
+lines = "393-395"
+read = true
+summary = "Delegates to Client.addGuildDiscoverySubcategory."
+[fn.cases]
+delegates = "calls Client.addGuildDiscoverySubcategory(this.id, categoryID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.addMember"
+lines = "407-409"
+read = true
+summary = "Delegates to Client.addGuildMember."
+[fn.cases]
+delegates = "calls Client.addGuildMember(this.id, userID, accessToken, options)"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.addMemberRole"
+lines = "418-420"
+read = true
+summary = "Delegates to Client.addGuildMemberRole."
+[fn.cases]
+delegates = "calls Client.addGuildMemberRole(this.id, memberID, roleID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.banMember"
+lines = "431-433"
+read = true
+summary = "Delegates to Client.banGuildMember."
+[fn.cases]
+delegates = "calls Client.banGuildMember(this.id, userID, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.bulkBanMembers"
+lines = "443-445"
+read = true
+summary = "Delegates to Client.bulkBanGuildMembers."
+[fn.cases]
+delegates = "calls Client.bulkBanGuildMembers(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.bulkEditCommands"
+lines = "462-464"
+read = true
+summary = "Delegates to Client.bulkEditGuildCommands."
+[fn.cases]
+delegates = "calls Client.bulkEditGuildCommands(this.id, commands)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.createAutoModerationRule"
+lines = "480-482"
+read = true
+summary = "Delegates to Client.createAutoModerationRule."
+[fn.cases]
+delegates = "calls Client.createAutoModerationRule(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.createChannel"
+lines = "506-508"
+read = true
+summary = "Delegates to Client.createChannel."
+[fn.cases]
+delegates = "calls Client.createChannel(this.id, name, type, reason, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.createCommand"
+lines = "524-526"
+read = true
+summary = "Delegates to Client.createGuildCommand."
+[fn.cases]
+delegates = "calls Client.createGuildCommand(this.id, command)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.createEmoji"
+lines = "537-539"
+read = true
+summary = "Delegates to Client.createGuildEmoji."
+[fn.cases]
+delegates = "calls Client.createGuildEmoji(this.id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.createRole"
+lines = "558-560"
+read = true
+summary = "Delegates to Client.createRole."
+[fn.cases]
+delegates = "calls Client.createRole(this.id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.createScheduledEvent"
+lines = "579-581"
+read = true
+summary = "Delegates to Client.createGuildScheduledEvent."
+[fn.cases]
+delegates = "calls Client.createGuildScheduledEvent(this.id, event, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.createSoundboardSound"
+lines = "594-596"
+read = true
+summary = "Delegates to Client.createGuildSoundboardSound."
+[fn.cases]
+delegates = "calls Client.createGuildSoundboardSound(this.id, sound, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.createSticker"
+lines = "610-612"
+read = true
+summary = "Delegates to Client.createGuildSticker."
+[fn.cases]
+delegates = "calls Client.createGuildSticker(this.id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.createTemplate"
+lines = "620-622"
+read = true
+summary = "Delegates to Client.createGuildTemplate."
+[fn.cases]
+delegates = "calls Client.createGuildTemplate(this.id, name, description)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.createTestEntitlement"
+lines = "629-635"
+read = true
+summary = "Creates a test entitlement owned by this guild."
+[fn.cases]
+delegates = "calls Client.createTestEntitlement({ ownerID: id, ownerType: 1 (guild), skuID })"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.deleteAutoModerationRule"
+lines = "643-645"
+read = true
+summary = "Delegates to Client.deleteAutoModerationRule."
+[fn.cases]
+delegates = "calls Client.deleteAutoModerationRule(this.id, ruleID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.deleteCommand"
+lines = "652-654"
+read = true
+summary = "Delegates to Client.deleteGuildCommand."
+[fn.cases]
+delegates = "calls Client.deleteGuildCommand(this.id, commandID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.deleteDiscoverySubcategory"
+lines = "662-664"
+read = true
+summary = "Removes a discovery subcategory."
+[fn.cases]
+delegates = "calls Client.deleteGuildDiscoverySubcategory(id, categoryID, reason)"
+eris-bug-add = "Eris calls addGuildDiscoverySubcategory instead, so the subcategory is added rather than removed; the Rust port calls the delete endpoint (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.deleteEmoji"
+lines = "672-674"
+read = true
+summary = "Delegates to Client.deleteGuildEmoji."
+[fn.cases]
+delegates = "calls Client.deleteGuildEmoji(this.id, emojiID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.deleteIntegration"
+lines = "681-683"
+read = true
+summary = "Delegates to Client.deleteGuildIntegration."
+[fn.cases]
+delegates = "calls Client.deleteGuildIntegration(this.id, integrationID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.deleteRole"
+lines = "691-693"
+read = true
+summary = "Delegates to Client.deleteRole."
+[fn.cases]
+delegates = "calls Client.deleteRole(this.id, roleID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.deleteScheduledEvent"
+lines = "700-702"
+read = true
+summary = "Delegates to Client.deleteGuildScheduledEvent."
+[fn.cases]
+delegates = "calls Client.deleteGuildScheduledEvent(this.id, eventID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.deleteSoundboardSound"
+lines = "710-712"
+read = true
+summary = "Delegates to Client.deleteGuildSoundboardSound."
+[fn.cases]
+delegates = "calls Client.deleteGuildSoundboardSound(this.id, soundID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.deleteSticker"
+lines = "720-722"
+read = true
+summary = "Delegates to Client.deleteGuildSticker."
+[fn.cases]
+delegates = "calls Client.deleteGuildSticker(this.id, stickerID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.deleteTemplate"
+lines = "729-731"
+read = true
+summary = "Delegates to Client.deleteGuildTemplate."
+[fn.cases]
+delegates = "calls Client.deleteGuildTemplate(this.id, code)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.dynamicBannerURL"
+lines = "739-741"
+read = true
+summary = "Banner URL with a chosen format and size."
+[fn.cases]
+null-without-banner = "null without banner"
+formatted = "otherwise formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.dynamicDiscoverySplashURL"
+lines = "749-751"
+read = true
+summary = "Discovery splash URL with a chosen format and size."
+[fn.cases]
+null-without-splash = "null without discovery splash"
+formatted = "otherwise formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.dynamicIconURL"
+lines = "759-761"
+read = true
+summary = "Icon URL with a chosen format and size."
+[fn.cases]
+null-without-icon = "null without icon"
+formatted = "otherwise formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.dynamicSplashURL"
+lines = "769-771"
+read = true
+summary = "Splash URL with a chosen format and size."
+[fn.cases]
+null-without-splash = "null without splash"
+formatted = "otherwise formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.edit"
+lines = "797-799"
+read = true
+summary = "Delegates to Client.editGuild."
+[fn.cases]
+delegates = "calls Client.editGuild(this.id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editAutoModerationRule"
+lines = "816-818"
+read = true
+summary = "Delegates to Client.editAutoModerationRule."
+[fn.cases]
+delegates = "calls Client.editAutoModerationRule(this.id, ruleID, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editChannelPositions"
+lines = "829-831"
+read = true
+summary = "Delegates to Client.editChannelPositions."
+[fn.cases]
+delegates = "calls Client.editChannelPositions(this.id, channelPositions)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editCommand"
+lines = "847-849"
+read = true
+summary = "Delegates to Client.editGuildCommand."
+[fn.cases]
+delegates = "calls Client.editGuildCommand(this.id, commandID, command)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editCommandPermissions"
+lines = "859-861"
+read = true
+summary = "Delegates to Client.editCommandPermissions."
+[fn.cases]
+delegates = "calls Client.editCommandPermissions(this.id, commandID, permissions, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editDiscovery"
+lines = "872-874"
+read = true
+summary = "Delegates to Client.editGuildDiscovery."
+[fn.cases]
+delegates = "calls Client.editGuildDiscovery(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editEmoji"
+lines = "885-887"
+read = true
+summary = "Delegates to Client.editGuildEmoji."
+[fn.cases]
+delegates = "calls Client.editGuildEmoji(this.id, emojiID, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editIncidentActions"
+lines = "896-898"
+read = true
+summary = "Delegates to Client.editGuildIncidentActions."
+[fn.cases]
+delegates = "calls Client.editGuildIncidentActions(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editMember"
+lines = "917-919"
+read = true
+summary = "Delegates to Client.editGuildMember."
+[fn.cases]
+delegates = "calls Client.editGuildMember(this.id, memberID, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editNickname"
+lines = "926-928"
+read = true
+summary = "Delegates to Client.editNickname."
+[fn.cases]
+delegates = "calls Client.editNickname(this.id, nick)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editOnboarding"
+lines = "940-942"
+read = true
+summary = "Delegates to Client.editGuildOnboarding."
+[fn.cases]
+delegates = "calls Client.editGuildOnboarding(this.id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editRole"
+lines = "962-964"
+read = true
+summary = "Delegates to Client.editRole."
+[fn.cases]
+delegates = "calls Client.editRole(this.id, roleID, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editScheduledEvent"
+lines = "985-987"
+read = true
+summary = "Delegates to Client.editGuildScheduledEvent."
+[fn.cases]
+delegates = "calls Client.editGuildScheduledEvent(this.id, eventID, event, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editSticker"
+lines = "999-1001"
+read = true
+summary = "Delegates to Client.editGuildSticker."
+[fn.cases]
+delegates = "calls Client.editGuildSticker(this.id, stickerID, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editTemplate"
+lines = "1011-1013"
+read = true
+summary = "Delegates to Client.editGuildTemplate."
+[fn.cases]
+delegates = "calls Client.editGuildTemplate(this.id, code, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editVanity"
+lines = "1020-1022"
+read = true
+summary = "Delegates to Client.editGuildVanity."
+[fn.cases]
+delegates = "calls Client.editGuildVanity(this.id, code)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editVoiceState"
+lines = "1033-1035"
+read = true
+summary = "Delegates to Client.editGuildVoiceState."
+[fn.cases]
+delegates = "calls Client.editGuildVoiceState(this.id, options, userID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editWelcomeScreen"
+lines = "1049-1051"
+read = true
+summary = "Delegates to Client.editGuildWelcomeScreen."
+[fn.cases]
+delegates = "calls Client.editGuildWelcomeScreen(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.editWidget"
+lines = "1061-1063"
+read = true
+summary = "Delegates to Client.editGuildWidget."
+[fn.cases]
+delegates = "calls Client.editGuildWidget(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.fetchAllMembers"
+lines = "1070-1074"
+read = true
+summary = "Requests every member over the gateway and resolves with how many were received."
+[fn.nested]
+"call:then#1" = "maps the received member list to its length"
+[fn.cases]
+delegates = "calls fetchMembers({ timeout }) and resolves with the length of the received member list"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.fetchChannelInfo"
+lines = "1083-1085"
+read = true
+summary = "Requests channel info (status, voice start time) over the gateway."
+[fn.cases]
+delegates = "calls shard.requestChannelInfo(id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.fetchMembers"
+lines = "1097-1099"
+read = true
+summary = "Requests members over the gateway (opcode 8)."
+[fn.cases]
+delegates = "calls shard.requestGuildMembers(id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.fetchSoundboardSounds"
+lines = "1107-1112"
+read = true
+summary = "Requests this guild's soundboard sounds over the gateway."
+[fn.nested]
+"call:then#1" = "picks this guild's entry from the per-guild sounds map"
+[fn.cases]
+delegates = "calls shard.requestGuildSoundboardSounds({ guildIDs: [id], ...options }); an options guildIDs overrides the guild id (spread after)"
+result = "resolves with the sounds received for this guild id"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getActiveThreads"
+lines = "1118-1120"
+read = true
+summary = "Delegates to Client.getActiveGuildThreads."
+[fn.cases]
+delegates = "calls Client.getActiveGuildThreads(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getAuditLog"
+lines = "1131-1133"
+read = true
+summary = "Delegates to Client.getGuildAuditLog."
+[fn.cases]
+delegates = "calls Client.getGuildAuditLog(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getAuditLogs"
+lines = "1143-1145"
+read = true
+summary = "Delegates to Client.getGuildAuditLogs."
+[fn.cases]
+delegates = "calls Client.getGuildAuditLogs(this.id, limit, before, actionType, userID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getAutoModerationRule"
+lines = "1153-1155"
+read = true
+summary = "Delegates to Client.getAutoModerationRule."
+[fn.cases]
+delegates = "calls Client.getAutoModerationRule(this.id, ruleID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getAutoModerationRules"
+lines = "1162-1164"
+read = true
+summary = "Delegates to Client.getAutoModerationRules."
+[fn.cases]
+delegates = "calls Client.getAutoModerationRules(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getBan"
+lines = "1171-1173"
+read = true
+summary = "Delegates to Client.getGuildBan."
+[fn.cases]
+delegates = "calls Client.getGuildBan(this.id, userID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getBans"
+lines = "1183-1185"
+read = true
+summary = "Delegates to Client.getGuildBans."
+[fn.cases]
+delegates = "calls Client.getGuildBans(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getCommand"
+lines = "1192-1194"
+read = true
+summary = "Delegates to Client.getGuildCommand."
+[fn.cases]
+delegates = "calls Client.getGuildCommand(this.id, commandID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getCommandPermissions"
+lines = "1201-1203"
+read = true
+summary = "Delegates to Client.getCommandPermissions."
+[fn.cases]
+delegates = "calls Client.getCommandPermissions(this.id, commandID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getCommands"
+lines = "1210-1212"
+read = true
+summary = "Delegates to Client.getGuildCommands."
+[fn.cases]
+delegates = "calls Client.getGuildCommands(this.id, withLocalizations)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getDiscovery"
+lines = "1218-1220"
+read = true
+summary = "Delegates to Client.getGuildDiscovery."
+[fn.cases]
+delegates = "calls Client.getGuildDiscovery(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getEntitlements"
+lines = "1227-1231"
+read = true
+summary = "Entitlements of this guild."
+[fn.cases]
+delegates = "calls Client.getEntitlements(options + { guildID: id }), the guild id overriding any guildID option"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getGuildCommandPermissions"
+lines = "1237-1239"
+read = true
+summary = "Delegates to Client.getGuildCommandPermissions."
+[fn.cases]
+delegates = "calls Client.getGuildCommandPermissions(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getIntegrations"
+lines = "1245-1247"
+read = true
+summary = "Delegates to Client.getGuildIntegrations."
+[fn.cases]
+delegates = "calls Client.getGuildIntegrations(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getInvites"
+lines = "1253-1255"
+read = true
+summary = "Delegates to Client.getGuildInvites."
+[fn.cases]
+delegates = "calls Client.getGuildInvites(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getMemberPermissions"
+lines = "1262-1264"
+read = true
+summary = "Delegates to Client.getGuildMemberPermissions."
+[fn.cases]
+delegates = "calls Client.getGuildMemberPermissions(this.id, memberID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getOnboarding"
+lines = "1270-1272"
+read = true
+summary = "Delegates to Client.getGuildOnboarding."
+[fn.cases]
+delegates = "calls Client.getGuildOnboarding(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getPruneCount"
+lines = "1281-1283"
+read = true
+summary = "Delegates to Client.getPruneCount."
+[fn.cases]
+delegates = "calls Client.getPruneCount(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRESTChannels"
+lines = "1289-1291"
+read = true
+summary = "Delegates to Client.getRESTGuildChannels."
+[fn.cases]
+delegates = "calls Client.getRESTGuildChannels(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRESTEmoji"
+lines = "1298-1300"
+read = true
+summary = "Delegates to Client.getRESTGuildEmoji."
+[fn.cases]
+delegates = "calls Client.getRESTGuildEmoji(this.id, emojiID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRESTEmojis"
+lines = "1306-1308"
+read = true
+summary = "Delegates to Client.getRESTGuildEmojis."
+[fn.cases]
+delegates = "calls Client.getRESTGuildEmojis(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRESTMember"
+lines = "1315-1317"
+read = true
+summary = "Delegates to Client.getRESTGuildMember."
+[fn.cases]
+delegates = "calls Client.getRESTGuildMember(this.id, memberID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRESTMembers"
+lines = "1327-1329"
+read = true
+summary = "Delegates to Client.getRESTGuildMembers."
+[fn.cases]
+delegates = "calls Client.getRESTGuildMembers(this.id, options, after)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRESTRole"
+lines = "1336-1338"
+read = true
+summary = "Delegates to Client.getRESTGuildRole."
+[fn.cases]
+delegates = "calls Client.getRESTGuildRole(this.id, roleID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRESTRoles"
+lines = "1344-1346"
+read = true
+summary = "Delegates to Client.getRESTGuildRoles."
+[fn.cases]
+delegates = "calls Client.getRESTGuildRoles(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRESTScheduledEvent"
+lines = "1355-1357"
+read = true
+summary = "Delegates to Client.getRESTGuildScheduledEvent."
+[fn.cases]
+delegates = "calls Client.getRESTGuildScheduledEvent(this.id, eventID, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRESTSticker"
+lines = "1364-1366"
+read = true
+summary = "Delegates to Client.getRESTGuildSticker."
+[fn.cases]
+delegates = "calls Client.getRESTGuildSticker(this.id, stickerID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRESTStickers"
+lines = "1372-1374"
+read = true
+summary = "Delegates to Client.getRESTGuildStickers."
+[fn.cases]
+delegates = "calls Client.getRESTGuildStickers(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRoleMemberCounts"
+lines = "1380-1382"
+read = true
+summary = "Delegates to Client.getGuildRoleMemberCounts."
+[fn.cases]
+delegates = "calls Client.getGuildRoleMemberCounts(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getRolePermissions"
+lines = "1389-1391"
+read = true
+summary = "Delegates to Client.getGuildRolePermissions."
+[fn.cases]
+delegates = "calls Client.getGuildRolePermissions(this.id, roleID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getScheduledEvents"
+lines = "1399-1401"
+read = true
+summary = "Delegates to Client.getGuildScheduledEvents."
+[fn.cases]
+delegates = "calls Client.getGuildScheduledEvents(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getScheduledEventUsers"
+lines = "1413-1415"
+read = true
+summary = "Delegates to Client.getGuildScheduledEventUsers."
+[fn.cases]
+delegates = "calls Client.getGuildScheduledEventUsers(this.id, eventID, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getSoundboardSound"
+lines = "1422-1424"
+read = true
+summary = "Delegates to Client.getGuildSoundboardSound."
+[fn.cases]
+delegates = "calls Client.getGuildSoundboardSound(this.id, soundID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getSoundboardSounds"
+lines = "1430-1432"
+read = true
+summary = "Delegates to Client.getGuildSoundboardSounds."
+[fn.cases]
+delegates = "calls Client.getGuildSoundboardSounds(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getTemplates"
+lines = "1438-1440"
+read = true
+summary = "Delegates to Client.getGuildTemplates."
+[fn.cases]
+delegates = "calls Client.getGuildTemplates(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getVanity"
+lines = "1446-1448"
+read = true
+summary = "Delegates to Client.getGuildVanity."
+[fn.cases]
+delegates = "calls Client.getGuildVanity(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getVoiceRegions"
+lines = "1454-1456"
+read = true
+summary = "Delegates to Client.getVoiceRegions."
+[fn.cases]
+delegates = "calls Client.getVoiceRegions(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getVoiceState"
+lines = "1463-1465"
+read = true
+summary = "Delegates to Client.getGuildVoiceState."
+[fn.cases]
+delegates = "calls Client.getGuildVoiceState(this.id, userID)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getWebhooks"
+lines = "1471-1473"
+read = true
+summary = "Delegates to Client.getGuildWebhooks."
+[fn.cases]
+delegates = "calls Client.getGuildWebhooks(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getWelcomeScreen"
+lines = "1479-1481"
+read = true
+summary = "Delegates to Client.getGuildWelcomeScreen."
+[fn.cases]
+delegates = "calls Client.getGuildWelcomeScreen(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getWidget"
+lines = "1487-1489"
+read = true
+summary = "Delegates to Client.getGuildWidget."
+[fn.cases]
+delegates = "calls Client.getGuildWidget(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getWidgetImageURL"
+lines = "1496-1498"
+read = true
+summary = "Delegates to Client.getGuildWidgetImageURL."
+[fn.cases]
+delegates = "calls Client.getGuildWidgetImageURL(this.id, style)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.getWidgetSettings"
+lines = "1504-1506"
+read = true
+summary = "Delegates to Client.getGuildWidgetSettings."
+[fn.cases]
+delegates = "calls Client.getGuildWidgetSettings(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.kickMember"
+lines = "1514-1516"
+read = true
+summary = "Delegates to Client.kickGuildMember."
+[fn.cases]
+delegates = "calls Client.kickGuildMember(this.id, userID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.leave"
+lines = "1522-1524"
+read = true
+summary = "Delegates to Client.leaveGuild."
+[fn.cases]
+delegates = "calls Client.leaveGuild(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.leaveVoiceChannel"
+lines = "1529-1531"
+read = true
+summary = "Leaves the voice channel of this guild."
+[fn.cases]
+delegates = "calls Client.closeVoiceConnection(id) and returns nothing"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.permissionsOf"
+lines = "1538-1563"
+read = true
+summary = "Guild-wide permissions of a member from @everyone and the member's roles."
+[fn.cases]
+member-by-id = "a string argument is looked up in the member cache; otherwise the argument is used as the member"
+owner-all = "the guild owner gets every permission (Permissions.all)"
+everyone-base = "the base is the @everyone role's allow bits (role id = guild id)"
+everyone-admin = "an @everyone role with administrator gives every permission"
+roles-or = "the allow bits of each of the member's cached roles are OR-ed in"
+role-admin = "a role with administrator gives every permission and stops the loop"
+unknown-role-skipped = "role ids not in the role cache are skipped"
+returns-permission = "returns a Permission with allow = result and deny = 0"
+uncached-member = "Eris throws a TypeError for an id whose member is not cached; the Rust port returns an error (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.pruneMembers"
+lines = "1574-1576"
+read = true
+summary = "Delegates to Client.pruneMembers."
+[fn.cases]
+delegates = "calls Client.pruneMembers(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.removeMemberRole"
+lines = "1585-1587"
+read = true
+summary = "Delegates to Client.removeGuildMemberRole."
+[fn.cases]
+delegates = "calls Client.removeGuildMemberRole(this.id, memberID, roleID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.searchMembers"
+lines = "1595-1597"
+read = true
+summary = "Delegates to Client.searchGuildMembers."
+[fn.cases]
+delegates = "calls Client.searchGuildMembers(this.id, query, limit)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.searchMessages"
+lines = "1604-1606"
+read = true
+summary = "Delegates to Client.searchGuildMessages."
+[fn.cases]
+delegates = "calls Client.searchGuildMessages(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.syncTemplate"
+lines = "1613-1615"
+read = true
+summary = "Delegates to Client.syncGuildTemplate."
+[fn.cases]
+delegates = "calls Client.syncGuildTemplate(this.id, code)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.unbanMember"
+lines = "1623-1625"
+read = true
+summary = "Delegates to Client.unbanGuildMember."
+[fn.cases]
+delegates = "calls Client.unbanGuildMember(this.id, userID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Guild.js#Guild.toJSON"
+lines = "1627-1681"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds afkChannelID, afkTimeout, applicationID, approximateMemberCount, approximatePresenceCount, autoModerationRules, autoRemoved, banner, categories, channels, defaultNotifications, description, discoverySplash, emojiCount, emojis, explicitContentFilter, features, icon, incidentsData, joinedAt, keywords, large, maxMembers, maxPresences, maxVideoChannelUsers, memberCount, members, mfaLevel, name, ownerID, preferredLocale, premiumProgressBarEnabled, premiumSubscriptionCount, premiumTier, primaryCategory, primaryCategoryID, publicUpdatesChannelID, roles, rulesChannelID, splash, stickers, systemChannelFlags, systemChannelID, unavailable, vanityURL, verificationLevel, voiceStates, welcomeScreen, widgetChannelID, widgetEnabled"
+collections-arrays = "collections (channels, members, roles, voiceStates, autoModerationRules) serialize as arrays of their values"

@@ -1,0 +1,11 @@
+# Behavior registry of lib/voice/VoiceDataStream.js (read in full at 4e7d487)
+source = "lib/voice/VoiceDataStream.js"
+
+[[fn]]
+id = "js:lib/voice/VoiceDataStream.js#VoiceDataStream.constructor"
+lines = "17-20"
+read = true
+summary = "Receiver of incoming voice data of one type (opus or pcm), emitting data(packet, userID, timestamp, sequence)."
+[fn.cases]
+type = "type is stored as given (\"opus\" or \"pcm\")"
+emitter = "the stream is an event emitter (Rust: a channel of received packets)"

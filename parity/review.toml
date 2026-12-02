@@ -1,0 +1,780 @@
+# Status of every manual-review item of parity/inventory.json.
+# status = "covered": the dynamic code is specified by the listed cases of the
+# registry entry `registry`; each of those cases needs a passing test (cargo xtask parity).
+
+[[item]]
+id = "review:lib/Client.js:L306:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.addGroupRecipient"
+cases = ["body", "eris-extra-keys"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L379:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.addLobbyMember"
+cases = ["body"]
+note = "REST body fields (Client._formatLobbyMember has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L476:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.bulkEditCommands"
+cases = ["body"]
+note = "REST body fields (Client._formatCommand has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L496:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.bulkEditGuildCommands"
+cases = ["body"]
+note = "REST body fields (Client._formatCommand has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L511:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.bulkEditLobbyMembers"
+cases = ["body"]
+note = "REST body fields (Client._formatLobbyMember has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L622:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.createAutoModerationRule"
+cases = ["body"]
+note = "REST body fields (Client._formatAutoModerationRule has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L742:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.createChannelWebhook"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L780:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.createCommand"
+cases = ["body"]
+note = "REST body fields (Client._formatCommand has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L791:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.createEmoji"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L824:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.createGuildCommand"
+cases = ["body"]
+note = "REST body fields (Client._formatCommand has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L839:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.createGuildEmoji"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L912:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.createGuildSoundboardSound"
+cases = ["body", "eris-extra-keys"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L985:rest-url"
+status = "covered"
+registry = "js:lib/Client.js#Client.createInteractionResponse"
+cases = ["request", "with-response"]
+note = "REST URL variants: INTERACTION_RESPOND plus ?with_response=true"
+
+[[item]]
+id = "review:lib/Client.js:L985:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.createInteractionResponse"
+cases = ["body", "embed-legacy", "allowed-mentions", "components-v2", "file", "eris-extra-keys"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L1025:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.createLobby"
+cases = ["body"]
+note = "REST body fields (Client._formatLobby has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L1173:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.createMessage"
+cases = ["content-string", "content-coerced", "embed-legacy", "allowed-mentions", "enforce-nonce", "sticker-ids", "shared-client-theme", "message-reference", "other-keys", "file", "eris-extra-keys"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L1372:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.createThread"
+cases = ["body", "message-embed-legacy", "message-allowed-mentions", "message-sticker-ids", "message-components-v2", "file", "eris-extra-keys"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L1721:rest-url-composed"
+status = "covered"
+registry = "js:lib/Client.js#Client.deleteWebhook"
+cases = ["with-token", "without-token"]
+note = "REST URL variants: WEBHOOK_TOKEN with a token, WEBHOOK without"
+
+[[item]]
+id = "review:lib/Client.js:L1798:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.editAutoModerationRule"
+cases = ["body"]
+note = "REST body fields (Client._formatAutoModerationRule has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L1917:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.editChannelPosition"
+cases = ["positions"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L1936:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.editChannelPositions"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L1968:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.editCommand"
+cases = ["body"]
+note = "REST body fields (Client._formatCommand has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L2043:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editDMMessageModerationMetadata"
+cases = ["raw-body"]
+note = "REST body fields: caller's metadata object sent as the whole body"
+
+[[item]]
+id = "review:lib/Client.js:L2056:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editEmoji"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2131:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.editGuildCommand"
+cases = ["body"]
+note = "REST body fields (Client._formatCommand has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L2165:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editGuildEmoji"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2254:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editGuildOnboarding"
+cases = ["body", "eris-extra-keys"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2328:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editGuildSoundboardSound"
+cases = ["body", "eris-extra-keys"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2344:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editGuildSticker"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2357:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editGuildTemplate"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2431:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editGuildWidget"
+cases = ["body", "eris-extra-keys"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2461:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.editLobby"
+cases = ["body"]
+note = "REST body fields (Client._formatLobby has its own entry)"
+
+[[item]]
+id = "review:lib/Client.js:L2484:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editLobbyMessageModerationMetadata"
+cases = ["raw-body"]
+note = "REST body fields: caller's metadata object sent as the whole body"
+
+[[item]]
+id = "review:lib/Client.js:L2563:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.editMessage"
+cases = ["file", "other-keys", "eris-extra-keys"]
+note = "REST body fields: payload_json with a file"
+
+[[item]]
+id = "review:lib/Client.js:L2612:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editRole"
+cases = ["unicode-emoji", "permissions", "colors", "other-keys", "eris-extra-keys"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2628:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editRoleConnectionMetadataRecords"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2658:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.editRolePosition"
+cases = ["positions"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2673:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editSelf"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2702:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.editStageInstance"
+cases = ["body"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L2748:rest-url-composed"
+status = "covered"
+registry = "js:lib/Client.js#Client.editWebhook"
+cases = ["with-token", "without-token"]
+note = "REST URL variants: WEBHOOK_TOKEN with a token, WEBHOOK without"
+
+[[item]]
+id = "review:lib/Client.js:L2829:rest-url-composed"
+status = "covered"
+registry = "js:lib/Client.js#Client.editWebhookMessage"
+cases = ["thread-query", "with-components-query", "query-format"]
+note = "REST URL variants: WEBHOOK_MESSAGE plus thread_id and with_components"
+
+[[item]]
+id = "review:lib/Client.js:L2829:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.editWebhookMessage"
+cases = ["body", "file", "eris-extra-keys"]
+note = "REST body fields: payload_json with a file"
+
+[[item]]
+id = "review:lib/Client.js:L2880:rest-url-composed"
+status = "covered"
+registry = "js:lib/Client.js#Client.executeGitHubWebhook"
+cases = ["wait-query", "thread-query", "query-format"]
+note = "REST URL variants: WEBHOOK_TOKEN_GITHUB plus wait and thread_id"
+
+[[item]]
+id = "review:lib/Client.js:L2880:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.executeGitHubWebhook"
+cases = ["raw-body"]
+note = "REST body fields: GitHub payload sent as is"
+
+[[item]]
+id = "review:lib/Client.js:L2910:rest-url-composed"
+status = "covered"
+registry = "js:lib/Client.js#Client.executeSlackWebhook"
+cases = ["wait-query", "thread-query", "query-format"]
+note = "REST URL variants: WEBHOOK_TOKEN_SLACK plus wait and thread_id"
+
+[[item]]
+id = "review:lib/Client.js:L2910:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.executeSlackWebhook"
+cases = ["body"]
+note = "REST body fields: Slack payload"
+
+[[item]]
+id = "review:lib/Client.js:L2998:rest-url-composed"
+status = "covered"
+registry = "js:lib/Client.js#Client.executeWebhook"
+cases = ["wait-query", "thread-query", "with-components-query", "query-format"]
+note = "REST URL variants: WEBHOOK_TOKEN plus wait, thread_id and with_components"
+
+[[item]]
+id = "review:lib/Client.js:L2998:rest-body-expression"
+status = "covered"
+registry = "js:lib/Client.js#Client.executeWebhook"
+cases = ["thread-name", "applied-tags", "allowed-mentions", "embed-legacy", "avatar-url", "components-v2", "file", "eris-extra-keys"]
+note = "REST body fields: payload_json with a file"
+
+[[item]]
+id = "review:lib/Client.js:L3067:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.getArchivedThreads"
+cases = ["query"]
+note = "REST query parameters"
+
+[[item]]
+id = "review:lib/Client.js:L3378:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.getGuildAuditLog"
+cases = ["query", "eris-extra-keys"]
+note = "REST query parameters"
+
+[[item]]
+id = "review:lib/Client.js:L3639:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.getGuildScheduledEvents"
+cases = ["query", "eris-extra-keys"]
+note = "REST query parameters"
+
+[[item]]
+id = "review:lib/Client.js:L3673:rest-url"
+status = "covered"
+registry = "js:lib/Client.js#Client.getGuildScheduledEventUsers"
+cases = ["exception-endpoint", "query"]
+note = "REST URL variants: GUILD_SCHEDULED_EVENT_USERS or the exception users endpoint"
+
+[[item]]
+id = "review:lib/Client.js:L3870:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.getJoinedPrivateArchivedThreads"
+cases = ["query"]
+note = "REST query parameters"
+
+[[item]]
+id = "review:lib/Client.js:L3947:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.getMessageReaction"
+cases = ["query"]
+note = "REST query parameters"
+
+[[item]]
+id = "review:lib/Client.js:L4003:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.getMessages"
+cases = ["query", "single-request"]
+note = "REST query parameters"
+
+[[item]]
+id = "review:lib/Client.js:L4080:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.getPins"
+cases = ["query"]
+note = "REST query parameters"
+
+[[item]]
+id = "review:lib/Client.js:L4226:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.getRESTGuildMembers"
+cases = ["query"]
+note = "REST query parameters"
+
+[[item]]
+id = "review:lib/Client.js:L4283:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.getRESTGuilds"
+cases = ["query", "eris-extra-keys"]
+note = "REST query parameters"
+
+[[item]]
+id = "review:lib/Client.js:L4300:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.getRESTGuildScheduledEvent"
+cases = ["query", "eris-extra-keys"]
+note = "REST query parameters"
+
+[[item]]
+id = "review:lib/Client.js:L4549:rest-url-composed"
+status = "covered"
+registry = "js:lib/Client.js#Client.getWebhook"
+cases = ["with-token", "without-token"]
+note = "REST URL variants: WEBHOOK_TOKEN with a token, WEBHOOK without"
+
+[[item]]
+id = "review:lib/Client.js:L5020:rest-body-traced"
+status = "covered"
+registry = "js:lib/Client.js#Client.sendSoundboardSound"
+cases = ["body", "eris-extra-keys"]
+note = "REST body fields"
+
+[[item]]
+id = "review:lib/Client.js:L5131:rest-url-composed"
+status = "covered"
+registry = "js:lib/Client.js#Client.validateDiscoverySearchTerm"
+cases = ["query"]
+note = "REST URL variants: DISCOVERY_VALIDATION plus ?term="
+
+[[item]]
+id = "review:lib/Client.js:L5216:param-dynamic"
+status = "covered"
+registry = "js:lib/Client.js#Client._formatAutoModerationRule"
+cases = ["trigger-metadata", "actions"]
+note = "dynamic access: fixed camelCase to snake_case key table"
+
+[[item]]
+id = "review:lib/command/Command.js:L145:param-dynamic"
+status = "covered"
+registry = "js:lib/command/Command.js#Command.constructor"
+cases = ["button-array"]
+note = "dynamic access: random pick in the button's response list"
+
+[[item]]
+id = "review:lib/command/Command.js:L469:param-dynamic"
+status = "covered"
+registry = "js:lib/command/Command.js#Command.registerSubcommand"
+cases = ["defaults"]
+note = "dynamic access: copies every missing option from defaultSubcommandOptions"
+
+[[item]]
+id = "review:lib/command/Command.js:L470:param-dynamic"
+status = "covered"
+registry = "js:lib/command/Command.js#Command.registerSubcommand"
+cases = ["defaults"]
+note = "dynamic access: copies every missing option from defaultSubcommandOptions"
+
+[[item]]
+id = "review:lib/command/Command.js:L471:param-dynamic"
+status = "covered"
+registry = "js:lib/command/Command.js#Command.registerSubcommand"
+cases = ["defaults"]
+note = "dynamic access: copies every missing option from defaultSubcommandOptions"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L57:option-dynamic"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.constructor"
+cases = ["pre-ready"]
+note = "dynamic access: @mention replaced in each prefix of an array"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L57:option-dynamic~2"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.constructor"
+cases = ["pre-ready"]
+note = "dynamic access: @mention replaced in each prefix of an array"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L88:param-dynamic"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.constructor"
+cases = ["help-command"]
+note = "dynamic access: walks the subcommands named by the help arguments"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L88:param-dynamic~2"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.constructor"
+cases = ["help-command"]
+note = "dynamic access: walks the subcommands named by the help arguments"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L335:param-dynamic"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.registerCommand"
+cases = ["defaults"]
+note = "dynamic access: copies every missing option from defaultCommandOptions"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L336:param-dynamic"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.registerCommand"
+cases = ["defaults"]
+note = "dynamic access: copies every missing option from defaultCommandOptions"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L336:option-dynamic"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.registerCommand"
+cases = ["defaults"]
+note = "dynamic access: copies every missing option from defaultCommandOptions"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L337:param-dynamic"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.registerCommand"
+cases = ["defaults"]
+note = "dynamic access: copies every missing option into defaultSubcommandOptions"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L337:option-dynamic"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.registerCommand"
+cases = ["defaults"]
+note = "dynamic access: copies every missing option into defaultSubcommandOptions"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L402:param-dynamic"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.registerGuildPrefix"
+cases = ["after-ready"]
+note = "dynamic access: @mention replaced in each prefix of an array"
+
+[[item]]
+id = "review:lib/command/CommandClient.js:L402:param-dynamic~2"
+status = "covered"
+registry = "js:lib/command/CommandClient.js#CommandClient.registerGuildPrefix"
+cases = ["after-ready"]
+note = "dynamic access: @mention replaced in each prefix of an array"
+
+[[item]]
+id = "review:lib/errors/DiscordHTTPError.js:L67:param-dynamic"
+status = "covered"
+registry = "js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.flattenErrors"
+cases = ["arrays-only", "prefix"]
+note = "dynamic access: walks the error fields of the response"
+
+[[item]]
+id = "review:lib/errors/DiscordHTTPError.js:L68:param-dynamic"
+status = "covered"
+registry = "js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.flattenErrors"
+cases = ["arrays-only", "prefix"]
+note = "dynamic access: walks the error fields of the response"
+
+[[item]]
+id = "review:lib/errors/DiscordRESTError.js:L77:param-dynamic"
+status = "covered"
+registry = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors"
+cases = ["field-errors"]
+note = "dynamic access: walks the error fields of the response"
+
+[[item]]
+id = "review:lib/errors/DiscordRESTError.js:L78:param-dynamic"
+status = "covered"
+registry = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors"
+cases = ["field-errors"]
+note = "dynamic access: walks the error fields of the response"
+
+[[item]]
+id = "review:lib/errors/DiscordRESTError.js:L79:param-dynamic"
+status = "covered"
+registry = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors"
+cases = ["array-field"]
+note = "dynamic access: walks the error fields of the response"
+
+[[item]]
+id = "review:lib/errors/DiscordRESTError.js:L80:param-dynamic"
+status = "covered"
+registry = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors"
+cases = ["array-field"]
+note = "dynamic access: walks the error fields of the response"
+
+[[item]]
+id = "review:lib/errors/DiscordRESTError.js:L81:param-dynamic"
+status = "covered"
+registry = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors"
+cases = ["recurse-objects"]
+note = "dynamic access: walks the error fields of the response"
+
+[[item]]
+id = "review:lib/errors/DiscordRESTError.js:L82:param-dynamic"
+status = "covered"
+registry = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors"
+cases = ["recurse-objects"]
+note = "dynamic access: walks the error fields of the response"
+
+[[item]]
+id = "review:lib/gateway/Shard.js:L438:option-dynamic"
+status = "covered"
+registry = "js:lib/gateway/Shard.js#Shard.onPacket"
+cases = ["dispatch"]
+note = "dynamic access: disableEvents looked up by dispatch type"
+
+[[item]]
+id = "review:lib/gateway/Shard.js:L570:param-dynamic"
+status = "covered"
+registry = "js:lib/gateway/Shard.js#Shard.requestGuildSoundboardSounds"
+cases = ["result"]
+note = "dynamic access: sounds grouped by guild id"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L141:param-dynamic"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["multipart-body-fields"]
+note = "dynamic access: each body key becomes a form field"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L150:param-dynamic"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["query-skip-null"]
+note = "dynamic access: each body key becomes a query parameter"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L151:param-dynamic"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["query-arrays-repeat"]
+note = "dynamic access: each body key becomes a query parameter"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L152:param-dynamic"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["query-arrays-repeat"]
+note = "dynamic access: each body key becomes a query parameter"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L155:param-dynamic"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["query-dates-iso"]
+note = "dynamic access: each body key becomes a query parameter"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L156:param-dynamic"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["query-dates-iso"]
+note = "dynamic access: each body key becomes a query parameter"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L158:param-dynamic"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["query-encoding"]
+note = "dynamic access: each body key becomes a query parameter"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L321:rest-method-dynamic"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["retry-429"]
+note = "REST URL variants: a 429 retries the same method after the delay"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L321:rest-url"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["retry-429"]
+note = "REST URL variants: a 429 retries the same URL after the delay"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L326:rest-method-dynamic"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["retry-429"]
+note = "REST URL variants: a 429 without delay retries the same method at once"
+
+[[item]]
+id = "review:lib/rest/RequestHandler.js:L326:rest-url"
+status = "covered"
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+cases = ["retry-429"]
+note = "REST URL variants: a 429 without delay retries the same URL at once"
+
+[[item]]
+id = "review:lib/structures/Guild.js:L99:param-dynamic"
+status = "covered"
+registry = "js:lib/structures/Guild.js#Guild.constructor"
+cases = ["shard-map"]
+note = "dynamic access: guildShardMap lookup by guild id"
+
+[[item]]
+id = "review:lib/structures/Guild.js:L159:param-dynamic"
+status = "covered"
+registry = "js:lib/structures/Guild.js#Guild.constructor"
+cases = ["channels"]
+note = "dynamic access: channelGuildMap update by channel id"
+
+[[item]]
+id = "review:lib/structures/Guild.js:L169:param-dynamic"
+status = "covered"
+registry = "js:lib/structures/Guild.js#Guild.constructor"
+cases = ["threads"]
+note = "dynamic access: threadGuildMap update by thread id"
+
+[[item]]
+id = "review:lib/structures/Guild.js:L1111:param-dynamic"
+status = "covered"
+registry = "js:lib/structures/Guild.js#Guild.fetchSoundboardSounds"
+cases = ["result"]
+note = "dynamic access: sounds of this guild id"
+
+[[item]]
+id = "review:lib/structures/UnavailableGuild.js:L15:param-dynamic"
+status = "covered"
+registry = "js:lib/structures/UnavailableGuild.js#UnavailableGuild.constructor"
+cases = ["shard"]
+note = "dynamic access: guildShardMap lookup by guild id"
+
+[[item]]
+id = "review:lib/voice/VoiceConnection.js:L79:param-dynamic"
+status = "covered"
+registry = "js:lib/voice/VoiceConnection.js#isDaveFrame"
+cases = ["marker"]
+note = "dynamic access: last two bytes of the frame"
+
+[[item]]
+id = "review:lib/voice/VoiceConnection.js:L79:param-dynamic~2"
+status = "covered"
+registry = "js:lib/voice/VoiceConnection.js#isDaveFrame"
+cases = ["marker"]
+note = "dynamic access: last two bytes of the frame"
+
+[[item]]
+id = "review:lib/voice/VoiceConnection.js:L389:param-dynamic"
+status = "covered"
+registry = "js:lib/voice/VoiceConnection.js#VoiceConnection.connect"
+cases = ["ip-discovery-answer", "ip-discovery-malformed"]
+note = "dynamic access: scan for the zero byte ending the address"
+
+[[item]]
+id = "review:lib/voice/streams/WebmOpusTransformer.js:L30:param-dynamic"
+status = "covered"
+registry = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.getVIntLength"
+cases = ["length"]
+note = "dynamic access: first byte of the variable integer"
+
+[[item]]
+id = "review:lib/voice/streams/WebmOpusTransformer.js:L156:param-dynamic"
+status = "covered"
+registry = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readTag"
+cases = ["size", "unknown-size"]
+note = "dynamic access: bytes of the size variable integer"
+
+[[item]]
+id = "review:lib/voice/streams/WebmOpusTransformer.js:L158:param-dynamic"
+status = "covered"
+registry = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readTag"
+cases = ["size", "large-size"]
+note = "dynamic access: bytes of the size variable integer"
+
+[[item]]
+id = "review:lib/voice/streams/WebmOpusTransformer.js:L162:param-dynamic"
+status = "covered"
+registry = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readTag"
+cases = ["size", "large-size"]
+note = "dynamic access: bytes of the size variable integer"

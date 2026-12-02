@@ -1,0 +1,33 @@
+# Behavior registry of lib/structures/AutocompleteInteraction.js (read in full at 4e7d487)
+source = "lib/structures/AutocompleteInteraction.js"
+
+[[fn]]
+id = "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor"
+lines = "28-48"
+read = true
+summary = "Autocomplete interaction with channel, data, guild id, member or user."
+[fn.cases]
+channel = "channel is the cached channel of channel_id, or { id } when not cached"
+data-raw = "data kept as the raw payload (command name, options with the focused one)"
+guild-id-partial = "guild_id -> guildID only when present"
+member = "member, when present, resolved through _resolveMember (guild member cache)"
+user = "user, when present, merged into the client user cache"
+
+[[fn]]
+id = "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.acknowledge"
+lines = "58-60"
+read = true
+summary = "Acknowledges with the given choices."
+[fn.cases]
+delegates = "calls result(choices)"
+
+[[fn]]
+id = "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.result"
+lines = "70-78"
+read = true
+summary = "Sends the autocomplete choices."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged = "throws \"You have already acknowledged this interaction.\" when acknowledged is true, without any request"
+request = "calls Client.createInteractionResponse(id, token, { type: APPLICATION_COMMAND_AUTOCOMPLETE_RESULT (8), data: { choices } })"

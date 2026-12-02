@@ -1,0 +1,157 @@
+# Behavior registry of lib/rest/RequestHandler.js (read in full at 4e7d487)
+source = "lib/rest/RequestHandler.js"
+
+[[fn]]
+id = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
+lines = "18-52"
+read = true
+summary = "Builds the REST options from options.rest with fallbacks to the deprecated top-level client options, the User-Agent and the latency reference."
+[fn.nested]
+"once:shardPreReady#1" = "lifts the global block once the first shard is pre-ready (forceQueueing)"
+[fn.cases]
+boolean-options-deprecated = "a boolean options argument is the deprecated forceQueueing flag"
+agent-fallback = "agent defaults to client.options.agent (deprecated top-level) or null"
+base-url-default = "baseURL defaults to /api/v10"
+decode-reasons-default = "decodeReasons defaults to true (deprecated behavior)"
+latency-compensation-default = "disableLatencyCompensation defaults to false"
+domain-default = "domain defaults to discord.com"
+latency-threshold-fallback = "latencyThreshold defaults to client.options.latencyThreshold (deprecated) or 30000"
+ratelimiter-offset-fallback = "ratelimiterOffset defaults to client.options.ratelimiterOffset (deprecated) or 0"
+request-timeout-fallback = "requestTimeout defaults to client.options.requestTimeout or 15000"
+user-agent = "User-Agent is 'DiscordBot (<repository url>, <package version>)' (Discord's required format)"
+latency-ref-init = "latencyRef starts with latency = ratelimiterOffset, raw = 10 x ratelimiterOffset, timeOffset 0, timeOffsets = 10 x 0, lastTimeOffsetCheck 0"
+force-queueing = "forceQueueing sets globalBlock until the client emits shardPreReady"
+
+[[fn]]
+id = "js:lib/rest/RequestHandler.js#RequestHandler.globalUnblock"
+lines = "54-59"
+read = true
+summary = "Clears the global block and releases every request queued while it was set."
+[fn.cases]
+release-in-order = "queued requests are released in FIFO order"
+flag-cleared-first = "globalBlock is cleared before the queue is drained"
+
+[[fn]]
+id = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+lines = "77-412"
+read = true
+summary = "Performs one REST request through its route bucket: headers, audit log reason, multipart/query/JSON body, latency tracking, rate limit headers, 429/502 retries and error mapping."
+[fn.nested]
+"new:Promise#1" = "the request promise: holds the attempt counter and queues the call"
+"new:Promise#1/var:actualCall" = "builds and sends the HTTP request when the bucket releases it"
+"new:Promise#1/var:actualCall/call:forEach#1" = "attaches each file of an array as files[i], skipping entries without file data"
+"new:Promise#1/var:actualCall/call:forEach#2" = "turns each defined body key into query string pairs"
+"new:Promise#1/var:actualCall/call:forEach#2/call:forEach#1" = "repeats the key for each array element"
+"new:Promise#1/var:actualCall/call:stringify#1" = "JSON replacer serializing bigints as strings"
+"new:Promise#1/var:actualCall/once:abort#1" = "client-side abort: frees the bucket and rejects with the pending error or 'Request aborted by client on METHOD url'"
+"new:Promise#1/var:actualCall/once:error#1" = "socket error: keeps it as the pending error and aborts"
+"new:Promise#1/var:actualCall/once:response#1" = "response handler: latency, rawREST, clock offset, decompression and body collection"
+"new:Promise#1/var:actualCall/once:response#1/once:aborted#1" = "server-side abort: frees the bucket and rejects with 'Request aborted by server on METHOD url'"
+"new:Promise#1/var:actualCall/once:response#1/on:data#1" = "accumulates the body chunks as a string"
+"new:Promise#1/var:actualCall/once:response#1/on:error#1" = "decompression/stream error: keeps it as the pending error and aborts"
+"new:Promise#1/var:actualCall/once:response#1/once:end#1" = "end of body: rate limit headers, retries, error mapping, resolution"
+"new:Promise#1/var:actualCall/once:response#1/once:end#1/setTimeout#1" = "lifts the global block after the global retry-after (at least 1 ms)"
+"new:Promise#1/var:actualCall/once:response#1/once:end#1/setTimeout#2" = "after a 429 delay: frees the bucket and re-issues the request as short (priority)"
+"new:Promise#1/var:actualCall/once:response#1/once:end#1/setTimeout#3" = "after a 502: re-queues the same call (attempt counter kept) after a random 100-2000 ms"
+"new:Promise#1/var:actualCall/setTimeout#1" = "request timeout: sets the 'Request timed out (>Nms) on METHOD url' error and aborts"
+"new:Promise#1/var:queueCall" = "queues the call in its route bucket, or in the global ready queue while globally blocked"
+"new:Promise#1/var:queueCall/call:push#1" = "deferred queueing run when the global block is lifted"
+[fn.cases]
+route-default = "the rate limit route is routefy(url, method) unless a route is given"
+async-stack = "errors carry the stack of the original call site (captured before queueing)"
+default-headers = "every request sends User-Agent and Accept-Encoding: gzip,deflate"
+extra-headers = "options.headers are merged over the default headers"
+auth-header = "auth = true adds Authorization: <token> (the token as given, e.g. 'Bot ...' or 'Bearer ...')"
+audit-reason-header = "a body.reason is moved to the X-Audit-Log-Reason header, URI-encoded, and deleted from the body"
+audit-reason-raw-body = "options.rawBody = true keeps reason in the body and sends no audit log header"
+audit-reason-decode = "with decodeReasons (deprecated, default true), a reason containing % and no space is URI-decoded before being re-encoded"
+audit-reason-decode-error = "a malformed %-sequence emits client error and the reason is sent as is (re-encoded)"
+audit-reason-retries = "the audit log header is kept for retries through options.headers"
+multipart-boundary = "with a file, the body is multipart/form-data with the Eris boundary"
+multipart-file-array = "an array of files is attached as files[0], files[1]...; entries without file data are skipped but keep their index"
+multipart-field-name = "a single file with fieldName is attached under that field name"
+multipart-sticker = "a single file on POST .../stickers is attached as 'file'"
+multipart-default-field = "any other single file is attached as files[0]"
+multipart-invalid = "a file object without file data rejects with Error('Invalid file object')"
+multipart-body-fields = "with a file, each body key is attached as its own form field (objects as JSON, undefined skipped)"
+query-for-get-delete = "for GET and DELETE, the body becomes the query string instead of a JSON body"
+query-skip-null = "query values that are null or undefined are omitted"
+query-arrays-repeat = "array values repeat the key once per element"
+query-dates-iso = "Date values are sent as ISO strings without URI-encoding"
+query-encoding = "keys and other values are URI-encoded"
+query-empty-object = "a GET/DELETE body with no defined value still appends a bare '?'"
+json-body = "for other methods, the body is JSON with Content-Type: application/json; bigints are serialized as strings"
+no-body = "without body and file, no body is sent"
+https-target = "the request goes to https://<domain><baseURL><url> with the configured agent"
+latency-compensation = "unless disabled, latency = latency - floor(oldest raw / 10) + floor(new / 10) over a 10-sample window"
+raw-rest-event = "when rawREST has listeners, it is emitted with { method, url, auth, body, file, route, short, resp, latency }"
+clock-offset-check = "at most every 5 s, timeOffset = Date header + 500 - now is folded into a 10-sample average"
+clock-offset-warn = "emits client warn with an Error 'Your clock is Nms behind Discord's server clock...' when both the averaged and the current offset minus latency reach latencyThreshold"
+gzip-deflate = "gzip and deflate response bodies are decompressed"
+ratelimit-limit-header = "x-ratelimit-limit updates the bucket limit"
+missing-headers-debug = "a non-GET response missing x-ratelimit-remaining or x-ratelimit-limit on a bucket whose limit is not 1 emits a debug report of the rate limit headers"
+remaining-header = "remaining = x-ratelimit-remaining (missing: 1, non-numeric: 0)"
+reset-after = "retry delay = (x-ratelimit-reset-after or retry-after) seconds * 1000"
+global-ratelimit = "with x-ratelimit-global, every authenticated request is held (globalBlock) for the delay (at least 1 ms)"
+route-reset = "without global, the bucket reset = now + delay (at least 1 ms)"
+reset-absolute = "without a delay header, reset = max(x-ratelimit-reset * 1000 - latency, now)"
+reactions-reset-quirk = "on a /reactions/:id route whose reset is exactly 1 s after the Date header, reset = now + 250 ms"
+reset-now = "without any reset header, reset = now"
+debug-each-response = "every non-429 response emits a debug line with content, timing, route, status, latency and bucket state"
+retry-429 = "a 429 emits a debug line ('Global' or 'Unexpected' 429) and retries the request as short after the delay, or immediately when the delay is 0"
+retry-429-shared = "for x-ratelimit-scope: shared, the delay is retry_after from the JSON body; an unparsable body rejects with the parse error"
+retry-502 = "a 502 is retried up to 3 times (4 attempts) after a random 100-2000 ms, with a debug 'Retry n/3' line"
+error-json-parse = "an error body is parsed as JSON only when content-type is exactly application/json; a parse failure rejects with it"
+rest-error = "an error body with a code rejects with DiscordRESTError"
+http-error = "an error body without a code rejects with DiscordHTTPError"
+success-json = "a successful JSON body resolves parsed; a non-JSON body resolves as a string"
+success-empty = "an empty body resolves undefined"
+success-parse-error = "an unparsable successful JSON body rejects with the parse error"
+timeout = "requestTimeout aborts the request and rejects with 'Request timed out (>Nms) on METHOD url'"
+global-block-auth-only = "while globally blocked, only authenticated requests wait; unauthenticated ones go straight to their bucket"
+bucket-created-lazily = "a route bucket is created on first use with limit 1"
+short-priority = "short requests (retries) are put at the head of their bucket queue"
+bucket-freed-on-error = "the bucket's done callback runs on every exit path (errors, aborts, retries, success)"
+
+[[fn]]
+id = "js:lib/rest/RequestHandler.js#RequestHandler.routefy"
+lines = "414-437"
+read = true
+summary = "Computes the rate limit route of a URL: major parameters kept, other ids replaced, special buckets for old/new message deletes and reactions."
+[fn.nested]
+"call:replace#1" = "keeps /channels/<id>, /guilds/<id> and /webhooks/<id>; replaces other /<segment>/<17-19 digit id> with /<segment>/:id"
+[fn.cases]
+major-parameters = "channel, guild and webhook ids stay in the route (they are major parameters)"
+minor-ids = "other snowflakes (17 to 19 digits) after a lowercase segment become :id"
+reactions-emoji = "/reactions/<emoji> becomes /reactions/:id and /reactions/:id/<user> becomes /reactions/:id/:userID"
+webhook-token = "/webhooks/<id>/<token of 64+ chars> becomes /webhooks/<id>/:token"
+delete-old-message = "DELETE .../messages/:id of a message 14 days old or more uses the route DELETE_OLD<route>"
+delete-new-message = "DELETE .../messages/:id of a message 10 s old or less uses the route DELETE_NEW<route>"
+delete-message = "other DELETE .../messages/:id use the route DELETE<route>"
+message-age-latency = "message age is now - latency - creation time from the snowflake"
+guild-channels-get = "GET /guilds/<numeric id>/channels shares the single route /guilds/:id/channels"
+reaction-modify = "PUT and DELETE on reaction routes share the route MODIFY<route up to /reactions>"
+
+[[fn]]
+id = "js:lib/rest/RequestHandler.js#RequestHandler.[util.inspect.custom]"
+lines = "439-441"
+read = true
+summary = "Node inspect hook delegating to Base's."
+[fn.cases]
+inspect-like-base = "debug output shows the public fields"
+
+[[fn]]
+id = "js:lib/rest/RequestHandler.js#RequestHandler.toString"
+lines = "443-445"
+read = true
+summary = "String form."
+[fn.cases]
+format = "returns [RequestHandler]"
+
+[[fn]]
+id = "js:lib/rest/RequestHandler.js#RequestHandler.toJSON"
+lines = "447-457"
+read = true
+summary = "JSON form with the handler state."
+[fn.cases]
+props = "serializes globalBlock, latencyRef, options, ratelimits, readyQueue, userAgent plus the extra props"

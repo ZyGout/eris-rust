@@ -1,6 +1,11 @@
 MIT License
 
 Copyright (c) 2026 ZyGout
+Copyright (c) 2016-2021 abalabahaha and the Eris contributors
+
+This project is a Rust port of Eris (https://github.com/abalabahaha/eris),
+which is distributed under the MIT License with the copyright notice
+"Copyright (c) 2016-2021 abalabahaha".
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

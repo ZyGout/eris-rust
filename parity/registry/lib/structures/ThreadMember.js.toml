@@ -1,0 +1,39 @@
+# Behavior registry of lib/structures/ThreadMember.js (read in full at 4e7d487)
+source = "lib/structures/ThreadMember.js"
+
+[[fn]]
+id = "js:lib/structures/ThreadMember.js#ThreadMember.constructor"
+lines = "15-33"
+read = true
+summary = "Thread member: user id, thread id, join time, and the guild member when the payload includes it."
+[fn.cases]
+id-from-user-id = "id is user_id"
+thread-id-fallback = "threadID is thread_id, or id when thread_id is absent (Discord sends the thread id as id in some payloads)"
+join-timestamp = "joinTimestamp is the parsed ISO join_timestamp in ms"
+guild-member = "a member payload is cached in the guild of the thread (threadGuildMap) and exposed as guildMember, with id forced to user_id"
+guild-member-presence = "a presence payload updates that guild member"
+uncached-guild = "Eris throws when the thread's guild is not cached; the Rust port leaves guildMember empty instead (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/ThreadMember.js#ThreadMember.update"
+lines = "35-39"
+read = true
+summary = "Updates the flags."
+[fn.cases]
+flags-partial = "flags updated only when present"
+
+[[fn]]
+id = "js:lib/structures/ThreadMember.js#ThreadMember.leave"
+lines = "45-47"
+read = true
+summary = "Delegates to Client.leaveThread."
+[fn.cases]
+delegates = "calls Client.leaveThread(this.threadID, this.id)"
+
+[[fn]]
+id = "js:lib/structures/ThreadMember.js#ThreadMember.toJSON"
+lines = "49-57"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds flags, guildMember, joinTimestamp, threadID"

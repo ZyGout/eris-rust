@@ -1,0 +1,50 @@
+# Behavior registry of lib/structures/GuildTemplate.js (read in full at 4e7d487)
+source = "lib/structures/GuildTemplate.js"
+
+[[fn]]
+id = "js:lib/structures/GuildTemplate.js#GuildTemplate.constructor"
+lines = "19-31"
+read = true
+summary = "Guild template with its creator, source guild and serialized guild snapshot."
+[fn.cases]
+code = "code is the template identifier (the template has no snowflake id)"
+created-updated = "created_at and updated_at parsed to timestamps"
+creator-cached = "creator merged into the client user cache"
+description = "description kept (null allowed)"
+is-dirty = "is_dirty -> isDirty (null allowed)"
+serialized-guild = "serialized_source_guild built as a Guild object (not inserted in the guild cache)"
+source-guild = "sourceGuild is the cached guild of source_guild_id, or { id } when not cached"
+usage-count = "usage_count -> usageCount"
+name = "name kept as is"
+
+[[fn]]
+id = "js:lib/structures/GuildTemplate.js#GuildTemplate.delete"
+lines = "37-39"
+read = true
+summary = "Delegates to Client.deleteGuildTemplate."
+[fn.cases]
+delegates = "calls Client.deleteGuildTemplate(sourceGuild.id, code)"
+
+[[fn]]
+id = "js:lib/structures/GuildTemplate.js#GuildTemplate.edit"
+lines = "48-50"
+read = true
+summary = "Delegates to Client.editGuildTemplate."
+[fn.cases]
+delegates = "calls Client.editGuildTemplate(sourceGuild.id, code, options)"
+
+[[fn]]
+id = "js:lib/structures/GuildTemplate.js#GuildTemplate.sync"
+lines = "56-58"
+read = true
+summary = "Delegates to Client.syncGuildTemplate."
+[fn.cases]
+delegates = "calls Client.syncGuildTemplate(sourceGuild.id, code)"
+
+[[fn]]
+id = "js:lib/structures/GuildTemplate.js#GuildTemplate.toJSON"
+lines = "60-74"
+read = true
+summary = "JSON form (borrows Base.toJSON without extending Base)."
+[fn.cases]
+props = "lists code, createdAt, creator, description, isDirty, name, serializedSourceGuild, sourceGuild, updatedAt, usageCount"

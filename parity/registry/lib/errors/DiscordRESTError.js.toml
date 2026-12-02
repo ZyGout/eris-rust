@@ -1,0 +1,49 @@
+# Behavior registry of lib/errors/DiscordRESTError.js (read in full at 4e7d487)
+source = "lib/errors/DiscordRESTError.js"
+
+[[fn]]
+id = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.constructor"
+lines = "16-55"
+read = true
+summary = "Error for a Discord JSON error (code + message + per-field errors)."
+[fn.cases]
+code-from-body = "code is +response.code, or -1 when the body has no (or a non-numeric/zero) code"
+message-default = "message is response.message, or 'Unknown error' when absent"
+errors-object = "when the body has an errors object, its flattened lines are appended, each on a new line indented by two spaces"
+errors-object-empty = "with an errors object that flattens to nothing, the message still gets a trailing newline and indent"
+fallback-flatten-body = "without errors, array fields of the body itself are flattened and appended when any"
+non-enumerable = "req, res, response, code and message are non-enumerable"
+stack-chaining = "a captured stack is appended after '<name>: <message>'"
+
+[[fn]]
+id = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.get:headers"
+lines = "57-59"
+read = true
+summary = "Headers getter."
+[fn.cases]
+headers-from-body = "returns response.headers from the parsed body (usually undefined), although documented as the response headers (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.get:name"
+lines = "61-63"
+read = true
+summary = "Error name including the JSON code."
+[fn.cases]
+name-format = "name is 'DiscordRESTError [<code>]'"
+
+[[fn]]
+id = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors"
+lines = "65-86"
+read = true
+summary = "Recursively flattens Discord's nested error object into 'path.to.field: message' lines."
+[fn.nested]
+"call:map#1" = "formats a direct _errors entry as '<prefix>: <message>' (or just the message at the top level)"
+"call:map#2" = "formats a field's _errors entry as '<prefix><field>: <message>'"
+"call:map#3" = "formats an array field element as '<prefix><field>: <value>'"
+[fn.cases]
+skip-message-code = "skips the message and code keys and inherited keys"
+direct-errors = "an _errors key at the current level yields '<keyPrefix>: <message>' lines (keyPrefix keeps its trailing dot)"
+field-errors = "a field with _errors yields '<prefix><field>: <message>' lines"
+array-field = "an array field yields one '<prefix><field>: <value>' line per element"
+recurse-objects = "an object field recurses with keyPrefix + field + '.' (array indexes appear as keys, e.g. embeds.0.title)"
+scalars-ignored = "scalar fields other than message/code are ignored"

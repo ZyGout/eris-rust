@@ -1,0 +1,142 @@
+# Behavior registry of lib/structures/DMChannel.js (read in full at 4e7d487)
+source = "lib/structures/DMChannel.js"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.constructor"
+lines = "20-31"
+read = true
+summary = "DM channel with its recipient(s) cached as users and its own message cache."
+[fn.nested]
+"call:forEach#1" = "caches each recipient in client.users and adds it to recipients"
+[fn.cases]
+last-message = "lastMessageID is last_message_id (undefined when absent)"
+recipients-cached = "each recipient is added to the global user cache and to recipients"
+message-cache = "the message cache limit is client.options.messageLimit"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.update"
+lines = "33-35"
+read = true
+summary = "Updates the last pin timestamp."
+[fn.cases]
+last-pin-always = "lastPinTimestamp is the parsed last_pin_timestamp in ms, or null when absent"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.addMessageReaction"
+lines = "43-45"
+read = true
+summary = "Delegates to Client.addMessageReaction."
+[fn.cases]
+delegates = "calls Client.addMessageReaction(this.id, messageID, reaction)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.createMessage"
+lines = "99-101"
+read = true
+summary = "Delegates to Client.createMessage."
+[fn.cases]
+delegates = "calls Client.createMessage(this.id, content, file)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.delete"
+lines = "107-109"
+read = true
+summary = "Delegates to Client.deleteChannel."
+[fn.cases]
+delegates = "calls Client.deleteChannel(this.id)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.deleteMessage"
+lines = "116-118"
+read = true
+summary = "Delegates to Client.deleteMessage."
+[fn.cases]
+delegates = "calls Client.deleteMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.editMessage"
+lines = "162-164"
+read = true
+summary = "Delegates to Client.editMessage."
+[fn.cases]
+delegates = "calls Client.editMessage(this.id, messageID, content)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getMessage"
+lines = "171-173"
+read = true
+summary = "Delegates to Client.getMessage."
+[fn.cases]
+delegates = "calls Client.getMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getMessageReaction"
+lines = "187-189"
+read = true
+summary = "Delegates to Client.getMessageReaction."
+[fn.cases]
+delegates = "calls Client.getMessageReaction(this.id, messageID, reaction, options, before, after)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getMessages"
+lines = "203-205"
+read = true
+summary = "Delegates to Client.getMessages."
+[fn.cases]
+delegates = "calls Client.getMessages(this.id, options, before, after, around)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getPins"
+lines = "214-216"
+read = true
+summary = "Delegates to Client.getPins."
+[fn.cases]
+delegates = "calls Client.getPins(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.pinMessage"
+lines = "223-225"
+read = true
+summary = "Delegates to Client.pinMessage."
+[fn.cases]
+delegates = "calls Client.pinMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.removeMessageReaction"
+lines = "234-240"
+read = true
+summary = "Delegates to Client.removeMessageReaction, warning about the deprecated userID argument."
+[fn.cases]
+deprecated-user-id = "a userID argument is deprecated in DMs (Discord does not support it): Eris emits a deprecation (with the wrong code DM_REACTION_BEFORE, hence the generic message) then calls this.emit, which does not exist on DMChannel and throws. The Rust DM API has no userID parameter (deprecated argument excluded)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.sendTyping"
+lines = "246-248"
+read = true
+summary = "Delegates to Client.sendChannelTyping."
+[fn.cases]
+delegates = "calls Client.sendChannelTyping(this.id)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.unpinMessage"
+lines = "255-257"
+read = true
+summary = "Delegates to Client.unpinMessage."
+[fn.cases]
+delegates = "calls Client.unpinMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.unsendMessage"
+lines = "264-266"
+read = true
+summary = "Delegates to Client.deleteMessage."
+[fn.cases]
+delegates = "calls Client.deleteMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/DMChannel.js#DMChannel.toJSON"
+lines = "268-276"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds lastMessageID, lastPinTimestamp, messages, recipients"

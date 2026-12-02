@@ -1,0 +1,100 @@
+# Behavior registry of lib/structures/VoiceChannel.js (read in full at 4e7d487)
+source = "lib/structures/VoiceChannel.js"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.constructor"
+lines = "24-28"
+read = true
+summary = "Guild voice channel with the members connected to it."
+[fn.cases]
+voice-members = "starts with an empty voiceMembers collection (filled by voice states)"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.update"
+lines = "30-62"
+read = true
+summary = "Voice channel fields."
+[fn.nested]
+"call:forEach#1" = "adds each raw overwrite to the new collection"
+[fn.cases]
+position-partial = "position updated only when present"
+overwrites-replaced = "permission_overwrites, when present, replaces the whole overwrite collection"
+nsfw-partial = "nsfw updated only when present"
+bitrate-partial = "bitrate updated only when present"
+user-limit-partial = "user_limit -> userLimit only when present"
+rtc-region-partial = "rtc_region -> rtcRegion only when present (null = automatic)"
+video-quality-partial = "video_quality_mode -> videoQualityMode only when present"
+status-partial = "status updated only when present"
+voice-start-time = "voice_start_time (seconds), when present, becomes voiceStartTime in ms, or null when null/0"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.createInvite"
+lines = "74-76"
+read = true
+summary = "Delegates to Client.createChannelInvite."
+[fn.cases]
+delegates = "calls Client.createChannelInvite(this.id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.deletePermission"
+lines = "84-86"
+read = true
+summary = "Delegates to Client.deleteChannelPermission."
+[fn.cases]
+delegates = "calls Client.deleteChannelPermission(this.id, overwriteID, reason)"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.editPermission"
+lines = "97-99"
+read = true
+summary = "Delegates to Client.editChannelPermission."
+[fn.cases]
+delegates = "calls Client.editChannelPermission(this.id, overwriteID, allow, deny, type, reason)"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.getInvites"
+lines = "105-107"
+read = true
+summary = "Delegates to Client.getChannelInvites."
+[fn.cases]
+delegates = "calls Client.getChannelInvites(this.id)"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.join"
+lines = "118-120"
+read = true
+summary = "Delegates to Client.joinVoiceChannel."
+[fn.cases]
+delegates = "calls Client.joinVoiceChannel(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.leave"
+lines = "125-127"
+read = true
+summary = "Delegates to Client.leaveVoiceChannel."
+[fn.cases]
+delegates = "calls Client.leaveVoiceChannel(this.id)"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.sendSoundboardSound"
+lines = "136-138"
+read = true
+summary = "Delegates to Client.sendSoundboardSound."
+[fn.cases]
+delegates = "calls Client.sendSoundboardSound(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.setStatus"
+lines = "146-148"
+read = true
+summary = "Delegates to Client.setVoiceChannelStatus."
+[fn.cases]
+delegates = "calls Client.setVoiceChannelStatus(this.id, status, reason)"
+
+[[fn]]
+id = "js:lib/structures/VoiceChannel.js#VoiceChannel.toJSON"
+lines = "150-164"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds bitrate, nsfw, permissionOverwrites, position, rtcRegion, status, userLimit, videoQualityMode, voiceMembers, voiceStartTime"

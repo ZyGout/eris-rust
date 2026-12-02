@@ -1,0 +1,18 @@
+# Behavior registry of lib/structures/PublicThreadChannel.js (read in full at 4e7d487)
+source = "lib/structures/PublicThreadChannel.js"
+
+[[fn]]
+id = "js:lib/structures/PublicThreadChannel.js#PublicThreadChannel.update"
+lines = "12-17"
+read = true
+summary = "Thread update plus the applied forum tags."
+[fn.cases]
+applied-tags-partial = "applied_tags -> appliedTags only when present"
+
+[[fn]]
+id = "js:lib/structures/PublicThreadChannel.js#PublicThreadChannel.toJSON"
+lines = "19-24"
+read = true
+summary = "JSON form, broken in Eris."
+[fn.cases]
+eris-bug-no-return = "Eris forgets to return the super.toJSON result, so toJSON returns undefined; the Rust serialization includes appliedTags with the thread fields (divergence noted in PLAN.md)"

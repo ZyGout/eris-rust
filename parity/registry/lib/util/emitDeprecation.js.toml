@@ -1,0 +1,13 @@
+# Behavior registry of lib/util/emitDeprecation.js (read in full at 4e7d487)
+source = "lib/util/emitDeprecation.js"
+
+[[fn]]
+id = "js:lib/util/emitDeprecation.js#exports"
+lines = "20-26"
+read = true
+summary = "Emits a process DeprecationWarning once per code, with that code's message."
+[fn.cases]
+once-per-code = "each code warns at most once per process"
+known-messages = "13 codes have messages: CREATE_CHANNEL_OPTIONS, CREATE_THREAD_WITHOUT_MESSAGE, DEFAULT_PERMISSION, DELETE_MESSAGE_DAYS, DM_REACTION_REMOVE, GET_CHANNEL_PINS, GET_INVITE_WITH_EXPIRATION, GET_REACTION_BEFORE, GET_NITRO_STICKER_PACKS, MEMBER_PERMISSION, MESSAGE_REFERENCE, REACTION_USER, PRIVATE_CHANNEL"
+unknown-code-message = "an unknown code warns with the generic 'warning was implemented improperly' message"
+warning-name = "the warning type is DeprecationWarning and its code is eris:<CODE>"

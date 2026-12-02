@@ -1,0 +1,117 @@
+# Behavior registry of lib/util/Collection.js (read in full at 4e7d487)
+source = "lib/util/Collection.js"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.constructor"
+lines = "16-20"
+read = true
+summary = "Map keyed by id holding instances of one structure class, with an optional size limit."
+[fn.cases]
+limit-optional = "limit is undefined (unbounded) unless given; 0 means nothing is stored"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.update"
+lines = "30-40"
+read = true
+summary = "Updates the cached item with the same id, or adds it."
+[fn.cases]
+missing-id-throws = "throws Error('Missing object id') when obj.id is falsy and not 0"
+update-existing = "an existing item is updated in place with item.update(obj, extra) and returned (same instance)"
+add-when-absent = "an absent item is added with add(obj, extra, replace)"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.add"
+lines = "50-74"
+read = true
+summary = "Adds an item, constructing the structure from raw data when needed, and evicts the oldest items beyond the limit."
+[fn.cases]
+limit-zero-no-store = "with limit === 0 nothing is stored: returns obj when it already is an instance, else a new instance"
+null-id-throws = "throws Error('Missing object id') when obj.id is null or undefined (0 is accepted)"
+existing-kept = "an existing item with the same id is returned unchanged unless replace is true"
+construct-from-raw = "raw data becomes new baseObject(obj, extra); an instance (or an object whose constructor has the same name) is stored as is"
+evict-oldest = "after insertion, while size > limit, the oldest inserted keys are deleted (insertion order)"
+replace-keeps-position = "replacing an existing key keeps its insertion position, so it is not refreshed for eviction"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.every"
+lines = "81-88"
+read = true
+summary = "True when every item satisfies the predicate."
+[fn.cases]
+empty-true = "returns true for an empty collection"
+short-circuit = "stops at the first item failing the predicate"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.filter"
+lines = "95-103"
+read = true
+summary = "Array of the items matching the predicate, in insertion order."
+[fn.cases]
+returns-array = "returns an array (not a Collection), in insertion order"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.find"
+lines = "110-117"
+read = true
+summary = "First item matching the predicate."
+[fn.cases]
+none-undefined = "returns undefined when nothing matches"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.map"
+lines = "124-130"
+read = true
+summary = "Array of the callback results, in insertion order."
+[fn.cases]
+returns-array = "returns an array of mapped values in insertion order"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.random"
+lines = "136-143"
+read = true
+summary = "A uniformly random item."
+[fn.cases]
+empty-undefined = "returns undefined for an empty collection"
+uniform = "index = floor(random * size): every item is reachable"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.reduce"
+lines = "151-159"
+read = true
+summary = "Folds the items with an optional initial value."
+[fn.cases]
+no-initial-uses-first = "without initialValue, the first item is the accumulator and folding starts at the second"
+empty-no-initial = "an empty collection without initial value returns undefined"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.remove"
+lines = "167-174"
+read = true
+summary = "Removes the item with obj.id and returns it."
+[fn.cases]
+absent-null = "returns null when no item has that id"
+returns-removed = "returns the removed item"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.some"
+lines = "181-188"
+read = true
+summary = "True when at least one item satisfies the predicate."
+[fn.cases]
+empty-false = "returns false for an empty collection"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.toString"
+lines = "190-192"
+read = true
+summary = "String form [Collection<BaseName>]."
+[fn.cases]
+format = "formats as [Collection<ClassName>]"
+
+[[fn]]
+id = "js:lib/util/Collection.js#Collection.toJSON"
+lines = "194-200"
+read = true
+summary = "Object mapping each id to its item."
+[fn.cases]
+object-by-id = "serializes as an object keyed by item id (not an array)"

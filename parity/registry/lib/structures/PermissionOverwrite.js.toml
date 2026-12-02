@@ -1,0 +1,26 @@
+# Behavior registry of lib/structures/PermissionOverwrite.js (read in full at 4e7d487)
+source = "lib/structures/PermissionOverwrite.js"
+
+[[fn]]
+id = "js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.constructor"
+lines = "12-19"
+read = true
+summary = "Channel permission overwrite: id, type (0 role, 1 member), allow and deny."
+[fn.cases]
+fields = "reads id, type, allow and deny from the payload"
+
+[[fn]]
+id = "js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.update"
+lines = "21-23"
+read = true
+summary = "Updates allow and deny."
+[fn.cases]
+delegates = "same as Permission.update (deny defaults to 0)"
+
+[[fn]]
+id = "js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.toJSON"
+lines = "25-30"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds type"

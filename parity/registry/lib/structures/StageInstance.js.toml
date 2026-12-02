@@ -1,0 +1,39 @@
+# Behavior registry of lib/structures/StageInstance.js (read in full at 4e7d487)
+source = "lib/structures/StageInstance.js"
+
+[[fn]]
+id = "js:lib/structures/StageInstance.js#StageInstance.constructor"
+lines = "17-23"
+read = true
+summary = "Stage instance bound to its cached channel and guild."
+[fn.cases]
+channel-from-cache = "channel is the cached channel of channel_id, or { id } when not cached"
+guild-from-cache = "guild is the cached guild of guild_id, or { id } when not cached"
+update-on-create = "the constructor applies update(data)"
+
+[[fn]]
+id = "js:lib/structures/StageInstance.js#StageInstance.update"
+lines = "25-38"
+read = true
+summary = "Partial update of the stage instance fields."
+[fn.cases]
+discoverable-partial = "discoverable_disabled -> discoverableDisabled only when present"
+scheduled-event-partial = "guild_scheduled_event_id -> guildScheduledEventID only when present"
+privacy-partial = "privacy_level -> privacyLevel only when present"
+topic-partial = "topic updated only when present"
+
+[[fn]]
+id = "js:lib/structures/StageInstance.js#StageInstance.delete"
+lines = "44-46"
+read = true
+summary = "Delegates to Client.deleteStageInstance."
+[fn.cases]
+delegates = "calls Client.deleteStageInstance(channel.id)"
+
+[[fn]]
+id = "js:lib/structures/StageInstance.js#StageInstance.edit"
+lines = "55-57"
+read = true
+summary = "Delegates to Client.editStageInstance."
+[fn.cases]
+delegates = "calls Client.editStageInstance(channel.id, options)"

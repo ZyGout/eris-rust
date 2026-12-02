@@ -1,0 +1,84 @@
+# Behavior registry of lib/gateway/ShardManager.js (read in full at 4e7d487)
+source = "lib/gateway/ShardManager.js"
+
+[[fn]]
+id = "js:lib/gateway/ShardManager.js#ShardManager.constructor"
+lines = "8-19"
+read = true
+summary = "Collection of shards with the identify rate-limit buckets and the connect queue."
+[fn.cases]
+concurrency-default = "options.concurrency defaults to 1"
+state = "empty buckets map, empty connect queue, no connect timer"
+
+[[fn]]
+id = "js:lib/gateway/ShardManager.js#ShardManager.connect"
+lines = "21-24"
+read = true
+summary = "Queues a shard for connection."
+[fn.cases]
+queue = "pushes the shard on the connect queue, then calls tryConnect()"
+
+[[fn]]
+id = "js:lib/gateway/ShardManager.js#ShardManager.setConcurrency"
+lines = "26-28"
+read = true
+summary = "Sets the identify concurrency (max_concurrency)."
+[fn.cases]
+set = "options.concurrency becomes the value"
+
+[[fn]]
+id = "js:lib/gateway/ShardManager.js#ShardManager.spawn"
+lines = "30-99"
+read = true
+summary = "Creates a shard if needed, wires its ready/resume/disconnect events to the client, and queues it when disconnected."
+[fn.nested]
+"on:ready#1" = "emits shardReady(id); when the client was not ready and every shard is ready, sets ready = true, startTime = now and emits ready"
+"on:resume#1" = "emits shardResume(id); when the client was not ready and every shard is ready, sets ready = true, startTime = now and emits ready"
+"on:disconnect#1" = "emits shardDisconnect(error, id); when no shard is ready anymore, sets ready = false, startTime = 0 and emits disconnect"
+[fn.cases]
+create = "an unknown id creates a Shard, adds it to the collection and attaches the listeners"
+existing = "an existing shard is reused without new listeners"
+queue-disconnected = "a shard whose status is \"disconnected\" is queued with connect(shard)"
+
+[[fn]]
+id = "js:lib/gateway/ShardManager.js#ShardManager.tryConnect"
+lines = "101-140"
+read = true
+summary = "Connects the queued shards whose identify bucket is free, and retries the rest every 500 ms."
+[fn.nested]
+"call:some#1" = "tests whether a shard of the same bucket is connecting"
+"call:findIndex#1" = "finds the queue index of the connected shard"
+"setTimeout#1" = "clears the timer and tries the queue again"
+[fn.cases]
+empty = "an empty queue does nothing"
+bucket-key = "the bucket of a shard is id % concurrency"
+bucket-wait = "a shard without session (a fresh identify) waits until 5 s have passed since the last connect of its bucket; a shard with a session (resume) skips this wait"
+bucket-busy = "a shard waits while another shard of the same bucket is connecting"
+connect = "an eligible shard is connected, its bucket time set to now, and it is removed from the queue"
+retry-timer = "when shards remain queued and no timer is armed, retries after 500 ms"
+eris-skip-bug = "Eris removes shards from the queue while iterating it, so the shard after each connected one is skipped until the next pass; the Rust port checks every queued shard in each pass (timing only, divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/gateway/ShardManager.js#ShardManager._readyPacketCB"
+lines = "142-147"
+read = true
+summary = "Called when a shard receives READY: restarts its bucket's 5 s window and tries the queue."
+[fn.cases]
+bucket = "sets the bucket (id % concurrency) time to now"
+retry = "calls tryConnect()"
+
+[[fn]]
+id = "js:lib/gateway/ShardManager.js#ShardManager.toString"
+lines = "149-151"
+read = true
+summary = "String form."
+[fn.cases]
+format = "formats as [ShardManager <size>]"
+
+[[fn]]
+id = "js:lib/gateway/ShardManager.js#ShardManager.toJSON"
+lines = "153-161"
+read = true
+summary = "JSON form (borrows Base.toJSON)."
+[fn.cases]
+props = "lists buckets, connectQueue, connectTimeout, options"

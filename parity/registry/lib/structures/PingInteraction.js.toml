@@ -1,0 +1,30 @@
+# Behavior registry of lib/structures/PingInteraction.js (read in full at 4e7d487)
+source = "lib/structures/PingInteraction.js"
+
+[[fn]]
+id = "js:lib/structures/PingInteraction.js#PingInteraction.constructor"
+lines = "12-14"
+read = true
+summary = "Ping interaction (type 1), built by the Interaction base."
+[fn.cases]
+base = "only calls the Interaction constructor"
+
+[[fn]]
+id = "js:lib/structures/PingInteraction.js#PingInteraction.acknowledge"
+lines = "21-23"
+read = true
+summary = "Acknowledges the ping with a pong."
+[fn.cases]
+delegates = "calls pong()"
+
+[[fn]]
+id = "js:lib/structures/PingInteraction.js#PingInteraction.pong"
+lines = "30-37"
+read = true
+summary = "Answers the ping with a PONG response."
+[fn.nested]
+"call:then#1" = "after the PONG request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged = "throws \"You have already acknowledged this interaction.\" when acknowledged is true, without any request"
+request = "calls Client.createInteractionResponse(id, token, { type: PONG (1) })"
+marks-acknowledged = "after the request succeeds, update() sets acknowledged to true"

@@ -1,0 +1,55 @@
+# Behavior registry of lib/structures/AutoModerationRule.js (read in full at 4e7d487)
+source = "lib/structures/AutoModerationRule.js"
+
+[[fn]]
+id = "js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor"
+lines = "31-39"
+read = true
+summary = "Auto moderation rule bound to its guild and creator."
+[fn.cases]
+guild = "guild is the cached guild of guild_id, or { id }"
+creator = "creator is the cached user of creator_id, or { id }"
+trigger-type = "trigger_type -> triggerType (set once, cannot change)"
+update-on-create = "the constructor applies update(data)"
+
+[[fn]]
+id = "js:lib/structures/AutoModerationRule.js#AutoModerationRule.update"
+lines = "41-99"
+read = true
+summary = "Partial update with camelCased trigger metadata and action metadata."
+[fn.nested]
+"call:map#1" = "converts the metadata keys of one action to camelCase and returns the action"
+[fn.cases]
+name-partial = "name only when present"
+event-type-partial = "event_type -> eventType only when present"
+trigger-metadata = "trigger_metadata, when present, replaces triggerMetadata with keyword_filter -> keywordFilter, regex_patterns -> regexPatterns, allow_list -> allowList, mention_total_limit -> mentionTotalLimit, mention_raid_protection_enabled -> mentionRaidProtectionEnabled (other keys such as presets kept as is)"
+trigger-metadata-mutates = "Eris renames the keys in the raw payload object itself (mutation); the Rust port deserializes into a typed struct, without side effect"
+actions = "actions, when present, replaces the list; action metadata keys channel_id -> channelID, duration_seconds -> durationSeconds, custom_message -> customMessage"
+action-no-metadata = "an action without metadata is kept as is"
+enabled-partial = "enabled only when present"
+exempt-roles-partial = "exempt_roles -> exemptRoles only when present"
+exempt-channels-partial = "exempt_channels -> exemptChannels only when present"
+
+[[fn]]
+id = "js:lib/structures/AutoModerationRule.js#AutoModerationRule.delete"
+lines = "106-108"
+read = true
+summary = "Delegates to Client.deleteAutoModerationRule."
+[fn.cases]
+delegates = "calls Client.deleteAutoModerationRule(guild.id, id, reason)"
+
+[[fn]]
+id = "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit"
+lines = "124-126"
+read = true
+summary = "Delegates to Client.editAutoModerationRule."
+[fn.cases]
+delegates = "calls Client.editAutoModerationRule(guild.id, id, options)"
+
+[[fn]]
+id = "js:lib/structures/AutoModerationRule.js#AutoModerationRule.toJSON"
+lines = "128-141"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds actions, creator, enabled, eventType, exemptChannels, exemptRoles, name, triggerMetadata, triggerType"

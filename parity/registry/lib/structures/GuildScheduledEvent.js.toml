@@ -1,0 +1,81 @@
+# Behavior registry of lib/structures/GuildScheduledEvent.js (read in full at 4e7d487)
+source = "lib/structures/GuildScheduledEvent.js"
+
+[[fn]]
+id = "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor"
+lines = "31-45"
+read = true
+summary = "Guild scheduled event with creator and guild."
+[fn.cases]
+creator = "creator merged into the client user cache, null when absent; Eris passes this.client (undefined) as the user's client, so the creator's URL getters throw; the Rust port binds the client (divergence noted in PLAN.md)"
+guild = "guild is the cached guild of guild_id, or { id }"
+end-time-null = "scheduledEndTime starts null"
+update-on-create = "the constructor applies update(data)"
+
+[[fn]]
+id = "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update"
+lines = "47-120"
+read = true
+summary = "Partial update of the event fields."
+[fn.nested]
+"call:map#1" = "formats one raw exception with Client._formatGuildScheduledEventException"
+[fn.cases]
+channel = "channel_id null gives null; otherwise the cached channel of the payload guild, or { id } when the guild or channel is not cached; absent leaves it unchanged"
+name-partial = "name only when present"
+description-partial = "description only when present"
+start-time = "scheduled_start_time parsed to a timestamp when present"
+end-time = "scheduled_end_time parsed when present; Eris turns null into NaN, the Rust port gives None (divergence noted in PLAN.md)"
+privacy-partial = "privacy_level -> privacyLevel only when present"
+status-partial = "status only when present"
+entity-type-partial = "entity_type -> entityType only when present"
+entity-id-partial = "entity_id -> entityID only when present"
+entity-metadata-partial = "entity_metadata -> entityMetadata (raw, e.g. location) only when present"
+user-count-partial = "user_count -> userCount only when present"
+image-partial = "image only when present"
+exceptions = "guild_scheduled_event_exceptions -> exceptions, each formatted by Client._formatGuildScheduledEventException"
+user-rsvp = "user_rsvp null gives null; an object becomes { guildScheduledEventExceptionID (null when absent), response, userID }"
+recurrence-null = "recurrence_rule null gives null"
+recurrence-rule = "recurrence_rule becomes { byMonth, byMonthDay, byNWeekday, byWeekday, byYearDay, count, end (parsed, null kept), frequency, interval, start (parsed) }"
+
+[[fn]]
+id = "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.get:imageURL"
+lines = "122-124"
+read = true
+summary = "Cover image URL."
+[fn.cases]
+null-without-image = "null without image"
+url = "/guild-events/<id>/<image> with the default format and size"
+
+[[fn]]
+id = "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.delete"
+lines = "130-132"
+read = true
+summary = "Deletes the event."
+[fn.cases]
+delegates = "calls Client.deleteGuildScheduledEvent(guild id, id)"
+eris-bug-guild-id = "Eris passes this.guildID, which is never set (undefined), so the request goes to /guilds/undefined/...; the Rust port uses the event's guild id (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit"
+lines = "152-154"
+read = true
+summary = "Edits the event."
+[fn.cases]
+delegates = "calls Client.editGuildScheduledEvent(guild id, id, event, reason)"
+eris-bug-guild-id = "Eris passes this.guildID, which is never set (undefined); the Rust port uses the event's guild id (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.getUsers"
+lines = "165-167"
+read = true
+summary = "Delegates to Client.getGuildScheduledEventUsers."
+[fn.cases]
+delegates = "calls Client.getGuildScheduledEventUsers(guild.id, id, options)"
+
+[[fn]]
+id = "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.toJSON"
+lines = "169-186"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds channel, creator, description, entityID, entityMetadata, entityType, guild, name, privacyLevel, scheduledEndTime, scheduledStartTime, status, userCount"

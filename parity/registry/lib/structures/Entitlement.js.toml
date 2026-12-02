@@ -1,0 +1,52 @@
+# Behavior registry of lib/structures/Entitlement.js (read in full at 4e7d487)
+source = "lib/structures/Entitlement.js"
+
+[[fn]]
+id = "js:lib/structures/Entitlement.js#Entitlement.constructor"
+lines = "24-33"
+read = true
+summary = "Entitlement of a user or guild to a SKU."
+[fn.cases]
+fields = "application_id -> applicationID, sku_id -> skuID and type kept"
+guild-id-null = "guild_id -> guildID, null when absent"
+user-id-null = "user_id -> userID, null when absent"
+update-on-create = "the constructor applies update(data)"
+
+[[fn]]
+id = "js:lib/structures/Entitlement.js#Entitlement.update"
+lines = "35-60"
+read = true
+summary = "Partial update of the entitlement fields."
+[fn.cases]
+consumed-partial = "consumed updated only when present"
+deleted-partial = "deleted updated only when present"
+ends-at = "ends_at parsed to a timestamp, null gives null, absent leaves it unchanged"
+fulfilled-at = "fulfilled_at parsed to a timestamp, null gives null, absent leaves it unchanged"
+fulfillment-status-partial = "fulfillment_status -> fulfillmentStatus only when present"
+gifter-partial = "gifter_user_id -> gifterUserID only when present"
+parent-partial = "parent_id -> parentID only when present"
+starts-at = "starts_at parsed to a timestamp, null gives null, absent leaves it unchanged"
+
+[[fn]]
+id = "js:lib/structures/Entitlement.js#Entitlement.consume"
+lines = "66-68"
+read = true
+summary = "Delegates to Client.consumeEntitlement."
+[fn.cases]
+delegates = "calls Client.consumeEntitlement(id)"
+
+[[fn]]
+id = "js:lib/structures/Entitlement.js#Entitlement.delete"
+lines = "74-76"
+read = true
+summary = "Delegates to Client.deleteTestEntitlement."
+[fn.cases]
+delegates = "calls Client.deleteTestEntitlement(id)"
+
+[[fn]]
+id = "js:lib/structures/Entitlement.js#Entitlement.toJSON"
+lines = "78-95"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds applicationID, consumed, deleted, endsAt, fulfilledAt, fulfillmentStatus, gifterUserID, guildID, parentID, skuID, startsAt, type, userID"

@@ -1,0 +1,303 @@
+# Behavior registry of lib/structures/Member.js (read in full at 4e7d487)
+source = "lib/structures/Member.js"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.constructor"
+lines = "56-82"
+read = true
+summary = "Guild member linked to its cached user; id from data.id or data.user.id."
+[fn.cases]
+id-from-user = "id is data.id, or data.user.id when data.id is missing (data.id is then set to it)"
+user-from-cache = "with a guild, the user is taken from the client user cache by id"
+user-added = "with a guild and an uncached user, data.user is added to the user cache"
+user-missing-throws = "with a guild, no cached user and no data.user, throws \"User associated with Member not found: <id>\" (Rust: returns an error instead of panicking)"
+no-guild-user = "without a guild, data.user is merged into the client user cache (client given) or built as a standalone User (no client)"
+no-guild-no-user = "without a guild and without data.user, user is null"
+defaults = "nick starts null and roles empty before update(data)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.update"
+lines = "84-148"
+read = true
+summary = "Partial update of member fields, plus voice-state maintenance when the payload is a voice state."
+[fn.cases]
+voice-leave-deletes = "a payload with channel_id (and a guild) whose channel_id is null and that is neither mute nor deaf deletes the guild voice state of the member"
+voice-existing-updates = "otherwise an existing guild voice state is updated with the payload"
+voice-new-added = "otherwise a new voice state is added to the guild when channel_id, mute, deaf or suppress is set"
+voice-null-channel-muted = "a voice payload with channel_id null but mute or deaf true and no existing state adds a voice state (mute/deaf branch)"
+voice-member-unwrap = "after the voice handling, a nested member object (data.member) is used as the member payload"
+voice-no-guild = "without a guild, the voice-state branch is skipped entirely"
+status-partial = "status updated only when present"
+joined-at = "joined_at parsed to a timestamp; null or empty gives null; absent leaves it unchanged"
+client-status-defaults = "client_status merged over { web, desktop, mobile } all \"offline\""
+activities-partial = "activities updated only when present"
+premium-since = "premium_since parsed to a timestamp, null gives null, absent leaves it unchanged"
+nick-partial = "nick updated only when present (null clears)"
+roles-partial = "roles (array of role ids) updated only when present"
+pending-partial = "pending updated only when present"
+avatar-partial = "avatar (guild avatar hash) updated only when present"
+decoration-partial = "avatar_decoration_data stored as the guild-specific decoration only when present"
+banner-partial = "banner stored as the guild-specific banner only when present"
+collectibles-partial = "collectibles stored as the guild-specific collectibles only when present"
+timeout = "communication_disabled_until parsed to a timestamp, null gives null, absent leaves it unchanged"
+flags-partial = "flags updated only when present"
+user-updated = "a nested user payload updates the linked User object (in the shared user cache)"
+user-null-update = "a nested user payload on a member whose user is null throws in Eris (TypeError); the Rust port creates the user instead (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:accentColor"
+lines = "150-152"
+read = true
+summary = "The user's accent color."
+[fn.cases]
+passthrough = "returns user.accentColor"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:animatedNameplateURL"
+lines = "154-160"
+read = true
+summary = "Animated nameplate URL from the effective collectibles."
+[fn.cases]
+null-without-nameplate = "null when the effective collectibles (guild or user) have no nameplate"
+url = "<CDN>/assets/collectibles/<asset>asset.webm"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:avatarDecorationData"
+lines = "162-164"
+read = true
+summary = "Guild-specific avatar decoration, falling back to the user's."
+[fn.cases]
+guild-first = "the guild decoration when set, otherwise user.avatarDecorationData"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:avatarDecorationURL"
+lines = "166-171"
+read = true
+summary = "Avatar decoration URL, guild-specific first."
+[fn.cases]
+fallback = "without a guild decoration, returns user.avatarDecorationURL"
+guild = "otherwise /avatar-decoration-presets/<asset> formatted as png with the default size"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:avatarURL"
+lines = "173-175"
+read = true
+summary = "Guild avatar URL, falling back to the user's avatar URL."
+[fn.cases]
+guild-avatar = "/guilds/<guild>/users/<id>/avatars/<hash> with the default format and size"
+fallback = "without a guild avatar, returns user.avatarURL"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:banner"
+lines = "177-179"
+read = true
+summary = "Guild banner hash, falling back to the user's banner."
+[fn.cases]
+guild-first = "the guild banner when set, otherwise user.banner"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:bannerURL"
+lines = "181-183"
+read = true
+summary = "Guild banner URL, falling back to the user's banner URL."
+[fn.cases]
+guild-banner = "/guilds/<guild>/users/<id>/banners/<hash> with the default format and size"
+fallback = "without a guild banner, returns user.bannerURL"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:bot"
+lines = "185-187"
+read = true
+summary = "Whether the user is a bot."
+[fn.cases]
+passthrough = "returns user.bot"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:collectibles"
+lines = "189-191"
+read = true
+summary = "Guild-specific collectibles, falling back to the user's."
+[fn.cases]
+guild-first = "the guild collectibles when set, otherwise user.collectibles"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:createdAt"
+lines = "193-195"
+read = true
+summary = "Creation timestamp of the user."
+[fn.cases]
+passthrough = "returns user.createdAt"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:defaultAvatar"
+lines = "197-199"
+read = true
+summary = "Default avatar index of the user."
+[fn.cases]
+passthrough = "returns user.defaultAvatar"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:defaultAvatarURL"
+lines = "201-203"
+read = true
+summary = "Default avatar URL of the user."
+[fn.cases]
+passthrough = "returns user.defaultAvatarURL"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:discriminator"
+lines = "205-207"
+read = true
+summary = "Discriminator of the user."
+[fn.cases]
+passthrough = "returns user.discriminator"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:globalName"
+lines = "209-211"
+read = true
+summary = "Display name of the user."
+[fn.cases]
+passthrough = "returns user.globalName"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:mention"
+lines = "213-215"
+read = true
+summary = "Member mention string."
+[fn.cases]
+format = "returns <@!id> (nickname mention form)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:permission"
+lines = "217-221"
+read = true
+summary = "[DEPRECATED] alias of permissions."
+[fn.cases]
+deprecated = "emits the MEMBER_PERMISSION deprecation and a warn event, then returns permissions; deprecated item, excluded category"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:permissions"
+lines = "223-225"
+read = true
+summary = "Guild-wide permissions of the member."
+[fn.cases]
+delegates = "returns guild.permissionsOf(this)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:staticAvatarURL"
+lines = "227-229"
+read = true
+summary = "Static avatar URL of the user."
+[fn.cases]
+passthrough = "returns user.staticAvatarURL (the guild avatar is not considered)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:staticNameplateURL"
+lines = "231-237"
+read = true
+summary = "Static nameplate URL from the effective collectibles."
+[fn.cases]
+null-without-nameplate = "null when the effective collectibles have no nameplate"
+url = "<CDN>/assets/collectibles/<asset>static.png"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:username"
+lines = "239-241"
+read = true
+summary = "Username of the user."
+[fn.cases]
+passthrough = "returns user.username"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:voiceState"
+lines = "243-251"
+read = true
+summary = "Cached voice state of the member, or an empty one."
+[fn.cases]
+cached = "the guild voice state of the member when cached"
+empty = "otherwise a fresh VoiceState with every flag false and channel/session null"
+empty-id-bug = "Eris builds the empty state with { id } while VoiceState reads user_id, so its id is undefined; the Rust empty state carries the member id (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.get:game"
+lines = "253-255"
+read = true
+summary = "First activity of the member."
+[fn.cases]
+first-activity = "activities[0] when there is at least one activity"
+null = "null when activities is missing or empty"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.addRole"
+lines = "263-265"
+read = true
+summary = "Delegates to Client.addGuildMemberRole."
+[fn.cases]
+delegates = "calls Client.addGuildMemberRole(guild.id, id, roleID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.ban"
+lines = "275-277"
+read = true
+summary = "Delegates to Client.banGuildMember."
+[fn.cases]
+delegates = "calls Client.banGuildMember(guild.id, id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.dynamicAvatarURL"
+lines = "285-290"
+read = true
+summary = "Guild avatar URL with a chosen format and size, falling back to the user's."
+[fn.cases]
+fallback = "without a guild avatar, returns user.dynamicAvatarURL(format, size)"
+formatted = "otherwise the guild avatar formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.dynamicBannerURL"
+lines = "298-303"
+read = true
+summary = "Guild banner URL with a chosen format and size, falling back to the user's."
+[fn.cases]
+fallback = "without a guild banner, returns user.dynamicBannerURL(format, size)"
+formatted = "otherwise the guild banner formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.edit"
+lines = "321-323"
+read = true
+summary = "Delegates to Client.editGuildMember."
+[fn.cases]
+delegates = "calls Client.editGuildMember(guild.id, id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.kick"
+lines = "330-332"
+read = true
+summary = "Delegates to Client.kickGuildMember."
+[fn.cases]
+delegates = "calls Client.kickGuildMember(guild.id, id, reason)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.removeRole"
+lines = "340-342"
+read = true
+summary = "Delegates to Client.removeGuildMemberRole."
+[fn.cases]
+delegates = "calls Client.removeGuildMemberRole(guild.id, id, roleID, reason)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.unban"
+lines = "349-351"
+read = true
+summary = "Delegates to Client.unbanGuildMember."
+[fn.cases]
+delegates = "calls Client.unbanGuildMember(guild.id, id, reason)"
+
+[[fn]]
+id = "js:lib/structures/Member.js#Member.toJSON"
+lines = "353-369"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds activities, avatar, banner, communicationDisabledUntil, joinedAt, nick, pending, premiumSince, roles, status, user, voiceState"

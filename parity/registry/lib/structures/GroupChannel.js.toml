@@ -1,0 +1,74 @@
+# Behavior registry of lib/structures/GroupChannel.js (read in full at 4e7d487)
+source = "lib/structures/GroupChannel.js"
+
+[[fn]]
+id = "js:lib/structures/GroupChannel.js#GroupChannel.constructor"
+lines = "24-38"
+read = true
+summary = "Group DM channel (bots only see the ones their application created)."
+[fn.nested]
+"call:forEach#1" = "caches each recipient in client.users and adds it to recipients"
+[fn.cases]
+fields = "reads application_id, last_message_id, managed, name, owner_id, icon"
+flags-default = "flags defaults to 0"
+last-pin = "lastPinTimestamp is the parsed timestamp in ms or null"
+recipients-cached = "each recipient is added to the global user cache and to recipients"
+no-update-method = "GroupChannel has no update(); a group channel update replaces nothing in place (see Shard CHANNEL_UPDATE)"
+
+[[fn]]
+id = "js:lib/structures/GroupChannel.js#GroupChannel.get:iconURL"
+lines = "40-42"
+read = true
+summary = "Icon URL in the default format and size."
+[fn.cases]
+null-without-icon = "null when there is no icon"
+cdn-url = "CDN /channel-icons/<id>/<icon> formatted with the default image format and size"
+
+[[fn]]
+id = "js:lib/structures/GroupChannel.js#GroupChannel.addRecipient"
+lines = "52-54"
+read = true
+summary = "Delegates to Client.addGroupRecipient."
+[fn.cases]
+delegates = "calls Client.addGroupRecipient(this.id, userID, options)"
+
+[[fn]]
+id = "js:lib/structures/GroupChannel.js#GroupChannel.delete"
+lines = "60-62"
+read = true
+summary = "Delegates to Client.deleteChannel."
+[fn.cases]
+delegates = "calls Client.deleteChannel(this.id)"
+
+[[fn]]
+id = "js:lib/structures/GroupChannel.js#GroupChannel.dynamicIconURL"
+lines = "70-72"
+read = true
+summary = "Icon URL with a chosen format and size."
+[fn.cases]
+null-without-icon = "null when there is no icon"
+formatted = "formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/GroupChannel.js#GroupChannel.edit"
+lines = "81-83"
+read = true
+summary = "Delegates to Client.editChannel."
+[fn.cases]
+delegates = "calls Client.editChannel(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/GroupChannel.js#GroupChannel.removeRecipient"
+lines = "90-92"
+read = true
+summary = "Delegates to Client.removeGroupRecipient."
+[fn.cases]
+delegates = "calls Client.removeGroupRecipient(this.id, userID)"
+
+[[fn]]
+id = "js:lib/structures/GroupChannel.js#GroupChannel.toJSON"
+lines = "94-107"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds applicationID, flags, icon, lastMessageID, lastPinTimestamp, managed, name, ownerID, recipients"

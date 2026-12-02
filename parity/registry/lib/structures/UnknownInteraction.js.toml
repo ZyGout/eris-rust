@@ -1,0 +1,180 @@
+# Behavior registry of lib/structures/UnknownInteraction.js (read in full at 4e7d487)
+source = "lib/structures/UnknownInteraction.js"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.constructor"
+lines = "21-49"
+read = true
+summary = "Interaction of a type this version does not know, keeping every common field and the raw data."
+[fn.cases]
+channel = "channel_id, when present, gives the cached channel or { id }"
+data-raw = "data kept as the raw object when present (no resolution)"
+guild-id-partial = "guild_id -> guildID only when present"
+member = "member, when present, resolved through _resolveMember"
+message = "message, when present, built as a Message"
+user = "user, when present, merged into the client user cache"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.acknowledge"
+lines = "59-64"
+read = true
+summary = "Sends a raw interaction response (the type is unknown, so the caller builds the whole response)."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged = "throws \"You have already acknowledged this interaction.\" when acknowledged is true, without any request"
+raw-response = "calls Client.createInteractionResponse(id, token, data) with the response object as given"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.createFollowup"
+lines = "109-127"
+read = true
+summary = "Sends a followup message through the interaction webhook."
+[fn.cases]
+not-acknowledged = "throws \"createFollowup cannot be used to acknowledge an interaction, please use acknowledge, createMessage, defer, deferUpdate, editParent, pong, or result first.\" when acknowledged is false, without any request"
+content-string = "a non-object content (string, number, ...) becomes { content: String(content) }; null too, giving \"null\" (the Rust API has no null content)"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+content-undefined = "undefined content is left undefined (no body fields)"
+file = "a file argument is set as content.file (content defaults to {})"
+request = "calls Client.executeWebhook(applicationID, token, { wait: true, ...content }) and returns the created Message"
+wait-overridable = "a wait key given in content overrides the default true"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.createMessage"
+lines = "173-193"
+read = true
+summary = "Responds with a message (CHANNEL_MESSAGE_WITH_SOURCE), or sends a followup when already acknowledged."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged-followup = "when acknowledged is true, returns createFollowup(content, file) instead"
+content-string = "a non-object content (string, number, ...) becomes { content: String(content) }; null too, giving \"null\" (the Rust API has no null content)"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+content-undefined = "undefined content is left undefined (no body fields)"
+allowed-mentions = "when content, embeds or allowedMentions is set, allowed_mentions is computed with Client._formatAllowedMentions(allowedMentions) (client defaults applied)"
+request = "calls Client.createInteractionResponse(id, token, { type: CHANNEL_MESSAGE_WITH_SOURCE (4), data: content }, file)"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.defer"
+lines = "201-211"
+read = true
+summary = "Acknowledges with a deferred message response (DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE)."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged = "throws \"You have already acknowledged this interaction.\" when acknowledged is true, without any request"
+request = "calls Client.createInteractionResponse(id, token, { type: DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE (5), data: { flags } })"
+flags-default = "flags default to 0 (64 makes the response ephemeral)"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.deferUpdate"
+lines = "218-225"
+read = true
+summary = "Acknowledges with a deferred update of the original message (DEFERRED_UPDATE_MESSAGE)."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged = "throws \"You have already acknowledged this interaction.\" when acknowledged is true, without any request"
+request = "calls Client.createInteractionResponse(id, token, { type: DEFERRED_UPDATE_MESSAGE (6) }) without data"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.deleteMessage"
+lines = "232-237"
+read = true
+summary = "Deletes a followup message."
+[fn.cases]
+not-acknowledged = "throws \"deleteMessage cannot be used to acknowledge an interaction, please use acknowledge, createMessage, defer, deferUpdate, editParent, or pong first.\" when acknowledged is false, without any request"
+request = "calls Client.deleteWebhookMessage(applicationID, token, messageID)"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.deleteOriginalMessage"
+lines = "244-249"
+read = true
+summary = "Deletes the original response."
+[fn.cases]
+not-acknowledged = "throws \"deleteOriginalMessage cannot be used to acknowledge an interaction, please use acknowledge, createMessage, defer, deferUpdate, editParent, or pong first.\" when acknowledged is false, without any request"
+request = "calls Client.deleteWebhookMessage(applicationID, token, \"@original\")"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.editMessage"
+lines = "295-313"
+read = true
+summary = "Edits a followup message."
+[fn.cases]
+not-acknowledged = "throws \"editMessage cannot be used to acknowledge an interaction, please use acknowledge, createMessage, defer, deferUpdate, editParent, pong, or result first.\" when acknowledged is false, without any request"
+content-string = "a non-object content (string, number, ...) becomes { content: String(content) }; null too, giving \"null\" (the Rust API has no null content)"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+content-undefined = "undefined content is left undefined (no body fields)"
+file = "a file argument is set as content.file (content defaults to {})"
+request = "calls Client.editWebhookMessage(applicationID, token, messageID, content)"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.editOriginalMessage"
+lines = "358-376"
+read = true
+summary = "Edits the original response."
+[fn.cases]
+not-acknowledged = "throws \"editOriginalMessage cannot be used to acknowledge an interaction, please use acknowledge, createMessage, defer, deferUpdate, editParent, pong, or result first.\" when acknowledged is false, without any request"
+content-string = "a non-object content (string, number, ...) becomes { content: String(content) }; null too, giving \"null\" (the Rust API has no null content)"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+content-undefined = "undefined content is left undefined (no body fields)"
+file = "a file argument is set as content.file (content defaults to {})"
+request = "calls Client.editWebhookMessage(applicationID, token, \"@original\", content)"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.editParent"
+lines = "423-443"
+read = true
+summary = "Responds by editing the message the component belongs to (UPDATE_MESSAGE), or edits the original response when already acknowledged."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged-edit-original = "when acknowledged is true, returns editOriginalMessage(content, file) instead"
+content-string = "a non-object content (string, number, ...) becomes { content: String(content) }; null too, giving \"null\" (the Rust API has no null content)"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+content-undefined = "undefined content is left undefined (no body fields)"
+allowed-mentions = "when content, embeds or allowedMentions is set, allowed_mentions is computed with Client._formatAllowedMentions(allowedMentions)"
+request = "calls Client.createInteractionResponse(id, token, { type: UPDATE_MESSAGE (7), data: content }, file)"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.getOriginalMessage"
+lines = "450-455"
+read = true
+summary = "Fetches the original response."
+[fn.cases]
+not-acknowledged = "throws \"getOriginalMessage cannot be used to acknowledge an interaction, please use acknowledge, createMessage, defer, deferUpdate, editParent, or pong first.\" when acknowledged is false, without any request"
+request = "calls Client.getWebhookMessage(applicationID, token, \"@original\")"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.launchActivity"
+lines = "462-473"
+read = true
+summary = "Responds by launching the app's Activity (LAUNCH_ACTIVITY)."
+[fn.nested]
+"call:then#1" = "marks the interaction acknowledged with update(), then returns the callback response"
+[fn.cases]
+already-acknowledged = "throws \"You have already acknowledged this interaction.\" when acknowledged is true, without any request"
+request = "calls Client.createInteractionResponse(id, token, { type: LAUNCH_ACTIVITY (12), withResponse: true })"
+returns-response = "resolves with the interaction callback response"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.pong"
+lines = "480-487"
+read = true
+summary = "Responds with a PONG."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged = "throws \"You have already acknowledged this interaction.\" when acknowledged is true, without any request"
+request = "calls Client.createInteractionResponse(id, token, { type: PONG (1) })"
+
+[[fn]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.result"
+lines = "497-505"
+read = true
+summary = "Responds with autocomplete choices."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged = "throws \"You have already acknowledged this interaction.\" when acknowledged is true, without any request"
+request = "calls Client.createInteractionResponse(id, token, { type: APPLICATION_COMMAND_AUTOCOMPLETE_RESULT (8), data: { choices } })"
