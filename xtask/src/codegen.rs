@@ -595,9 +595,12 @@ fn endpoints(p: &Parity) -> Result<String, String> {
     );
     out.push_str(
         "//! [`CLIENT_URL`]. Each argument of a REST or client path is one path segment: `/`, `\\`, `?` and `#` in it are
-//! percent-encoded, and so is an argument that is `.` or `..`, so that no argument can lead the
-//! request to another endpoint (Eris inserts arguments as given). CDN paths take Discord's asset
-//! hashes and paths as given.
+//! percent-encoded, and so is an argument that is `.` or `..`, or whose percent-encoded form
+//! decodes to one (its `%` become `%25`, so a server or proxy that normalizes the path cannot
+//! read it as a dot segment), so that no argument can lead the request to another endpoint (Eris
+//! inserts arguments as given). Encoded reserved characters such as `%2F` stay as they are: they
+//! are data for Discord, and arguments encoded on purpose (reactions, identities) rely on them.
+//! CDN paths take Discord's asset hashes and paths as given.
 
 ",
     );
@@ -610,6 +613,7 @@ fn segment(value: impl Display) -> String {
     if s == \".\" || s == \"..\" {
         return s.replace('.', \"%2E\");
     }
+    let escape_percent = s.contains('%') && decodes_to_dot_segment(&s);
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
         match c {
@@ -617,10 +621,25 @@ fn segment(value: impl Display) -> String {
             '\\\\' => out.push_str(\"%5C\"),
             '?' => out.push_str(\"%3F\"),
             '#' => out.push_str(\"%23\"),
+            '%' if escape_percent => out.push_str(\"%25\"),
             c => out.push(c),
         }
     }
     out
+}
+
+/// Whether decoding the percent-encoded characters of an argument once or twice gives `.` or
+/// `..`, which a server or proxy normalizing the path would treat as a dot segment.
+fn decodes_to_dot_segment(s: &str) -> bool {
+    let mut current = s.to_string();
+    for _ in 0..2 {
+        match crate::util::uri::decode_uri_component(&current) {
+            Some(decoded) if decoded == \".\" || decoded == \"..\" => return true,
+            Some(decoded) if decoded != current => current = decoded,
+            _ => return false,
+        }
+    }
+    false
 }
 
 ",

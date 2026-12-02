@@ -233,7 +233,7 @@ The registry records every place where the port does not do what Eris does. Each
 - **Timestamps** are Unix milliseconds (`u64`); one Eris would parse to `NaN` is `None`.
 - **Caches**: `util::collection::Collection` with the `Cached`/`FromPayload` traits (`FromPayload::build` is Eris's constructor and may fail like it); `ToJson` gives Eris's `toJSON` form.
 - **Data types** of `index.d.ts` that are not classes live in `src/types/<domain>.rs`: raw Discord objects keep Discord's keys, objects Eris converts serialize with Eris's keys.
-- **URLs**: every argument of a REST or client path is one path segment (`/`, `\`, `?`, `#` and dot segments are percent-encoded), so a string argument such as an invite code or a reaction cannot lead a request to another endpoint; Eris inserts them as given.
+- **URLs**: every argument of a REST or client path is one path segment (`/`, `\`, `?`, `#` and dot segments are percent-encoded, and so are the `%` of an argument whose percent-decoding is a dot segment, which a normalizing server or proxy would otherwise resolve), so a string argument such as an invite code or a reaction cannot lead a request to another endpoint; Eris inserts them as given. Encoded reserved characters (`%2F`...) stay as they are: Discord reads them as data, and the reaction and identity arguments are encoded on purpose.
 - **Tests** sit next to the code (`#[cfg(test)] mod tests`) or in `tests/`; each one names what it proves in a `// parity: <function>:<case>` comment. `crate::test_util::client()` gives a client with default options.
 
 ## 9. Exclusions

@@ -32,6 +32,27 @@ fn arguments_are_single_segments() {
     assert_eq!(channel_permissions(".."), "/channels/%2E%2E/permissions");
     assert_eq!(channel_permissions("."), "/channels/%2E/permissions");
     assert_eq!(
+        channel_permissions("%2E%2E"),
+        "/channels/%252E%252E/permissions",
+        "an encoded dot segment"
+    );
+    assert_eq!(channel_permissions(".%2e"), "/channels/.%252e/permissions");
+    assert_eq!(
+        channel_permissions("%252E"),
+        "/channels/%25252E/permissions",
+        "decoded twice"
+    );
+    assert_eq!(
+        channel_permissions("..%2F.."),
+        "/channels/..%2F../permissions",
+        "an encoded slash is data"
+    );
+    assert_eq!(
+        channel_permissions("%F0%9F%91%8D"),
+        "/channels/%F0%9F%91%8D/permissions",
+        "an encoded reaction"
+    );
+    assert_eq!(
         channel_permissions("a.b"),
         "/channels/a.b/permissions",
         "dots inside a segment stay"
