@@ -268,6 +268,21 @@ impl AnyChannel {
         }
     }
 
+    /// The sorting position of a guild channel that has one (text, news, voice, stage,
+    /// category, forum and media channels).
+    pub fn position(&self) -> Option<i64> {
+        match self {
+            AnyChannel::Text(c) => c.position,
+            AnyChannel::News(c) => c.position,
+            AnyChannel::Voice(c) => c.position,
+            AnyChannel::Stage(c) => c.position,
+            AnyChannel::Category(c) => c.position,
+            AnyChannel::Forum(c) => c.position,
+            AnyChannel::Media(c) => c.position,
+            _ => None,
+        }
+    }
+
     /// Whether the channel is a thread.
     pub fn is_thread(&self) -> bool {
         matches!(

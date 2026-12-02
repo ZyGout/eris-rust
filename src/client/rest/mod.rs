@@ -12,11 +12,13 @@ use crate::error::{Error, Result};
 use crate::id::ApplicationId;
 use crate::rest::{RequestFiles, RestRequest};
 
+pub mod channels;
 pub mod invites;
 pub mod lobbies;
 pub mod members;
 pub mod messages;
 
+pub use channels::*;
 pub use invites::*;
 pub use lobbies::*;
 pub use members::*;
@@ -34,6 +36,15 @@ impl Client {
         Call {
             client: self,
             request: RestRequest::new(method, url).auth(true),
+        }
+    }
+
+    /// Fails unless the client is in REST mode (`Eris REST mode is not enabled`).
+    pub(crate) fn require_rest_mode(&self) -> Result<()> {
+        if self.inner.options.rest_mode {
+            Ok(())
+        } else {
+            Err(Error::Invalid("Eris REST mode is not enabled".to_string()))
         }
     }
 

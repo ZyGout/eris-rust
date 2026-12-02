@@ -5,7 +5,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::client::Client;
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::id::{ChannelId, GuildId, RoleId, UserId};
 use crate::rest::endpoints;
 use crate::structures::member::{Member, MemberCtx};
@@ -158,14 +158,6 @@ impl Client {
                 guild: guild.as_ref().map(|g| (g.id, &g.voice_states)),
             },
         )
-    }
-
-    fn ensure_rest_mode(&self) -> Result<()> {
-        if self.inner.options.rest_mode {
-            Ok(())
-        } else {
-            Err(Error::Invalid("Eris REST mode is not enabled".to_string()))
-        }
     }
 
     /// Adds a user to a guild with their OAuth2 access token (Eris's `addGuildMember`).
@@ -438,7 +430,7 @@ impl Client {
 
     /// Fetches a member over REST, in REST mode only (Eris's `getRESTGuildMember`).
     pub async fn get_rest_guild_member(&self, guild_id: GuildId, member_id: UserId) -> Result<Member> {
-        self.ensure_rest_mode()?;
+        self.require_rest_mode()?;
         let answer = self
             .call("GET", endpoints::guild_member(guild_id, member_id))
             .send()
@@ -452,7 +444,7 @@ impl Client {
         guild_id: GuildId,
         options: GetRestGuildMembersOptions,
     ) -> Result<Vec<Member>> {
-        self.ensure_rest_mode()?;
+        self.require_rest_mode()?;
         let query = JsonOut::new()
             .opt("limit", options.limit.as_ref())
             .opt("after", options.after.as_ref())
