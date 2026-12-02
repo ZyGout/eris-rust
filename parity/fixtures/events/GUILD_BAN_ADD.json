@@ -1,0 +1,27 @@
+{
+  "t": "GUILD_BAN_ADD",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "guild_id": "100",
+    "user": {
+      "id": "13",
+      "username": "dave",
+      "global_name": "Dave",
+      "discriminator": "0",
+      "avatar": "a_davehash",
+      "avatar_decoration_data": null,
+      "collectibles": null,
+      "primary_guild": null,
+      "public_flags": 0,
+      "bot": false
+    },
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

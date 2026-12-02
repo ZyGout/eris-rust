@@ -27,6 +27,43 @@ pub enum Error {
     /// A request could not be sent or its answer was cut off; the message names the cause
     /// (Eris rejects with the socket error, or `Request aborted by server on METHOD url`).
     Request(String),
+    /// A gateway error: a close code with Eris's message for it, a lost connection or a refused
+    /// gateway command; the message is Eris's (`Authentication failed`,
+    /// `Connection timeout`...).
+    Gateway(GatewayError),
+}
+
+/// A gateway error (Eris's `Error` with its `code` for close codes).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GatewayError {
+    /// The message.
+    pub message: String,
+    /// The close code of the WebSocket, when the error comes from one.
+    pub code: Option<u16>,
+}
+
+impl GatewayError {
+    /// An error without close code.
+    pub fn new(message: impl Into<String>) -> Self {
+        Self {
+            message: message.into(),
+            code: None,
+        }
+    }
+}
+
+impl fmt::Display for GatewayError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for GatewayError {}
+
+impl From<GatewayError> for Error {
+    fn from(e: GatewayError) -> Self {
+        Error::Gateway(e)
+    }
 }
 
 impl fmt::Display for Error {
@@ -39,6 +76,7 @@ impl fmt::Display for Error {
             Error::Http(e) => e.fmt(f),
             Error::Rest(e) => e.fmt(f),
             Error::Timeout(message) | Error::Request(message) => f.write_str(message),
+            Error::Gateway(e) => e.fmt(f),
         }
     }
 }
@@ -50,6 +88,7 @@ impl std::error::Error for Error {
             Error::Io(e) => Some(e),
             Error::Http(e) => Some(e.as_ref()),
             Error::Rest(e) => Some(e.as_ref()),
+            Error::Gateway(e) => Some(e),
             _ => None,
         }
     }

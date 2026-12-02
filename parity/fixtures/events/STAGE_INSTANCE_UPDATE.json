@@ -1,0 +1,21 @@
+{
+  "t": "STAGE_INSTANCE_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "500",
+    "guild_id": "100",
+    "channel_id": "202",
+    "topic": "AMA part 2",
+    "privacy_level": 2,
+    "discoverable_disabled": true,
+    "guild_scheduled_event_id": "600",
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

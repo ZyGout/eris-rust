@@ -1,0 +1,73 @@
+{
+  "t": "GUILD_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "100",
+    "name": "Renamed Guild",
+    "icon": "newicon",
+    "description": "about",
+    "owner_id": "10",
+    "afk_channel_id": "201",
+    "afk_timeout": 600,
+    "verification_level": 2,
+    "default_message_notifications": 0,
+    "explicit_content_filter": 1,
+    "features": [
+      "COMMUNITY"
+    ],
+    "mfa_level": 1,
+    "system_channel_id": "200",
+    "system_channel_flags": 4,
+    "rules_channel_id": "200",
+    "public_updates_channel_id": "205",
+    "premium_tier": 2,
+    "premium_subscription_count": 7,
+    "preferred_locale": "en-US",
+    "nsfw_level": 0,
+    "vanity_url_code": "test",
+    "banner": "bannerhash",
+    "splash": null,
+    "discovery_splash": null,
+    "premium_progress_bar_enabled": true,
+    "max_members": 500000,
+    "max_video_channel_users": 25,
+    "safety_alerts_channel_id": null,
+    "incidents_data": {
+      "dms_disabled_until": "2024-06-02T00:00:00+00:00",
+      "invites_disabled_until": null
+    },
+    "roles": [],
+    "emojis": [
+      {
+        "id": "800",
+        "name": "blob",
+        "roles": [],
+        "require_colons": true,
+        "managed": false,
+        "animated": true,
+        "available": true
+      }
+    ],
+    "stickers": [
+      {
+        "id": "810",
+        "name": "wave",
+        "tags": "wave",
+        "type": 2,
+        "format_type": 1,
+        "description": "hi",
+        "available": true,
+        "guild_id": "100"
+      }
+    ],
+    "welcome_screen": null,
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

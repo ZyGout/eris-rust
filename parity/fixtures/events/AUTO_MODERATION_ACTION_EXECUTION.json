@@ -1,0 +1,30 @@
+{
+  "t": "AUTO_MODERATION_ACTION_EXECUTION",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "guild_id": "100",
+    "action": {
+      "type": 1,
+      "metadata": {
+        "custom_message": "stop"
+      }
+    },
+    "rule_id": "1000",
+    "rule_trigger_type": 3,
+    "user_id": "11",
+    "channel_id": "200",
+    "message_id": "902",
+    "alert_system_message_id": "903",
+    "content": "buy now",
+    "matched_keyword": null,
+    "matched_content": "buy",
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

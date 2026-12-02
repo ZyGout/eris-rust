@@ -1,0 +1,27 @@
+{
+  "t": "GUILD_STICKERS_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "guild_id": "100",
+    "stickers": [
+      {
+        "id": "810",
+        "name": "wave",
+        "tags": "wave",
+        "type": 2,
+        "format_type": 1,
+        "description": "hi",
+        "available": true,
+        "guild_id": "100"
+      }
+    ],
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

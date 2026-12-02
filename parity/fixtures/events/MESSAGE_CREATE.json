@@ -1,0 +1,67 @@
+{
+  "t": "MESSAGE_CREATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "905",
+    "channel_id": "200",
+    "guild_id": "100",
+    "author": {
+      "id": "11",
+      "username": "bob",
+      "global_name": "Bob",
+      "discriminator": "0",
+      "avatar": "a_bobhash",
+      "avatar_decoration_data": null,
+      "collectibles": null,
+      "primary_guild": null,
+      "public_flags": 0,
+      "bot": false
+    },
+    "member": {
+      "nick": null,
+      "roles": [
+        "110"
+      ],
+      "joined_at": "2024-05-01T10:00:00.000000+00:00",
+      "deaf": false,
+      "mute": false,
+      "flags": 0
+    },
+    "content": "hello <@10> in <#201>",
+    "timestamp": "2024-06-01T12:00:00.000000+00:00",
+    "edited_timestamp": null,
+    "tts": false,
+    "mention_everyone": false,
+    "mentions": [
+      {
+        "id": "10",
+        "username": "alice",
+        "global_name": "Alice",
+        "discriminator": "0",
+        "avatar": "a_alicehash",
+        "avatar_decoration_data": null,
+        "collectibles": null,
+        "primary_guild": null,
+        "public_flags": 0,
+        "bot": false
+      }
+    ],
+    "mention_roles": [],
+    "attachments": [],
+    "embeds": [],
+    "pinned": false,
+    "type": 0,
+    "flags": 0,
+    "components": [],
+    "nonce": "123456",
+    "reactions": [],
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

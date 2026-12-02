@@ -1,0 +1,28 @@
+{
+  "t": "GUILD_AUDIT_LOG_ENTRY_CREATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "1500",
+    "guild_id": "100",
+    "user_id": "10",
+    "target_id": "11",
+    "action_type": 24,
+    "reason": "rename",
+    "changes": [
+      {
+        "key": "nick",
+        "old_value": "b",
+        "new_value": "bobby"
+      }
+    ],
+    "options": null,
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

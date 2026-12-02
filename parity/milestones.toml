@@ -20,7 +20,7 @@
 # `current` is the last finished milestone: `cargo xtask parity` (default scope) checks every
 # entry and case of that milestone and the ones before it.
 
-current = "m2"
+current = "m3"
 
 [[milestone]]
 id = "m1"
@@ -85,6 +85,18 @@ id = '^dts:class:(TextChannel|VoiceChannel)#method:(createWebhook|getWebhooks)\(
 [[entry_rule]]
 milestone = "m4"
 id = '^endpoint:(COMMAND|COMMANDS|COMMAND_PERMISSIONS|GUILD_COMMAND|GUILD_COMMANDS|GUILD_COMMAND_PERMISSIONS)$'
+
+# INTERACTION_CREATE builds the interactions of the interactions milestone: the event and what
+# Shard.js needs for it come with them (as the INTERACTION_CREATE case rule above).
+[[entry_rule]]
+milestone = "m4"
+id = '^(event:Client#interactionCreate(@prop:.*)?|emit:js:lib/gateway/Shard\.js#Shard\.wsEvent!interactionCreate#1|require:lib/gateway/Shard\.js:\.\./structures/Interaction)$'
+
+# VOICE_SERVER_UPDATE only feeds the voice connections, and the client's voiceConnections is the
+# voice connection manager: both come with voice.
+[[entry_rule]]
+milestone = "m6"
+id = '^(dispatch:VOICE_SERVER_UPDATE|dts:class:Client#prop:voiceConnections|js:lib/Client\.js#Client@prop:voiceConnections|require:lib/Client\.js:\./voice/VoiceConnectionManager)$'
 
 # The top-level requestTimeout still times the gateway requests (its REST fallback is
 # deprecated), so it is ported with the gateway.

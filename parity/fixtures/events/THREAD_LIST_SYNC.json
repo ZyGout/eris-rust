@@ -1,0 +1,56 @@
+{
+  "t": "THREAD_LIST_SYNC",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "guild_id": "100",
+    "threads": [
+      {
+        "id": "301",
+        "guild_id": "100",
+        "parent_id": "203",
+        "owner_id": "11",
+        "type": 11,
+        "name": "Synced",
+        "last_message_id": "302",
+        "message_count": 0,
+        "member_count": 1,
+        "rate_limit_per_user": 0,
+        "flags": 0,
+        "total_message_sent": 0,
+        "applied_tags": [
+          "2000"
+        ],
+        "thread_metadata": {
+          "archived": false,
+          "auto_archive_duration": 4320,
+          "archive_timestamp": "2024-06-01T12:00:00.000000+00:00",
+          "locked": false,
+          "create_timestamp": "2024-06-01T12:00:00.000000+00:00"
+        },
+        "member": {
+          "id": "302",
+          "user_id": "1",
+          "join_timestamp": "2024-06-01T12:00:00.000000+00:00",
+          "flags": 1
+        },
+        "newly_created": true
+      }
+    ],
+    "members": [
+      {
+        "id": "301",
+        "user_id": "1",
+        "join_timestamp": "2024-06-01T12:00:00.000000+00:00",
+        "flags": 2
+      }
+    ],
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

@@ -108,6 +108,7 @@ pub mod group_channel;
 pub mod guild;
 pub mod guild_audit_log_entry;
 pub mod guild_channel;
+pub mod guild_gateway;
 pub mod guild_integration;
 pub mod guild_preview;
 pub mod guild_rest;

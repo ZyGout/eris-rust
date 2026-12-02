@@ -253,6 +253,9 @@ mod tests {
     #[tokio::test]
     async fn runs_one_job_at_a_time() {
         let b = SequentialBucket::new(5, None);
+        // A reset in the future: the window does not restart between the two jobs, whatever the
+        // clock does meanwhile.
+        b.lock().counters.reset = now_ms() + 60_000;
         let held: Arc<Mutex<Option<Done>>> = Arc::new(Mutex::new(None));
         let ran = Arc::new(AtomicUsize::new(0));
         for _ in 0..2 {

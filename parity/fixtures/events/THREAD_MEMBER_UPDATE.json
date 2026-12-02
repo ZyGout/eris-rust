@@ -1,0 +1,19 @@
+{
+  "t": "THREAD_MEMBER_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "300",
+    "user_id": "1",
+    "guild_id": "100",
+    "join_timestamp": "2024-06-01T12:00:00.000000+00:00",
+    "flags": 8,
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "t": "GUILD_MEMBERS_CHUNK",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "guild_id": "100",
+    "chunk_index": 0,
+    "chunk_count": 1,
+    "nonce": "chunk-nonce",
+    "not_found": [],
+    "members": [
+      {
+        "user": {
+          "id": "13",
+          "username": "dave",
+          "global_name": "Dave",
+          "discriminator": "0",
+          "avatar": "a_davehash",
+          "avatar_decoration_data": null,
+          "collectibles": null,
+          "primary_guild": null,
+          "public_flags": 0,
+          "bot": false
+        },
+        "nick": null,
+        "avatar": null,
+        "banner": null,
+        "roles": [],
+        "joined_at": "2024-05-01T10:00:00.000000+00:00",
+        "premium_since": null,
+        "deaf": false,
+        "mute": false,
+        "flags": 0,
+        "pending": false,
+        "communication_disabled_until": null,
+        "unusual_dm_activity_until": null
+      },
+      {
+        "user": {
+          "id": "10",
+          "username": "alice",
+          "global_name": "Alice",
+          "discriminator": "0",
+          "avatar": "a_alicehash",
+          "avatar_decoration_data": null,
+          "collectibles": null,
+          "primary_guild": null,
+          "public_flags": 0,
+          "bot": false
+        },
+        "nick": "Al",
+        "avatar": null,
+        "banner": null,
+        "roles": [
+          "110"
+        ],
+        "joined_at": "2024-05-01T10:00:00.000000+00:00",
+        "premium_since": null,
+        "deaf": false,
+        "mute": false,
+        "flags": 0,
+        "pending": false,
+        "communication_disabled_until": null,
+        "unusual_dm_activity_until": null
+      }
+    ],
+    "presences": [
+      {
+        "user": {
+          "id": "13"
+        },
+        "status": "idle",
+        "activities": [
+          {
+            "name": "Chess",
+            "type": 0,
+            "created_at": 1717243200000
+          }
+        ],
+        "client_status": {
+          "mobile": "idle"
+        }
+      },
+      {
+        "user": {
+          "id": "99"
+        },
+        "status": "online",
+        "activities": [],
+        "client_status": {}
+      }
+    ],
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

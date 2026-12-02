@@ -19,6 +19,7 @@ pub mod constants;
 pub mod error;
 pub mod errors;
 pub mod events;
+pub mod gateway;
 pub mod id;
 pub mod rest;
 pub mod structures;

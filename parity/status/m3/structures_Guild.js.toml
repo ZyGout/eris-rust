@@ -1,0 +1,21 @@
+# Status of the m3 entries of lib/structures/Guild.js.
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.fetchAllMembers", "js:lib/structures/Guild.js#Guild.fetchAllMembers/call:then#1", "js:lib/structures/Guild.js#Guild.fetchAllMembers@arg:timeout", "param:js:lib/structures/Guild.js#Guild.fetchAllMembers/call:then#1/m.length"]
+rust = ["structures::guild::Guild::fetch_all_members"]
+tests = ["eris_rust::gateway::shard::tests::methods::member_requests_resolve_with_the_chunks"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.fetchChannelInfo", "js:lib/structures/Guild.js#Guild.fetchChannelInfo@arg:options", "js:lib/structures/Guild.js#Guild.fetchChannelInfo@arg:options.fields", "js:lib/structures/Guild.js#Guild.fetchChannelInfo@arg:options.timeout"]
+rust = ["structures::guild::Guild::fetch_channel_info"]
+tests = ["eris_rust::gateway::shard::tests::methods::channel_info_requests"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.fetchMembers", "js:lib/structures/Guild.js#Guild.fetchMembers@arg:options", "js:lib/structures/Guild.js#Guild.fetchMembers@arg:options.limit", "js:lib/structures/Guild.js#Guild.fetchMembers@arg:options.presences", "js:lib/structures/Guild.js#Guild.fetchMembers@arg:options.query", "js:lib/structures/Guild.js#Guild.fetchMembers@arg:options.timeout", "js:lib/structures/Guild.js#Guild.fetchMembers@arg:options.userIDs"]
+rust = ["structures::guild::Guild::fetch_members"]
+tests = ["eris_rust::gateway::shard::tests::methods::member_requests_resolve_with_the_chunks"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.fetchSoundboardSounds", "js:lib/structures/Guild.js#Guild.fetchSoundboardSounds/call:then#1", "js:lib/structures/Guild.js#Guild.fetchSoundboardSounds@arg:options", "js:lib/structures/Guild.js#Guild.fetchSoundboardSounds@arg:options.timeout", "param:js:lib/structures/Guild.js#Guild.fetchSoundboardSounds/call:then#1/s.[]"]
+rust = ["structures::guild::Guild::fetch_soundboard_sounds"]
+tests = ["eris_rust::gateway::shard::tests::methods::soundboard_requests"]

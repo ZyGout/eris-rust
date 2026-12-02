@@ -1,0 +1,17 @@
+{
+  "t": "CHANNEL_PINS_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "guild_id": "100",
+    "channel_id": "200",
+    "last_pin_timestamp": "2024-06-01T12:00:00.000000+00:00",
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

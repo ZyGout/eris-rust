@@ -1,0 +1,27 @@
+{
+  "t": "ENTITLEMENT_DELETE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "1200",
+    "sku_id": "1300",
+    "application_id": "7",
+    "user_id": "11",
+    "promotion_id": null,
+    "type": 8,
+    "deleted": true,
+    "gift_code_flags": 0,
+    "consumed": false,
+    "starts_at": "2024-06-01T00:00:00+00:00",
+    "ends_at": "2024-07-01T00:00:00+00:00",
+    "subscription_id": "1400",
+    "guild_id": null,
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# Status of the m3 entries of index.js.
+
+[[done]]
+ids = ["export:cjs:Client", "export:cjs:default"]
+rust = ["client::Client"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Shard"]
+rust = ["gateway::shard::Shard"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:ShardManager"]
+rust = ["gateway::shard_manager::ShardManager"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:function:Eris"]
+rust = ["client::Client::new"]
+tests = []

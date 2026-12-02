@@ -1,0 +1,33 @@
+{
+  "t": "GUILD_SOUNDBOARD_SOUND_CREATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "sound_id": "701",
+    "name": "boing",
+    "volume": 0.8,
+    "emoji_id": null,
+    "emoji_name": "📯",
+    "guild_id": "100",
+    "available": true,
+    "user": {
+      "id": "10",
+      "username": "alice",
+      "global_name": "Alice",
+      "discriminator": "0",
+      "avatar": "a_alicehash",
+      "avatar_decoration_data": null,
+      "collectibles": null,
+      "primary_guild": null,
+      "public_flags": 0,
+      "bot": false
+    },
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

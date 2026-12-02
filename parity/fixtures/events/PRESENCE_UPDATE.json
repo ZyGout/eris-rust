@@ -1,0 +1,45 @@
+{
+  "t": "PRESENCE_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "user": {
+      "id": "11",
+      "username": "bobby",
+      "global_name": "Bobby",
+      "discriminator": "0",
+      "avatar": "a_bobbyhash",
+      "avatar_decoration_data": null,
+      "collectibles": null,
+      "primary_guild": null,
+      "public_flags": 0,
+      "bot": false
+    },
+    "guild_id": "100",
+    "status": "dnd",
+    "activities": [
+      {
+        "name": "Custom Status",
+        "type": 4,
+        "state": "busy",
+        "created_at": 1717243200000
+      },
+      {
+        "name": "Future",
+        "type": 42,
+        "created_at": 1717243200000
+      }
+    ],
+    "client_status": {
+      "desktop": "dnd",
+      "embedded": "online"
+    },
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}
