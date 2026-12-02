@@ -80,6 +80,12 @@ id = '^(dts:class:Message#prop:|js:lib/structures/Message\.js#Message@prop:)(com
 milestone = "m2"
 id = '^dts:class:(TextChannel|VoiceChannel)#method:(createWebhook|getWebhooks)\('
 
+# The application command endpoints are only requested by the command methods of the Client,
+# which belong to m4 (see the case rule above), so they are tested there.
+[[entry_rule]]
+milestone = "m4"
+id = '^endpoint:(COMMAND|COMMANDS|COMMAND_PERMISSIONS|GUILD_COMMAND|GUILD_COMMANDS|GUILD_COMMAND_PERMISSIONS)$'
+
 # ------------------------------------------------------------------------------ m6: voice
 
 [[rule]]
@@ -185,6 +191,11 @@ anchor = '^dts:event:EventListeners\.interactionCreate$'
 [[rule]]
 milestone = "m4"
 anchor = '^dispatch:INTERACTION_CREATE$'
+
+# The command methods of Guild delegate to those Client methods.
+[[rule]]
+milestone = "m4"
+anchor = '^js:lib/structures/Guild\.js#Guild\.(bulkEditCommands|createCommand|deleteCommand|editCommand|editCommandPermissions|getCommand|getCommandPermissions|getCommands|getGuildCommandPermissions)$'
 
 # The Client methods of application commands and interaction responses build m4 structures.
 [[rule]]

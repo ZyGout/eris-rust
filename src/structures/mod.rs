@@ -109,6 +109,7 @@ pub mod guild_audit_log_entry;
 pub mod guild_channel;
 pub mod guild_integration;
 pub mod guild_preview;
+pub mod guild_rest;
 pub mod guild_scheduled_event;
 pub mod guild_template;
 pub mod guild_textable_channel;
