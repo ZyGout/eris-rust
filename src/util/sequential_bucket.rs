@@ -16,7 +16,11 @@ pub type Job = Box<dyn FnOnce(Done) + Send + 'static>;
 enum Processing {
     Idle,
     Running,
-    Waiting(tokio::task::JoinHandle<()>),
+    /// Waiting for the reset; `id` tells the current timer from a replaced one.
+    Waiting {
+        id: u64,
+        timer: tokio::task::JoinHandle<()>,
+    },
 }
 
 /// The counters of a bucket, as Eris exposes them.
@@ -36,6 +40,16 @@ struct State {
     counters: BucketState,
     processing: Processing,
     queue: VecDeque<Job>,
+    next_timer: u64,
+}
+
+impl State {
+    /// Replaces what the bucket is doing, stopping the reset timer it replaces.
+    fn set_processing(&mut self, next: Processing) {
+        if let Processing::Waiting { timer, .. } = std::mem::replace(&mut self.processing, next) {
+            timer.abort();
+        }
+    }
 }
 
 /// A per-route REST rate limit bucket: requests run one after the other, each waiting for the
@@ -68,7 +82,7 @@ impl Done {
         let more = {
             let mut s = self.0.lock();
             if s.queue.is_empty() {
-                s.processing = Processing::Idle;
+                s.set_processing(Processing::Idle);
                 false
             } else {
                 true
@@ -94,6 +108,7 @@ impl SequentialBucket {
                 },
                 processing: Processing::Idle,
                 queue: VecDeque::new(),
+                next_timer: 0,
             }),
             latency_ref: latency_ref.unwrap_or_else(|| Arc::new(Mutex::new(LatencyRef::with_latency(0)))),
         })
@@ -145,39 +160,56 @@ impl SequentialBucket {
         let offset = self.latency();
         let job = {
             let mut s = self.lock();
-            if s.queue.is_empty() {
-                if let Processing::Waiting(timer) = std::mem::replace(&mut s.processing, Processing::Idle) {
-                    timer.abort();
-                }
-                return;
-            }
-            if !matches!(s.processing, Processing::Idle) && !override_ {
-                return;
-            }
-            let now = now_ms();
-            if s.counters.reset == 0 || s.counters.reset < now - offset {
-                s.counters.reset = now - offset;
-                s.counters.remaining = s.counters.limit as i64;
-            }
-            s.counters.last = now;
-            if s.counters.remaining <= 0 {
-                let delay = (s.counters.reset - now + offset).max(0) + 1;
-                let me = Arc::clone(self);
-                let timer = tokio::spawn(async move {
-                    tokio::time::sleep(std::time::Duration::from_millis(delay as u64)).await;
-                    me.lock().processing = Processing::Idle;
-                    me.check(true);
-                });
-                s.processing = Processing::Waiting(timer);
-                return;
-            }
-            s.counters.remaining -= 1;
-            s.processing = Processing::Running;
-            s.queue.pop_front()
+            self.next_job(&mut s, override_, offset)
         };
         if let Some(job) = job {
             job(Done(Arc::clone(self)));
         }
+    }
+
+    /// The check, under the state lock: the job to run now, if any. The reset timer runs the
+    /// same check under the same lock section as its reset, so no other check can come between.
+    fn next_job(self: &Arc<Self>, s: &mut State, override_: bool, offset: i64) -> Option<Job> {
+        if s.queue.is_empty() {
+            s.set_processing(Processing::Idle);
+            return None;
+        }
+        if !matches!(s.processing, Processing::Idle) && !override_ {
+            return None;
+        }
+        let now = now_ms();
+        if s.counters.reset == 0 || s.counters.reset < now - offset {
+            s.counters.reset = now - offset;
+            s.counters.remaining = s.counters.limit as i64;
+        }
+        s.counters.last = now;
+        if s.counters.remaining <= 0 {
+            let delay = (s.counters.reset - now + offset).max(0) + 1;
+            let id = s.next_timer;
+            s.next_timer += 1;
+            let me = Arc::clone(self);
+            let timer = tokio::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_millis(delay as u64)).await;
+                let offset = me.latency();
+                let job = {
+                    let mut s = me.lock();
+                    if !matches!(s.processing, Processing::Waiting { id: current, .. } if current == id) {
+                        return;
+                    }
+                    // This timer's own handle: dropped, not aborted.
+                    s.processing = Processing::Idle;
+                    me.next_job(&mut s, true, offset)
+                };
+                if let Some(job) = job {
+                    job(Done(Arc::clone(&me)));
+                }
+            });
+            s.set_processing(Processing::Waiting { id, timer });
+            return None;
+        }
+        s.counters.remaining -= 1;
+        s.set_processing(Processing::Running);
+        s.queue.pop_front()
     }
 }
 
@@ -302,5 +334,52 @@ mod tests {
             format!("{b:?}"),
             "SequentialBucket { limit: 2, remaining: 2, reset: 0, processing: false, last: 0 }"
         );
+    }
+
+    /// Jobs queued from other threads while reset timers fire never run two at a time, and
+    /// every job runs once.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 8)]
+    async fn one_job_at_a_time_while_resets_fire() {
+        let bucket = SequentialBucket::new(1, None);
+        let running = Arc::new(AtomicUsize::new(0));
+        let overlaps = Arc::new(AtomicUsize::new(0));
+        let finished = Arc::new(AtomicUsize::new(0));
+        let mut queuers = Vec::new();
+        for n in 0..600u64 {
+            let (b, running, overlaps, finished) = (
+                Arc::clone(&bucket),
+                Arc::clone(&running),
+                Arc::clone(&overlaps),
+                Arc::clone(&finished),
+            );
+            queuers.push(tokio::spawn(async move {
+                tokio::time::sleep(Duration::from_micros(n * 97 % 30_000)).await;
+                b.queue(
+                    Box::new(move |done: Done| {
+                        if running.fetch_add(1, Ordering::SeqCst) > 0 {
+                            overlaps.fetch_add(1, Ordering::SeqCst);
+                        }
+                        tokio::spawn(async move {
+                            tokio::task::yield_now().await;
+                            running.fetch_sub(1, Ordering::SeqCst);
+                            finished.fetch_add(1, Ordering::SeqCst);
+                            done.call();
+                        });
+                    }),
+                    false,
+                );
+            }));
+        }
+        for q in queuers {
+            q.await.unwrap();
+        }
+        for _ in 0..2000 {
+            if finished.load(Ordering::SeqCst) == 600 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        assert_eq!(finished.load(Ordering::SeqCst), 600, "every job ran");
+        assert_eq!(overlaps.load(Ordering::SeqCst), 0, "never two jobs at once");
     }
 }
