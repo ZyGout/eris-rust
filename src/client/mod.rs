@@ -11,6 +11,7 @@ use crate::error::{Error, Result};
 use crate::events::Event;
 use crate::id::{ChannelId, GuildId, UserId};
 use crate::rest::endpoints;
+use crate::rest::{RequestHandler, RestOptions};
 use crate::structures::channel::AnyChannel;
 use crate::structures::dm_channel::DmChannel;
 use crate::structures::extended_user::ExtendedUser;
@@ -32,6 +33,8 @@ pub struct ClientOptions {
     pub message_limit: usize,
     /// Number of shards (default 1).
     pub max_shards: MaxShards,
+    /// Options of the REST handler (Eris's `rest`).
+    pub rest: RestOptions,
 }
 
 /// How many shards the client runs (Eris's `maxShards`).
@@ -56,6 +59,7 @@ impl Default for ClientOptions {
             default_image_size: 128,
             message_limit: 100,
             max_shards: MaxShards::default(),
+            rest: RestOptions::default(),
         }
     }
 }
@@ -81,8 +85,8 @@ impl<K: Eq + Hash + Copy, V: Copy> IdMap<K, V> {
 }
 
 pub(crate) struct ClientInner {
-    #[allow(dead_code)] // Read by the REST and gateway milestones.
     pub(crate) token: String,
+    pub(crate) request_handler: RequestHandler,
     pub(crate) options: ClientOptions,
     pub(crate) users: Collection<User>,
     pub(crate) guilds: Collection<Guild>,
@@ -152,9 +156,11 @@ impl Client {
             MaxShards::Auto => 0,
             MaxShards::Count(n) => n,
         };
+        let rest = options.rest.clone();
         Ok(Self {
-            inner: Arc::new(ClientInner {
+            inner: Arc::new_cyclic(|weak| ClientInner {
                 token: token.into(),
+                request_handler: RequestHandler::new(ClientRef(weak.clone()), rest),
                 options,
                 users: Collection::new(None),
                 guilds: Collection::new(None),
@@ -169,6 +175,11 @@ impl Client {
                 subscribers: RwLock::new(Vec::new()),
             }),
         })
+    }
+
+    /// The REST request handler (Eris's `requestHandler`).
+    pub fn request_handler(&self) -> &RequestHandler {
+        &self.inner.request_handler
     }
 
     /// The handle structures keep.

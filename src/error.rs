@@ -2,6 +2,8 @@
 
 use std::fmt;
 
+use crate::errors::{DiscordHttpError, DiscordRestError};
+
 /// Every error the library returns.
 #[derive(Debug)]
 #[non_exhaustive]
@@ -15,6 +17,16 @@ pub enum Error {
     Json(serde_json::Error),
     /// An I/O error.
     Io(std::io::Error),
+    /// Discord answered with an HTTP error and no JSON error code (Eris's `DiscordHTTPError`).
+    Http(Box<DiscordHttpError>),
+    /// Discord answered with a JSON error (Eris's `DiscordRESTError`).
+    Rest(Box<DiscordRestError>),
+    /// A request took longer than the request timeout; the message is Eris's
+    /// (`Request timed out (>15000ms) on GET /users/@me`).
+    Timeout(String),
+    /// A request could not be sent or its answer was cut off; the message names the cause
+    /// (Eris rejects with the socket error, or `Request aborted by server on METHOD url`).
+    Request(String),
 }
 
 impl fmt::Display for Error {
@@ -24,6 +36,9 @@ impl fmt::Display for Error {
             Error::ClientDropped => f.write_str("the client behind this structure is gone"),
             Error::Json(e) => write!(f, "JSON error: {e}"),
             Error::Io(e) => write!(f, "I/O error: {e}"),
+            Error::Http(e) => e.fmt(f),
+            Error::Rest(e) => e.fmt(f),
+            Error::Timeout(message) | Error::Request(message) => f.write_str(message),
         }
     }
 }
@@ -33,6 +48,8 @@ impl std::error::Error for Error {
         match self {
             Error::Json(e) => Some(e),
             Error::Io(e) => Some(e),
+            Error::Http(e) => Some(e.as_ref()),
+            Error::Rest(e) => Some(e.as_ref()),
             _ => None,
         }
     }
