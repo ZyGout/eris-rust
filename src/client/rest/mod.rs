@@ -12,9 +12,11 @@ use crate::error::{Error, Result};
 use crate::id::ApplicationId;
 use crate::rest::{RequestFiles, RestRequest};
 
+pub mod lobbies;
 pub mod members;
 pub mod messages;
 
+pub use lobbies::*;
 pub use members::*;
 pub use messages::*;
 
@@ -70,6 +72,12 @@ impl Call<'_> {
     /// Sends no `Authorization` header.
     pub(crate) fn no_auth(mut self) -> Self {
         self.request.auth = false;
+        self
+    }
+
+    /// Sends the body as is, a `reason` key included.
+    pub(crate) fn raw_body(mut self) -> Self {
+        self.request.options.raw_body = true;
         self
     }
 
