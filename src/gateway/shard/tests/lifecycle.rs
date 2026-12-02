@@ -387,6 +387,59 @@ async fn a_socket_that_fails_at_once_still_reports_its_close() {
     }
 }
 
+// parity: Shard.initializeWS:connect-timeout
+#[tokio::test]
+async fn an_abandoned_handshake_closes_its_socket() {
+    use tokio::io::AsyncReadExt;
+    // A server that accepts the TCP connection but never answers the WebSocket handshake.
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let (client, shard, mut events) = test_shard_with(ClientOptions {
+        autoreconnect: false,
+        connection_timeout: 100,
+        ..Default::default()
+    });
+    client.state().gateway_url = Some(format!("ws://127.0.0.1:{port}/?v=10&encoding=json"));
+    shard.connect().unwrap();
+    let (mut stream, _) = listener.accept().await.unwrap();
+    wait_for(&mut events, |e| {
+        matches!(**e, Event::ShardDisconnect { .. }).then_some(())
+    })
+    .await;
+    // The shard gave up: the client side of the socket closes instead of waiting forever.
+    let closed = tokio::time::timeout(Duration::from_secs(5), async {
+        let mut buf = [0u8; 1024];
+        loop {
+            match stream.read(&mut buf).await {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {}
+            }
+        }
+    })
+    .await;
+    assert!(closed.is_ok(), "the abandoned handshake still holds its socket");
+}
+
+#[tokio::test]
+async fn a_shard_started_before_the_gateway_url_can_connect_later() {
+    let gateway = MockGateway::start().await;
+    let (client, shard, mut events) = test_shard();
+    shard.connect().unwrap();
+    let errors = errors(&drain(&mut events));
+    assert_eq!(
+        errors,
+        vec![(
+            "The gateway URL is not known yet: Client::connect fetches it".to_string(),
+            Some(0)
+        )]
+    );
+    assert!(!shard.connecting());
+    assert_eq!(shard.status(), ShardStatus::Disconnected);
+    client.state().gateway_url = Some(gateway.url());
+    client.shards().spawn(0).unwrap();
+    let _socket = gateway.accept().await;
+}
+
 // parity: Shard._onWSClose:no-code
 #[tokio::test]
 async fn a_close_without_code_only_logs() {

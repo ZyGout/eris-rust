@@ -970,6 +970,14 @@ impl Core<'_> {
             gateway
         };
         let Some(url) = url else {
+            // Eris would throw on `new WebSocket(undefined)`; the shard goes back to disconnected
+            // so a later `Client::connect` can connect it.
+            self.set_connecting(false);
+            self.set_status(ShardStatus::Disconnected);
+            #[cfg(feature = "compression")]
+            {
+                self.st.zlib = None;
+            }
             self.error(
                 Arc::new(GatewayError::new("The gateway URL is not known yet: Client::connect fetches it").into()),
                 true,

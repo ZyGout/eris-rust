@@ -155,13 +155,24 @@ async fn run(
     state: Arc<AtomicU8>,
     mut rx: mpsc::UnboundedReceiver<Command>,
 ) {
-    let handshake = connect(&url, &options);
-    let connected = match options.handshake_timeout {
-        Some(ms) => match tokio::time::timeout(Duration::from_millis(ms), handshake).await {
-            Ok(result) => result,
-            Err(_) => Err(Error::Gateway(GatewayError::new("Opening handshake has timed out"))),
-        },
-        None => handshake.await,
+    let handshake = async {
+        match options.handshake_timeout {
+            Some(ms) => match tokio::time::timeout(Duration::from_millis(ms), connect(&url, &options)).await {
+                Ok(result) => result,
+                Err(_) => Err(Error::Gateway(GatewayError::new("Opening handshake has timed out"))),
+            },
+            None => connect(&url, &options).await,
+        }
+    };
+    // A close, a terminate or a dropped handle abandons the handshake at once, as `ws` aborts
+    // its request when it is closed while connecting: the socket and the task end.
+    let connected = tokio::select! {
+        result = handshake => result,
+        () = abandoned(&mut rx) => {
+            state.store(CLOSED, Ordering::SeqCst);
+            report(&listener, |l| l.on_close(generation, Some(1006), String::new()));
+            return;
+        }
     };
     let mut socket = match connected {
         Ok(socket) => socket,
@@ -236,6 +247,17 @@ async fn run(
                     return;
                 }
             },
+        }
+    }
+}
+
+/// Resolves once the handle asks to close or terminate, or is dropped (nothing can be sent
+/// before the socket is open).
+async fn abandoned(rx: &mut mpsc::UnboundedReceiver<Command>) {
+    loop {
+        match rx.recv().await {
+            Some(Command::Send(_)) => {}
+            Some(Command::Close(..) | Command::Terminate) | None => return,
         }
     }
 }
