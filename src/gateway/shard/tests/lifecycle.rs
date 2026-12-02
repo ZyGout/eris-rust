@@ -359,6 +359,34 @@ async fn a_dropped_connection_is_a_reset() {
     assert_eq!(error.as_deref(), Some("Connection reset by peer"));
 }
 
+// parity: Shard._onWSClose:1006
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_socket_that_fails_at_once_still_reports_its_close() {
+    // The connection task fails before its first await, so it may report before the shard has
+    // stored the socket: the report must wait for it, not be taken for a dropped socket's.
+    for _ in 0..20 {
+        let (client, shard, mut events) = test_shard_with(ClientOptions {
+            autoreconnect: false,
+            connection_timeout: 60_000,
+            ..Default::default()
+        });
+        client.state().gateway_url = Some("http://127.0.0.1:1/?v=10&encoding=json".to_string());
+        shard.connect().unwrap();
+        let events = collect_until(&mut events, |e| matches!(**e, Event::ShardDisconnect { .. })).await;
+        assert!(
+            errors(&events)
+                .iter()
+                .any(|(m, _)| m == "Unsupported gateway URL scheme http")
+        );
+        let error = events.iter().find_map(|e| match &**e {
+            Event::ShardDisconnect { error, .. } => error.as_ref().map(ToString::to_string),
+            _ => None,
+        });
+        assert_eq!(error.as_deref(), Some("Connection reset by peer"));
+        assert!(!shard.connecting());
+    }
+}
+
 // parity: Shard._onWSClose:no-code
 #[tokio::test]
 async fn a_close_without_code_only_logs() {

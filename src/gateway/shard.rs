@@ -458,10 +458,16 @@ impl ShardInner {
         self.run(|core| core.on_timer(kind, id)).unwrap_or(false)
     }
 
+    /// Runs `f` for a report of the socket `generation`, if it is still the shard's socket.
+    /// The check happens under the state lock: `initialize_ws` opens the socket and stores it
+    /// in one locked section, so a socket that reports at once (an invalid URL fails before
+    /// its first await) waits until it is stored instead of being taken for a dropped one.
     fn with_current(self: &Arc<Self>, generation: u64, f: impl FnOnce(&mut Core<'_>)) {
-        if self.ws().is_some_and(|ws| ws.generation == generation) {
-            self.run(f);
-        }
+        self.run(|core| {
+            if core.shard.ws().is_some_and(|ws| ws.generation == generation) {
+                f(core);
+            }
+        });
     }
 }
 
@@ -665,9 +671,8 @@ impl Core<'_> {
             }
             TimerKind::Members(nonce) => {
                 if self.st.request_members.get(&nonce).is_some_and(|r| matches(&r.timer))
-                    && let Some(mut request) = self.st.request_members.shift_remove(&nonce)
+                    && let Some(request) = self.st.request_members.shift_remove(&nonce)
                 {
-                    std::mem::forget(request.timer.take());
                     request.resolve();
                 }
                 false
@@ -676,11 +681,10 @@ impl Core<'_> {
                 if let Some(requests) = self.st.request_channel_info.get_mut(&guild)
                     && let Some(at) = requests.iter().position(|r| matches(&r.timer))
                 {
-                    let mut request = requests.remove(at);
+                    let request = requests.remove(at);
                     if requests.is_empty() {
                         self.st.request_channel_info.shift_remove(&guild);
                     }
-                    std::mem::forget(request.timer.take());
                     request.resolve(Vec::new());
                 }
                 false
@@ -691,9 +695,8 @@ impl Core<'_> {
                     .request_soundboard_sounds
                     .get(&nonce)
                     .is_some_and(|r| matches(&r.timer))
-                    && let Some(mut request) = self.st.request_soundboard_sounds.shift_remove(&nonce)
+                    && let Some(request) = self.st.request_soundboard_sounds.shift_remove(&nonce)
                 {
-                    std::mem::forget(request.timer.take());
                     request.resolve();
                 }
                 false
