@@ -99,6 +99,7 @@ pub mod auto_moderation_rule;
 pub mod base;
 pub mod category_channel;
 pub mod channel;
+pub mod channel_rest;
 pub mod dm_channel;
 pub mod entitlement;
 pub mod extended_user;
