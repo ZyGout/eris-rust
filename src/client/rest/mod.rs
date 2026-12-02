@@ -26,6 +26,7 @@ pub mod roles;
 pub mod scheduled_events;
 pub mod soundboard;
 pub mod threads;
+pub mod webhooks;
 
 pub use auto_moderation::*;
 pub use channels::*;
@@ -41,6 +42,7 @@ pub use roles::*;
 pub use scheduled_events::*;
 pub use soundboard::*;
 pub use threads::*;
+pub use webhooks::*;
 
 /// A REST call being prepared (authorized by default).
 pub(crate) struct Call<'a> {
@@ -109,6 +111,12 @@ impl Call<'_> {
     /// Sends the body as is, a `reason` key included.
     pub(crate) fn raw_body(mut self) -> Self {
         self.request.options.raw_body = true;
+        self
+    }
+
+    /// Adds a header.
+    pub(crate) fn header(mut self, name: &str, value: &str) -> Self {
+        self.request.options.headers.push((name.to_string(), value.to_string()));
         self
     }
 

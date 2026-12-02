@@ -81,3 +81,16 @@ fn user_and_asset_cdn_paths() {
         "Eris's path has no leading slash"
     );
 }
+
+// parity: endpoint:WEBHOOK_SLACK, endpoint:INTERACTION_RESPOND, endpoint:ORIGINAL_INTERACTION_RESPONSE
+#[test]
+fn paths_eris_never_requests() {
+    assert_eq!(webhook_slack(5), "/webhooks/5/slack");
+    assert_eq!(interaction_respond(7, "tok"), "/interactions/7/tok/callback");
+    assert_eq!(original_interaction_response(3, "tok"), "/webhooks/3/tok");
+    assert_eq!(
+        interaction_respond(7, "a/b"),
+        "/interactions/7/a%2Fb/callback",
+        "a token stays one segment"
+    );
+}
