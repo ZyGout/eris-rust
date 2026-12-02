@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use crate::constants::{
     ApplicationEventWebhookStatus, ApplicationExplicitContentFilterType, ApplicationFlags, MembershipState,
-    OAuthTeamMemberRoleType,
+    OAuthTeamMemberRoleType, ProfileDynamicFieldType,
 };
 use crate::id::{ApplicationId, GuildId, SkuId, TeamId, UserId};
 use crate::types::user::PartialUser;
@@ -229,3 +229,126 @@ impl_string_enum!(ProvisionalAccountAuthType = "ProvisionalAccountAuthTypes" {
     AppleIdToken = "APPLE_ID_TOKEN" => "APPLE_ID_TOKEN",
     PlaystationNetworkIdToken = "PLAYSTATION_NETWORK_ID_TOKEN" => "PLAYSTATION_NETWORK_ID_TOKEN",
 });
+
+/// An image of an application identity profile (`ApplicationIdentityProfileMedia`).
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ApplicationIdentityProfileMedia {
+    /// URL.
+    pub url: String,
+}
+
+/// The value of a dynamic field of an application identity profile.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ApplicationIdentityProfileFieldValue {
+    /// An image (`MEDIA` fields).
+    Media(ApplicationIdentityProfileMedia),
+    /// A number (`NUMBER` fields).
+    Number(f64),
+    /// A text (`STRING` fields).
+    String(String),
+}
+
+/// A dynamic field of an application identity profile (`ApplicationIdentityProfileDynamicField`:
+/// a media, number or string field).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ApplicationIdentityProfileDynamicField {
+    /// Name.
+    pub name: String,
+    /// Type of the value.
+    #[serde(rename = "type")]
+    pub kind: ProfileDynamicFieldType,
+    /// The value.
+    pub value: ApplicationIdentityProfileFieldValue,
+}
+
+/// A media field (`ApplicationIdentityProfileDynamicMediaField`).
+pub type ApplicationIdentityProfileDynamicMediaField = ApplicationIdentityProfileDynamicField;
+/// A number field (`ApplicationIdentityProfileDynamicNumberField`).
+pub type ApplicationIdentityProfileDynamicNumberField = ApplicationIdentityProfileDynamicField;
+/// A string field (`ApplicationIdentityProfileDynamicStringField`).
+pub type ApplicationIdentityProfileDynamicStringField = ApplicationIdentityProfileDynamicField;
+
+/// The game statistics of an application identity profile (`ApplicationIdentityProfilePrimaryData`).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct ApplicationIdentityProfilePrimaryData {
+    /// Assists this period.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_period_assists: Option<f64>,
+    /// Deaths this period.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_period_deaths: Option<f64>,
+    /// Games this period.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_period_games: Option<f64>,
+    /// Kills this period.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_period_kills: Option<f64>,
+    /// Wins this period.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_period_wins: Option<f64>,
+    /// The character played most.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub featured_played_character: Option<String>,
+    /// Its image.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub featured_played_character_image: Option<ApplicationIdentityProfileMedia>,
+    /// The highest rank reached.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub highest_rank: Option<String>,
+    /// Its image.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub highest_rank_image: Option<ApplicationIdentityProfileMedia>,
+    /// Hours played.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub playtime_hours: Option<f64>,
+    /// The image of the current rank.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rank_image: Option<ApplicationIdentityProfileMedia>,
+    /// The current rank.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rank_name: Option<String>,
+    /// The season.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub season: Option<String>,
+    /// All assists.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_assists: Option<f64>,
+    /// All deaths.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_deaths: Option<f64>,
+    /// All games.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_games: Option<f64>,
+    /// All kills.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_kills: Option<f64>,
+    /// All wins.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_wins: Option<f64>,
+}
+
+/// The profile data of an application identity (`ApplicationIdentityProfileData`).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct ApplicationIdentityProfileData {
+    /// Custom fields.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dynamic: Option<Vec<ApplicationIdentityProfileDynamicField>>,
+    /// Game statistics.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub primary: Option<ApplicationIdentityProfilePrimaryData>,
+}
+
+/// The profile of an application identity (`ApplicationIdentityProfile`).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct ApplicationIdentityProfile {
+    /// The data.
+    #[serde(default)]
+    pub data: Option<ApplicationIdentityProfileData>,
+    /// Other metadata.
+    #[serde(default)]
+    pub metadata: Option<serde_json::Map<String, Value>>,
+    /// The user name on the platform.
+    #[serde(default)]
+    pub username: Option<String>,
+}
