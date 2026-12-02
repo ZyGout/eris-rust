@@ -184,7 +184,10 @@ impl Client {
             .opt("deaf", options.deaf.as_ref())
             .opt("flags", options.flags.as_ref())
             .build();
-        self.call("PUT", endpoints::guild_member(guild_id, user_id)).body(body).done().await
+        self.call("PUT", endpoints::guild_member(guild_id, user_id))
+            .body(body)
+            .done()
+            .await
     }
 
     /// Adds a role to a member (Eris's `addGuildMemberRole`).
@@ -323,7 +326,10 @@ impl Client {
     /// Fetches a voice state, the bot's own by default (Eris's `getGuildVoiceState`).
     pub async fn get_guild_voice_state(&self, guild_id: GuildId, user_id: Option<UserId>) -> Result<VoiceState> {
         let user = user_id.map_or_else(|| "@me".to_string(), |u| u.to_string());
-        let answer = self.call("GET", endpoints::guild_voice_state(guild_id, user)).send().await?;
+        let answer = self
+            .call("GET", endpoints::guild_voice_state(guild_id, user))
+            .send()
+            .await?;
         Ok(VoiceState::new(&answer))
     }
 
@@ -343,12 +349,14 @@ impl Client {
             .opt("before", options.before.as_ref())
             .opt("limit", options.limit.map(|l| l.min(1000)).filter(|l| *l > 0).as_ref())
             .build();
-        let answer = self.call("GET", endpoints::guild_bans(guild_id)).body(query).send().await?;
+        let answer = self
+            .call("GET", endpoints::guild_bans(guild_id))
+            .body(query)
+            .send()
+            .await?;
         let mut bans = Vec::new();
         for ban in items(&answer) {
-            let user = self
-                .users()
-                .update(ban.get("user").unwrap_or(&Value::Null), self)?;
+            let user = self.users().update(ban.get("user").unwrap_or(&Value::Null), self)?;
             bans.push(GuildBan {
                 reason: crate::util::json::string(ban, "reason"),
                 user,
@@ -361,8 +369,16 @@ impl Client {
             let page = Box::pin(self.get_guild_bans(
                 guild_id,
                 GetGuildBansOptions {
-                    after: if options.before.is_some() { None } else { bans.last().map(|b| b.user.id) },
-                    before: if options.before.is_some() { bans.first().map(|b| b.user.id) } else { None },
+                    after: if options.before.is_some() {
+                        None
+                    } else {
+                        bans.last().map(|b| b.user.id)
+                    },
+                    before: if options.before.is_some() {
+                        bans.first().map(|b| b.user.id)
+                    } else {
+                        None
+                    },
                     limit: Some(limit - bans.len() as u64),
                 },
             ))
@@ -396,7 +412,11 @@ impl Client {
             .opt("days", options.days.as_ref())
             .opt("include_roles", roles.as_ref())
             .build();
-        let answer = self.call("GET", endpoints::guild_prune(guild_id)).body(query).send().await?;
+        let answer = self
+            .call("GET", endpoints::guild_prune(guild_id))
+            .body(query)
+            .send()
+            .await?;
         Ok(crate::util::json::uint(&answer, "pruned"))
     }
 
@@ -419,18 +439,29 @@ impl Client {
     /// Fetches a member over REST, in REST mode only (Eris's `getRESTGuildMember`).
     pub async fn get_rest_guild_member(&self, guild_id: GuildId, member_id: UserId) -> Result<Member> {
         self.ensure_rest_mode()?;
-        let answer = self.call("GET", endpoints::guild_member(guild_id, member_id)).send().await?;
+        let answer = self
+            .call("GET", endpoints::guild_member(guild_id, member_id))
+            .send()
+            .await?;
         self.member_from(guild_id, &answer)
     }
 
     /// Lists members over REST, in REST mode only (Eris's `getRESTGuildMembers`).
-    pub async fn get_rest_guild_members(&self, guild_id: GuildId, options: GetRestGuildMembersOptions) -> Result<Vec<Member>> {
+    pub async fn get_rest_guild_members(
+        &self,
+        guild_id: GuildId,
+        options: GetRestGuildMembersOptions,
+    ) -> Result<Vec<Member>> {
         self.ensure_rest_mode()?;
         let query = JsonOut::new()
             .opt("limit", options.limit.as_ref())
             .opt("after", options.after.as_ref())
             .build();
-        let answer = self.call("GET", endpoints::guild_members(guild_id)).body(query).send().await?;
+        let answer = self
+            .call("GET", endpoints::guild_members(guild_id))
+            .body(query)
+            .send()
+            .await?;
         items(&answer).map(|m| self.member_from(guild_id, m)).collect()
     }
 
@@ -444,7 +475,12 @@ impl Client {
     }
 
     /// Searches members by name or nickname prefix (Eris's `searchGuildMembers`).
-    pub async fn search_guild_members(&self, guild_id: GuildId, query: &str, limit: Option<u64>) -> Result<Vec<Member>> {
+    pub async fn search_guild_members(
+        &self,
+        guild_id: GuildId,
+        query: &str,
+        limit: Option<u64>,
+    ) -> Result<Vec<Member>> {
         let query = JsonOut::new().put("query", query).opt("limit", limit.as_ref()).build();
         let answer = self
             .call("GET", endpoints::guild_members_search(guild_id))

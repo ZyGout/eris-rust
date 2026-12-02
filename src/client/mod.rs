@@ -40,6 +40,9 @@ pub struct ClientOptions {
     pub rest: RestOptions,
     /// Which mentions of the messages the client sends ping by default (users and roles).
     pub allowed_mentions: AllowedMentions,
+    /// Whether the methods that only make sense without a gateway connection are enabled
+    /// (Eris's `restMode`, default `false`).
+    pub rest_mode: bool,
 }
 
 /// How many shards the client runs (Eris's `maxShards`).
@@ -66,6 +69,7 @@ impl Default for ClientOptions {
             max_shards: MaxShards::default(),
             rest: RestOptions::default(),
             allowed_mentions: AllowedMentions::client_default(),
+            rest_mode: false,
         }
     }
 }

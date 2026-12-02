@@ -12,8 +12,10 @@ use crate::error::{Error, Result};
 use crate::id::ApplicationId;
 use crate::rest::{RequestFiles, RestRequest};
 
+pub mod members;
 pub mod messages;
 
+pub use members::*;
 pub use messages::*;
 
 /// A REST call being prepared (authorized by default).
