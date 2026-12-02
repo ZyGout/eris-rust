@@ -233,9 +233,16 @@ struct Inner {
     client: ClientRef,
     ratelimits: Mutex<HashMap<String, Arc<SequentialBucket>>>,
     latency_ref: Arc<Mutex<LatencyRef>>,
-    global_block: Mutex<bool>,
-    ready_queue: Mutex<VecDeque<ReadyJob>>,
+    global: Mutex<GlobalBlock>,
     http: HttpClient<Https, Full<Bytes>>,
+}
+
+/// The global rate limit: whether authenticated requests are held, and the held requests in
+/// order (Eris's `globalBlock` and `readyQueue`), under one lock.
+#[derive(Default)]
+struct GlobalBlock {
+    blocked: bool,
+    ready_queue: VecDeque<ReadyJob>,
 }
 
 /// The REST request handler of a client.
@@ -281,8 +288,7 @@ impl RequestHandler {
                 client,
                 ratelimits: Mutex::new(HashMap::new()),
                 latency_ref: Arc::new(Mutex::new(latency_ref)),
-                global_block: Mutex::new(false),
-                ready_queue: Mutex::new(VecDeque::new()),
+                global: Mutex::new(GlobalBlock::default()),
                 http,
             }),
         }
@@ -305,7 +311,7 @@ impl RequestHandler {
 
     /// Whether authenticated requests are held by a global rate limit.
     pub fn global_block(&self) -> bool {
-        *lock(&self.inner.global_block)
+        lock(&self.inner.global).blocked
     }
 
     /// The bucket of a route, once a request used it.
@@ -329,25 +335,27 @@ impl RequestHandler {
             "latencyRef": self.latency_ref(),
             "options": self.inner.options,
             "ratelimits": ratelimits,
-            "readyQueue": lock(&self.inner.ready_queue).len(),
+            "readyQueue": lock(&self.inner.global).ready_queue.len(),
             "userAgent": self.inner.user_agent,
         })
     }
 
     /// Holds every authenticated request until [`RequestHandler::global_unblock`].
     pub(crate) fn set_global_block(&self) {
-        *lock(&self.inner.global_block) = true;
+        lock(&self.inner.global).blocked = true;
     }
 
     /// Clears the global block, then releases the held requests in order.
     pub fn global_unblock(&self) {
-        *lock(&self.inner.global_block) = false;
-        loop {
-            let next = lock(&self.inner.ready_queue).pop_front();
-            match next {
-                Some(job) => job(),
-                None => break,
-            }
+        // The flag and the queue change under one lock, so a request that saw the block is
+        // always in the queue taken here, and a later one runs at once.
+        let held = {
+            let mut global = lock(&self.inner.global);
+            global.blocked = false;
+            std::mem::take(&mut global.ready_queue)
+        };
+        for job in held {
+            job();
         }
     }
 
@@ -502,10 +510,18 @@ impl Call {
             );
         };
         let inner = &self.handler.inner;
-        let blocked = *lock(&inner.global_block) && auth;
-        if blocked {
-            lock(&inner.ready_queue).push_back(Box::new(enqueue));
-        } else {
+        // Checking the block and holding the request happen under the same lock as the unblock,
+        // so a request cannot be held after the queue was released.
+        let enqueue = {
+            let mut global = lock(&inner.global);
+            if global.blocked && auth {
+                global.ready_queue.push_back(Box::new(enqueue));
+                None
+            } else {
+                Some(enqueue)
+            }
+        };
+        if let Some(enqueue) = enqueue {
             enqueue();
         }
     }

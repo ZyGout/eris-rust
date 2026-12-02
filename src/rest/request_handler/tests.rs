@@ -728,13 +728,37 @@ async fn global_rate_limit_holds_authenticated_requests() {
     let order = Arc::new(std::sync::Mutex::new(Vec::new()));
     for n in 0..3 {
         let (o, h2) = (Arc::clone(&order), h.clone());
-        lock(&h.inner.ready_queue).push_back(Box::new(move || {
+        lock(&h.inner.global).ready_queue.push_back(Box::new(move || {
             assert!(!h2.global_block(), "cleared before draining");
             o.lock().unwrap().push(n);
         }));
     }
     h.global_unblock();
     assert_eq!(*order.lock().unwrap(), vec![0, 1, 2]);
+}
+
+/// A request that sees the global block while the block is lifted is still released: the check
+/// and the hold happen under the lock of the unblock.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_request_held_while_the_block_lifts_is_released() {
+    let server = MockServer::start().await;
+    let c = client_for(&server);
+    let h = c.request_handler().clone();
+    for round in 0..200 {
+        h.set_global_block();
+        let requester = {
+            let h = h.clone();
+            tokio::spawn(async move { h.request(get(&format!("/race/{round}"))).await })
+        };
+        let unblocker = {
+            let h = h.clone();
+            tokio::spawn(async move { h.global_unblock() })
+        };
+        unblocker.await.unwrap();
+        let sent = tokio::time::timeout(Duration::from_secs(5), requester).await;
+        assert!(sent.is_ok(), "request {round} stayed held after the unblock");
+    }
+    assert_eq!(server.requests().len(), 200);
 }
 
 // parity: RequestHandler.request:timeout
