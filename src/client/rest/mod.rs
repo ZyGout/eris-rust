@@ -12,10 +12,12 @@ use crate::error::{Error, Result};
 use crate::id::ApplicationId;
 use crate::rest::{RequestFiles, RestRequest};
 
+pub mod invites;
 pub mod lobbies;
 pub mod members;
 pub mod messages;
 
+pub use invites::*;
 pub use lobbies::*;
 pub use members::*;
 pub use messages::*;
