@@ -805,12 +805,12 @@ impl Core<'_> {
                     format!("Queueing reconnect in {delay}ms | Attempt {}", self.st.connect_attempts),
                     true,
                 );
-                let shard = Arc::clone(self.shard);
+                let shard = Arc::downgrade(self.shard);
                 let client = self.client.handle();
                 tokio::spawn(async move {
                     tokio::time::sleep(Duration::from_millis(delay)).await;
-                    if let Some(client) = client.get() {
-                        client.shards().connect(Shard { inner: shard });
+                    if let (Some(client), Some(inner)) = (client.get(), shard.upgrade()) {
+                        client.shards().connect(Shard { inner });
                     }
                 });
                 let next = (delay as f64 * (fastrand::f64() * 2.0 + 1.0)).round();

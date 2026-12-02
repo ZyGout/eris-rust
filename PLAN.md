@@ -100,7 +100,7 @@ All measured on this Windows machine (Rust 1.98.1 stable, MSVC toolchain): none 
 | tokio | 1.54.1 (2026-10-21) | runtime, timers, TCP/UDP, processes | your decision |
 | hyper + hyper-util + http-body-util | 1.13.0 (2026-11-23), 0.1.21, 0.1.5 | REST client | low level: the rate limiter, multipart, retries and latency tracking of RequestHandler are ported as is, so reqwest's extra layers are not needed |
 | hyper-rustls (ring) | 0.27.10 (2026-09-20) | HTTPS | tested against discord.com |
-| tokio-tungstenite (rustls) | 0.30.0 (2026-07-11) | gateway and voice WebSocket | depends on rustls without default features; tested against the real gateway (HELLO received) |
+| tokio-tungstenite (handshake only) + tokio-rustls (ring) + futures-util | 0.30.0 (2026-07-11), 0.26.6, 0.3.34 | gateway and voice WebSocket | the shard opens the TCP stream and its TLS itself (same roots and extra certificates as REST), then hands it to tokio-tungstenite, so its TLS features and their webpki-roots 0.26 are not pulled; tested against the real gateway (HELLO received) |
 | rustls (ring provider) + webpki-roots | 0.23.47, 1.0.12 | TLS | the default aws-lc-rs provider needs cmake and nasm on Windows; ring does not |
 | serde + serde_json | 1.0.229, 1.0.154 | payloads | |
 | bitflags | 2.13.2 | permissions, intents, flags | your design default |
@@ -164,7 +164,7 @@ Still to verify, and where:
 
 One `Event` enum, one variant per Eris event (the 96 Client events, same names in UpperCamelCase: `messageCreate` → `Event::MessageCreate`), each with a payload struct. Update events carry the old state exactly as Eris passes it (`oldMessage`, `oldGuild`, `oldMember`... are the old-field structs of index.d.ts), as `Option` when it depends on the cache. Unknown dispatch types arrive as `Event::Unknown { packet, shard_id }` and never close the shard; `RawWs`, `RawRest`, `Debug`, `Warn`, `Error` keep Eris's diagnostics.
 
-Delivery: `client.events()` returns a stream; each subscriber gets every event in order (unbounded fan-out, nothing dropped, several subscribers allowed, like several listeners on an EventEmitter). Shards (3 events), voice connections (15), shared streams (3) and voice data streams (1) have their own `events()`.
+Delivery: `client.subscribe()` returns a receiver of `Arc<Event>`; each subscriber gets every event in order (unbounded fan-out, nothing dropped, several subscribers allowed, like several listeners on an EventEmitter; dropping the receiver is `off`). `shard.subscribe()` gives a shard's `ShardEvent`s: its own `Ready`, `Resume` and `Disconnect`, plus every event it emits for the client as `ShardEvent::Client`. Voice connections (15), shared streams (3) and voice data streams (1) get the same `subscribe()`.
 
 ### 8.3 Cache and concurrency
 
@@ -220,8 +220,8 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 116 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
-- **Appendix B: 52 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
+- **Appendix A: 117 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix B: 62 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
 ### 8.10 Porting conventions (as built)
@@ -235,6 +235,8 @@ The registry records every place where the port does not do what Eris does. Each
 - **Data types** of `index.d.ts` that are not classes live in `src/types/<domain>.rs`: raw Discord objects keep Discord's keys, objects Eris converts serialize with Eris's keys.
 - **URLs**: every argument of a REST or client path is one path segment (`/`, `\`, `?`, `#` and dot segments are percent-encoded, and so are the `%` of an argument whose percent-decoding is a dot segment, which a normalizing server or proxy would otherwise resolve), so a string argument such as an invite code or a reaction cannot lead a request to another endpoint; Eris inserts them as given. Encoded reserved characters (`%2F`...) stay as they are: Discord reads them as data, and the reaction and identity arguments are encoded on purpose.
 - **Tests** sit next to the code (`#[cfg(test)] mod tests`) or in `tests/`; each one names what it proves in a `// parity: <function>:<case>` comment. `crate::test_util::client()` gives a client with default options.
+- **Gateway**: a `Shard` is a handle whose state sits behind one lock; every entry point (a user call, a message or a close of its WebSocket, a timer) runs Eris's logic with the lock held, as Eris's single thread does, and what calls back into the shard (the shard manager's queue) runs once it is released. The ready, connecting, status and session flags the shard manager reads are kept outside the lock. Timers carry a number and do nothing once their slot holds another one (Eris's `clearTimeout` and `clearInterval`); dropping a timer cancels it. A WebSocket reports with a generation number, and the reports of a socket the shard dropped are ignored (Eris removes its listeners). The dispatch handlers (`src/gateway/dispatch/`) change cached objects in place through `Collection::modify` and `Client::modify_channel`, and the events carry `Arc` snapshots; what Eris passes as `{ id }` for an uncached object is a `PossiblyUncached` value.
+- **Gateway tests**: `gateway::test_support` has a mock gateway (a local WebSocket server whose connections the test drives), a socket-less shard that records what it sends, and the event collectors; the dispatch tests start from one cache (`gateway/dispatch/tests/world.rs`) and feed the fixtures of `parity/fixtures/events/`. `tests/live_gateway.rs` (ignored) runs against Discord with `DISCORD_TOKEN`.
 
 ## 9. Exclusions
 
@@ -314,7 +316,8 @@ Generated tests come with the milestones that need them (`cargo xtask gen`, with
    - The mock WebSocket server.
    - Shard: identify, resume, heartbeat and missing ACK, reconnect and resume limits, invalid session, send buckets, max_concurrency and shardConcurrency, guildCreateTimeout, getAllUsers, requestGuildMembers, disableEvents.
    - ShardManager, every dispatch handler with its cache effect, zlib-stream.
-   - Then a real run against Discord with your test bot: I will ask for the token then, read only from `DISCORD_TOKEN` and never written to a tracked file.
+   - Then a real run against Discord with your test bot: I will ask for the token then, read only from `DISCORD_TOKEN` and never written to a tracked file (`tests/live_gateway.rs`, ignored by default).
+   - `INTERACTION_CREATE` and its `interactionCreate` event come with the interactions, `VOICE_SERVER_UPDATE` and the client's `voiceConnections` with voice (rules in `milestones.toml`): the gateway ignores both packets until then.
 4. **Interactions and components, V2 included.**
 5. **Command framework.**
 6. **Voice.**
@@ -347,7 +350,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-116 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+117 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -380,6 +383,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `command/CommandClient.js` | `CommandClient.unwatchMessage` | `timer` | Eris leaves the expiry timer running, so a cancelled message has its reactions removed again later; the Rust port cancels the timer |
 | `errors/DiscordHTTPError.js` | `DiscordHTTPError.get:headers` | `headers-from-body` | returns response.headers, i.e. a `headers` field of the parsed body (usually undefined), although the JSDoc says 'the headers of the response'; the Rust error exposes the real response headers |
 | `errors/DiscordRESTError.js` | `DiscordRESTError.get:headers` | `headers-from-body` | returns response.headers from the parsed body (usually undefined), although documented as the response headers |
+| `gateway/Shard.js` | `Shard.hardReset` | `clear` | ws, heartbeatInterval and guildCreateTimeout null (Eris nulls guildCreateTimeout without clearing it, so a pending wait can still mark the shard ready after a hard reset; the Rust port cancels it) |
 | `gateway/Shard.js` | `Shard.reset` | `members-pending` | pending member requests are settled; Eris resolves them with the received count instead of the member list, the Rust port resolves with the members received so far |
 | `gateway/Shard.js` | `Shard.reset` | `soundboard-pending` | Eris drops pending soundboard requests without settling them, and their timers later throw; the Rust port resolves them with the partial map |
 | `gateway/Shard.js` | `Shard.wsEvent` | `AUTO_MODERATION_RULE_UPDATE-missing-guild` | an uncached guild emits debug "Missing guild <id> in AUTO_MODERATION_RULE_DELETE" (Eris names the wrong event; the Rust port names AUTO_MODERATION_RULE_UPDATE) and no event |
@@ -470,7 +474,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix B. Other Rust-side notes in the registry
 
-52 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
+62 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -478,10 +482,12 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.constructor` | `compress-unavailable` | compress is forced to false when no zlib implementation is available (Rust: compress requires the compression cargo feature; without it the option is rejected at compile time) |
 | `Client.js` | `Client.constructor` | `token-hidden` | the token is stored as a non-enumerable property (Rust: not printed by Debug) |
 | `Client.js` | `Client.bulkEditCommands` | `application-required` | uses the cached application id (Rust: returns an error before ready instead of throwing a TypeError) |
+| `Client.js` | `Client.connect` | `invalid-token` | a non-string token rejects with Error 'Invalid token "<token>"' (Rust: the token is a String, so this cannot happen) |
 | `Client.js` | `Client.createRole` | `response-uncached` | otherwise resolves with a Role without guild (Rust: the Role keeps the guild id, as the other REST roles) |
 | `Client.js` | `Client.deleteMessages` | `caller-array` | Eris consumes the caller's array with splice; the Rust port takes the ids by value |
 | `Client.js` | `Client.editRoleConnectionMetadataRecords` | `key-absent` | records without key are not checked (Rust: key is a required field of ApplicationRoleConnectionMetadata, so every record is checked) |
 | `Client.js` | `Client.getBotGateway` | `bot-prefix` | a token without the "Bot " prefix gets it permanently before the request (Rust: the client keeps its token behind a lock, so the prefixed token is used by every later request) |
+| `Client.js` | `Client.getChannel` | `invalid-id` | a falsy id throws "Invalid channel ID: <id>" (Rust: ids are typed, so only the id 0 is falsy, and it finds nothing) |
 | `Client.js` | `Client.getChannel` | `missing` | undefined when not cached anywhere (Rust: None) |
 | `Client.js` | `Client.getEmoji` | `user-cached` | the emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users()) |
 | `Client.js` | `Client.getEmojis` | `user-cached` | each emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users()) |
@@ -495,13 +501,21 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `errors/DiscordHTTPError.js` | `DiscordHTTPError.constructor` | `stack-chaining` | when a captured stack is given, the error stack is '<name>: <message>' followed by the original call-site stack (Rust: the call site is a std Backtrace captured when the request is queued and kept in request.backtrace; Display writes '<name>: <message>') |
 | `errors/DiscordRESTError.js` | `DiscordRESTError.constructor` | `non-enumerable` | req, res, response, code and message are non-enumerable (Rust: the request, the response and the body sit in the request field and the error has no Serialize impl, so nothing is serialized; code and message are read through methods) |
 | `errors/DiscordRESTError.js` | `DiscordRESTError.constructor` | `stack-chaining` | a captured stack is appended after '<name>: <message>' (Rust: the call site is a std Backtrace captured when the request is queued and kept in request.backtrace; Display writes '<name>: <message>') |
+| `gateway/Shard.js` | `Shard.createGuild` | `get-all-users` | with getAllUsers and fewer cached members than memberCount, requests every member (presences when the guildPresences intent is set; Rust: presences is sent as a boolean, Eris sends the intent bit) |
+| `gateway/Shard.js` | `Shard.disconnect` | `close-error` | an exception while closing emits error (Rust: closing only queues the close frame, so it cannot fail synchronously) |
+| `gateway/Shard.js` | `Shard.editStatus` | `activities-only` | an object as the only argument is taken as activities (Rust: edit_status(None, Some(activities))) |
+| `gateway/Shard.js` | `Shard.editStatus` | `activities-null` | null activities becomes [] (Rust: Some(vec![])) |
+| `gateway/Shard.js` | `Shard.editStatus` | `activities-single` | a single activity object is wrapped in an array (Rust: a list of one) |
+| `gateway/Shard.js` | `Shard.heartbeat` | `missing-ack` | a scheduled heartbeat (normal) without ack of the previous one emits debug "Heartbeat timeout; <state JSON>" (Rust: interval is the heartbeat period in ms; Eris prints its timer object) and disconnects with reconnect "auto" and Error "Server didn't acknowledge previous heartbeat, possible lost connection" |
 | `gateway/Shard.js` | `Shard.identify` | `compress-missing` | with compress but no zlib implementation, emits error "pako/zlib-sync not found, cannot decompress data" and stops (Rust: the compression feature is compiled in, so this cannot happen) |
+| `gateway/Shard.js` | `Shard._onWSMessage` | `fragments` | fragmented messages are concatenated (Rust: the WebSocket library joins the fragments of a message) |
 | `gateway/Shard.js` | `Shard.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation without the token) |
 | `rest/RequestHandler.js` | `RequestHandler.request` | `query-dates-iso` | Date values are sent as ISO strings without URI-encoding (Rust: there is no Date value; a time is passed as its ISO string, which is URI-encoded like every string (':' becomes %3A), the same value once decoded) |
 | `rest/RequestHandler.js` | `RequestHandler.request` | `https-target` | the request goes to https://<domain><baseURL><url> with the configured agent (Rust: the agent is an HttpAgent: TCP keep-alive, idle connections kept, connect timeout and extra root certificates of the hyper client) |
 | `structures/AutoModerationRule.js` | `AutoModerationRule.update` | `trigger-metadata-mutates` | Eris renames the keys in the raw payload object itself (mutation); the Rust port deserializes into a typed struct, without side effect |
 | `structures/Guild.js` | `Guild.constructor` | `shard-formula` | otherwise shard (id >> 22) % maxShards (Eris computes it on a float, losing precision on large snowflakes; the Rust port uses the exact integer shift) |
 | `structures/Guild.js` | `Guild.constructor` | `joined-at` | joined_at parsed to a timestamp (NaN when absent in Eris; Rust: None) |
+| `structures/Guild.js` | `Guild.fetchSoundboardSounds` | `delegates` | calls shard.requestGuildSoundboardSounds({ guildIDs: [id], ...options }); an options guildIDs overrides the guild id (spread after; Rust: the method takes only the timeout, so the guild id is always used) |
 | `structures/GuildAuditLogEntry.js` | `GuildAuditLogEntry.constructor` | `user-cached-only` | user is the cached user of user_id, undefined when not cached (no { id } fallback; Rust: None) |
 | `structures/GuildAuditLogEntry.js` | `GuildAuditLogEntry.get:target` | `sticker` | below 100 return the guild sticker with id targetID; Eris throws a TypeError when the guild is not cached, the Rust port gives None |
 | `structures/Interaction.js` | `Interaction.constructor` | `integration-owners` | authorizing_integration_owners keyed by integration type becomes { guildInstall: owners["0"], userInstall: owners["1"] }, both undefined when the map is absent (Rust: Option) |

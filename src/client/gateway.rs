@@ -215,6 +215,14 @@ impl Client {
     /// Eris's `toJSON` (the token is never included; `groupChannels`, `notes`,
     /// `userGuildSettings` and `userSettings` are never set, so never serialized).
     pub fn to_json(&self) -> Value {
+        // The shards lock their own state and may lock the client's: serialize them first, so the
+        // client's state is never held while a shard is locked.
+        let shards: serde_json::Map<String, Value> = self
+            .shards()
+            .values()
+            .iter()
+            .map(|s| (s.id().to_string(), s.to_json()))
+            .collect();
         let state = self.state();
         let map = |pairs: Vec<(String, String)>| -> Value {
             Value::Object(pairs.into_iter().map(|(k, v)| (k, Value::String(v))).collect())
@@ -257,7 +265,7 @@ impl Client {
             "ready": state.ready,
             "reconnectAttempts": state.reconnect_attempts,
             "requestHandler": self.request_handler().to_json(),
-            "shards": Value::Object(self.shards().values().iter().map(|s| (s.id().to_string(), s.to_json())).collect()),
+            "shards": Value::Object(shards),
             "startTime": state.start_time,
             "unavailableGuilds": self.unavailable_guilds().to_json(),
             "users": self.users().to_json(),
