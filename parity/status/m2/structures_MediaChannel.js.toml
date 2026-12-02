@@ -1,0 +1,41 @@
+# Status of the m2 entries of lib/structures/MediaChannel.js.
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.createInvite", "js:lib/structures/MediaChannel.js#MediaChannel.createInvite@arg:options", "js:lib/structures/MediaChannel.js#MediaChannel.createInvite@arg:options.maxAge", "js:lib/structures/MediaChannel.js#MediaChannel.createInvite@arg:options.maxUses", "js:lib/structures/MediaChannel.js#MediaChannel.createInvite@arg:options.temporary", "js:lib/structures/MediaChannel.js#MediaChannel.createInvite@arg:options.unique", "js:lib/structures/MediaChannel.js#MediaChannel.createInvite@arg:reason"]
+rust = ["structures::media_channel::MediaChannel::create_invite"]
+tests = ["eris_rust::structures::channel_rest::tests::media_and_category_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.createThread", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:file", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:file.file", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:file.name", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.appliedTags", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.autoArchiveDuration", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.allowedMentions", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.allowedMentions.everyone", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.allowedMentions.repliedUser", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.allowedMentions.roles", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.allowedMentions.users", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.attachments", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.attachments[].description", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.attachments[].filename", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.attachments[].id", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].custom_id", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].default_values", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].default_values[].id", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].default_values[].type", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].disabled", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].emoji", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].label", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].max_values", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].min_values", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].options", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].options[].default", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].options[].description", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].options[].emoji", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].options[].label", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].options[].value", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].placeholder", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].sku_id", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].style", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].type", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.components[].url", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.content", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.embeds", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.message.stickerIDs", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.name", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.rateLimitPerUser", "js:lib/structures/MediaChannel.js#MediaChannel.createThread@arg:options.reason"]
+rust = ["structures::media_channel::MediaChannel::create_thread"]
+tests = ["eris_rust::structures::channel_rest::tests::media_and_category_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.createWebhook", "js:lib/structures/MediaChannel.js#MediaChannel.createWebhook@arg:options", "js:lib/structures/MediaChannel.js#MediaChannel.createWebhook@arg:options.avatar", "js:lib/structures/MediaChannel.js#MediaChannel.createWebhook@arg:options.name", "js:lib/structures/MediaChannel.js#MediaChannel.createWebhook@arg:reason"]
+rust = ["structures::media_channel::MediaChannel::create_webhook"]
+tests = ["eris_rust::structures::channel_rest::tests::media_and_category_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.deletePermission", "js:lib/structures/MediaChannel.js#MediaChannel.deletePermission@arg:overwriteID", "js:lib/structures/MediaChannel.js#MediaChannel.deletePermission@arg:reason"]
+rust = ["structures::media_channel::MediaChannel::delete_permission"]
+tests = ["eris_rust::structures::channel_rest::tests::media_and_category_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.editPermission", "js:lib/structures/MediaChannel.js#MediaChannel.editPermission@arg:allow", "js:lib/structures/MediaChannel.js#MediaChannel.editPermission@arg:deny", "js:lib/structures/MediaChannel.js#MediaChannel.editPermission@arg:overwriteID", "js:lib/structures/MediaChannel.js#MediaChannel.editPermission@arg:reason", "js:lib/structures/MediaChannel.js#MediaChannel.editPermission@arg:type"]
+rust = ["structures::media_channel::MediaChannel::edit_permission"]
+tests = ["eris_rust::structures::channel_rest::tests::media_and_category_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.getArchivedThreads", "js:lib/structures/MediaChannel.js#MediaChannel.getArchivedThreads@arg:options", "js:lib/structures/MediaChannel.js#MediaChannel.getArchivedThreads@arg:options.before", "js:lib/structures/MediaChannel.js#MediaChannel.getArchivedThreads@arg:options.limit"]
+rust = ["structures::media_channel::MediaChannel::get_archived_threads"]
+tests = ["eris_rust::structures::channel_rest::tests::media_and_category_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.getInvites"]
+rust = ["structures::media_channel::MediaChannel::get_invites"]
+tests = ["eris_rust::structures::channel_rest::tests::media_and_category_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.getWebhooks"]
+rust = ["structures::media_channel::MediaChannel::get_webhooks"]
+tests = ["eris_rust::structures::channel_rest::tests::media_and_category_channel_delegations"]

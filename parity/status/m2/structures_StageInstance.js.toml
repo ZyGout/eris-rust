@@ -1,0 +1,11 @@
+# Status of the m2 entries of lib/structures/StageInstance.js.
+
+[[done]]
+ids = ["js:lib/structures/StageInstance.js#StageInstance.delete"]
+rust = ["structures::stage_instance::StageInstance::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/StageInstance.js#StageInstance.edit", "js:lib/structures/StageInstance.js#StageInstance.edit@arg:options", "js:lib/structures/StageInstance.js#StageInstance.edit@arg:options.privacyLevel", "js:lib/structures/StageInstance.js#StageInstance.edit@arg:options.topic"]
+rust = ["structures::stage_instance::StageInstance::edit"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]

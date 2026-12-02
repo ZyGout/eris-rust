@@ -220,7 +220,7 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 115 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix A: 116 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
 - **Appendix B: 52 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
@@ -295,7 +295,7 @@ Scope: `--scope current` (the default) checks the milestones up to `current`; `-
 Generated tests come with the milestones that need them (`cargo xtask gen`, with a check that the generated files are up to date), so that the expectations come from the inventory and not from the hand that writes the code:
 
 - **Constants** (models milestone): every value of Constants.js, compared with the Rust constant.
-- **REST** (REST milestone): for every method that calls an endpoint, a test calls the Rust method against a local mock HTTP server with every option set, and checks the HTTP method, the path with its parameters, the query string, every body key in snake_case, the audit-log reason header and multipart where they apply. The expected values come from the inventory's `js.rest_call` entries and the registry's `request`/`body`/`query` cases; `parity/calls.toml` only says how to call each Rust method with all its options.
+- **REST** (REST milestone, written by hand rather than generated): for every method that calls an endpoint, a test calls the Rust method against the local mock HTTP server and checks the HTTP method, the path with its parameters, the query string, every body key in snake_case, the audit-log reason header and multipart where they apply; each test names the registry cases and endpoints it proves in `// parity:` markers, and the endpoint check accepts only a test that runs the mock server (URL-only endpoints get exact URL tests). The request shapes vary too much (multipart, raw bodies, query strings built by hand, token or bot authorization, retries) for a `calls.toml` table to describe them without restating the code, so the planned generator was dropped; the registry cases keep the expectations independent of the code. The structure methods that delegate to a Client method are tested the same way, by the request they send.
 - **Events** (gateway milestone): for every dispatched event, a realistic payload fixture (`parity/fixtures/events/`, with unknown fields and unknown types) is fed through the dispatcher; the test checks that every payload field reaches the typed event and the cache effect stated in the registry.
 
 ## 11. Milestones (one Conventional Commit each, parity passing in scope)
@@ -309,7 +309,7 @@ Generated tests come with the milestones that need them (`cargo xtask gen`, with
    - The mock HTTP server.
    - RequestHandler: global block, buckets, latency threshold and compensation, ratelimiter offset, clock offset, retries after 429 and 502, multipart, audit-log reason, rawBody, restMode and Bearer tokens.
    - Every Client REST method and every structure method that calls one.
-   - Generated request tests.
+   - Mock-server request tests for every endpoint and registry case (written by hand, see section 10).
 3. **Gateway, sharding and cache.**
    - The mock WebSocket server.
    - Shard: identify, resume, heartbeat and missing ACK, reconnect and resume limits, invalid session, send buckets, max_concurrency and shardConcurrency, guildCreateTimeout, getAllUsers, requestGuildMembers, disableEvents.
@@ -347,12 +347,13 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-115 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+116 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
 | `Client.js` | `Client.addMessageReaction` | `encode` | a reaction that is not already URI-encoded (equal to its decoded form) is URI-component-encoded; Eris sends an already encoded one as is, so a / in it can lead the request to another endpoint, while the Rust port decodes it and encodes it again as a whole, which gives the same URL for valid reactions; security |
 | `Client.js` | `Client.createThread` | `reason-with-file` | with a file, reason stays inside payload_json, so Eris sends no X-Audit-Log-Reason header and the reason is lost; the Rust port sends the header in both cases |
+| `Client.js` | `Client.editChannel` | `body` | applied_tags, archived, auto_archive_duration, available_tags, bitrate, default_auto_archive_duration, default_forum_layout, default_reaction_emoji, default_sort_order, default_tag_setting, default_thread_rate_limit_per_user, flags, icon, invitable, locked, name, nsfw, parent_id, position, rate_limit_per_user, rtc_region, topic, user_limit, video_quality_mode, permission_overwrites from the camelCase options; index.d.ts also declares type (EditNewsChannelOptions.type, to turn a text channel into an announcement channel or back), which Eris leaves out, while the Rust port sends it |
 | `Client.js` | `Client.editChannelPosition` | `guild-not-cached` | Eris throws a TypeError when the channel's guild is not cached; the Rust port returns an error |
 | `Client.js` | `Client.editGuildWelcomeScreen` | `welcome-channels-absent` | Eris throws a TypeError when welcomeChannels is absent; the Rust port omits welcome_channels |
 | `Client.js` | `Client.editRolePosition` | `guild-not-cached` | Eris throws a TypeError when the guild is not cached; the Rust port returns an error |

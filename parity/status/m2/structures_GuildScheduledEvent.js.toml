@@ -1,0 +1,16 @@
+# Status of the m2 entries of lib/structures/GuildScheduledEvent.js.
+
+[[done]]
+ids = ["js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.delete"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.channelID", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.description", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.entityMetadata", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.entityMetadata.location", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.entityType", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.image", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.name", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.privacyLevel", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.recurrenceRule", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.scheduledEndTime", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.scheduledStartTime", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:event.status", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.edit@arg:reason"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::edit"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.getUsers", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.getUsers@arg:options", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.getUsers@arg:options.after", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.getUsers@arg:options.before", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.getUsers@arg:options.limit", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.getUsers@arg:options.withMember"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::get_users"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]

@@ -1,0 +1,11 @@
+# Status of the m2 entries of lib/structures/CategoryChannel.js.
+
+[[done]]
+ids = ["js:lib/structures/CategoryChannel.js#CategoryChannel.deletePermission", "js:lib/structures/CategoryChannel.js#CategoryChannel.deletePermission@arg:overwriteID", "js:lib/structures/CategoryChannel.js#CategoryChannel.deletePermission@arg:reason"]
+rust = ["structures::category_channel::CategoryChannel::delete_permission"]
+tests = ["eris_rust::structures::channel_rest::tests::media_and_category_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/CategoryChannel.js#CategoryChannel.editPermission", "js:lib/structures/CategoryChannel.js#CategoryChannel.editPermission@arg:allow", "js:lib/structures/CategoryChannel.js#CategoryChannel.editPermission@arg:deny", "js:lib/structures/CategoryChannel.js#CategoryChannel.editPermission@arg:overwriteID", "js:lib/structures/CategoryChannel.js#CategoryChannel.editPermission@arg:reason", "js:lib/structures/CategoryChannel.js#CategoryChannel.editPermission@arg:type"]
+rust = ["structures::category_channel::CategoryChannel::edit_permission"]
+tests = ["eris_rust::structures::channel_rest::tests::media_and_category_channel_delegations"]

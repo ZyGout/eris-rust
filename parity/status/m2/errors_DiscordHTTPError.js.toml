@@ -1,0 +1,61 @@
+# Status of the m2 entries of lib/errors/DiscordHTTPError.js.
+
+[[done]]
+ids = ["js-export:lib/errors/DiscordHTTPError.js:default", "js:lib/errors/DiscordHTTPError.js#DiscordHTTPError"]
+rust = ["errors::DiscordHttpError"]
+tests = []
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.constructor", "param:js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.constructor/req.method", "param:js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.constructor/req.path", "param:js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.constructor/res.statusCode", "param:js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.constructor/res.statusMessage"]
+rust = ["errors::DiscordHttpError::new"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::http_error_message"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.flattenErrors", "js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.flattenErrors/call:map#1", "param:js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.flattenErrors/errors.[]"]
+rust = ["errors::DiscordHttpError::flatten_errors"]
+tests = ["eris_rust::errors::tests::http_flatten_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.get:headers"]
+rust = ["errors::DiscordHttpError::headers"]
+tests = ["eris_rust::errors::tests::http_error_message"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.get:name"]
+rust = ["errors::DiscordHttpError::name"]
+tests = ["eris_rust::errors::tests::http_error_message"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError@prop:code"]
+rust = ["errors::DiscordHttpError::code"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::http_error_message", "eris_rust::errors::tests::http_flatten_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError@prop:headers"]
+rust = ["errors::DiscordHttpError::headers"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::http_error_message", "eris_rust::errors::tests::http_flatten_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError@prop:message"]
+rust = ["errors::DiscordHttpError::message"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::http_error_message", "eris_rust::errors::tests::http_flatten_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError@prop:name"]
+rust = ["errors::DiscordHttpError::name"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::http_error_message", "eris_rust::errors::tests::http_flatten_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError@prop:req"]
+rust = ["errors::DiscordHttpError::request", "errors::FailedRequest::method", "errors::FailedRequest::path"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::http_error_message"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError@prop:res"]
+rust = ["errors::FailedRequest::headers", "errors::FailedRequest::status", "errors::FailedRequest::status_message"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::http_error_message"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordHTTPError.js#DiscordHTTPError@prop:response"]
+rust = ["errors::FailedRequest::response"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::http_error_message"]

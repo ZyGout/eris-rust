@@ -1,0 +1,61 @@
+# Status of the m2 entries of lib/errors/DiscordRESTError.js.
+
+[[done]]
+ids = ["js-export:lib/errors/DiscordRESTError.js:default", "js:lib/errors/DiscordRESTError.js#DiscordRESTError"]
+rust = ["errors::DiscordRestError"]
+tests = []
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError.constructor", "param:js:lib/errors/DiscordRESTError.js#DiscordRESTError.constructor/response.code", "param:js:lib/errors/DiscordRESTError.js#DiscordRESTError.constructor/response.errors", "param:js:lib/errors/DiscordRESTError.js#DiscordRESTError.constructor/response.message"]
+rust = ["errors::DiscordRestError::new"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::rest_error_message", "eris_rust::errors::tests::rest_error_without_field_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors", "js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors/call:map#1", "js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors/call:map#2", "js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors/call:map#3", "param:js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors/call:map#1/obj.message", "param:js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors/call:map#2/obj.message", "param:js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors/errors.[]", "param:js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors/errors.[]._errors", "param:js:lib/errors/DiscordRESTError.js#DiscordRESTError.flattenErrors/errors._errors"]
+rust = ["errors::DiscordRestError::flatten_errors"]
+tests = ["eris_rust::errors::tests::rest_flatten_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError.get:headers"]
+rust = ["errors::DiscordRestError::headers"]
+tests = ["eris_rust::errors::tests::rest_error_message"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError.get:name"]
+rust = ["errors::DiscordRestError::name"]
+tests = ["eris_rust::errors::tests::rest_error_message"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError@prop:code"]
+rust = ["errors::DiscordRestError::code"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::rest_error_message", "eris_rust::errors::tests::rest_error_without_field_errors", "eris_rust::errors::tests::rest_flatten_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError@prop:headers"]
+rust = ["errors::DiscordRestError::headers"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::rest_error_message", "eris_rust::errors::tests::rest_error_without_field_errors", "eris_rust::errors::tests::rest_flatten_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError@prop:message"]
+rust = ["errors::DiscordRestError::message"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::rest_error_message", "eris_rust::errors::tests::rest_error_without_field_errors", "eris_rust::errors::tests::rest_flatten_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError@prop:name"]
+rust = ["errors::DiscordRestError::name"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::rest_error_message", "eris_rust::errors::tests::rest_error_without_field_errors", "eris_rust::errors::tests::rest_flatten_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError@prop:req"]
+rust = ["errors::DiscordRestError::request", "errors::FailedRequest::method", "errors::FailedRequest::path"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::rest_error_message", "eris_rust::errors::tests::rest_error_without_field_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError@prop:res"]
+rust = ["errors::FailedRequest::headers", "errors::FailedRequest::status", "errors::FailedRequest::status_message"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::rest_error_message", "eris_rust::errors::tests::rest_error_without_field_errors"]
+
+[[done]]
+ids = ["js:lib/errors/DiscordRESTError.js#DiscordRESTError@prop:response"]
+rust = ["errors::FailedRequest::response"]
+tests = ["eris_rust::errors::tests::errors_display_name_and_message", "eris_rust::errors::tests::rest_error_message", "eris_rust::errors::tests::rest_error_without_field_errors"]

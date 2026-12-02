@@ -987,7 +987,7 @@ summary = "Edits a channel or thread."
 [fn.nested]
 "call:then#1" = "passes the response to Channel.from"
 [fn.cases]
-body = "applied_tags, archived, auto_archive_duration, available_tags, bitrate, default_auto_archive_duration, default_forum_layout, default_reaction_emoji, default_sort_order, default_tag_setting, default_thread_rate_limit_per_user, flags, icon, invitable, locked, name, nsfw, parent_id, position, rate_limit_per_user, rtc_region, topic, user_limit, video_quality_mode, permission_overwrites from the camelCase options"
+body = "applied_tags, archived, auto_archive_duration, available_tags, bitrate, default_auto_archive_duration, default_forum_layout, default_reaction_emoji, default_sort_order, default_tag_setting, default_thread_rate_limit_per_user, flags, icon, invitable, locked, name, nsfw, parent_id, position, rate_limit_per_user, rtc_region, topic, user_limit, video_quality_mode, permission_overwrites from the camelCase options; index.d.ts also declares type (EditNewsChannelOptions.type, to turn a text channel into an announcement channel or back), which Eris leaves out, while the Rust port sends it (divergence noted in PLAN.md)"
 reason = "reason sent as X-Audit-Log-Reason"
 response = "resolves with the typed channel built by Channel.from"
 endpoint = "PATCH CHANNEL = /channels/{channelID} (auth)"

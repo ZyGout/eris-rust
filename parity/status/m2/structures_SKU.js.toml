@@ -1,0 +1,21 @@
+# Status of the m2 entries of lib/structures/SKU.js.
+
+[[done]]
+ids = ["defaults:js:lib/structures/SKU.js#SKU.getEntitlements", "js:lib/structures/SKU.js#SKU.getEntitlements", "js:lib/structures/SKU.js#SKU.getEntitlements@arg:options"]
+rust = ["structures::sku::Sku::get_entitlements"]
+tests = ["eris_rust::structures::rest_methods::tests::sku_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/SKU.js#SKU.createTestEntitlement", "js:lib/structures/SKU.js#SKU.createTestEntitlement@arg:ownerID", "js:lib/structures/SKU.js#SKU.createTestEntitlement@arg:ownerType"]
+rust = ["structures::sku::Sku::create_test_entitlement"]
+tests = ["eris_rust::structures::rest_methods::tests::sku_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/SKU.js#SKU.getSKUSubscription", "js:lib/structures/SKU.js#SKU.getSKUSubscription@arg:subscriptionID"]
+rust = ["structures::sku::Sku::get_sku_subscription"]
+tests = ["eris_rust::structures::rest_methods::tests::sku_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/SKU.js#SKU.getSKUSubscriptions", "js:lib/structures/SKU.js#SKU.getSKUSubscriptions@arg:options"]
+rust = ["structures::sku::Sku::get_sku_subscriptions"]
+tests = ["eris_rust::structures::rest_methods::tests::sku_and_entitlement_delegations"]

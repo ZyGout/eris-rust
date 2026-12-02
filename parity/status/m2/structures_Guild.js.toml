@@ -1,0 +1,426 @@
+# Status of the m2 entries of lib/structures/Guild.js.
+
+[[done]]
+ids = ["defaults:js:lib/structures/Guild.js#Guild.getEntitlements", "js:lib/structures/Guild.js#Guild.getEntitlements", "js:lib/structures/Guild.js#Guild.getEntitlements@arg:options"]
+rust = ["structures::guild::Guild::get_entitlements"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.addDiscoverySubcategory", "js:lib/structures/Guild.js#Guild.addDiscoverySubcategory@arg:categoryID", "js:lib/structures/Guild.js#Guild.addDiscoverySubcategory@arg:reason"]
+rust = ["structures::guild::Guild::add_discovery_subcategory"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.addMember", "js:lib/structures/Guild.js#Guild.addMember@arg:accessToken", "js:lib/structures/Guild.js#Guild.addMember@arg:options", "js:lib/structures/Guild.js#Guild.addMember@arg:options.deaf", "js:lib/structures/Guild.js#Guild.addMember@arg:options.mute", "js:lib/structures/Guild.js#Guild.addMember@arg:options.nick", "js:lib/structures/Guild.js#Guild.addMember@arg:options.roles", "js:lib/structures/Guild.js#Guild.addMember@arg:userID"]
+rust = ["structures::guild::Guild::add_member"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.addMemberRole", "js:lib/structures/Guild.js#Guild.addMemberRole@arg:memberID", "js:lib/structures/Guild.js#Guild.addMemberRole@arg:reason", "js:lib/structures/Guild.js#Guild.addMemberRole@arg:roleID"]
+rust = ["structures::guild::Guild::add_member_role"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.banMember", "js:lib/structures/Guild.js#Guild.banMember@arg:options.deleteMessageSeconds", "js:lib/structures/Guild.js#Guild.banMember@arg:options.reason", "js:lib/structures/Guild.js#Guild.banMember@arg:userID"]
+rust = ["structures::guild::Guild::ban_member"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.bulkBanMembers", "js:lib/structures/Guild.js#Guild.bulkBanMembers@arg:options", "js:lib/structures/Guild.js#Guild.bulkBanMembers@arg:options.deleteMessageSeconds", "js:lib/structures/Guild.js#Guild.bulkBanMembers@arg:options.reason", "js:lib/structures/Guild.js#Guild.bulkBanMembers@arg:options.userIDs"]
+rust = ["structures::guild::Guild::bulk_ban_members"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.createAutoModerationRule", "js:lib/structures/Guild.js#Guild.createAutoModerationRule@arg:options", "js:lib/structures/Guild.js#Guild.createAutoModerationRule@arg:options.actions", "js:lib/structures/Guild.js#Guild.createAutoModerationRule@arg:options.enabled", "js:lib/structures/Guild.js#Guild.createAutoModerationRule@arg:options.eventType", "js:lib/structures/Guild.js#Guild.createAutoModerationRule@arg:options.exemptChannels", "js:lib/structures/Guild.js#Guild.createAutoModerationRule@arg:options.exemptRoles", "js:lib/structures/Guild.js#Guild.createAutoModerationRule@arg:options.name", "js:lib/structures/Guild.js#Guild.createAutoModerationRule@arg:options.reason", "js:lib/structures/Guild.js#Guild.createAutoModerationRule@arg:options.triggerMetadata", "js:lib/structures/Guild.js#Guild.createAutoModerationRule@arg:options.triggerType"]
+rust = ["structures::guild::Guild::create_auto_moderation_rule"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.createChannel", "js:lib/structures/Guild.js#Guild.createChannel@arg:name", "js:lib/structures/Guild.js#Guild.createChannel@arg:options", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.availableTags", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.bitrate", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.defaultAutoArchiveDuration", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.defaultForumLayout", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.defaultReactionEmoji", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.defaultSortOrder", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.defaultThreadRateLimitPerUser", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.nsfw", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.parentID", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.permissionOverwrites", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.position", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.rateLimitPerUser", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.reason", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.topic", "js:lib/structures/Guild.js#Guild.createChannel@arg:options.userLimit", "js:lib/structures/Guild.js#Guild.createChannel@arg:type"]
+rust = ["structures::guild::Guild::create_channel"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.createEmoji", "js:lib/structures/Guild.js#Guild.createEmoji@arg:options", "js:lib/structures/Guild.js#Guild.createEmoji@arg:options.image", "js:lib/structures/Guild.js#Guild.createEmoji@arg:options.name", "js:lib/structures/Guild.js#Guild.createEmoji@arg:options.roles", "js:lib/structures/Guild.js#Guild.createEmoji@arg:reason"]
+rust = ["structures::guild::Guild::create_emoji"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.createRole", "js:lib/structures/Guild.js#Guild.createRole@arg:options", "js:lib/structures/Guild.js#Guild.createRole@arg:options.color", "js:lib/structures/Guild.js#Guild.createRole@arg:options.colors", "js:lib/structures/Guild.js#Guild.createRole@arg:options.colors.primaryColor", "js:lib/structures/Guild.js#Guild.createRole@arg:options.colors.secondaryColor", "js:lib/structures/Guild.js#Guild.createRole@arg:options.colors.tertiaryColor", "js:lib/structures/Guild.js#Guild.createRole@arg:options.hoist", "js:lib/structures/Guild.js#Guild.createRole@arg:options.icon", "js:lib/structures/Guild.js#Guild.createRole@arg:options.mentionable", "js:lib/structures/Guild.js#Guild.createRole@arg:options.name", "js:lib/structures/Guild.js#Guild.createRole@arg:options.permissions", "js:lib/structures/Guild.js#Guild.createRole@arg:options.unicodeEmoji", "js:lib/structures/Guild.js#Guild.createRole@arg:reason"]
+rust = ["structures::guild::Guild::create_role"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.createScheduledEvent", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.channelID", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.description", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.entityMetadata", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.entityMetadata.location", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.entityType", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.image", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.name", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.privacyLevel", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.recurrenceRule", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.scheduledEndTime", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:event.scheduledStartTime", "js:lib/structures/Guild.js#Guild.createScheduledEvent@arg:reason"]
+rust = ["structures::guild::Guild::create_scheduled_event"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.createSoundboardSound", "js:lib/structures/Guild.js#Guild.createSoundboardSound@arg:reason", "js:lib/structures/Guild.js#Guild.createSoundboardSound@arg:sound", "js:lib/structures/Guild.js#Guild.createSoundboardSound@arg:sound.emojiID", "js:lib/structures/Guild.js#Guild.createSoundboardSound@arg:sound.emojiName", "js:lib/structures/Guild.js#Guild.createSoundboardSound@arg:sound.name", "js:lib/structures/Guild.js#Guild.createSoundboardSound@arg:sound.sound", "js:lib/structures/Guild.js#Guild.createSoundboardSound@arg:sound.volume"]
+rust = ["structures::guild::Guild::create_soundboard_sound"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.createSticker", "js:lib/structures/Guild.js#Guild.createSticker@arg:options", "js:lib/structures/Guild.js#Guild.createSticker@arg:options.description", "js:lib/structures/Guild.js#Guild.createSticker@arg:options.file", "js:lib/structures/Guild.js#Guild.createSticker@arg:options.file.file", "js:lib/structures/Guild.js#Guild.createSticker@arg:options.file.name", "js:lib/structures/Guild.js#Guild.createSticker@arg:options.name", "js:lib/structures/Guild.js#Guild.createSticker@arg:options.tags", "js:lib/structures/Guild.js#Guild.createSticker@arg:reason"]
+rust = ["structures::guild::Guild::create_sticker"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.createTemplate", "js:lib/structures/Guild.js#Guild.createTemplate@arg:description", "js:lib/structures/Guild.js#Guild.createTemplate@arg:name"]
+rust = ["structures::guild::Guild::create_template"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.createTestEntitlement", "js:lib/structures/Guild.js#Guild.createTestEntitlement@arg:skuID"]
+rust = ["structures::guild::Guild::create_test_entitlement"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.deleteAutoModerationRule", "js:lib/structures/Guild.js#Guild.deleteAutoModerationRule@arg:reason", "js:lib/structures/Guild.js#Guild.deleteAutoModerationRule@arg:ruleID"]
+rust = ["structures::guild::Guild::delete_auto_moderation_rule"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.deleteDiscoverySubcategory", "js:lib/structures/Guild.js#Guild.deleteDiscoverySubcategory@arg:categoryID", "js:lib/structures/Guild.js#Guild.deleteDiscoverySubcategory@arg:reason"]
+rust = ["structures::guild::Guild::delete_discovery_subcategory"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.deleteEmoji", "js:lib/structures/Guild.js#Guild.deleteEmoji@arg:emojiID", "js:lib/structures/Guild.js#Guild.deleteEmoji@arg:reason"]
+rust = ["structures::guild::Guild::delete_emoji"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.deleteIntegration", "js:lib/structures/Guild.js#Guild.deleteIntegration@arg:integrationID"]
+rust = ["structures::guild::Guild::delete_integration"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.deleteRole", "js:lib/structures/Guild.js#Guild.deleteRole@arg:reason", "js:lib/structures/Guild.js#Guild.deleteRole@arg:roleID"]
+rust = ["structures::guild::Guild::delete_role"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.deleteScheduledEvent", "js:lib/structures/Guild.js#Guild.deleteScheduledEvent@arg:eventID"]
+rust = ["structures::guild::Guild::delete_scheduled_event"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.deleteSoundboardSound", "js:lib/structures/Guild.js#Guild.deleteSoundboardSound@arg:reason", "js:lib/structures/Guild.js#Guild.deleteSoundboardSound@arg:soundID"]
+rust = ["structures::guild::Guild::delete_soundboard_sound"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.deleteSticker", "js:lib/structures/Guild.js#Guild.deleteSticker@arg:reason", "js:lib/structures/Guild.js#Guild.deleteSticker@arg:stickerID"]
+rust = ["structures::guild::Guild::delete_sticker"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.deleteTemplate", "js:lib/structures/Guild.js#Guild.deleteTemplate@arg:code"]
+rust = ["structures::guild::Guild::delete_template"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.edit", "js:lib/structures/Guild.js#Guild.edit@arg:options", "js:lib/structures/Guild.js#Guild.edit@arg:options.afkChannelID", "js:lib/structures/Guild.js#Guild.edit@arg:options.afkTimeout", "js:lib/structures/Guild.js#Guild.edit@arg:options.banner", "js:lib/structures/Guild.js#Guild.edit@arg:options.defaultNotifications", "js:lib/structures/Guild.js#Guild.edit@arg:options.description", "js:lib/structures/Guild.js#Guild.edit@arg:options.discoverySplash", "js:lib/structures/Guild.js#Guild.edit@arg:options.explicitContentFilter", "js:lib/structures/Guild.js#Guild.edit@arg:options.features", "js:lib/structures/Guild.js#Guild.edit@arg:options.icon", "js:lib/structures/Guild.js#Guild.edit@arg:options.name", "js:lib/structures/Guild.js#Guild.edit@arg:options.preferredLocale", "js:lib/structures/Guild.js#Guild.edit@arg:options.publicUpdatesChannelID", "js:lib/structures/Guild.js#Guild.edit@arg:options.rulesChannelID", "js:lib/structures/Guild.js#Guild.edit@arg:options.safetyAlertsChannelID", "js:lib/structures/Guild.js#Guild.edit@arg:options.splash", "js:lib/structures/Guild.js#Guild.edit@arg:options.systemChannelFlags", "js:lib/structures/Guild.js#Guild.edit@arg:options.systemChannelID", "js:lib/structures/Guild.js#Guild.edit@arg:options.verificationLevel", "js:lib/structures/Guild.js#Guild.edit@arg:reason"]
+rust = ["structures::guild::Guild::edit"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editAutoModerationRule", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:options", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:options.actions", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:options.enabled", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:options.eventType", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:options.exemptChannels", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:options.exemptRoles", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:options.name", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:options.reason", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:options.triggerMetadata", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:options.triggerType", "js:lib/structures/Guild.js#Guild.editAutoModerationRule@arg:ruleID"]
+rust = ["structures::guild::Guild::edit_auto_moderation_rule"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editChannelPositions", "js:lib/structures/Guild.js#Guild.editChannelPositions@arg:channelPositions", "js:lib/structures/Guild.js#Guild.editChannelPositions@arg:channelPositions[].id", "js:lib/structures/Guild.js#Guild.editChannelPositions@arg:channelPositions[].lockPermissions", "js:lib/structures/Guild.js#Guild.editChannelPositions@arg:channelPositions[].parentID", "js:lib/structures/Guild.js#Guild.editChannelPositions@arg:channelPositions[].position"]
+rust = ["structures::guild::Guild::edit_channel_positions"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editDiscovery", "js:lib/structures/Guild.js#Guild.editDiscovery@arg:options", "js:lib/structures/Guild.js#Guild.editDiscovery@arg:options.emojiDiscoverabilityEnabled", "js:lib/structures/Guild.js#Guild.editDiscovery@arg:options.keywords", "js:lib/structures/Guild.js#Guild.editDiscovery@arg:options.primaryCategoryID", "js:lib/structures/Guild.js#Guild.editDiscovery@arg:options.reason"]
+rust = ["structures::guild::Guild::edit_discovery"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editEmoji", "js:lib/structures/Guild.js#Guild.editEmoji@arg:emojiID", "js:lib/structures/Guild.js#Guild.editEmoji@arg:options", "js:lib/structures/Guild.js#Guild.editEmoji@arg:options.name", "js:lib/structures/Guild.js#Guild.editEmoji@arg:options.roles", "js:lib/structures/Guild.js#Guild.editEmoji@arg:reason"]
+rust = ["structures::guild::Guild::edit_emoji"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editIncidentActions", "js:lib/structures/Guild.js#Guild.editIncidentActions@arg:options", "js:lib/structures/Guild.js#Guild.editIncidentActions@arg:options.dmsDisabledUntil", "js:lib/structures/Guild.js#Guild.editIncidentActions@arg:options.invitesDisabledUntil"]
+rust = ["structures::guild::Guild::edit_incident_actions"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editMember", "js:lib/structures/Guild.js#Guild.editMember@arg:memberID", "js:lib/structures/Guild.js#Guild.editMember@arg:options", "js:lib/structures/Guild.js#Guild.editMember@arg:options.avatar", "js:lib/structures/Guild.js#Guild.editMember@arg:options.banner", "js:lib/structures/Guild.js#Guild.editMember@arg:options.bio", "js:lib/structures/Guild.js#Guild.editMember@arg:options.channelID", "js:lib/structures/Guild.js#Guild.editMember@arg:options.communicationDisabledUntil", "js:lib/structures/Guild.js#Guild.editMember@arg:options.deaf", "js:lib/structures/Guild.js#Guild.editMember@arg:options.flags", "js:lib/structures/Guild.js#Guild.editMember@arg:options.mute", "js:lib/structures/Guild.js#Guild.editMember@arg:options.nick", "js:lib/structures/Guild.js#Guild.editMember@arg:options.roles", "js:lib/structures/Guild.js#Guild.editMember@arg:reason"]
+rust = ["structures::guild::Guild::edit_member"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editOnboarding", "js:lib/structures/Guild.js#Guild.editOnboarding@arg:options", "js:lib/structures/Guild.js#Guild.editOnboarding@arg:options.defaultChannelIDs", "js:lib/structures/Guild.js#Guild.editOnboarding@arg:options.enabled", "js:lib/structures/Guild.js#Guild.editOnboarding@arg:options.mode", "js:lib/structures/Guild.js#Guild.editOnboarding@arg:options.prompts", "js:lib/structures/Guild.js#Guild.editOnboarding@arg:reason"]
+rust = ["structures::guild::Guild::edit_onboarding"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editRole", "js:lib/structures/Guild.js#Guild.editRole@arg:options", "js:lib/structures/Guild.js#Guild.editRole@arg:options.color", "js:lib/structures/Guild.js#Guild.editRole@arg:options.colors", "js:lib/structures/Guild.js#Guild.editRole@arg:options.colors.primaryColor", "js:lib/structures/Guild.js#Guild.editRole@arg:options.colors.secondaryColor", "js:lib/structures/Guild.js#Guild.editRole@arg:options.colors.tertiaryColor", "js:lib/structures/Guild.js#Guild.editRole@arg:options.hoist", "js:lib/structures/Guild.js#Guild.editRole@arg:options.icon", "js:lib/structures/Guild.js#Guild.editRole@arg:options.mentionable", "js:lib/structures/Guild.js#Guild.editRole@arg:options.name", "js:lib/structures/Guild.js#Guild.editRole@arg:options.permissions", "js:lib/structures/Guild.js#Guild.editRole@arg:options.unicodeEmoji", "js:lib/structures/Guild.js#Guild.editRole@arg:reason", "js:lib/structures/Guild.js#Guild.editRole@arg:roleID"]
+rust = ["structures::guild::Guild::edit_role"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editScheduledEvent", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.channelID", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.description", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.entityMetadata", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.entityMetadata.location", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.entityType", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.image", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.name", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.privacyLevel", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.recurrenceRule", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.scheduledEndTime", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.scheduledStartTime", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:event.status", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:eventID", "js:lib/structures/Guild.js#Guild.editScheduledEvent@arg:reason"]
+rust = ["structures::guild::Guild::edit_scheduled_event"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editSticker", "js:lib/structures/Guild.js#Guild.editSticker@arg:options", "js:lib/structures/Guild.js#Guild.editSticker@arg:options.description", "js:lib/structures/Guild.js#Guild.editSticker@arg:options.name", "js:lib/structures/Guild.js#Guild.editSticker@arg:options.tags", "js:lib/structures/Guild.js#Guild.editSticker@arg:reason", "js:lib/structures/Guild.js#Guild.editSticker@arg:stickerID"]
+rust = ["structures::guild::Guild::edit_sticker"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editTemplate", "js:lib/structures/Guild.js#Guild.editTemplate@arg:code", "js:lib/structures/Guild.js#Guild.editTemplate@arg:options", "js:lib/structures/Guild.js#Guild.editTemplate@arg:options.description", "js:lib/structures/Guild.js#Guild.editTemplate@arg:options.name"]
+rust = ["structures::guild::Guild::edit_template"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editVanity", "js:lib/structures/Guild.js#Guild.editVanity@arg:code"]
+rust = ["structures::guild::Guild::edit_vanity"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editVoiceState", "js:lib/structures/Guild.js#Guild.editVoiceState@arg:options", "js:lib/structures/Guild.js#Guild.editVoiceState@arg:options.channelID", "js:lib/structures/Guild.js#Guild.editVoiceState@arg:options.requestToSpeakTimestamp", "js:lib/structures/Guild.js#Guild.editVoiceState@arg:options.suppress", "js:lib/structures/Guild.js#Guild.editVoiceState@arg:userID"]
+rust = ["structures::guild::Guild::edit_voice_state"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editWelcomeScreen", "js:lib/structures/Guild.js#Guild.editWelcomeScreen@arg:options", "js:lib/structures/Guild.js#Guild.editWelcomeScreen@arg:options.description", "js:lib/structures/Guild.js#Guild.editWelcomeScreen@arg:options.enabled", "js:lib/structures/Guild.js#Guild.editWelcomeScreen@arg:options.welcomeChannels", "js:lib/structures/Guild.js#Guild.editWelcomeScreen@arg:options.welcomeChannels[].channelID", "js:lib/structures/Guild.js#Guild.editWelcomeScreen@arg:options.welcomeChannels[].description", "js:lib/structures/Guild.js#Guild.editWelcomeScreen@arg:options.welcomeChannels[].emojiID", "js:lib/structures/Guild.js#Guild.editWelcomeScreen@arg:options.welcomeChannels[].emojiName"]
+rust = ["structures::guild::Guild::edit_welcome_screen"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editWidget", "js:lib/structures/Guild.js#Guild.editWidget@arg:options", "js:lib/structures/Guild.js#Guild.editWidget@arg:options.channelID", "js:lib/structures/Guild.js#Guild.editWidget@arg:options.enabled", "js:lib/structures/Guild.js#Guild.editWidget@arg:options.reason"]
+rust = ["structures::guild::Guild::edit_widget"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getActiveThreads"]
+rust = ["structures::guild::Guild::get_active_threads"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getAuditLog", "js:lib/structures/Guild.js#Guild.getAuditLog@arg:options", "js:lib/structures/Guild.js#Guild.getAuditLog@arg:options.actionType", "js:lib/structures/Guild.js#Guild.getAuditLog@arg:options.before", "js:lib/structures/Guild.js#Guild.getAuditLog@arg:options.limit", "js:lib/structures/Guild.js#Guild.getAuditLog@arg:options.userID"]
+rust = ["structures::guild::Guild::get_audit_log"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getAutoModerationRule", "js:lib/structures/Guild.js#Guild.getAutoModerationRule@arg:guildID", "js:lib/structures/Guild.js#Guild.getAutoModerationRule@arg:ruleID"]
+rust = ["structures::guild::Guild::get_auto_moderation_rule"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getAutoModerationRules", "js:lib/structures/Guild.js#Guild.getAutoModerationRules@arg:guildID"]
+rust = ["structures::guild::Guild::get_auto_moderation_rules"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getBan", "js:lib/structures/Guild.js#Guild.getBan@arg:userID"]
+rust = ["structures::guild::Guild::get_ban"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getBans", "js:lib/structures/Guild.js#Guild.getBans@arg:options", "js:lib/structures/Guild.js#Guild.getBans@arg:options.after", "js:lib/structures/Guild.js#Guild.getBans@arg:options.before", "js:lib/structures/Guild.js#Guild.getBans@arg:options.limit"]
+rust = ["structures::guild::Guild::get_bans"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getDiscovery"]
+rust = ["structures::guild::Guild::get_discovery"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getIntegrations"]
+rust = ["structures::guild::Guild::get_integrations"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getInvites"]
+rust = ["structures::guild::Guild::get_invites"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getMemberPermissions", "js:lib/structures/Guild.js#Guild.getMemberPermissions@arg:memberID"]
+rust = ["structures::guild::Guild::get_member_permissions"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getOnboarding"]
+rust = ["structures::guild::Guild::get_onboarding"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getPruneCount", "js:lib/structures/Guild.js#Guild.getPruneCount@arg:options", "js:lib/structures/Guild.js#Guild.getPruneCount@arg:options.days", "js:lib/structures/Guild.js#Guild.getPruneCount@arg:options.includeRoles"]
+rust = ["structures::guild::Guild::get_prune_count"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRESTChannels"]
+rust = ["structures::guild::Guild::get_rest_channels"]
+tests = ["eris_rust::structures::guild_rest::tests::rest_mode_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRESTEmoji", "js:lib/structures/Guild.js#Guild.getRESTEmoji@arg:emojiID"]
+rust = ["structures::guild::Guild::get_rest_emoji"]
+tests = ["eris_rust::structures::guild_rest::tests::rest_mode_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRESTEmojis"]
+rust = ["structures::guild::Guild::get_rest_emojis"]
+tests = ["eris_rust::structures::guild_rest::tests::rest_mode_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRESTMember", "js:lib/structures/Guild.js#Guild.getRESTMember@arg:memberID"]
+rust = ["structures::guild::Guild::get_rest_member"]
+tests = ["eris_rust::structures::guild_rest::tests::rest_mode_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRESTMembers", "js:lib/structures/Guild.js#Guild.getRESTMembers@arg:options", "js:lib/structures/Guild.js#Guild.getRESTMembers@arg:options.after", "js:lib/structures/Guild.js#Guild.getRESTMembers@arg:options.limit"]
+rust = ["structures::guild::Guild::get_rest_members"]
+tests = ["eris_rust::structures::guild_rest::tests::rest_mode_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRESTRole", "js:lib/structures/Guild.js#Guild.getRESTRole@arg:roleID"]
+rust = ["structures::guild::Guild::get_rest_role"]
+tests = ["eris_rust::structures::guild_rest::tests::rest_mode_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRESTRoles"]
+rust = ["structures::guild::Guild::get_rest_roles"]
+tests = ["eris_rust::structures::guild_rest::tests::rest_mode_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRESTScheduledEvent", "js:lib/structures/Guild.js#Guild.getRESTScheduledEvent@arg:eventID", "js:lib/structures/Guild.js#Guild.getRESTScheduledEvent@arg:options", "js:lib/structures/Guild.js#Guild.getRESTScheduledEvent@arg:options.withUserCount"]
+rust = ["structures::guild::Guild::get_rest_scheduled_event"]
+tests = ["eris_rust::structures::guild_rest::tests::rest_mode_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRESTSticker", "js:lib/structures/Guild.js#Guild.getRESTSticker@arg:stickerID"]
+rust = ["structures::guild::Guild::get_rest_sticker"]
+tests = ["eris_rust::structures::guild_rest::tests::rest_mode_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRESTStickers"]
+rust = ["structures::guild::Guild::get_rest_stickers"]
+tests = ["eris_rust::structures::guild_rest::tests::rest_mode_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRoleMemberCounts"]
+rust = ["structures::guild::Guild::get_role_member_counts"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getRolePermissions", "js:lib/structures/Guild.js#Guild.getRolePermissions@arg:roleID"]
+rust = ["structures::guild::Guild::get_role_permissions"]
+tests = ["eris_rust::structures::guild_rest::tests::moderation_channel_emoji_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getScheduledEventUsers", "js:lib/structures/Guild.js#Guild.getScheduledEventUsers@arg:eventID", "js:lib/structures/Guild.js#Guild.getScheduledEventUsers@arg:options", "js:lib/structures/Guild.js#Guild.getScheduledEventUsers@arg:options.after", "js:lib/structures/Guild.js#Guild.getScheduledEventUsers@arg:options.before", "js:lib/structures/Guild.js#Guild.getScheduledEventUsers@arg:options.limit", "js:lib/structures/Guild.js#Guild.getScheduledEventUsers@arg:options.withMember"]
+rust = ["structures::guild::Guild::get_scheduled_event_users"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getScheduledEvents", "js:lib/structures/Guild.js#Guild.getScheduledEvents@arg:options", "js:lib/structures/Guild.js#Guild.getScheduledEvents@arg:options.withUserCount"]
+rust = ["structures::guild::Guild::get_scheduled_events"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getSoundboardSound", "js:lib/structures/Guild.js#Guild.getSoundboardSound@arg:soundID"]
+rust = ["structures::guild::Guild::get_soundboard_sound"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getSoundboardSounds"]
+rust = ["structures::guild::Guild::get_soundboard_sounds"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getTemplates"]
+rust = ["structures::guild::Guild::get_templates"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getVanity"]
+rust = ["structures::guild::Guild::get_vanity"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getVoiceRegions"]
+rust = ["structures::guild::Guild::get_voice_regions"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getVoiceState", "js:lib/structures/Guild.js#Guild.getVoiceState@arg:userID"]
+rust = ["structures::guild::Guild::get_voice_state"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getWebhooks"]
+rust = ["structures::guild::Guild::get_webhooks"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getWelcomeScreen"]
+rust = ["structures::guild::Guild::get_welcome_screen"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getWidget"]
+rust = ["structures::guild::Guild::get_widget"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getWidgetImageURL", "js:lib/structures/Guild.js#Guild.getWidgetImageURL@arg:style"]
+rust = ["structures::guild::Guild::get_widget_image_url"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getWidgetSettings"]
+rust = ["structures::guild::Guild::get_widget_settings"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.kickMember", "js:lib/structures/Guild.js#Guild.kickMember@arg:reason", "js:lib/structures/Guild.js#Guild.kickMember@arg:userID"]
+rust = ["structures::guild::Guild::kick_member"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.leave"]
+rust = ["structures::guild::Guild::leave"]
+tests = ["eris_rust::structures::guild_rest::tests::settings_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.pruneMembers", "js:lib/structures/Guild.js#Guild.pruneMembers@arg:options", "js:lib/structures/Guild.js#Guild.pruneMembers@arg:options.computePruneCount", "js:lib/structures/Guild.js#Guild.pruneMembers@arg:options.days", "js:lib/structures/Guild.js#Guild.pruneMembers@arg:options.includeRoles", "js:lib/structures/Guild.js#Guild.pruneMembers@arg:options.reason"]
+rust = ["structures::guild::Guild::prune_members"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.removeMemberRole", "js:lib/structures/Guild.js#Guild.removeMemberRole@arg:memberID", "js:lib/structures/Guild.js#Guild.removeMemberRole@arg:reason", "js:lib/structures/Guild.js#Guild.removeMemberRole@arg:roleID"]
+rust = ["structures::guild::Guild::remove_member_role"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.searchMembers", "js:lib/structures/Guild.js#Guild.searchMembers@arg:limit", "js:lib/structures/Guild.js#Guild.searchMembers@arg:query"]
+rust = ["structures::guild::Guild::search_members"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.searchMessages", "js:lib/structures/Guild.js#Guild.searchMessages@arg:options"]
+rust = ["structures::guild::Guild::search_messages"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.syncTemplate", "js:lib/structures/Guild.js#Guild.syncTemplate@arg:code"]
+rust = ["structures::guild::Guild::sync_template"]
+tests = ["eris_rust::structures::guild_rest::tests::event_sound_template_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.unbanMember", "js:lib/structures/Guild.js#Guild.unbanMember@arg:reason", "js:lib/structures/Guild.js#Guild.unbanMember@arg:userID"]
+rust = ["structures::guild::Guild::unban_member"]
+tests = ["eris_rust::structures::guild_rest::tests::member_and_discovery_delegations"]

@@ -1,0 +1,6 @@
+# Status of the m2 entries of lib/structures/Invite.js.
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite.delete", "js:lib/structures/Invite.js#Invite.delete@arg:reason"]
+rust = ["structures::invite::Invite::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]

@@ -1,0 +1,81 @@
+# Status of the m2 entries of lib/structures/GuildTextableChannel.js.
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.addMessageReaction", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.addMessageReaction@arg:messageID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.addMessageReaction@arg:reaction"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::add_message_reaction"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.allowedMentions", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.allowedMentions.everyone", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.allowedMentions.repliedUser", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.allowedMentions.roles", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.allowedMentions.users", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.attachments", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.attachments[].description", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.attachments[].filename", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.attachments[].id", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.components", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.content", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.embeds", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.enforceNonce", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.flags", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.messageReference", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.messageReference.channelID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.messageReference.failIfNotExists", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.messageReference.guildID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.messageReference.messageID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.messageReference.type", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.nonce", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.poll", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.stickerIDs", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.tts", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:file", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:file.file", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:file.name"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::create_message"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.deleteMessage", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.deleteMessage@arg:messageID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.deleteMessage@arg:reason"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::delete_message"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.deleteMessages", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.deleteMessages@arg:messageIDs", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.deleteMessages@arg:reason"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::delete_messages"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.allowedMentions", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.allowedMentions.everyone", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.allowedMentions.roles", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.allowedMentions.users", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.attachments", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.attachments[].description", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.attachments[].filename", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.attachments[].id", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.components", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.content", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.embeds", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.file", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.file[].file", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.file[].name", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.flags", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:messageID"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::edit_message"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.endPoll", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.endPoll@arg:messageID"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::end_poll"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessage", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessage@arg:messageID"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::get_message"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction@arg:messageID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction@arg:options", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction@arg:options.after", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction@arg:options.limit", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction@arg:options.type", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction@arg:reaction"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::get_message_reaction"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages@arg:options", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages@arg:options.after", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages@arg:options.around", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages@arg:options.before", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages@arg:options.limit"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::get_messages"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getPollAnswerVoters", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getPollAnswerVoters@arg:answerID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getPollAnswerVoters@arg:messageID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getPollAnswerVoters@arg:options", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getPollAnswerVoters@arg:options.after", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getPollAnswerVoters@arg:options.limit"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::get_poll_answer_voters"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:options", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:options.after", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:options.before", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:options.filter", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:options.limit", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:options.reason"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::purge"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReaction", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReaction@arg:messageID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReaction@arg:reaction", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReaction@arg:userID"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::remove_message_reaction"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReactionEmoji", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReactionEmoji@arg:messageID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReactionEmoji@arg:reaction"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::remove_message_reaction_emoji"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReactions", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReactions@arg:messageID"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::remove_message_reactions"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.sendTyping"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::send_typing"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.unsendMessage", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.unsendMessage@arg:messageID"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::unsend_message"]
+tests = ["eris_rust::structures::channel_rest::tests::textable_channel_delegations"]

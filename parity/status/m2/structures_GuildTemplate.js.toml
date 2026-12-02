@@ -1,0 +1,16 @@
+# Status of the m2 entries of lib/structures/GuildTemplate.js.
+
+[[done]]
+ids = ["js:lib/structures/GuildTemplate.js#GuildTemplate.delete"]
+rust = ["structures::guild_template::GuildTemplate::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTemplate.js#GuildTemplate.edit", "js:lib/structures/GuildTemplate.js#GuildTemplate.edit@arg:options", "js:lib/structures/GuildTemplate.js#GuildTemplate.edit@arg:options.description", "js:lib/structures/GuildTemplate.js#GuildTemplate.edit@arg:options.name"]
+rust = ["structures::guild_template::GuildTemplate::edit"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GuildTemplate.js#GuildTemplate.sync"]
+rust = ["structures::guild_template::GuildTemplate::sync"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]

@@ -94,6 +94,9 @@ pub struct EditChannelOptions {
     pub icon: Option<Option<String>>,
     /// Whether non-moderators can add members to a private thread.
     pub invitable: Option<bool>,
+    /// The new type, to turn a text channel into an announcement channel or back (sent as
+    /// `type`, which index.d.ts declares and Eris leaves out).
+    pub kind: Option<ChannelType>,
     /// Whether only moderators can unarchive a thread.
     pub locked: Option<bool>,
     /// Name.
@@ -255,6 +258,7 @@ impl Client {
             .opt("flags", o.flags.as_ref())
             .nullable("icon", &o.icon)
             .opt("invitable", o.invitable.as_ref())
+            .opt("type", o.kind.as_ref())
             .opt("locked", o.locked.as_ref())
             .opt("name", o.name.as_ref())
             .nullable("nsfw", &o.nsfw)

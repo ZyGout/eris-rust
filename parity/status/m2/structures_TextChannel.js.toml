@@ -1,0 +1,56 @@
+# Status of the m2 entries of lib/structures/TextChannel.js.
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.createInvite", "js:lib/structures/TextChannel.js#TextChannel.createInvite@arg:options", "js:lib/structures/TextChannel.js#TextChannel.createInvite@arg:options.maxAge", "js:lib/structures/TextChannel.js#TextChannel.createInvite@arg:options.maxUses", "js:lib/structures/TextChannel.js#TextChannel.createInvite@arg:options.targetApplicationID", "js:lib/structures/TextChannel.js#TextChannel.createInvite@arg:options.targetType", "js:lib/structures/TextChannel.js#TextChannel.createInvite@arg:options.targetUserID", "js:lib/structures/TextChannel.js#TextChannel.createInvite@arg:options.temporary", "js:lib/structures/TextChannel.js#TextChannel.createInvite@arg:options.unique", "js:lib/structures/TextChannel.js#TextChannel.createInvite@arg:reason"]
+rust = ["structures::text_channel::TextChannel::create_invite"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.createThread", "js:lib/structures/TextChannel.js#TextChannel.createThread@arg:options", "js:lib/structures/TextChannel.js#TextChannel.createThread@arg:options.autoArchiveDuration", "js:lib/structures/TextChannel.js#TextChannel.createThread@arg:options.invitable", "js:lib/structures/TextChannel.js#TextChannel.createThread@arg:options.name", "js:lib/structures/TextChannel.js#TextChannel.createThread@arg:options.rateLimitPerUser", "js:lib/structures/TextChannel.js#TextChannel.createThread@arg:options.reason", "js:lib/structures/TextChannel.js#TextChannel.createThread@arg:options.type"]
+rust = ["structures::text_channel::TextChannel::create_thread"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.createThreadWithMessage", "js:lib/structures/TextChannel.js#TextChannel.createThreadWithMessage@arg:messageID", "js:lib/structures/TextChannel.js#TextChannel.createThreadWithMessage@arg:options", "js:lib/structures/TextChannel.js#TextChannel.createThreadWithMessage@arg:options.autoArchiveDuration", "js:lib/structures/TextChannel.js#TextChannel.createThreadWithMessage@arg:options.name", "js:lib/structures/TextChannel.js#TextChannel.createThreadWithMessage@arg:options.rateLimitPerUser", "js:lib/structures/TextChannel.js#TextChannel.createThreadWithMessage@arg:options.reason"]
+rust = ["structures::text_channel::TextChannel::create_thread_with_message"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.deletePermission", "js:lib/structures/TextChannel.js#TextChannel.deletePermission@arg:overwriteID", "js:lib/structures/TextChannel.js#TextChannel.deletePermission@arg:reason"]
+rust = ["structures::text_channel::TextChannel::delete_permission"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.editPermission", "js:lib/structures/TextChannel.js#TextChannel.editPermission@arg:allow", "js:lib/structures/TextChannel.js#TextChannel.editPermission@arg:deny", "js:lib/structures/TextChannel.js#TextChannel.editPermission@arg:overwriteID", "js:lib/structures/TextChannel.js#TextChannel.editPermission@arg:reason", "js:lib/structures/TextChannel.js#TextChannel.editPermission@arg:type"]
+rust = ["structures::text_channel::TextChannel::edit_permission"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.getArchivedThreads", "js:lib/structures/TextChannel.js#TextChannel.getArchivedThreads@arg:options", "js:lib/structures/TextChannel.js#TextChannel.getArchivedThreads@arg:options.before", "js:lib/structures/TextChannel.js#TextChannel.getArchivedThreads@arg:options.limit", "js:lib/structures/TextChannel.js#TextChannel.getArchivedThreads@arg:type"]
+rust = ["structures::text_channel::TextChannel::get_archived_threads"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.getInvites"]
+rust = ["structures::text_channel::TextChannel::get_invites"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.getJoinedPrivateArchivedThreads", "js:lib/structures/TextChannel.js#TextChannel.getJoinedPrivateArchivedThreads@arg:options", "js:lib/structures/TextChannel.js#TextChannel.getJoinedPrivateArchivedThreads@arg:options.before", "js:lib/structures/TextChannel.js#TextChannel.getJoinedPrivateArchivedThreads@arg:options.limit"]
+rust = ["structures::text_channel::TextChannel::get_joined_private_archived_threads"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.getPins", "js:lib/structures/TextChannel.js#TextChannel.getPins@arg:options", "js:lib/structures/TextChannel.js#TextChannel.getPins@arg:options.before", "js:lib/structures/TextChannel.js#TextChannel.getPins@arg:options.limit"]
+rust = ["structures::text_channel::TextChannel::get_pins"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.pinMessage", "js:lib/structures/TextChannel.js#TextChannel.pinMessage@arg:messageID"]
+rust = ["structures::text_channel::TextChannel::pin_message"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.unpinMessage", "js:lib/structures/TextChannel.js#TextChannel.unpinMessage@arg:messageID"]
+rust = ["structures::text_channel::TextChannel::unpin_message"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]

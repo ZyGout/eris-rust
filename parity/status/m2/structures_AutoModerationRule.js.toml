@@ -1,0 +1,11 @@
+# Status of the m2 entries of lib/structures/AutoModerationRule.js.
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule.delete", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.delete@arg:reason"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit@arg:options", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit@arg:options.actions", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit@arg:options.enabled", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit@arg:options.eventType", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit@arg:options.exemptChannels", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit@arg:options.exemptRoles", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit@arg:options.name", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit@arg:options.reason", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit@arg:options.triggerMetadata", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.edit@arg:options.triggerType"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::edit"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]

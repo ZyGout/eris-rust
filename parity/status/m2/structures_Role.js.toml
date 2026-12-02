@@ -1,0 +1,16 @@
+# Status of the m2 entries of lib/structures/Role.js.
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role.delete", "js:lib/structures/Role.js#Role.delete@arg:reason"]
+rust = ["structures::role::Role::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::member_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role.edit", "js:lib/structures/Role.js#Role.edit@arg:options", "js:lib/structures/Role.js#Role.edit@arg:options.color", "js:lib/structures/Role.js#Role.edit@arg:options.colors", "js:lib/structures/Role.js#Role.edit@arg:options.colors.primaryColor", "js:lib/structures/Role.js#Role.edit@arg:options.colors.secondaryColor", "js:lib/structures/Role.js#Role.edit@arg:options.colors.tertiaryColor", "js:lib/structures/Role.js#Role.edit@arg:options.hoist", "js:lib/structures/Role.js#Role.edit@arg:options.icon", "js:lib/structures/Role.js#Role.edit@arg:options.mentionable", "js:lib/structures/Role.js#Role.edit@arg:options.name", "js:lib/structures/Role.js#Role.edit@arg:options.permissions", "js:lib/structures/Role.js#Role.edit@arg:options.unicodeEmoji", "js:lib/structures/Role.js#Role.edit@arg:reason"]
+rust = ["structures::role::Role::edit"]
+tests = ["eris_rust::structures::rest_methods::tests::member_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role.editPosition", "js:lib/structures/Role.js#Role.editPosition@arg:position"]
+rust = ["structures::role::Role::edit_position"]
+tests = ["eris_rust::structures::rest_methods::tests::member_and_role_delegations"]

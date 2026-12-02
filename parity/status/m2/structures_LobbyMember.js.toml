@@ -1,0 +1,16 @@
+# Status of the m2 entries of lib/structures/LobbyMember.js.
+
+[[done]]
+ids = ["js:lib/structures/LobbyMember.js#LobbyMember.createChannelInvite"]
+rust = ["structures::lobby_member::LobbyMember::create_channel_invite"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/LobbyMember.js#LobbyMember.edit", "js:lib/structures/LobbyMember.js#LobbyMember.edit@arg:options"]
+rust = ["structures::lobby_member::LobbyMember::edit"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/LobbyMember.js#LobbyMember.remove"]
+rust = ["structures::lobby_member::LobbyMember::remove"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]

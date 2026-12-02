@@ -1,0 +1,21 @@
+# Status of the m2 entries of lib/structures/StageChannel.js.
+
+[[done]]
+ids = ["js:lib/structures/StageChannel.js#StageChannel.createInstance", "js:lib/structures/StageChannel.js#StageChannel.createInstance@arg:options", "js:lib/structures/StageChannel.js#StageChannel.createInstance@arg:options.privacyLevel", "js:lib/structures/StageChannel.js#StageChannel.createInstance@arg:options.sendStartNotification", "js:lib/structures/StageChannel.js#StageChannel.createInstance@arg:options.topic"]
+rust = ["structures::stage_channel::StageChannel::create_instance"]
+tests = ["eris_rust::structures::channel_rest::tests::voice_and_stage_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/StageChannel.js#StageChannel.deleteInstance"]
+rust = ["structures::stage_channel::StageChannel::delete_instance"]
+tests = ["eris_rust::structures::channel_rest::tests::voice_and_stage_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/StageChannel.js#StageChannel.editInstance", "js:lib/structures/StageChannel.js#StageChannel.editInstance@arg:options", "js:lib/structures/StageChannel.js#StageChannel.editInstance@arg:options.privacyLevel", "js:lib/structures/StageChannel.js#StageChannel.editInstance@arg:options.topic"]
+rust = ["structures::stage_channel::StageChannel::edit_instance"]
+tests = ["eris_rust::structures::channel_rest::tests::voice_and_stage_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/StageChannel.js#StageChannel.getInstance"]
+rust = ["structures::stage_channel::StageChannel::get_instance"]
+tests = ["eris_rust::structures::channel_rest::tests::voice_and_stage_channel_delegations"]

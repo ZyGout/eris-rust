@@ -1,0 +1,6 @@
+# Status of the m2 entries of lib/structures/ThreadMember.js.
+
+[[done]]
+ids = ["js:lib/structures/ThreadMember.js#ThreadMember.leave"]
+rust = ["structures::thread_member::ThreadMember::leave"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]

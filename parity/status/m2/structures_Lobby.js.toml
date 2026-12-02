@@ -1,0 +1,56 @@
+# Status of the m2 entries of lib/structures/Lobby.js.
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.addMember", "js:lib/structures/Lobby.js#Lobby.addMember@arg:options", "js:lib/structures/Lobby.js#Lobby.addMember@arg:userID"]
+rust = ["structures::lobby::Lobby::add_member"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.bulkEditMembers", "js:lib/structures/Lobby.js#Lobby.bulkEditMembers@arg:members"]
+rust = ["structures::lobby::Lobby::bulk_edit_members"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.createChannelInvite", "js:lib/structures/Lobby.js#Lobby.createChannelInvite@arg:userID"]
+rust = ["structures::lobby::Lobby::create_channel_invite"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.createMessage", "js:lib/structures/Lobby.js#Lobby.createMessage@arg:content"]
+rust = ["structures::lobby::Lobby::create_message"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.delete"]
+rust = ["structures::lobby::Lobby::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.edit", "js:lib/structures/Lobby.js#Lobby.edit@arg:options"]
+rust = ["structures::lobby::Lobby::edit"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.editLinkedChannel", "js:lib/structures/Lobby.js#Lobby.editLinkedChannel@arg:channelID"]
+rust = ["structures::lobby::Lobby::edit_linked_channel"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.editMessageModerationMetadata", "js:lib/structures/Lobby.js#Lobby.editMessageModerationMetadata@arg:messageID", "js:lib/structures/Lobby.js#Lobby.editMessageModerationMetadata@arg:metadata"]
+rust = ["structures::lobby::Lobby::edit_message_moderation_metadata"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.getMessages", "js:lib/structures/Lobby.js#Lobby.getMessages@arg:options"]
+rust = ["structures::lobby::Lobby::get_messages"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.leave"]
+rust = ["structures::lobby::Lobby::leave"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.removeMember", "js:lib/structures/Lobby.js#Lobby.removeMember@arg:userID"]
+rust = ["structures::lobby::Lobby::remove_member"]
+tests = ["eris_rust::structures::rest_methods::tests::lobby_delegations"]

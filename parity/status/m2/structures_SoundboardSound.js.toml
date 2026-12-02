@@ -1,0 +1,16 @@
+# Status of the m2 entries of lib/structures/SoundboardSound.js.
+
+[[done]]
+ids = ["js:lib/structures/SoundboardSound.js#SoundboardSound.delete", "js:lib/structures/SoundboardSound.js#SoundboardSound.delete@arg:reason"]
+rust = ["structures::soundboard_sound::SoundboardSound::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::soundboard_sound_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/SoundboardSound.js#SoundboardSound.edit", "js:lib/structures/SoundboardSound.js#SoundboardSound.edit@arg:options", "js:lib/structures/SoundboardSound.js#SoundboardSound.edit@arg:options.emojiID", "js:lib/structures/SoundboardSound.js#SoundboardSound.edit@arg:options.emojiName", "js:lib/structures/SoundboardSound.js#SoundboardSound.edit@arg:options.name", "js:lib/structures/SoundboardSound.js#SoundboardSound.edit@arg:options.reason", "js:lib/structures/SoundboardSound.js#SoundboardSound.edit@arg:options.volume"]
+rust = ["structures::soundboard_sound::SoundboardSound::edit"]
+tests = ["eris_rust::structures::rest_methods::tests::soundboard_sound_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/SoundboardSound.js#SoundboardSound.send", "js:lib/structures/SoundboardSound.js#SoundboardSound.send@arg:channelID"]
+rust = ["structures::soundboard_sound::SoundboardSound::send"]
+tests = ["eris_rust::structures::rest_methods::tests::soundboard_sound_delegations"]
