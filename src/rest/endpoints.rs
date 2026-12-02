@@ -2,9 +2,50 @@
 //! `parity/inventory.json`. Do not edit by hand.
 //!
 //! REST paths are relative to [`BASE_URL`], CDN paths to [`CDN_URL`] and client paths to
-//! [`CLIENT_URL`]. Arguments are inserted as given (Eris does not encode them either).
+//! [`CLIENT_URL`]. Each argument of a REST or client path is one path segment: `/`, `\`, `?` and `#` in it are
+//! percent-encoded, and so is an argument that is `.` or `..`, or whose percent-encoded form
+//! decodes to one (its `%` become `%25`, so a server or proxy that normalizes the path cannot
+//! read it as a dot segment), so that no argument can lead the request to another endpoint (Eris
+//! inserts arguments as given). Encoded reserved characters such as `%2F` stay as they are: they
+//! are data for Discord, and arguments encoded on purpose (reactions, identities) rely on them.
+//! CDN paths take Discord's asset hashes and paths as given.
 
 use std::fmt::Display;
+
+/// An argument as one path segment.
+fn segment(value: impl Display) -> String {
+    let s = value.to_string();
+    if s == "." || s == ".." {
+        return s.replace('.', "%2E");
+    }
+    let escape_percent = s.contains('%') && decodes_to_dot_segment(&s);
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '/' => out.push_str("%2F"),
+            '\\' => out.push_str("%5C"),
+            '?' => out.push_str("%3F"),
+            '#' => out.push_str("%23"),
+            '%' if escape_percent => out.push_str("%25"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+/// Whether decoding the percent-encoded characters of an argument once or twice gives `.` or
+/// `..`, which a server or proxy normalizing the path would treat as a dot segment.
+fn decodes_to_dot_segment(s: &str) -> bool {
+    let mut current = s.to_string();
+    for _ in 0..2 {
+        match crate::util::uri::decode_uri_component(&current) {
+            Some(decoded) if decoded == "." || decoded == ".." => return true,
+            Some(decoded) if decoded != current => current = decoded,
+            _ => return false,
+        }
+    }
+    false
+}
 
 /// `BASE_URL`: `/api/v10`.
 pub const BASE_URL: &str = "/api/v10";
@@ -17,17 +58,21 @@ pub const CLIENT_URL: &str = "https://discord.com";
 
 /// `APPLICATION`: `/applications/{appID}`.
 pub fn application(app_id: impl Display) -> String {
-    format!("/applications/{app_id}")
+    format!("/applications/{}", segment(app_id))
 }
 
 /// `APPLICATION_ACTIVITY_INSTANCE`: `/applications/{appID}/activity-instances/{instanceID}`.
 pub fn application_activity_instance(app_id: impl Display, instance_id: impl Display) -> String {
-    format!("/applications/{app_id}/activity-instances/{instance_id}")
+    format!(
+        "/applications/{}/activity-instances/{}",
+        segment(app_id),
+        segment(instance_id)
+    )
 }
 
 /// `APPLICATION_ATTACHMENT`: `/applications/{appID}/attachment`.
 pub fn application_attachment(app_id: impl Display) -> String {
-    format!("/applications/{app_id}/attachment")
+    format!("/applications/{}/attachment", segment(app_id))
 }
 
 /// `APPLICATION_IDENTITIES`: `/applications/{appID}/application-identities/{providerType}/{providerUserID}`.
@@ -36,7 +81,12 @@ pub fn application_identities(
     provider_type: impl Display,
     provider_user_id: impl Display,
 ) -> String {
-    format!("/applications/{app_id}/application-identities/{provider_type}/{provider_user_id}")
+    format!(
+        "/applications/{}/application-identities/{}/{}",
+        segment(app_id),
+        segment(provider_type),
+        segment(provider_user_id)
+    )
 }
 
 /// `APPLICATION_IDENTITY_PROFILE`: `/applications/{appID}/users/{userID}/identities/{providerUserID}/profile`.
@@ -45,87 +95,110 @@ pub fn application_identity_profile(
     user_id: impl Display,
     provider_user_id: impl Display,
 ) -> String {
-    format!("/applications/{app_id}/users/{user_id}/identities/{provider_user_id}/profile")
+    format!(
+        "/applications/{}/users/{}/identities/{}/profile",
+        segment(app_id),
+        segment(user_id),
+        segment(provider_user_id)
+    )
 }
 
 /// `APPLICATION_SKUS`: `/applications/{appID}/skus`.
 pub fn application_skus(app_id: impl Display) -> String {
-    format!("/applications/{app_id}/skus")
+    format!("/applications/{}/skus", segment(app_id))
 }
 
 /// `AUTO_MODERATION_RULE`: `/guilds/{guildID}/auto-moderation/rules/{ruleID}`.
 pub fn auto_moderation_rule(guild_id: impl Display, rule_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/auto-moderation/rules/{rule_id}")
+    format!(
+        "/guilds/{}/auto-moderation/rules/{}",
+        segment(guild_id),
+        segment(rule_id)
+    )
 }
 
 /// `AUTO_MODERATION_RULES`: `/guilds/{guildID}/auto-moderation/rules`.
 pub fn auto_moderation_rules(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/auto-moderation/rules")
+    format!("/guilds/{}/auto-moderation/rules", segment(guild_id))
 }
 
 /// `APPLICATION_EMOJIS`: `/applications/{applicationID}/emojis`.
 pub fn application_emojis(application_id: impl Display) -> String {
-    format!("/applications/{application_id}/emojis")
+    format!("/applications/{}/emojis", segment(application_id))
 }
 
 /// `APPLICATION_EMOJI`: `/applications/{applicationID}/emojis/{emojiID}`.
 pub fn application_emoji(application_id: impl Display, emoji_id: impl Display) -> String {
-    format!("/applications/{application_id}/emojis/{emoji_id}")
+    format!("/applications/{}/emojis/{}", segment(application_id), segment(emoji_id))
 }
 
 /// `CHANNEL_PERMISSIONS_MEMBER`: `/channels/{chanID}/permissions/member/{userID}`.
 pub fn channel_permissions_member(chan_id: impl Display, user_id: impl Display) -> String {
-    format!("/channels/{chan_id}/permissions/member/{user_id}")
+    format!("/channels/{}/permissions/member/{}", segment(chan_id), segment(user_id))
 }
 
 /// `CHANNEL_PERMISSIONS_ROLE`: `/channels/{chanID}/permissions/role/{roleID}`.
 pub fn channel_permissions_role(chan_id: impl Display, role_id: impl Display) -> String {
-    format!("/channels/{chan_id}/permissions/role/{role_id}")
+    format!("/channels/{}/permissions/role/{}", segment(chan_id), segment(role_id))
 }
 
 /// `COMMAND`: `/applications/{applicationID}/commands/{commandID}`.
 pub fn command(application_id: impl Display, command_id: impl Display) -> String {
-    format!("/applications/{application_id}/commands/{command_id}")
+    format!(
+        "/applications/{}/commands/{}",
+        segment(application_id),
+        segment(command_id)
+    )
 }
 
 /// `COMMAND_PERMISSIONS`: `/applications/{applicationID}/guilds/{guildID}/commands/{commandID}/permissions`.
 pub fn command_permissions(application_id: impl Display, guild_id: impl Display, command_id: impl Display) -> String {
-    format!("/applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions")
+    format!(
+        "/applications/{}/guilds/{}/commands/{}/permissions",
+        segment(application_id),
+        segment(guild_id),
+        segment(command_id)
+    )
 }
 
 /// `COMMANDS`: `/applications/{applicationID}/commands`.
 pub fn commands(application_id: impl Display) -> String {
-    format!("/applications/{application_id}/commands")
+    format!("/applications/{}/commands", segment(application_id))
 }
 
 /// `CHANNEL`: `/channels/{chanID}`.
 pub fn channel(chan_id: impl Display) -> String {
-    format!("/channels/{chan_id}")
+    format!("/channels/{}", segment(chan_id))
 }
 
 /// `CHANNEL_BULK_DELETE`: `/channels/{chanID}/messages/bulk-delete`.
 pub fn channel_bulk_delete(chan_id: impl Display) -> String {
-    format!("/channels/{chan_id}/messages/bulk-delete")
+    format!("/channels/{}/messages/bulk-delete", segment(chan_id))
 }
 
 /// `CHANNEL_CROSSPOST`: `/channels/{chanID}/messages/{msgID}/crosspost`.
 pub fn channel_crosspost(chan_id: impl Display, msg_id: impl Display) -> String {
-    format!("/channels/{chan_id}/messages/{msg_id}/crosspost")
+    format!("/channels/{}/messages/{}/crosspost", segment(chan_id), segment(msg_id))
 }
 
 /// `CHANNEL_FOLLOW`: `/channels/{chanID}/followers`.
 pub fn channel_follow(chan_id: impl Display) -> String {
-    format!("/channels/{chan_id}/followers")
+    format!("/channels/{}/followers", segment(chan_id))
 }
 
 /// `CHANNEL_INVITES`: `/channels/{chanID}/invites`.
 pub fn channel_invites(chan_id: impl Display) -> String {
-    format!("/channels/{chan_id}/invites")
+    format!("/channels/{}/invites", segment(chan_id))
 }
 
 /// `CHANNEL_MESSAGE_REACTION`: `/channels/{chanID}/messages/{msgID}/reactions/{reaction}`.
 pub fn channel_message_reaction(chan_id: impl Display, msg_id: impl Display, reaction: impl Display) -> String {
-    format!("/channels/{chan_id}/messages/{msg_id}/reactions/{reaction}")
+    format!(
+        "/channels/{}/messages/{}/reactions/{}",
+        segment(chan_id),
+        segment(msg_id),
+        segment(reaction)
+    )
 }
 
 /// `CHANNEL_MESSAGE_REACTION_USER`: `/channels/{chanID}/messages/{msgID}/reactions/{reaction}/{userID}`.
@@ -135,62 +208,68 @@ pub fn channel_message_reaction_user(
     reaction: impl Display,
     user_id: impl Display,
 ) -> String {
-    format!("/channels/{chan_id}/messages/{msg_id}/reactions/{reaction}/{user_id}")
+    format!(
+        "/channels/{}/messages/{}/reactions/{}/{}",
+        segment(chan_id),
+        segment(msg_id),
+        segment(reaction),
+        segment(user_id)
+    )
 }
 
 /// `CHANNEL_MESSAGE_REACTIONS`: `/channels/{chanID}/messages/{msgID}/reactions`.
 pub fn channel_message_reactions(chan_id: impl Display, msg_id: impl Display) -> String {
-    format!("/channels/{chan_id}/messages/{msg_id}/reactions")
+    format!("/channels/{}/messages/{}/reactions", segment(chan_id), segment(msg_id))
 }
 
 /// `CHANNEL_MESSAGE`: `/channels/{chanID}/messages/{msgID}`.
 pub fn channel_message(chan_id: impl Display, msg_id: impl Display) -> String {
-    format!("/channels/{chan_id}/messages/{msg_id}")
+    format!("/channels/{}/messages/{}", segment(chan_id), segment(msg_id))
 }
 
 /// `CHANNEL_MESSAGES`: `/channels/{chanID}/messages`.
 pub fn channel_messages(chan_id: impl Display) -> String {
-    format!("/channels/{chan_id}/messages")
+    format!("/channels/{}/messages", segment(chan_id))
 }
 
 /// `CHANNEL_PERMISSION`: `/channels/{chanID}/permissions/{overID}`.
 pub fn channel_permission(chan_id: impl Display, over_id: impl Display) -> String {
-    format!("/channels/{chan_id}/permissions/{over_id}")
+    format!("/channels/{}/permissions/{}", segment(chan_id), segment(over_id))
 }
 
 /// `CHANNEL_PERMISSIONS`: `/channels/{chanID}/permissions`.
 pub fn channel_permissions(chan_id: impl Display) -> String {
-    format!("/channels/{chan_id}/permissions")
+    format!("/channels/{}/permissions", segment(chan_id))
 }
 
 /// `CHANNEL_PIN`: `/channels/{chanID}/messages/pins/{msgID}`.
 pub fn channel_pin(chan_id: impl Display, msg_id: impl Display) -> String {
-    format!("/channels/{chan_id}/messages/pins/{msg_id}")
+    format!("/channels/{}/messages/pins/{}", segment(chan_id), segment(msg_id))
 }
 
 /// `CHANNEL_PINS`: `/channels/{chanID}/messages/pins`.
 pub fn channel_pins(chan_id: impl Display) -> String {
-    format!("/channels/{chan_id}/messages/pins")
+    format!("/channels/{}/messages/pins", segment(chan_id))
 }
 
 /// `CHANNEL_RECIPIENT`: `/channels/{groupID}/recipients/{userID}`.
 pub fn channel_recipient(group_id: impl Display, user_id: impl Display) -> String {
-    format!("/channels/{group_id}/recipients/{user_id}")
+    format!("/channels/{}/recipients/{}", segment(group_id), segment(user_id))
 }
 
 /// `CHANNEL_TYPING`: `/channels/{chanID}/typing`.
 pub fn channel_typing(chan_id: impl Display) -> String {
-    format!("/channels/{chan_id}/typing")
+    format!("/channels/{}/typing", segment(chan_id))
 }
 
 /// `CHANNEL_VOICE_STATUS`: `/channels/{chanID}/voice-status`.
 pub fn channel_voice_status(chan_id: impl Display) -> String {
-    format!("/channels/{chan_id}/voice-status")
+    format!("/channels/{}/voice-status", segment(chan_id))
 }
 
 /// `CHANNEL_WEBHOOKS`: `/channels/{chanID}/webhooks`.
 pub fn channel_webhooks(chan_id: impl Display) -> String {
-    format!("/channels/{chan_id}/webhooks")
+    format!("/channels/{}/webhooks", segment(chan_id))
 }
 
 /// `CHANNELS`: `/channels`.
@@ -198,7 +277,7 @@ pub const CHANNELS: &str = "/channels";
 
 /// `CUSTOM_EMOJI_GUILD`: `/emojis/{emojiID}/guild`.
 pub fn custom_emoji_guild(emoji_id: impl Display) -> String {
-    format!("/emojis/{emoji_id}/guild")
+    format!("/emojis/{}/guild", segment(emoji_id))
 }
 
 /// `DISCOVERY_CATEGORIES`: `/discovery/categories`.
@@ -209,17 +288,25 @@ pub const DISCOVERY_VALIDATION: &str = "/discovery/valid-term";
 
 /// `ENTITLEMENT`: `/applications/{appID}/entitlements/{entitlementID}`.
 pub fn entitlement(app_id: impl Display, entitlement_id: impl Display) -> String {
-    format!("/applications/{app_id}/entitlements/{entitlement_id}")
+    format!(
+        "/applications/{}/entitlements/{}",
+        segment(app_id),
+        segment(entitlement_id)
+    )
 }
 
 /// `ENTITLEMENTS`: `/applications/{appID}/entitlements`.
 pub fn entitlements(app_id: impl Display) -> String {
-    format!("/applications/{app_id}/entitlements")
+    format!("/applications/{}/entitlements", segment(app_id))
 }
 
 /// `ENTITLEMENT_CONSUME`: `/applications/{appID}/entitlements/{entitlementID}/consume`.
 pub fn entitlement_consume(app_id: impl Display, entitlement_id: impl Display) -> String {
-    format!("/applications/{app_id}/entitlements/{entitlement_id}/consume")
+    format!(
+        "/applications/{}/entitlements/{}/consume",
+        segment(app_id),
+        segment(entitlement_id)
+    )
 }
 
 /// `GATEWAY`: `/gateway`.
@@ -230,182 +317,208 @@ pub const GATEWAY_BOT: &str = "/gateway/bot";
 
 /// `GUILD`: `/guilds/{guildID}`.
 pub fn guild(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}")
+    format!("/guilds/{}", segment(guild_id))
 }
 
 /// `GUILD_AUDIT_LOGS`: `/guilds/{guildID}/audit-logs`.
 pub fn guild_audit_logs(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/audit-logs")
+    format!("/guilds/{}/audit-logs", segment(guild_id))
 }
 
 /// `GUILD_BAN`: `/guilds/{guildID}/bans/{memberID}`.
 pub fn guild_ban(guild_id: impl Display, member_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/bans/{member_id}")
+    format!("/guilds/{}/bans/{}", segment(guild_id), segment(member_id))
 }
 
 /// `GUILD_BANS`: `/guilds/{guildID}/bans`.
 pub fn guild_bans(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/bans")
+    format!("/guilds/{}/bans", segment(guild_id))
 }
 
 /// `GUILD_BULK_BAN`: `/guilds/{guildID}/bulk-ban`.
 pub fn guild_bulk_ban(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/bulk-ban")
+    format!("/guilds/{}/bulk-ban", segment(guild_id))
 }
 
 /// `GUILD_CHANNELS`: `/guilds/{guildID}/channels`.
 pub fn guild_channels(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/channels")
+    format!("/guilds/{}/channels", segment(guild_id))
 }
 
 /// `GUILD_COMMAND`: `/applications/{applicationID}/guilds/{guildID}/commands/{commandID}`.
 pub fn guild_command(application_id: impl Display, guild_id: impl Display, command_id: impl Display) -> String {
-    format!("/applications/{application_id}/guilds/{guild_id}/commands/{command_id}")
+    format!(
+        "/applications/{}/guilds/{}/commands/{}",
+        segment(application_id),
+        segment(guild_id),
+        segment(command_id)
+    )
 }
 
 /// `GUILD_COMMAND_PERMISSIONS`: `/applications/{applicationID}/guilds/{guildID}/commands/permissions`.
 pub fn guild_command_permissions(application_id: impl Display, guild_id: impl Display) -> String {
-    format!("/applications/{application_id}/guilds/{guild_id}/commands/permissions")
+    format!(
+        "/applications/{}/guilds/{}/commands/permissions",
+        segment(application_id),
+        segment(guild_id)
+    )
 }
 
 /// `GUILD_COMMANDS`: `/applications/{applicationID}/guilds/{guildID}/commands`.
 pub fn guild_commands(application_id: impl Display, guild_id: impl Display) -> String {
-    format!("/applications/{application_id}/guilds/{guild_id}/commands")
+    format!(
+        "/applications/{}/guilds/{}/commands",
+        segment(application_id),
+        segment(guild_id)
+    )
 }
 
 /// `GUILD_DISCOVERY`: `/guilds/{guildID}/discovery-metadata`.
 pub fn guild_discovery(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/discovery-metadata")
+    format!("/guilds/{}/discovery-metadata", segment(guild_id))
 }
 
 /// `GUILD_DISCOVERY_CATEGORY`: `/guilds/{guildID}/discovery-categories/{categoryID}`.
 pub fn guild_discovery_category(guild_id: impl Display, category_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/discovery-categories/{category_id}")
+    format!(
+        "/guilds/{}/discovery-categories/{}",
+        segment(guild_id),
+        segment(category_id)
+    )
 }
 
 /// `GUILD_EMOJI`: `/guilds/{guildID}/emojis/{emojiID}`.
 pub fn guild_emoji(guild_id: impl Display, emoji_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/emojis/{emoji_id}")
+    format!("/guilds/{}/emojis/{}", segment(guild_id), segment(emoji_id))
 }
 
 /// `GUILD_EMOJIS`: `/guilds/{guildID}/emojis`.
 pub fn guild_emojis(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/emojis")
+    format!("/guilds/{}/emojis", segment(guild_id))
 }
 
 /// `GUILD_INCIDENT_ACTIONS`: `/guilds/{guildID}/incident-actions`.
 pub fn guild_incident_actions(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/incident-actions")
+    format!("/guilds/{}/incident-actions", segment(guild_id))
 }
 
 /// `GUILD_INTEGRATION`: `/guilds/{guildID}/integrations/{inteID}`.
 pub fn guild_integration(guild_id: impl Display, inte_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/integrations/{inte_id}")
+    format!("/guilds/{}/integrations/{}", segment(guild_id), segment(inte_id))
 }
 
 /// `GUILD_INTEGRATION_SYNC`: `/guilds/{guildID}/integrations/{inteID}/sync`.
 pub fn guild_integration_sync(guild_id: impl Display, inte_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/integrations/{inte_id}/sync")
+    format!("/guilds/{}/integrations/{}/sync", segment(guild_id), segment(inte_id))
 }
 
 /// `GUILD_INTEGRATIONS`: `/guilds/{guildID}/integrations`.
 pub fn guild_integrations(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/integrations")
+    format!("/guilds/{}/integrations", segment(guild_id))
 }
 
 /// `GUILD_JOIN_REQUEST`: `/guilds/{guildID}/requests/{requestID}`.
 pub fn guild_join_request(guild_id: impl Display, request_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/requests/{request_id}")
+    format!("/guilds/{}/requests/{}", segment(guild_id), segment(request_id))
 }
 
 /// `GUILD_JOIN_REQUESTS`: `/guilds/{guildID}/requests`.
 pub fn guild_join_requests(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/requests")
+    format!("/guilds/{}/requests", segment(guild_id))
 }
 
 /// `GUILD_INVITES`: `/guilds/{guildID}/invites`.
 pub fn guild_invites(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/invites")
+    format!("/guilds/{}/invites", segment(guild_id))
 }
 
 /// `GUILD_MEMBER`: `/guilds/{guildID}/members/{memberID}`.
 pub fn guild_member(guild_id: impl Display, member_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/members/{member_id}")
+    format!("/guilds/{}/members/{}", segment(guild_id), segment(member_id))
 }
 
 /// `GUILD_MEMBER_NICK`: `/guilds/{guildID}/members/{memberID}/nick`.
 pub fn guild_member_nick(guild_id: impl Display, member_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/members/{member_id}/nick")
+    format!("/guilds/{}/members/{}/nick", segment(guild_id), segment(member_id))
 }
 
 /// `GUILD_MEMBER_ROLE`: `/guilds/{guildID}/members/{memberID}/roles/{roleID}`.
 pub fn guild_member_role(guild_id: impl Display, member_id: impl Display, role_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/members/{member_id}/roles/{role_id}")
+    format!(
+        "/guilds/{}/members/{}/roles/{}",
+        segment(guild_id),
+        segment(member_id),
+        segment(role_id)
+    )
 }
 
 /// `GUILD_MEMBERS`: `/guilds/{guildID}/members`.
 pub fn guild_members(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/members")
+    format!("/guilds/{}/members", segment(guild_id))
 }
 
 /// `GUILD_MEMBERS_SEARCH`: `/guilds/{guildID}/members/search`.
 pub fn guild_members_search(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/members/search")
+    format!("/guilds/{}/members/search", segment(guild_id))
 }
 
 /// `GUILD_MESSAGES_SEARCH`: `/guilds/{guildID}/messages/search`.
 pub fn guild_messages_search(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/messages/search")
+    format!("/guilds/{}/messages/search", segment(guild_id))
 }
 
 /// `GUILD_NEW_MEMBER_WELCOME`: `/guilds/{guildID}/new-member-welcome`.
 pub fn guild_new_member_welcome(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/new-member-welcome")
+    format!("/guilds/{}/new-member-welcome", segment(guild_id))
 }
 
 /// `GUILD_ONBOARDING`: `/guilds/{guildID}/onboarding`.
 pub fn guild_onboarding(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/onboarding")
+    format!("/guilds/{}/onboarding", segment(guild_id))
 }
 
 /// `GUILD_PERMISSIONS_MEMBER`: `/guilds/{guildID}/permissions/member/{userID}`.
 pub fn guild_permissions_member(guild_id: impl Display, user_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/permissions/member/{user_id}")
+    format!("/guilds/{}/permissions/member/{}", segment(guild_id), segment(user_id))
 }
 
 /// `GUILD_PERMISSIONS_ROLE`: `/guilds/{guildID}/permissions/role/{roleID}`.
 pub fn guild_permissions_role(guild_id: impl Display, role_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/permissions/role/{role_id}")
+    format!("/guilds/{}/permissions/role/{}", segment(guild_id), segment(role_id))
 }
 
 /// `GUILD_PREVIEW`: `/guilds/{guildID}/preview`.
 pub fn guild_preview(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/preview")
+    format!("/guilds/{}/preview", segment(guild_id))
 }
 
 /// `GUILD_PRUNE`: `/guilds/{guildID}/prune`.
 pub fn guild_prune(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/prune")
+    format!("/guilds/{}/prune", segment(guild_id))
 }
 
 /// `GUILD_ROLE`: `/guilds/{guildID}/roles/{roleID}`.
 pub fn guild_role(guild_id: impl Display, role_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/roles/{role_id}")
+    format!("/guilds/{}/roles/{}", segment(guild_id), segment(role_id))
 }
 
 /// `GUILD_ROLE_MEMBER_COUNTS`: `/guilds/{guildID}/roles/member-counts`.
 pub fn guild_role_member_counts(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/roles/member-counts")
+    format!("/guilds/{}/roles/member-counts", segment(guild_id))
 }
 
 /// `GUILD_ROLES`: `/guilds/{guildID}/roles`.
 pub fn guild_roles(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/roles")
+    format!("/guilds/{}/roles", segment(guild_id))
 }
 
 /// `GUILD_SCHEDULED_EVENT`: `/guilds/{guildID}/scheduled-events/{scheduledEventID}`.
 pub fn guild_scheduled_event(guild_id: impl Display, scheduled_event_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/scheduled-events/{scheduled_event_id}")
+    format!(
+        "/guilds/{}/scheduled-events/{}",
+        segment(guild_id),
+        segment(scheduled_event_id)
+    )
 }
 
 /// `GUILD_SCHEDULED_EVENT_EXCEPTION`: `/guilds/{guildID}/scheduled-events/{eventID}/exceptions/{exceptionID}`.
@@ -414,7 +527,12 @@ pub fn guild_scheduled_event_exception(
     event_id: impl Display,
     exception_id: impl Display,
 ) -> String {
-    format!("/guilds/{guild_id}/scheduled-events/{event_id}/exceptions/{exception_id}")
+    format!(
+        "/guilds/{}/scheduled-events/{}/exceptions/{}",
+        segment(guild_id),
+        segment(event_id),
+        segment(exception_id)
+    )
 }
 
 /// `GUILD_SCHEDULED_EVENT_EXCEPTION_USERS`: `/guilds/{guildID}/scheduled-events/{eventID}/{exceptionID}/users`.
@@ -423,127 +541,148 @@ pub fn guild_scheduled_event_exception_users(
     event_id: impl Display,
     exception_id: impl Display,
 ) -> String {
-    format!("/guilds/{guild_id}/scheduled-events/{event_id}/{exception_id}/users")
+    format!(
+        "/guilds/{}/scheduled-events/{}/{}/users",
+        segment(guild_id),
+        segment(event_id),
+        segment(exception_id)
+    )
 }
 
 /// `GUILD_SCHEDULED_EVENT_EXCEPTIONS`: `/guilds/{guildID}/scheduled-events/{eventID}/exceptions`.
 pub fn guild_scheduled_event_exceptions(guild_id: impl Display, event_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/scheduled-events/{event_id}/exceptions")
+    format!(
+        "/guilds/{}/scheduled-events/{}/exceptions",
+        segment(guild_id),
+        segment(event_id)
+    )
 }
 
 /// `GUILD_SCHEDULED_EVENT_USERS`: `/guilds/{guildID}/scheduled-events/{scheduledEventID}/users`.
 pub fn guild_scheduled_event_users(guild_id: impl Display, scheduled_event_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/scheduled-events/{scheduled_event_id}/users")
+    format!(
+        "/guilds/{}/scheduled-events/{}/users",
+        segment(guild_id),
+        segment(scheduled_event_id)
+    )
 }
 
 /// `GUILD_SCHEDULED_EVENT_USER_COUNTS`: `/guilds/{guildID}/scheduled-events/{eventID}/users/counts`.
 pub fn guild_scheduled_event_user_counts(guild_id: impl Display, event_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/scheduled-events/{event_id}/users/counts")
+    format!(
+        "/guilds/{}/scheduled-events/{}/users/counts",
+        segment(guild_id),
+        segment(event_id)
+    )
 }
 
 /// `GUILD_SCHEDULED_EVENTS`: `/guilds/{guildID}/scheduled-events`.
 pub fn guild_scheduled_events(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/scheduled-events")
+    format!("/guilds/{}/scheduled-events", segment(guild_id))
 }
 
 /// `GUILD_STICKER`: `/guilds/{guildID}/stickers/{stickerID}`.
 pub fn guild_sticker(guild_id: impl Display, sticker_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/stickers/{sticker_id}")
+    format!("/guilds/{}/stickers/{}", segment(guild_id), segment(sticker_id))
 }
 
 /// `GUILD_STICKERS`: `/guilds/{guildID}/stickers`.
 pub fn guild_stickers(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/stickers")
+    format!("/guilds/{}/stickers", segment(guild_id))
 }
 
 /// `GUILD_TEMPLATE`: `/guilds/templates/{code}`.
 pub fn guild_template(code: impl Display) -> String {
-    format!("/guilds/templates/{code}")
+    format!("/guilds/templates/{}", segment(code))
 }
 
 /// `GUILD_TEMPLATE_GUILD`: `/guilds/{guildID}/templates/{code}`.
 pub fn guild_template_guild(guild_id: impl Display, code: impl Display) -> String {
-    format!("/guilds/{guild_id}/templates/{code}")
+    format!("/guilds/{}/templates/{}", segment(guild_id), segment(code))
 }
 
 /// `GUILD_TEMPLATES`: `/guilds/{guildID}/templates`.
 pub fn guild_templates(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/templates")
+    format!("/guilds/{}/templates", segment(guild_id))
 }
 
 /// `GUILD_VANITY_URL`: `/guilds/{guildID}/vanity-url`.
 pub fn guild_vanity_url(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/vanity-url")
+    format!("/guilds/{}/vanity-url", segment(guild_id))
 }
 
 /// `GUILD_VOICE_REGIONS`: `/guilds/{guildID}/regions`.
 pub fn guild_voice_regions(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/regions")
+    format!("/guilds/{}/regions", segment(guild_id))
 }
 
 /// `GUILD_WEBHOOKS`: `/guilds/{guildID}/webhooks`.
 pub fn guild_webhooks(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/webhooks")
+    format!("/guilds/{}/webhooks", segment(guild_id))
 }
 
 /// `GUILD_WELCOME_SCREEN`: `/guilds/{guildID}/welcome-screen`.
 pub fn guild_welcome_screen(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/welcome-screen")
+    format!("/guilds/{}/welcome-screen", segment(guild_id))
 }
 
 /// `GUILD_WIDGET`: `/guilds/{guildID}/widget.json`.
 pub fn guild_widget(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/widget.json")
+    format!("/guilds/{}/widget.json", segment(guild_id))
 }
 
 /// `GUILD_WIDGET_IMAGE`: `/guilds/{guildID}/widget.png`.
 pub fn guild_widget_image(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/widget.png")
+    format!("/guilds/{}/widget.png", segment(guild_id))
 }
 
 /// `GUILD_WIDGET_SETTINGS`: `/guilds/{guildID}/widget`.
 pub fn guild_widget_settings(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/widget")
+    format!("/guilds/{}/widget", segment(guild_id))
 }
 
 /// `GUILD_VOICE_STATE`: `/guilds/{guildID}/voice-states/{user}`.
 pub fn guild_voice_state(guild_id: impl Display, user: impl Display) -> String {
-    format!("/guilds/{guild_id}/voice-states/{user}")
+    format!("/guilds/{}/voice-states/{}", segment(guild_id), segment(user))
 }
 
 /// `INTERACTION_RESPOND`: `/interactions/{interactID}/{interactToken}/callback`.
 pub fn interaction_respond(interact_id: impl Display, interact_token: impl Display) -> String {
-    format!("/interactions/{interact_id}/{interact_token}/callback")
+    format!(
+        "/interactions/{}/{}/callback",
+        segment(interact_id),
+        segment(interact_token)
+    )
 }
 
 /// `INVITE`: `/invites/{inviteID}`.
 pub fn invite(invite_id: impl Display) -> String {
-    format!("/invites/{invite_id}")
+    format!("/invites/{}", segment(invite_id))
 }
 
 /// `INVITE_TARGET_USER`: `/invites/{inviteID}/target-users/{userID}`.
 pub fn invite_target_user(invite_id: impl Display, user_id: impl Display) -> String {
-    format!("/invites/{invite_id}/target-users/{user_id}")
+    format!("/invites/{}/target-users/{}", segment(invite_id), segment(user_id))
 }
 
 /// `INVITE_TARGET_USERS`: `/invites/{inviteID}/target-users`.
 pub fn invite_target_users(invite_id: impl Display) -> String {
-    format!("/invites/{invite_id}/target-users")
+    format!("/invites/{}/target-users", segment(invite_id))
 }
 
 /// `INVITE_TARGET_USERS_BULK_ADD`: `/invites/{inviteID}/target-users/bulk-add`.
 pub fn invite_target_users_bulk_add(invite_id: impl Display) -> String {
-    format!("/invites/{invite_id}/target-users/bulk-add")
+    format!("/invites/{}/target-users/bulk-add", segment(invite_id))
 }
 
 /// `INVITE_TARGET_USERS_BULK_DELETE`: `/invites/{inviteID}/target-users/bulk-delete`.
 pub fn invite_target_users_bulk_delete(invite_id: impl Display) -> String {
-    format!("/invites/{invite_id}/target-users/bulk-delete")
+    format!("/invites/{}/target-users/bulk-delete", segment(invite_id))
 }
 
 /// `INVITE_TARGET_USERS_JOB_STATUS`: `/invites/{inviteID}/target-users/job-status`.
 pub fn invite_target_users_job_status(invite_id: impl Display) -> String {
-    format!("/invites/{invite_id}/target-users/job-status")
+    format!("/invites/{}/target-users/job-status", segment(invite_id))
 }
 
 /// `LOBBIES`: `/lobbies`.
@@ -551,37 +690,41 @@ pub const LOBBIES: &str = "/lobbies";
 
 /// `LOBBY`: `/lobbies/{lobbyID}`.
 pub fn lobby(lobby_id: impl Display) -> String {
-    format!("/lobbies/{lobby_id}")
+    format!("/lobbies/{}", segment(lobby_id))
 }
 
 /// `LOBBY_CHANNEL_LINKING`: `/lobbies/{lobbyID}/channel-linking`.
 pub fn lobby_channel_linking(lobby_id: impl Display) -> String {
-    format!("/lobbies/{lobby_id}/channel-linking")
+    format!("/lobbies/{}/channel-linking", segment(lobby_id))
 }
 
 /// `LOBBY_MEMBER`: `/lobbies/{lobbyID}/members/{userID}`.
 pub fn lobby_member(lobby_id: impl Display, user_id: impl Display) -> String {
-    format!("/lobbies/{lobby_id}/members/{user_id}")
+    format!("/lobbies/{}/members/{}", segment(lobby_id), segment(user_id))
 }
 
 /// `LOBBY_MEMBER_INVITES`: `/lobbies/{lobbyID}/members/{userID}/invites`.
 pub fn lobby_member_invites(lobby_id: impl Display, user_id: impl Display) -> String {
-    format!("/lobbies/{lobby_id}/members/{user_id}/invites")
+    format!("/lobbies/{}/members/{}/invites", segment(lobby_id), segment(user_id))
 }
 
 /// `LOBBY_MEMBERS_BULK`: `/lobbies/{lobbyID}/members/bulk`.
 pub fn lobby_members_bulk(lobby_id: impl Display) -> String {
-    format!("/lobbies/{lobby_id}/members/bulk")
+    format!("/lobbies/{}/members/bulk", segment(lobby_id))
 }
 
 /// `LOBBY_MESSAGE_MODERATION_METADATA`: `/lobbies/{lobbyID}/messages/{msgID}/moderation-metadata`.
 pub fn lobby_message_moderation_metadata(lobby_id: impl Display, msg_id: impl Display) -> String {
-    format!("/lobbies/{lobby_id}/messages/{msg_id}/moderation-metadata")
+    format!(
+        "/lobbies/{}/messages/{}/moderation-metadata",
+        segment(lobby_id),
+        segment(msg_id)
+    )
 }
 
 /// `LOBBY_MESSAGES`: `/lobbies/{lobbyID}/messages`.
 pub fn lobby_messages(lobby_id: impl Display) -> String {
-    format!("/lobbies/{lobby_id}/messages")
+    format!("/lobbies/{}/messages", segment(lobby_id))
 }
 
 /// `OAUTH2_APPLICATION`: `/oauth2/applications/@me`.
@@ -598,7 +741,7 @@ pub const OAUTH2_USERINFO: &str = "/oauth2/userinfo";
 
 /// `ORIGINAL_INTERACTION_RESPONSE`: `/webhooks/{appID}/{interactToken}`.
 pub fn original_interaction_response(app_id: impl Display, interact_token: impl Display) -> String {
-    format!("/webhooks/{app_id}/{interact_token}")
+    format!("/webhooks/{}/{}", segment(app_id), segment(interact_token))
 }
 
 /// `PARTNER_SDK_CHILD_TOKEN`: `/partner-sdk/child-token`.
@@ -610,7 +753,12 @@ pub fn partner_sdk_dm_message_moderation_metadata(
     user_id2: impl Display,
     msg_id: impl Display,
 ) -> String {
-    format!("/partner-sdk/dms/{user_id1}/{user_id2}/messages/{msg_id}/moderation-metadata")
+    format!(
+        "/partner-sdk/dms/{}/{}/messages/{}/moderation-metadata",
+        segment(user_id1),
+        segment(user_id2),
+        segment(msg_id)
+    )
 }
 
 /// `PARTNER_SDK_TOKEN`: `/partner-sdk/token`.
@@ -627,32 +775,37 @@ pub const PARTNER_SDK_UNMERGE_BOT: &str = "/partner-sdk/provisional-accounts/unm
 
 /// `POLL_ANSWER_VOTERS`: `/channels/{channelID}/polls/{msgID}/answers/{answerID}`.
 pub fn poll_answer_voters(channel_id: impl Display, msg_id: impl Display, answer_id: impl Display) -> String {
-    format!("/channels/{channel_id}/polls/{msg_id}/answers/{answer_id}")
+    format!(
+        "/channels/{}/polls/{}/answers/{}",
+        segment(channel_id),
+        segment(msg_id),
+        segment(answer_id)
+    )
 }
 
 /// `POLL_END`: `/channels/{channelID}/polls/{msgID}/expire`.
 pub fn poll_end(channel_id: impl Display, msg_id: impl Display) -> String {
-    format!("/channels/{channel_id}/polls/{msg_id}/expire")
+    format!("/channels/{}/polls/{}/expire", segment(channel_id), segment(msg_id))
 }
 
 /// `ROLE_CONNECTION_METADATA_RECORDS`: `/applications/{appID}/role-connections/metadata`.
 pub fn role_connection_metadata_records(app_id: impl Display) -> String {
-    format!("/applications/{app_id}/role-connections/metadata")
+    format!("/applications/{}/role-connections/metadata", segment(app_id))
 }
 
 /// `SKU_SUBSCRIPTION`: `/skus/{skuID}/subscriptions/{subscriptionID}`.
 pub fn sku_subscription(sku_id: impl Display, subscription_id: impl Display) -> String {
-    format!("/skus/{sku_id}/subscriptions/{subscription_id}")
+    format!("/skus/{}/subscriptions/{}", segment(sku_id), segment(subscription_id))
 }
 
 /// `SKU_SUBSCRIPTIONS`: `/skus/{skuID}/subscriptions`.
 pub fn sku_subscriptions(sku_id: impl Display) -> String {
-    format!("/skus/{sku_id}/subscriptions")
+    format!("/skus/{}/subscriptions", segment(sku_id))
 }
 
 /// `SOUNDBOARD_SOUND_GUILD`: `/guilds/{guildID}/soundboard-sounds/{soundID}`.
 pub fn soundboard_sound_guild(guild_id: impl Display, sound_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/soundboard-sounds/{sound_id}")
+    format!("/guilds/{}/soundboard-sounds/{}", segment(guild_id), segment(sound_id))
 }
 
 /// `SOUNDBOARD_SOUNDS_DEFAULT`: `/soundboard-default-sounds`.
@@ -660,17 +813,17 @@ pub const SOUNDBOARD_SOUNDS_DEFAULT: &str = "/soundboard-default-sounds";
 
 /// `SOUNDBOARD_SOUNDS_GUILD`: `/guilds/{guildID}/soundboard-sounds`.
 pub fn soundboard_sounds_guild(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/soundboard-sounds")
+    format!("/guilds/{}/soundboard-sounds", segment(guild_id))
 }
 
 /// `SOUNDBOARD_SOUNDS_SEND`: `/channels/{channelID}/send-soundboard-sound`.
 pub fn soundboard_sounds_send(channel_id: impl Display) -> String {
-    format!("/channels/{channel_id}/send-soundboard-sound")
+    format!("/channels/{}/send-soundboard-sound", segment(channel_id))
 }
 
 /// `STAGE_INSTANCE`: `/stage-instances/{channelID}`.
 pub fn stage_instance(channel_id: impl Display) -> String {
-    format!("/stage-instances/{channel_id}")
+    format!("/stage-instances/{}", segment(channel_id))
 }
 
 /// `STAGE_INSTANCES`: `/stage-instances`.
@@ -678,12 +831,12 @@ pub const STAGE_INSTANCES: &str = "/stage-instances";
 
 /// `STICKER`: `/stickers/{stickerID}`.
 pub fn sticker(sticker_id: impl Display) -> String {
-    format!("/stickers/{sticker_id}")
+    format!("/stickers/{}", segment(sticker_id))
 }
 
 /// `STICKER_PACK`: `/sticker-packs/{packID}`.
 pub fn sticker_pack(pack_id: impl Display) -> String {
-    format!("/sticker-packs/{pack_id}")
+    format!("/sticker-packs/{}", segment(pack_id))
 }
 
 /// `STICKER_PACKS`: `/sticker-packs`.
@@ -691,52 +844,52 @@ pub const STICKER_PACKS: &str = "/sticker-packs";
 
 /// `THREAD_MEMBER`: `/channels/{channelID}/thread-members/{userID}`.
 pub fn thread_member(channel_id: impl Display, user_id: impl Display) -> String {
-    format!("/channels/{channel_id}/thread-members/{user_id}")
+    format!("/channels/{}/thread-members/{}", segment(channel_id), segment(user_id))
 }
 
 /// `THREAD_MEMBERS`: `/channels/{channelID}/thread-members`.
 pub fn thread_members(channel_id: impl Display) -> String {
-    format!("/channels/{channel_id}/thread-members")
+    format!("/channels/{}/thread-members", segment(channel_id))
 }
 
 /// `THREAD_WITH_MESSAGE`: `/channels/{channelID}/messages/{msgID}/threads`.
 pub fn thread_with_message(channel_id: impl Display, msg_id: impl Display) -> String {
-    format!("/channels/{channel_id}/messages/{msg_id}/threads")
+    format!("/channels/{}/messages/{}/threads", segment(channel_id), segment(msg_id))
 }
 
 /// `THREAD_WITHOUT_MESSAGE`: `/channels/{channelID}/threads`.
 pub fn thread_without_message(channel_id: impl Display) -> String {
-    format!("/channels/{channel_id}/threads")
+    format!("/channels/{}/threads", segment(channel_id))
 }
 
 /// `THREADS_ARCHIVED`: `/channels/{channelID}/threads/archived/{type}`.
 pub fn threads_archived(channel_id: impl Display, type_: impl Display) -> String {
-    format!("/channels/{channel_id}/threads/archived/{type_}")
+    format!("/channels/{}/threads/archived/{}", segment(channel_id), segment(type_))
 }
 
 /// `THREADS_ARCHIVED_JOINED`: `/channels/{channelID}/users/@me/threads/archived/private`.
 pub fn threads_archived_joined(channel_id: impl Display) -> String {
-    format!("/channels/{channel_id}/users/@me/threads/archived/private")
+    format!("/channels/{}/users/@me/threads/archived/private", segment(channel_id))
 }
 
 /// `THREADS_GUILD_ACTIVE`: `/guilds/{guildID}/threads/active`.
 pub fn threads_guild_active(guild_id: impl Display) -> String {
-    format!("/guilds/{guild_id}/threads/active")
+    format!("/guilds/{}/threads/active", segment(guild_id))
 }
 
 /// `THREADS_SEARCH`: `/channels/{channelID}/threads/search`.
 pub fn threads_search(channel_id: impl Display) -> String {
-    format!("/channels/{channel_id}/threads/search")
+    format!("/channels/{}/threads/search", segment(channel_id))
 }
 
 /// `USER`: `/users/{userID}`.
 pub fn user(user_id: impl Display) -> String {
-    format!("/users/{user_id}")
+    format!("/users/{}", segment(user_id))
 }
 
 /// `USER_APPLICATION_IDENTITIES`: `/users/{userID}/application-identities/{appID}`.
 pub fn user_application_identities(user_id: impl Display, app_id: impl Display) -> String {
-    format!("/users/{user_id}/application-identities/{app_id}")
+    format!("/users/{}/application-identities/{}", segment(user_id), segment(app_id))
 }
 
 /// `USER_APPLICATION_IDENTITY_DELETE`: `/users/{userID}/application-identities/{appID}/{providerType}/{providerUserID}/delete`.
@@ -746,42 +899,56 @@ pub fn user_application_identity_delete(
     provider_type: impl Display,
     provider_user_id: impl Display,
 ) -> String {
-    format!("/users/{user_id}/application-identities/{app_id}/{provider_type}/{provider_user_id}/delete")
+    format!(
+        "/users/{}/application-identities/{}/{}/{}/delete",
+        segment(user_id),
+        segment(app_id),
+        segment(provider_type),
+        segment(provider_user_id)
+    )
 }
 
 /// `USER_APPLICATION_ENTITLEMENTS`: `/users/{userID}/applications/{appID}/entitlements`.
 pub fn user_application_entitlements(user_id: impl Display, app_id: impl Display) -> String {
-    format!("/users/{user_id}/applications/{app_id}/entitlements")
+    format!(
+        "/users/{}/applications/{}/entitlements",
+        segment(user_id),
+        segment(app_id)
+    )
 }
 
 /// `USER_APPLICATION_ROLE_CONNECTION`: `/users/{userID}/applications/{appID}/role-connection`.
 pub fn user_application_role_connection(user_id: impl Display, app_id: impl Display) -> String {
-    format!("/users/{user_id}/applications/{app_id}/role-connection")
+    format!(
+        "/users/{}/applications/{}/role-connection",
+        segment(user_id),
+        segment(app_id)
+    )
 }
 
 /// `USER_CHANNELS`: `/users/{userID}/channels`.
 pub fn user_channels(user_id: impl Display) -> String {
-    format!("/users/{user_id}/channels")
+    format!("/users/{}/channels", segment(user_id))
 }
 
 /// `USER_CONNECTIONS`: `/users/{userID}/connections`.
 pub fn user_connections(user_id: impl Display) -> String {
-    format!("/users/{user_id}/connections")
+    format!("/users/{}/connections", segment(user_id))
 }
 
 /// `USER_GUILD`: `/users/{userID}/guilds/{guildID}`.
 pub fn user_guild(user_id: impl Display, guild_id: impl Display) -> String {
-    format!("/users/{user_id}/guilds/{guild_id}")
+    format!("/users/{}/guilds/{}", segment(user_id), segment(guild_id))
 }
 
 /// `USER_GUILD_MEMBER`: `/users/{userID}/guilds/{guildID}/member`.
 pub fn user_guild_member(user_id: impl Display, guild_id: impl Display) -> String {
-    format!("/users/{user_id}/guilds/{guild_id}/member")
+    format!("/users/{}/guilds/{}/member", segment(user_id), segment(guild_id))
 }
 
 /// `USER_GUILDS`: `/users/{userID}/guilds`.
 pub fn user_guilds(user_id: impl Display) -> String {
-    format!("/users/{user_id}/guilds")
+    format!("/users/{}/guilds", segment(user_id))
 }
 
 /// `VOICE_REGIONS`: `/voice/regions`.
@@ -789,140 +956,150 @@ pub const VOICE_REGIONS: &str = "/voice/regions";
 
 /// `WEBHOOK`: `/webhooks/{hookID}`.
 pub fn webhook(hook_id: impl Display) -> String {
-    format!("/webhooks/{hook_id}")
+    format!("/webhooks/{}", segment(hook_id))
 }
 
 /// `WEBHOOK_MESSAGE`: `/webhooks/{hookID}/{token}/messages/{msgID}`.
 pub fn webhook_message(hook_id: impl Display, token: impl Display, msg_id: impl Display) -> String {
-    format!("/webhooks/{hook_id}/{token}/messages/{msg_id}")
+    format!(
+        "/webhooks/{}/{}/messages/{}",
+        segment(hook_id),
+        segment(token),
+        segment(msg_id)
+    )
 }
 
 /// `WEBHOOK_SLACK`: `/webhooks/{hookID}/slack`.
 pub fn webhook_slack(hook_id: impl Display) -> String {
-    format!("/webhooks/{hook_id}/slack")
+    format!("/webhooks/{}/slack", segment(hook_id))
 }
 
 /// `WEBHOOK_TOKEN`: `/webhooks/{hookID}/{token}`.
 pub fn webhook_token(hook_id: impl Display, token: impl Display) -> String {
-    format!("/webhooks/{hook_id}/{token}")
+    format!("/webhooks/{}/{}", segment(hook_id), segment(token))
 }
 
 /// `WEBHOOK_TOKEN_GITHUB`: `/webhooks/{hookID}/{token}/github`.
 pub fn webhook_token_github(hook_id: impl Display, token: impl Display) -> String {
-    format!("/webhooks/{hook_id}/{token}/github")
+    format!("/webhooks/{}/{}/github", segment(hook_id), segment(token))
 }
 
 /// `WEBHOOK_TOKEN_SLACK`: `/webhooks/{hookID}/{token}/slack`.
 pub fn webhook_token_slack(hook_id: impl Display, token: impl Display) -> String {
-    format!("/webhooks/{hook_id}/{token}/slack")
+    format!("/webhooks/{}/{}/slack", segment(hook_id), segment(token))
 }
 
 /// `ACHIEVEMENT_ICON`: `/app-assets/{applicationID}/achievements/{achievementID}/icons/{icon}`.
 pub fn achievement_icon(application_id: impl Display, achievement_id: impl Display, icon: impl Display) -> String {
-    format!("/app-assets/{application_id}/achievements/{achievement_id}/icons/{icon}")
+    format!(
+        "/app-assets/{}/achievements/{}/icons/{}",
+        segment(application_id),
+        segment(achievement_id),
+        segment(icon)
+    )
 }
 
 /// `APPLICATION_ASSET`: `/app-assets/{applicationID}/{asset}`.
 pub fn application_asset(application_id: impl Display, asset: impl Display) -> String {
-    format!("/app-assets/{application_id}/{asset}")
+    format!("/app-assets/{}/{}", application_id, asset)
 }
 
 /// `APPLICATION_COVER`: `/app-icons/{applicationID}/{cover}`.
 pub fn application_cover(application_id: impl Display, cover: impl Display) -> String {
-    format!("/app-icons/{application_id}/{cover}")
+    format!("/app-icons/{}/{}", application_id, cover)
 }
 
 /// `APPLICATION_ICON`: `/app-icons/{applicationID}/{icon}`.
 pub fn application_icon(application_id: impl Display, icon: impl Display) -> String {
-    format!("/app-icons/{application_id}/{icon}")
+    format!("/app-icons/{}/{}", application_id, icon)
 }
 
 /// `BANNER`: `/banners/{guildOrUserID}/{hash}`.
 pub fn banner(guild_or_user_id: impl Display, hash: impl Display) -> String {
-    format!("/banners/{guild_or_user_id}/{hash}")
+    format!("/banners/{}/{}", guild_or_user_id, hash)
 }
 
 /// `CHANNEL_ICON`: `/channel-icons/{chanID}/{chanIcon}`.
 pub fn channel_icon(chan_id: impl Display, chan_icon: impl Display) -> String {
-    format!("/channel-icons/{chan_id}/{chan_icon}")
+    format!("/channel-icons/{}/{}", chan_id, chan_icon)
 }
 
 /// `CUSTOM_EMOJI`: `/emojis/{emojiID}`.
 pub fn custom_emoji(emoji_id: impl Display) -> String {
-    format!("/emojis/{emoji_id}")
+    format!("/emojis/{}", emoji_id)
 }
 
 /// `DEFAULT_USER_AVATAR`: `/embed/avatars/{userDiscriminator}`.
 pub fn default_user_avatar(user_discriminator: impl Display) -> String {
-    format!("/embed/avatars/{user_discriminator}")
+    format!("/embed/avatars/{}", user_discriminator)
 }
 
 /// `GUILD_AVATAR`: `/guilds/{guildID}/users/{userID}/avatars/{guildAvatar}`.
 pub fn guild_avatar(guild_id: impl Display, user_id: impl Display, guild_avatar: impl Display) -> String {
-    format!("/guilds/{guild_id}/users/{user_id}/avatars/{guild_avatar}")
+    format!("/guilds/{}/users/{}/avatars/{}", guild_id, user_id, guild_avatar)
 }
 
 /// `GUILD_DISCOVERY_SPLASH`: `/discovery-splashes/{guildID}/{guildDiscoverySplash}`.
 pub fn guild_discovery_splash(guild_id: impl Display, guild_discovery_splash: impl Display) -> String {
-    format!("/discovery-splashes/{guild_id}/{guild_discovery_splash}")
+    format!("/discovery-splashes/{}/{}", guild_id, guild_discovery_splash)
 }
 
 /// `GUILD_ICON`: `/icons/{guildID}/{guildIcon}`.
 pub fn guild_icon(guild_id: impl Display, guild_icon: impl Display) -> String {
-    format!("/icons/{guild_id}/{guild_icon}")
+    format!("/icons/{}/{}", guild_id, guild_icon)
 }
 
 /// `GUILD_MEMBER_BANNER`: `/guilds/{guildID}/users/{userID}/banners/{memberBanner}`.
 pub fn guild_member_banner(guild_id: impl Display, user_id: impl Display, member_banner: impl Display) -> String {
-    format!("/guilds/{guild_id}/users/{user_id}/banners/{member_banner}")
+    format!("/guilds/{}/users/{}/banners/{}", guild_id, user_id, member_banner)
 }
 
 /// `GUILD_SCHEDULED_EVENT_COVER`: `/guild-events/{eventID}/{eventIcon}`.
 pub fn guild_scheduled_event_cover(event_id: impl Display, event_icon: impl Display) -> String {
-    format!("/guild-events/{event_id}/{event_icon}")
+    format!("/guild-events/{}/{}", event_id, event_icon)
 }
 
 /// `GUILD_SPLASH`: `/splashes/{guildID}/{guildSplash}`.
 pub fn guild_splash(guild_id: impl Display, guild_splash: impl Display) -> String {
-    format!("/splashes/{guild_id}/{guild_splash}")
+    format!("/splashes/{}/{}", guild_id, guild_splash)
 }
 
 /// `GUILD_TAG_BADGE`: `/guild-tag-badges/{guildID}/{badge}`.
 pub fn guild_tag_badge(guild_id: impl Display, badge: impl Display) -> String {
-    format!("/guild-tag-badges/{guild_id}/{badge}")
+    format!("/guild-tag-badges/{}/{}", guild_id, badge)
 }
 
 /// `ROLE_ICON`: `/role-icons/{roleID}/{roleIcon}`.
 pub fn role_icon(role_id: impl Display, role_icon: impl Display) -> String {
-    format!("/role-icons/{role_id}/{role_icon}")
+    format!("/role-icons/{}/{}", role_id, role_icon)
 }
 
 /// `SOUNDBOARD_SOUNDS`: `soundboard-sounds/{soundID}`.
 pub fn soundboard_sounds(sound_id: impl Display) -> String {
-    format!("soundboard-sounds/{sound_id}")
+    format!("soundboard-sounds/{}", sound_id)
 }
 
 /// `TEAM_ICON`: `/team-icons/{teamID}/{teamIcon}`.
 pub fn team_icon(team_id: impl Display, team_icon: impl Display) -> String {
-    format!("/team-icons/{team_id}/{team_icon}")
+    format!("/team-icons/{}/{}", team_id, team_icon)
 }
 
 /// `USER_AVATAR`: `/avatars/{userID}/{userAvatar}`.
 pub fn user_avatar(user_id: impl Display, user_avatar: impl Display) -> String {
-    format!("/avatars/{user_id}/{user_avatar}")
+    format!("/avatars/{}/{}", user_id, user_avatar)
 }
 
 /// `USER_AVATAR_DECORATION`: `/avatar-decoration-presets/{userDecoration}`.
 pub fn user_avatar_decoration(user_decoration: impl Display) -> String {
-    format!("/avatar-decoration-presets/{user_decoration}")
+    format!("/avatar-decoration-presets/{}", user_decoration)
 }
 
 /// `USER_NAMEPLATE`: `/assets/collectibles/{asset}{file}`.
 pub fn user_nameplate(asset: impl Display, file: impl Display) -> String {
-    format!("/assets/collectibles/{asset}{file}")
+    format!("/assets/collectibles/{}{}", asset, file)
 }
 
 /// `MESSAGE_LINK`: `/channels/{guildID}/{channelID}/{messageID}`.
 pub fn message_link(guild_id: impl Display, channel_id: impl Display, message_id: impl Display) -> String {
-    format!("/channels/{guild_id}/{channel_id}/{message_id}")
+    format!("/channels/{}/{}/{}", guild_id, channel_id, message_id)
 }

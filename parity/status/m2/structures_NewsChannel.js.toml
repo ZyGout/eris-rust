@@ -1,0 +1,11 @@
+# Status of the m2 entries of lib/structures/NewsChannel.js.
+
+[[done]]
+ids = ["js:lib/structures/NewsChannel.js#NewsChannel.crosspostMessage", "js:lib/structures/NewsChannel.js#NewsChannel.crosspostMessage@arg:messageID"]
+rust = ["structures::news_channel::NewsChannel::crosspost_message"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/NewsChannel.js#NewsChannel.follow", "js:lib/structures/NewsChannel.js#NewsChannel.follow@arg:reason", "js:lib/structures/NewsChannel.js#NewsChannel.follow@arg:webhookChannelID"]
+rust = ["structures::news_channel::NewsChannel::follow"]
+tests = ["eris_rust::structures::channel_rest::tests::text_and_news_channel_delegations"]

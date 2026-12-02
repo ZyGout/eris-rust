@@ -1,0 +1,31 @@
+# Status of the m2 entries of lib/structures/Member.js.
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.addRole", "js:lib/structures/Member.js#Member.addRole@arg:reason", "js:lib/structures/Member.js#Member.addRole@arg:roleID"]
+rust = ["structures::member::Member::add_role"]
+tests = ["eris_rust::structures::rest_methods::tests::member_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.ban", "js:lib/structures/Member.js#Member.ban@arg:options.deleteMessageSeconds", "js:lib/structures/Member.js#Member.ban@arg:options.reason"]
+rust = ["structures::member::Member::ban"]
+tests = ["eris_rust::structures::rest_methods::tests::member_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.edit", "js:lib/structures/Member.js#Member.edit@arg:options", "js:lib/structures/Member.js#Member.edit@arg:options.avatar", "js:lib/structures/Member.js#Member.edit@arg:options.banner", "js:lib/structures/Member.js#Member.edit@arg:options.bio", "js:lib/structures/Member.js#Member.edit@arg:options.channelID", "js:lib/structures/Member.js#Member.edit@arg:options.communicationDisabledUntil", "js:lib/structures/Member.js#Member.edit@arg:options.deaf", "js:lib/structures/Member.js#Member.edit@arg:options.flags", "js:lib/structures/Member.js#Member.edit@arg:options.mute", "js:lib/structures/Member.js#Member.edit@arg:options.nick", "js:lib/structures/Member.js#Member.edit@arg:options.roles", "js:lib/structures/Member.js#Member.edit@arg:reason"]
+rust = ["structures::member::Member::edit"]
+tests = ["eris_rust::structures::rest_methods::tests::member_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.kick", "js:lib/structures/Member.js#Member.kick@arg:reason"]
+rust = ["structures::member::Member::kick"]
+tests = ["eris_rust::structures::rest_methods::tests::member_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.removeRole", "js:lib/structures/Member.js#Member.removeRole@arg:reason", "js:lib/structures/Member.js#Member.removeRole@arg:roleID"]
+rust = ["structures::member::Member::remove_role"]
+tests = ["eris_rust::structures::rest_methods::tests::member_and_role_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.unban", "js:lib/structures/Member.js#Member.unban@arg:reason"]
+rust = ["structures::member::Member::unban"]
+tests = ["eris_rust::structures::rest_methods::tests::member_and_role_delegations"]

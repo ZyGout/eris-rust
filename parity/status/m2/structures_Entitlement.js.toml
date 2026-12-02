@@ -1,0 +1,11 @@
+# Status of the m2 entries of lib/structures/Entitlement.js.
+
+[[done]]
+ids = ["js:lib/structures/Entitlement.js#Entitlement.consume"]
+rust = ["structures::entitlement::Entitlement::consume"]
+tests = ["eris_rust::structures::rest_methods::tests::sku_and_entitlement_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Entitlement.js#Entitlement.delete"]
+rust = ["structures::entitlement::Entitlement::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::sku_and_entitlement_delegations"]

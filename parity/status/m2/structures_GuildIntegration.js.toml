@@ -1,0 +1,6 @@
+# Status of the m2 entries of lib/structures/GuildIntegration.js.
+
+[[done]]
+ids = ["js:lib/structures/GuildIntegration.js#GuildIntegration.delete"]
+rust = ["structures::guild_integration::GuildIntegration::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::other_delegations"]

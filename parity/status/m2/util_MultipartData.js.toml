@@ -1,0 +1,21 @@
+# Status of the m2 entries of lib/util/MultipartData.js.
+
+[[done]]
+ids = ["js-export:lib/util/MultipartData.js:default", "js:lib/util/MultipartData.js#MultipartData"]
+rust = ["util::multipart_data::MultipartData"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/MultipartData.js#MultipartData.attach", "param:js:lib/util/MultipartData.js#MultipartData.attach/data.buffer", "param:js:lib/util/MultipartData.js#MultipartData.attach/data.byteLength", "param:js:lib/util/MultipartData.js#MultipartData.attach/data.byteOffset"]
+rust = ["util::multipart_data::MultipartData::attach"]
+tests = ["eris_rust::util::multipart_data::tests::names_cannot_break_out_of_their_header", "eris_rust::util::multipart_data::tests::skipped_json_and_binary_parts", "eris_rust::util::multipart_data::tests::text_fields_and_closing_boundary", "eris_rust::util::multipart_data::tests::types_from_file_names"]
+
+[[done]]
+ids = ["js:lib/util/MultipartData.js#MultipartData.constructor"]
+rust = ["util::multipart_data::MultipartData::new"]
+tests = ["eris_rust::util::multipart_data::tests::text_fields_and_closing_boundary"]
+
+[[done]]
+ids = ["js:lib/util/MultipartData.js#MultipartData.finish"]
+rust = ["util::multipart_data::MultipartData::finish"]
+tests = ["eris_rust::util::multipart_data::tests::text_fields_and_closing_boundary"]

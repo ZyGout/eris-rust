@@ -1,0 +1,66 @@
+# Status of the m2 entries of lib/structures/Message.js.
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.addReaction", "js:lib/structures/Message.js#Message.addReaction@arg:reaction", "throw:js:lib/structures/Message.js#Message.addReaction#1"]
+rust = ["structures::message::Message::add_reaction"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.createThreadWithMessage", "js:lib/structures/Message.js#Message.createThreadWithMessage@arg:options", "js:lib/structures/Message.js#Message.createThreadWithMessage@arg:options.autoArchiveDuration", "js:lib/structures/Message.js#Message.createThreadWithMessage@arg:options.name", "js:lib/structures/Message.js#Message.createThreadWithMessage@arg:options.rateLimitPerUser", "js:lib/structures/Message.js#Message.createThreadWithMessage@arg:options.reason"]
+rust = ["structures::message::Message::create_thread_with_message"]
+tests = ["eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.crosspost", "throw:js:lib/structures/Message.js#Message.crosspost#1"]
+rust = ["structures::message::Message::crosspost"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.delete", "js:lib/structures/Message.js#Message.delete@arg:reason", "throw:js:lib/structures/Message.js#Message.delete#1"]
+rust = ["structures::message::Message::delete"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.deleteWebhook", "js:lib/structures/Message.js#Message.deleteWebhook@arg:token", "throw:js:lib/structures/Message.js#Message.deleteWebhook#1", "throw:js:lib/structures/Message.js#Message.deleteWebhook#2"]
+rust = ["structures::message::Message::delete_webhook"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.edit", "js:lib/structures/Message.js#Message.edit@arg:content", "js:lib/structures/Message.js#Message.edit@arg:content.allowedMentions", "js:lib/structures/Message.js#Message.edit@arg:content.allowedMentions.everyone", "js:lib/structures/Message.js#Message.edit@arg:content.allowedMentions.roles", "js:lib/structures/Message.js#Message.edit@arg:content.allowedMentions.users", "js:lib/structures/Message.js#Message.edit@arg:content.attachments", "js:lib/structures/Message.js#Message.edit@arg:content.attachments[].description", "js:lib/structures/Message.js#Message.edit@arg:content.attachments[].filename", "js:lib/structures/Message.js#Message.edit@arg:content.attachments[].id", "js:lib/structures/Message.js#Message.edit@arg:content.components", "js:lib/structures/Message.js#Message.edit@arg:content.components[].custom_id", "js:lib/structures/Message.js#Message.edit@arg:content.components[].default_values", "js:lib/structures/Message.js#Message.edit@arg:content.components[].default_values[].id", "js:lib/structures/Message.js#Message.edit@arg:content.components[].default_values[].type", "js:lib/structures/Message.js#Message.edit@arg:content.components[].disabled", "js:lib/structures/Message.js#Message.edit@arg:content.components[].emoji", "js:lib/structures/Message.js#Message.edit@arg:content.components[].label", "js:lib/structures/Message.js#Message.edit@arg:content.components[].max_values", "js:lib/structures/Message.js#Message.edit@arg:content.components[].min_values", "js:lib/structures/Message.js#Message.edit@arg:content.components[].options", "js:lib/structures/Message.js#Message.edit@arg:content.components[].options[].default", "js:lib/structures/Message.js#Message.edit@arg:content.components[].options[].description", "js:lib/structures/Message.js#Message.edit@arg:content.components[].options[].emoji", "js:lib/structures/Message.js#Message.edit@arg:content.components[].options[].label", "js:lib/structures/Message.js#Message.edit@arg:content.components[].options[].value", "js:lib/structures/Message.js#Message.edit@arg:content.components[].placeholder", "js:lib/structures/Message.js#Message.edit@arg:content.components[].sku_id", "js:lib/structures/Message.js#Message.edit@arg:content.components[].style", "js:lib/structures/Message.js#Message.edit@arg:content.components[].type", "js:lib/structures/Message.js#Message.edit@arg:content.components[].url", "js:lib/structures/Message.js#Message.edit@arg:content.content", "js:lib/structures/Message.js#Message.edit@arg:content.embeds", "js:lib/structures/Message.js#Message.edit@arg:content.file", "js:lib/structures/Message.js#Message.edit@arg:content.file[].file", "js:lib/structures/Message.js#Message.edit@arg:content.file[].name", "js:lib/structures/Message.js#Message.edit@arg:content.flags", "throw:js:lib/structures/Message.js#Message.edit#1"]
+rust = ["structures::message::Message::edit"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.editWebhook", "js:lib/structures/Message.js#Message.editWebhook@arg:options", "js:lib/structures/Message.js#Message.editWebhook@arg:options.allowedMentions", "js:lib/structures/Message.js#Message.editWebhook@arg:options.allowedMentions.everyone", "js:lib/structures/Message.js#Message.editWebhook@arg:options.allowedMentions.repliedUser", "js:lib/structures/Message.js#Message.editWebhook@arg:options.allowedMentions.roles", "js:lib/structures/Message.js#Message.editWebhook@arg:options.allowedMentions.users", "js:lib/structures/Message.js#Message.editWebhook@arg:options.attachments", "js:lib/structures/Message.js#Message.editWebhook@arg:options.attachments[].description", "js:lib/structures/Message.js#Message.editWebhook@arg:options.attachments[].filename", "js:lib/structures/Message.js#Message.editWebhook@arg:options.attachments[].id", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].custom_id", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].default_values", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].default_values[].id", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].default_values[].type", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].disabled", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].emoji", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].label", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].max_values", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].min_values", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].options", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].options[].default", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].options[].description", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].options[].emoji", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].options[].label", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].options[].value", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].placeholder", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].sku_id", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].style", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].type", "js:lib/structures/Message.js#Message.editWebhook@arg:options.components[].url", "js:lib/structures/Message.js#Message.editWebhook@arg:options.content", "js:lib/structures/Message.js#Message.editWebhook@arg:options.embeds", "js:lib/structures/Message.js#Message.editWebhook@arg:options.file", "js:lib/structures/Message.js#Message.editWebhook@arg:options.file.file", "js:lib/structures/Message.js#Message.editWebhook@arg:options.file.name", "js:lib/structures/Message.js#Message.editWebhook@arg:token", "throw:js:lib/structures/Message.js#Message.editWebhook#1"]
+rust = ["structures::message::Message::edit_webhook"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.getReaction", "js:lib/structures/Message.js#Message.getReaction@arg:options", "js:lib/structures/Message.js#Message.getReaction@arg:options.after", "js:lib/structures/Message.js#Message.getReaction@arg:options.limit", "js:lib/structures/Message.js#Message.getReaction@arg:options.type", "js:lib/structures/Message.js#Message.getReaction@arg:reaction", "throw:js:lib/structures/Message.js#Message.getReaction#1"]
+rust = ["structures::message::Message::get_reaction"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.pin", "throw:js:lib/structures/Message.js#Message.pin#1"]
+rust = ["structures::message::Message::pin"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.removeReaction", "js:lib/structures/Message.js#Message.removeReaction@arg:reaction", "js:lib/structures/Message.js#Message.removeReaction@arg:userID", "throw:js:lib/structures/Message.js#Message.removeReaction#1"]
+rust = ["structures::message::Message::remove_reaction"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.removeReactionEmoji", "js:lib/structures/Message.js#Message.removeReactionEmoji@arg:reaction", "throw:js:lib/structures/Message.js#Message.removeReactionEmoji#1"]
+rust = ["structures::message::Message::remove_reaction_emoji"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.removeReactions", "throw:js:lib/structures/Message.js#Message.removeReactions#1"]
+rust = ["structures::message::Message::remove_reactions"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.unpin", "throw:js:lib/structures/Message.js#Message.unpin#1"]
+rust = ["structures::message::Message::unpin"]
+tests = ["eris_rust::structures::rest_methods::tests::ephemeral_and_non_webhook_messages_are_refused", "eris_rust::structures::rest_methods::tests::message_delegations"]

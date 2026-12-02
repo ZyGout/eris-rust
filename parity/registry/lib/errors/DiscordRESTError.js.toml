@@ -12,8 +12,8 @@ message-default = "message is response.message, or 'Unknown error' when absent"
 errors-object = "when the body has an errors object, its flattened lines are appended, each on a new line indented by two spaces"
 errors-object-empty = "with an errors object that flattens to nothing, the message still gets a trailing newline and indent"
 fallback-flatten-body = "without errors, array fields of the body itself are flattened and appended when any"
-non-enumerable = "req, res, response, code and message are non-enumerable"
-stack-chaining = "a captured stack is appended after '<name>: <message>'"
+non-enumerable = "req, res, response, code and message are non-enumerable (Rust: the request, the response and the body sit in the request field and the error has no Serialize impl, so nothing is serialized; code and message are read through methods)"
+stack-chaining = "a captured stack is appended after '<name>: <message>' (Rust: the call site is a std Backtrace captured when the request is queued and kept in request.backtrace; Display writes '<name>: <message>')"
 
 [[fn]]
 id = "js:lib/errors/DiscordRESTError.js#DiscordRESTError.get:headers"

@@ -1,0 +1,31 @@
+# Status of the m2 entries of lib/structures/VoiceChannel.js.
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.createInvite", "js:lib/structures/VoiceChannel.js#VoiceChannel.createInvite@arg:options", "js:lib/structures/VoiceChannel.js#VoiceChannel.createInvite@arg:options.maxAge", "js:lib/structures/VoiceChannel.js#VoiceChannel.createInvite@arg:options.maxUses", "js:lib/structures/VoiceChannel.js#VoiceChannel.createInvite@arg:options.temporary", "js:lib/structures/VoiceChannel.js#VoiceChannel.createInvite@arg:options.unique", "js:lib/structures/VoiceChannel.js#VoiceChannel.createInvite@arg:reason"]
+rust = ["structures::voice_channel::VoiceChannel::create_invite"]
+tests = ["eris_rust::structures::channel_rest::tests::voice_and_stage_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.deletePermission", "js:lib/structures/VoiceChannel.js#VoiceChannel.deletePermission@arg:overwriteID", "js:lib/structures/VoiceChannel.js#VoiceChannel.deletePermission@arg:reason"]
+rust = ["structures::voice_channel::VoiceChannel::delete_permission"]
+tests = ["eris_rust::structures::channel_rest::tests::voice_and_stage_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.editPermission", "js:lib/structures/VoiceChannel.js#VoiceChannel.editPermission@arg:allow", "js:lib/structures/VoiceChannel.js#VoiceChannel.editPermission@arg:deny", "js:lib/structures/VoiceChannel.js#VoiceChannel.editPermission@arg:overwriteID", "js:lib/structures/VoiceChannel.js#VoiceChannel.editPermission@arg:reason", "js:lib/structures/VoiceChannel.js#VoiceChannel.editPermission@arg:type"]
+rust = ["structures::voice_channel::VoiceChannel::edit_permission"]
+tests = ["eris_rust::structures::channel_rest::tests::voice_and_stage_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.getInvites"]
+rust = ["structures::voice_channel::VoiceChannel::get_invites"]
+tests = ["eris_rust::structures::channel_rest::tests::voice_and_stage_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.sendSoundboardSound", "js:lib/structures/VoiceChannel.js#VoiceChannel.sendSoundboardSound@arg:options", "js:lib/structures/VoiceChannel.js#VoiceChannel.sendSoundboardSound@arg:options.soundID", "js:lib/structures/VoiceChannel.js#VoiceChannel.sendSoundboardSound@arg:options.sourceGuildID"]
+rust = ["structures::voice_channel::VoiceChannel::send_soundboard_sound"]
+tests = ["eris_rust::structures::channel_rest::tests::voice_and_stage_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.setStatus", "js:lib/structures/VoiceChannel.js#VoiceChannel.setStatus@arg:reason", "js:lib/structures/VoiceChannel.js#VoiceChannel.setStatus@arg:status"]
+rust = ["structures::voice_channel::VoiceChannel::set_status"]
+tests = ["eris_rust::structures::channel_rest::tests::voice_and_stage_channel_delegations"]

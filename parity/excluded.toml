@@ -1327,6 +1327,46 @@ category = "deprecated"
 reason = "@deprecated in index.d.ts"
 
 [[entry]]
+id = "dts:interface:OpenIDUserInfo"
+category = "deprecated"
+reason = "only types the result of the deprecated getOpenIDUserInfo (excluded whole function)"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.email"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.emailVerified"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.locale"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.nickname"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.picture"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.preferredUsername"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.sub"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
 id = "dts:interface:Pinnable.getPins()"
 category = "deprecated"
 reason = "@deprecated in index.d.ts"
@@ -1745,6 +1785,11 @@ reason = "[DEPRECATED] in its JSDoc"
 id = "js:lib/Client.js#Client@prop:privateChannels"
 category = "deprecated"
 reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/rest/RequestHandler.js#RequestHandler.constructor/once:shardPreReady#1"
+category = "deprecated"
+reason = "only reachable through forceQueueing, which only the deprecated (client, forceQueueing) constructor sets (RequestHandlerOptions has no forceQueueing)"
 
 [[entry]]
 id = "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.defaultPermission"
@@ -2267,6 +2312,26 @@ category = "deprecated"
 reason = "@deprecated JSDoc; former name of _sendAudioFrame"
 
 [[entry]]
+id = "option:Client.options.agent"
+category = "deprecated"
+reason = "the top-level options.agent is [DEPRECATED] (moved under options.rest); its dts and JSDoc entries are excluded"
+
+[[entry]]
+id = "option:Client.options.latencyThreshold"
+category = "deprecated"
+reason = "the top-level options.latencyThreshold is [DEPRECATED] (moved under options.rest); its dts and JSDoc entries are excluded"
+
+[[entry]]
+id = "option:Client.options.ratelimiterOffset"
+category = "deprecated"
+reason = "the top-level options.ratelimiterOffset is [DEPRECATED] (moved under options.rest); its dts and JSDoc entries are excluded"
+
+[[entry]]
+id = "option:RequestHandler.options.forceQueueing"
+category = "deprecated"
+reason = "only set by the deprecated (client, forceQueueing) constructor (RequestHandlerOptions has no forceQueueing)"
+
+[[entry]]
 id = "param:js:lib/Client.js#Client.createThreadWithoutMessage/options.autoArchiveDuration"
 category = "deprecated"
 reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
@@ -2642,6 +2707,12 @@ category = "deprecated"
 reason = "a number in place of options is [DEPRECATED] behavior"
 
 [[case]]
+registry = "js:lib/Client.js#Client.getGuildAuditLog"
+case = "positional-args"
+category = "deprecated"
+reason = "the before, actionType and userID arguments are only passed by the deprecated getGuildAuditLogs alias (neither the JSDoc nor index.d.ts documents them)"
+
+[[case]]
 registry = "js:lib/Client.js#Client.getGuildAuditLogs"
 case = "deprecated"
 category = "deprecated"
@@ -2760,6 +2831,12 @@ registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
 case = "decode-reasons-default"
 category = "deprecated"
 reason = "options.rest.decodeReasons is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
+case = "force-queueing"
+category = "deprecated"
+reason = "forceQueueing is only set by the deprecated (client, forceQueueing) constructor (RequestHandlerOptions has no forceQueueing)"
 
 [[case]]
 registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"

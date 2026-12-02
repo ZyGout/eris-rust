@@ -1,0 +1,71 @@
+# Status of the m2 entries of lib/structures/DMChannel.js.
+
+[[done]]
+ids = ["emit:js:lib/structures/DMChannel.js#DMChannel.removeMessageReaction!warn#1", "js:lib/structures/DMChannel.js#DMChannel.removeMessageReaction", "js:lib/structures/DMChannel.js#DMChannel.removeMessageReaction@arg:messageID", "js:lib/structures/DMChannel.js#DMChannel.removeMessageReaction@arg:reaction", "js:lib/structures/DMChannel.js#DMChannel.removeMessageReaction@arg:userID"]
+rust = ["structures::dm_channel::DmChannel::remove_message_reaction"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.addMessageReaction", "js:lib/structures/DMChannel.js#DMChannel.addMessageReaction@arg:messageID", "js:lib/structures/DMChannel.js#DMChannel.addMessageReaction@arg:reaction"]
+rust = ["structures::dm_channel::DmChannel::add_message_reaction"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.createMessage", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.allowedMentions", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.allowedMentions.everyone", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.allowedMentions.repliedUser", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.allowedMentions.roles", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.allowedMentions.users", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.attachments", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.attachments[].description", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.attachments[].filename", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.attachments[].id", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].custom_id", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].default_values", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].default_values[].id", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].default_values[].type", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].disabled", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].emoji", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].label", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].max_values", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].min_values", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].options", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].options[].default", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].options[].description", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].options[].emoji", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].options[].label", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].options[].value", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].placeholder", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].sku_id", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].style", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].type", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.components[].url", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.content", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.embeds", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.enforceNonce", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.messageReference", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.messageReference.channelID", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.messageReference.failIfNotExists", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.messageReference.guildID", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.messageReference.messageID", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.messageReference.type", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.poll", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.stickerIDs", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.tts", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:file", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:file.file", "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:file.name"]
+rust = ["structures::dm_channel::DmChannel::create_message"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.delete"]
+rust = ["structures::dm_channel::DmChannel::delete"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.deleteMessage", "js:lib/structures/DMChannel.js#DMChannel.deleteMessage@arg:messageID"]
+rust = ["structures::dm_channel::DmChannel::delete_message"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.editMessage", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.allowedMentions", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.allowedMentions.everyone", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.allowedMentions.roles", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.allowedMentions.users", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.attachments", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.attachments[].description", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.attachments[].filename", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.attachments[].id", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].custom_id", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].default_values", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].default_values[].id", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].default_values[].type", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].disabled", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].emoji", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].label", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].max_values", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].min_values", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].options", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].options[].default", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].options[].description", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].options[].emoji", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].options[].label", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].options[].value", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].placeholder", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].sku_id", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].style", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].type", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.components[].url", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.content", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.embeds", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.file", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.file[].file", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.file[].name", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.flags", "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:messageID"]
+rust = ["structures::dm_channel::DmChannel::edit_message"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.getMessage", "js:lib/structures/DMChannel.js#DMChannel.getMessage@arg:messageID"]
+rust = ["structures::dm_channel::DmChannel::get_message"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.getMessageReaction", "js:lib/structures/DMChannel.js#DMChannel.getMessageReaction@arg:messageID", "js:lib/structures/DMChannel.js#DMChannel.getMessageReaction@arg:options", "js:lib/structures/DMChannel.js#DMChannel.getMessageReaction@arg:options.after", "js:lib/structures/DMChannel.js#DMChannel.getMessageReaction@arg:options.limit", "js:lib/structures/DMChannel.js#DMChannel.getMessageReaction@arg:options.type", "js:lib/structures/DMChannel.js#DMChannel.getMessageReaction@arg:reaction"]
+rust = ["structures::dm_channel::DmChannel::get_message_reaction"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.getMessages", "js:lib/structures/DMChannel.js#DMChannel.getMessages@arg:options", "js:lib/structures/DMChannel.js#DMChannel.getMessages@arg:options.after", "js:lib/structures/DMChannel.js#DMChannel.getMessages@arg:options.around", "js:lib/structures/DMChannel.js#DMChannel.getMessages@arg:options.before", "js:lib/structures/DMChannel.js#DMChannel.getMessages@arg:options.limit"]
+rust = ["structures::dm_channel::DmChannel::get_messages"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.getPins", "js:lib/structures/DMChannel.js#DMChannel.getPins@arg:options", "js:lib/structures/DMChannel.js#DMChannel.getPins@arg:options.before", "js:lib/structures/DMChannel.js#DMChannel.getPins@arg:options.limit"]
+rust = ["structures::dm_channel::DmChannel::get_pins"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.pinMessage", "js:lib/structures/DMChannel.js#DMChannel.pinMessage@arg:messageID"]
+rust = ["structures::dm_channel::DmChannel::pin_message"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.sendTyping"]
+rust = ["structures::dm_channel::DmChannel::send_typing"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.unpinMessage", "js:lib/structures/DMChannel.js#DMChannel.unpinMessage@arg:messageID"]
+rust = ["structures::dm_channel::DmChannel::unpin_message"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.unsendMessage", "js:lib/structures/DMChannel.js#DMChannel.unsendMessage@arg:messageID"]
+rust = ["structures::dm_channel::DmChannel::unsend_message"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]

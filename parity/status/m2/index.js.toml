@@ -1,0 +1,26 @@
+# Status of the m2 entries of index.js.
+
+[[done]]
+ids = ["export:cjs:Bucket"]
+rust = ["util::bucket::Bucket"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:DiscordHTTPError"]
+rust = ["errors::DiscordHttpError"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:DiscordRESTError"]
+rust = ["errors::DiscordRestError"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:RequestHandler"]
+rust = ["rest::request_handler::RequestHandler"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:SequentialBucket"]
+rust = ["util::sequential_bucket::SequentialBucket"]
+tests = []

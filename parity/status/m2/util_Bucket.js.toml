@@ -1,0 +1,61 @@
+# Status of the m2 entries of lib/util/Bucket.js.
+
+[[done]]
+ids = ["js-export:lib/util/Bucket.js:default", "js:lib/util/Bucket.js#Bucket"]
+rust = ["util::bucket::Bucket"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Bucket.js#Bucket.[util.inspect.custom]"]
+rust = ["util::bucket::Bucket::fmt"]
+tests = ["eris_rust::util::bucket::tests::starts_empty"]
+
+[[done]]
+ids = ["js:lib/util/Bucket.js#Bucket.check", "js:lib/util/Bucket.js#Bucket.check/setTimeout#1", "js:lib/util/Bucket.js#Bucket.check/setTimeout#2"]
+rust = ["util::bucket::Bucket::check"]
+tests = ["eris_rust::util::bucket::tests::latency_spaces_callbacks", "eris_rust::util::bucket::tests::reserved_tokens_serve_priority_callbacks", "eris_rust::util::bucket::tests::runs_up_to_the_limit_then_waits_for_the_window"]
+
+[[done]]
+ids = ["js:lib/util/Bucket.js#Bucket.constructor", "js:lib/util/Bucket.js#Bucket.constructor@arg:interval", "js:lib/util/Bucket.js#Bucket.constructor@arg:options", "js:lib/util/Bucket.js#Bucket.constructor@arg:options.latencyRef", "js:lib/util/Bucket.js#Bucket.constructor@arg:options.latencyRef.latency", "js:lib/util/Bucket.js#Bucket.constructor@arg:options.reservedTokens", "js:lib/util/Bucket.js#Bucket.constructor@arg:tokenLimit", "param:js:lib/util/Bucket.js#Bucket.constructor/options.latencyRef", "param:js:lib/util/Bucket.js#Bucket.constructor/options.reservedTokens"]
+rust = ["util::bucket::Bucket::new"]
+tests = ["eris_rust::util::bucket::tests::starts_empty"]
+
+[[done]]
+ids = ["js:lib/util/Bucket.js#Bucket.queue", "js:lib/util/Bucket.js#Bucket.queue@arg:func", "js:lib/util/Bucket.js#Bucket.queue@arg:priority"]
+rust = ["util::bucket::Bucket::queue"]
+tests = ["eris_rust::util::bucket::tests::reserved_tokens_serve_priority_callbacks", "eris_rust::util::bucket::tests::runs_up_to_the_limit_then_waits_for_the_window"]
+
+[[done]]
+ids = ["js:lib/util/Bucket.js#Bucket@prop:interval"]
+rust = ["util::bucket::Bucket::interval"]
+tests = ["eris_rust::util::bucket::tests::latency_spaces_callbacks", "eris_rust::util::bucket::tests::reserved_tokens_serve_priority_callbacks", "eris_rust::util::bucket::tests::runs_up_to_the_limit_then_waits_for_the_window", "eris_rust::util::bucket::tests::starts_empty"]
+
+[[done]]
+ids = ["js:lib/util/Bucket.js#Bucket@prop:lastReset"]
+rust = ["util::bucket::Bucket::last_reset"]
+tests = ["eris_rust::util::bucket::tests::latency_spaces_callbacks", "eris_rust::util::bucket::tests::reserved_tokens_serve_priority_callbacks", "eris_rust::util::bucket::tests::runs_up_to_the_limit_then_waits_for_the_window", "eris_rust::util::bucket::tests::starts_empty"]
+
+[[done]]
+ids = ["js:lib/util/Bucket.js#Bucket@prop:lastSend"]
+rust = ["util::bucket::Bucket::last_send"]
+tests = ["eris_rust::util::bucket::tests::latency_spaces_callbacks", "eris_rust::util::bucket::tests::reserved_tokens_serve_priority_callbacks", "eris_rust::util::bucket::tests::runs_up_to_the_limit_then_waits_for_the_window", "eris_rust::util::bucket::tests::starts_empty"]
+
+[[done]]
+ids = ["js:lib/util/Bucket.js#Bucket@prop:tokenLimit"]
+rust = ["util::bucket::Bucket::token_limit"]
+tests = ["eris_rust::util::bucket::tests::latency_spaces_callbacks", "eris_rust::util::bucket::tests::reserved_tokens_serve_priority_callbacks", "eris_rust::util::bucket::tests::runs_up_to_the_limit_then_waits_for_the_window", "eris_rust::util::bucket::tests::starts_empty"]
+
+[[done]]
+ids = ["js:lib/util/Bucket.js#Bucket@prop:tokens"]
+rust = ["util::bucket::Bucket::tokens"]
+tests = ["eris_rust::util::bucket::tests::latency_spaces_callbacks", "eris_rust::util::bucket::tests::reserved_tokens_serve_priority_callbacks", "eris_rust::util::bucket::tests::runs_up_to_the_limit_then_waits_for_the_window", "eris_rust::util::bucket::tests::starts_empty"]
+
+[[done]]
+ids = ["require:lib/util/Bucket.js:../structures/Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/util/Bucket.js:util"]
+rust = ["structures::base::DebugOptional"]
+tests = []

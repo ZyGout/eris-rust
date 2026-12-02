@@ -1,0 +1,126 @@
+# Status of the m2 entries of lib/rest/RequestHandler.js.
+
+[[done]]
+ids = ["defaults:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall", "defaults:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall~2", "emit:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall!error#1", "emit:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1!rawREST#1", "emit:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1!warn#1", "emit:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:end#1!debug#1", "emit:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:end#1!debug#2", "emit:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:end#1!debug#3", "emit:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:end#1!debug#4", "httpstatus:lib/rest/RequestHandler.js:!==429", "httpstatus:lib/rest/RequestHandler.js:===429", "httpstatus:lib/rest/RequestHandler.js:===502", "httpstatus:lib/rest/RequestHandler.js:>=300", "js:lib/rest/RequestHandler.js#RequestHandler.request", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/call:forEach#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/call:forEach#2", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/call:forEach#2/call:forEach#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/call:stringify#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:abort#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:error#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/on:data#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/on:error#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:aborted#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:end#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:end#1/setTimeout#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:end#1/setTimeout#2", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:end#1/setTimeout#3", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/setTimeout#1", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:queueCall", "js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:queueCall/call:push#1", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:_route", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:auth", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:body", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:file", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:file.file", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:file.name", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:method", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:options", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:options.headers", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:options.rawBody", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:short", "js:lib/rest/RequestHandler.js#RequestHandler.request@arg:url", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/body.[]", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/body.content", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/body.reason", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/file.fieldName", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/file.file", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/file.name", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/call:forEach#1/f.file", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/call:forEach#1/f.name", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.cf-ray", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.content-encoding", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.content-type", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.date", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.retry-after", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.x-ratelimit-global", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.x-ratelimit-limit", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.x-ratelimit-remaining", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.x-ratelimit-reset", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.x-ratelimit-reset-after", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.headers.x-ratelimit-scope", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/resp.statusCode", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/options.headers", "param:js:lib/rest/RequestHandler.js#RequestHandler.request/options.rawBody", "rest:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:end#1#1", "rest:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall/once:response#1/once:end#1/setTimeout#2#1", "throw:js:lib/rest/RequestHandler.js#RequestHandler.request/new:Promise#1/var:actualCall#1"]
+rust = ["rest::request_handler::RequestHandler::request"]
+tests = ["eris_rust::client::rest::message_history::tests::pins_page", "eris_rust::rest::request_handler::tests::a_429_is_retried_with_the_reason_header", "eris_rust::rest::request_handler::tests::a_502_is_retried_three_times", "eris_rust::rest::request_handler::tests::a_shared_429_waits_for_the_body_retry_after", "eris_rust::rest::request_handler::tests::an_agent_configures_the_connections", "eris_rust::rest::request_handler::tests::audit_log_reasons_and_json_bodies", "eris_rust::rest::request_handler::tests::bodies_text_empty_and_compressed", "eris_rust::rest::request_handler::tests::clock_offset", "eris_rust::rest::request_handler::tests::errors", "eris_rust::rest::request_handler::tests::global_rate_limit_holds_authenticated_requests", "eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug", "eris_rust::rest::request_handler::tests::multipart_uploads", "eris_rust::rest::request_handler::tests::query_strings", "eris_rust::rest::request_handler::tests::rate_limit_headers", "eris_rust::rest::request_handler::tests::reaction_routes_reset_after_250_ms", "eris_rust::rest::request_handler::tests::sends_headers_and_reads_json", "eris_rust::rest::request_handler::tests::timeouts"]
+
+[[done]]
+ids = ["js-export:lib/rest/RequestHandler.js:default", "js:lib/rest/RequestHandler.js#RequestHandler"]
+rust = ["rest::request_handler::RequestHandler"]
+tests = []
+
+[[done]]
+ids = ["js:lib/rest/RequestHandler.js#RequestHandler.[util.inspect.custom]", "js:lib/rest/RequestHandler.js#RequestHandler.toString"]
+rust = ["rest::request_handler::RequestHandler::fmt"]
+tests = ["eris_rust::rest::request_handler::tests::string_debug_and_json_forms"]
+
+[[done]]
+ids = ["js:lib/rest/RequestHandler.js#RequestHandler.constructor", "param:js:lib/rest/RequestHandler.js#RequestHandler.constructor/client.options.agent", "param:js:lib/rest/RequestHandler.js#RequestHandler.constructor/client.options.latencyThreshold", "param:js:lib/rest/RequestHandler.js#RequestHandler.constructor/client.options.ratelimiterOffset", "param:js:lib/rest/RequestHandler.js#RequestHandler.constructor/client.options.requestTimeout"]
+rust = ["rest::request_handler::RequestHandler::new"]
+tests = ["eris_rust::rest::request_handler::tests::defaults"]
+
+[[done]]
+ids = ["js:lib/rest/RequestHandler.js#RequestHandler.globalUnblock"]
+rust = ["rest::request_handler::RequestHandler::global_unblock"]
+tests = ["eris_rust::rest::request_handler::tests::global_rate_limit_holds_authenticated_requests"]
+
+[[done]]
+ids = ["js:lib/rest/RequestHandler.js#RequestHandler.routefy", "js:lib/rest/RequestHandler.js#RequestHandler.routefy/call:replace#1"]
+rust = ["rest::request_handler::RequestHandler::routefy"]
+tests = ["eris_rust::rest::request_handler::tests::routes"]
+
+[[done]]
+ids = ["js:lib/rest/RequestHandler.js#RequestHandler.toJSON"]
+rust = ["rest::request_handler::RequestHandler::to_json"]
+tests = ["eris_rust::rest::request_handler::tests::string_debug_and_json_forms"]
+
+[[done]]
+ids = ["option:RequestHandler.options.agent"]
+rust = ["rest::request_handler::RestOptions::agent"]
+tests = ["eris_rust::client::rest::channels::tests::rest_mode_channels", "eris_rust::client::rest::members::tests::rest_mode_members", "eris_rust::rest::request_handler::tests::an_agent_configures_the_connections", "eris_rust::rest::request_handler::tests::clock_offset", "eris_rust::rest::request_handler::tests::defaults", "eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug", "eris_rust::rest::request_handler::tests::string_debug_and_json_forms", "eris_rust::rest::request_handler::tests::timeouts"]
+
+[[done]]
+ids = ["option:RequestHandler.options.baseURL"]
+rust = ["rest::request_handler::RestOptions::base_url"]
+tests = ["eris_rust::client::rest::channels::tests::rest_mode_channels", "eris_rust::client::rest::members::tests::rest_mode_members", "eris_rust::rest::request_handler::tests::an_agent_configures_the_connections", "eris_rust::rest::request_handler::tests::clock_offset", "eris_rust::rest::request_handler::tests::defaults", "eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug", "eris_rust::rest::request_handler::tests::string_debug_and_json_forms", "eris_rust::rest::request_handler::tests::timeouts"]
+
+[[done]]
+ids = ["option:RequestHandler.options.decodeReasons"]
+rust = ["rest::request_handler::RestOptions::decode_reasons"]
+tests = ["eris_rust::client::rest::channels::tests::rest_mode_channels", "eris_rust::client::rest::members::tests::rest_mode_members", "eris_rust::rest::request_handler::tests::an_agent_configures_the_connections", "eris_rust::rest::request_handler::tests::clock_offset", "eris_rust::rest::request_handler::tests::defaults", "eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug", "eris_rust::rest::request_handler::tests::string_debug_and_json_forms", "eris_rust::rest::request_handler::tests::timeouts"]
+
+[[done]]
+ids = ["option:RequestHandler.options.disableLatencyCompensation"]
+rust = ["rest::request_handler::RestOptions::disable_latency_compensation"]
+tests = ["eris_rust::client::rest::channels::tests::rest_mode_channels", "eris_rust::client::rest::members::tests::rest_mode_members", "eris_rust::rest::request_handler::tests::an_agent_configures_the_connections", "eris_rust::rest::request_handler::tests::clock_offset", "eris_rust::rest::request_handler::tests::defaults", "eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug", "eris_rust::rest::request_handler::tests::string_debug_and_json_forms", "eris_rust::rest::request_handler::tests::timeouts"]
+
+[[done]]
+ids = ["option:RequestHandler.options.domain"]
+rust = ["rest::request_handler::RestOptions::domain"]
+tests = ["eris_rust::client::rest::channels::tests::rest_mode_channels", "eris_rust::client::rest::members::tests::rest_mode_members", "eris_rust::rest::request_handler::tests::an_agent_configures_the_connections", "eris_rust::rest::request_handler::tests::clock_offset", "eris_rust::rest::request_handler::tests::defaults", "eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug", "eris_rust::rest::request_handler::tests::string_debug_and_json_forms", "eris_rust::rest::request_handler::tests::timeouts"]
+
+[[done]]
+ids = ["option:RequestHandler.options.latencyThreshold"]
+rust = ["rest::request_handler::RestOptions::latency_threshold"]
+tests = ["eris_rust::client::rest::channels::tests::rest_mode_channels", "eris_rust::client::rest::members::tests::rest_mode_members", "eris_rust::rest::request_handler::tests::an_agent_configures_the_connections", "eris_rust::rest::request_handler::tests::clock_offset", "eris_rust::rest::request_handler::tests::defaults", "eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug", "eris_rust::rest::request_handler::tests::string_debug_and_json_forms", "eris_rust::rest::request_handler::tests::timeouts"]
+
+[[done]]
+ids = ["option:RequestHandler.options.ratelimiterOffset"]
+rust = ["rest::request_handler::RestOptions::ratelimiter_offset"]
+tests = ["eris_rust::client::rest::channels::tests::rest_mode_channels", "eris_rust::client::rest::members::tests::rest_mode_members", "eris_rust::rest::request_handler::tests::an_agent_configures_the_connections", "eris_rust::rest::request_handler::tests::clock_offset", "eris_rust::rest::request_handler::tests::defaults", "eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug", "eris_rust::rest::request_handler::tests::string_debug_and_json_forms", "eris_rust::rest::request_handler::tests::timeouts"]
+
+[[done]]
+ids = ["option:RequestHandler.options.requestTimeout"]
+rust = ["rest::request_handler::RestOptions::request_timeout"]
+tests = ["eris_rust::client::rest::channels::tests::rest_mode_channels", "eris_rust::client::rest::members::tests::rest_mode_members", "eris_rust::rest::request_handler::tests::an_agent_configures_the_connections", "eris_rust::rest::request_handler::tests::clock_offset", "eris_rust::rest::request_handler::tests::defaults", "eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug", "eris_rust::rest::request_handler::tests::string_debug_and_json_forms", "eris_rust::rest::request_handler::tests::timeouts"]
+
+[[done]]
+ids = ["require:lib/rest/RequestHandler.js:../../package.json"]
+rust = ["VERSION"]
+tests = []
+
+[[done]]
+ids = ["require:lib/rest/RequestHandler.js:../errors/DiscordHTTPError"]
+rust = ["errors::DiscordHttpError"]
+tests = []
+
+[[done]]
+ids = ["require:lib/rest/RequestHandler.js:../errors/DiscordRESTError"]
+rust = ["errors::DiscordRestError"]
+tests = []
+
+[[done]]
+ids = ["require:lib/rest/RequestHandler.js:../structures/Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/rest/RequestHandler.js:../util/MultipartData"]
+rust = ["util::multipart_data::MultipartData"]
+tests = []
+
+[[done]]
+ids = ["require:lib/rest/RequestHandler.js:../util/SequentialBucket"]
+rust = ["util::sequential_bucket::SequentialBucket"]
+tests = []
+
+[[done]]
+ids = ["require:lib/rest/RequestHandler.js:./Endpoints"]
+rust = ["rest::endpoints"]
+tests = []
+
+[[done]]
+ids = ["require:lib/rest/RequestHandler.js:https"]
+rust = ["rest::request_handler::HttpAgent", "rest::request_handler::RequestHandler"]
+tests = []
+
+[[done]]
+ids = ["require:lib/rest/RequestHandler.js:util"]
+rust = ["structures::base::DebugOptional"]
+tests = []
+
+[[done]]
+ids = ["require:lib/rest/RequestHandler.js:zlib"]
+rust = ["rest::request_handler::RequestHandler::request"]
+tests = []

@@ -1,0 +1,56 @@
+# Status of the m2 entries of lib/util/SequentialBucket.js.
+
+[[done]]
+ids = ["js-export:lib/util/SequentialBucket.js:default", "js:lib/util/SequentialBucket.js#SequentialBucket"]
+rust = ["util::sequential_bucket::SequentialBucket"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/SequentialBucket.js#SequentialBucket.[util.inspect.custom]"]
+rust = ["util::sequential_bucket::SequentialBucket::fmt"]
+tests = ["eris_rust::util::sequential_bucket::tests::debug_shows_public_fields"]
+
+[[done]]
+ids = ["js:lib/util/SequentialBucket.js#SequentialBucket.check", "js:lib/util/SequentialBucket.js#SequentialBucket.check/call:this._queue.shift()#1", "js:lib/util/SequentialBucket.js#SequentialBucket.check/setTimeout#1"]
+rust = ["util::sequential_bucket::SequentialBucket::check"]
+tests = ["eris_rust::util::sequential_bucket::tests::an_empty_queue_clears_the_timer", "eris_rust::util::sequential_bucket::tests::runs_one_job_at_a_time", "eris_rust::util::sequential_bucket::tests::waits_for_the_reset_when_exhausted"]
+
+[[done]]
+ids = ["js:lib/util/SequentialBucket.js#SequentialBucket.constructor", "js:lib/util/SequentialBucket.js#SequentialBucket.constructor@arg:latencyRef", "js:lib/util/SequentialBucket.js#SequentialBucket.constructor@arg:latencyRef.latency", "js:lib/util/SequentialBucket.js#SequentialBucket.constructor@arg:limit"]
+rust = ["util::sequential_bucket::SequentialBucket::new"]
+tests = ["eris_rust::util::sequential_bucket::tests::starts_full_and_idle"]
+
+[[done]]
+ids = ["js:lib/util/SequentialBucket.js#SequentialBucket.queue", "js:lib/util/SequentialBucket.js#SequentialBucket.queue@arg:func"]
+rust = ["util::sequential_bucket::SequentialBucket::queue"]
+tests = ["eris_rust::util::sequential_bucket::tests::runs_one_job_at_a_time", "eris_rust::util::sequential_bucket::tests::short_jobs_go_first"]
+
+[[done]]
+ids = ["js:lib/util/SequentialBucket.js#SequentialBucket@prop:limit"]
+rust = ["util::sequential_bucket::BucketState::limit", "util::sequential_bucket::SequentialBucket::state"]
+tests = ["eris_rust::util::sequential_bucket::tests::an_empty_queue_clears_the_timer", "eris_rust::util::sequential_bucket::tests::debug_shows_public_fields", "eris_rust::util::sequential_bucket::tests::runs_one_job_at_a_time", "eris_rust::util::sequential_bucket::tests::short_jobs_go_first", "eris_rust::util::sequential_bucket::tests::starts_full_and_idle", "eris_rust::util::sequential_bucket::tests::waits_for_the_reset_when_exhausted"]
+
+[[done]]
+ids = ["js:lib/util/SequentialBucket.js#SequentialBucket@prop:processing"]
+rust = ["util::sequential_bucket::SequentialBucket::processing"]
+tests = ["eris_rust::util::sequential_bucket::tests::an_empty_queue_clears_the_timer", "eris_rust::util::sequential_bucket::tests::debug_shows_public_fields", "eris_rust::util::sequential_bucket::tests::runs_one_job_at_a_time", "eris_rust::util::sequential_bucket::tests::short_jobs_go_first", "eris_rust::util::sequential_bucket::tests::starts_full_and_idle", "eris_rust::util::sequential_bucket::tests::waits_for_the_reset_when_exhausted"]
+
+[[done]]
+ids = ["js:lib/util/SequentialBucket.js#SequentialBucket@prop:remaining"]
+rust = ["util::sequential_bucket::BucketState::remaining", "util::sequential_bucket::SequentialBucket::state"]
+tests = ["eris_rust::util::sequential_bucket::tests::an_empty_queue_clears_the_timer", "eris_rust::util::sequential_bucket::tests::debug_shows_public_fields", "eris_rust::util::sequential_bucket::tests::runs_one_job_at_a_time", "eris_rust::util::sequential_bucket::tests::short_jobs_go_first", "eris_rust::util::sequential_bucket::tests::starts_full_and_idle", "eris_rust::util::sequential_bucket::tests::waits_for_the_reset_when_exhausted"]
+
+[[done]]
+ids = ["js:lib/util/SequentialBucket.js#SequentialBucket@prop:reset"]
+rust = ["util::sequential_bucket::BucketState::reset", "util::sequential_bucket::SequentialBucket::state"]
+tests = ["eris_rust::util::sequential_bucket::tests::an_empty_queue_clears_the_timer", "eris_rust::util::sequential_bucket::tests::debug_shows_public_fields", "eris_rust::util::sequential_bucket::tests::runs_one_job_at_a_time", "eris_rust::util::sequential_bucket::tests::short_jobs_go_first", "eris_rust::util::sequential_bucket::tests::starts_full_and_idle", "eris_rust::util::sequential_bucket::tests::waits_for_the_reset_when_exhausted"]
+
+[[done]]
+ids = ["require:lib/util/SequentialBucket.js:../structures/Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/util/SequentialBucket.js:util"]
+rust = ["structures::base::DebugOptional"]
+tests = []

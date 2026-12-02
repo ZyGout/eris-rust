@@ -94,10 +94,12 @@ macro_rules! display_id {
     };
 }
 
+pub mod application_command;
 pub mod auto_moderation_rule;
 pub mod base;
 pub mod category_channel;
 pub mod channel;
+pub mod channel_rest;
 pub mod dm_channel;
 pub mod entitlement;
 pub mod extended_user;
@@ -108,6 +110,7 @@ pub mod guild_audit_log_entry;
 pub mod guild_channel;
 pub mod guild_integration;
 pub mod guild_preview;
+pub mod guild_rest;
 pub mod guild_scheduled_event;
 pub mod guild_template;
 pub mod guild_textable_channel;
@@ -123,6 +126,7 @@ pub mod permission;
 pub mod permission_overwrite;
 pub mod private_thread_channel;
 pub mod public_thread_channel;
+pub mod rest_methods;
 pub mod role;
 pub mod sku;
 pub mod soundboard_sound;

@@ -148,7 +148,7 @@ read = true
 summary = "Adds the bot's reaction to a message."
 [fn.cases]
 request = "PUT /channels/{channelID}/messages/{messageID}/reactions/{reaction}/@me (auth)"
-encode = "a reaction that is not already URI-encoded (equal to its decoded form) is URI-component-encoded; an already encoded one is sent as is"
+encode = "a reaction that is not already URI-encoded (equal to its decoded form) is URI-component-encoded; Eris sends an already encoded one as is, so a / in it can lead the request to another endpoint, while the Rust port decodes it and encodes it again as a whole, which gives the same URL for valid reactions (divergence noted in PLAN.md: security)"
 custom-emoji = "custom emojis are passed as name:id"
 endpoint = "PUT CHANNEL_MESSAGE_REACTION_USER = /channels/{channelID}/messages/{messageID}/reactions/{reaction}/{\"@me\"} (auth)"
 
@@ -603,7 +603,7 @@ body = "name, permissions, color, hoist, icon, mentionable, unicode_emoji from t
 colors = "colors -> { primary_color, secondary_color, tertiary_color } from primaryColor, secondaryColor, tertiaryColor"
 reason = "reason sent as X-Audit-Log-Reason"
 response-cached-guild = "with the guild cached, the role is added to its role cache (the already cached role is returned when GUILD_ROLE_CREATE arrived first)"
-response-uncached = "otherwise resolves with a Role without guild"
+response-uncached = "otherwise resolves with a Role without guild (Rust: the Role keeps the guild id, as the other REST roles)"
 endpoint = "POST GUILD_ROLES = /guilds/{guildID}/roles (auth)"
 
 [[fn]]
@@ -987,7 +987,7 @@ summary = "Edits a channel or thread."
 [fn.nested]
 "call:then#1" = "passes the response to Channel.from"
 [fn.cases]
-body = "applied_tags, archived, auto_archive_duration, available_tags, bitrate, default_auto_archive_duration, default_forum_layout, default_reaction_emoji, default_sort_order, default_tag_setting, default_thread_rate_limit_per_user, flags, icon, invitable, locked, name, nsfw, parent_id, position, rate_limit_per_user, rtc_region, topic, user_limit, video_quality_mode, permission_overwrites from the camelCase options"
+body = "applied_tags, archived, auto_archive_duration, available_tags, bitrate, default_auto_archive_duration, default_forum_layout, default_reaction_emoji, default_sort_order, default_tag_setting, default_thread_rate_limit_per_user, flags, icon, invitable, locked, name, nsfw, parent_id, position, rate_limit_per_user, rtc_region, topic, user_limit, video_quality_mode, permission_overwrites from the camelCase options; index.d.ts also declares type (EditNewsChannelOptions.type, to turn a text channel into an announcement channel or back), which Eris leaves out, while the Rust port sends it (divergence noted in PLAN.md)"
 reason = "reason sent as X-Audit-Log-Reason"
 response = "resolves with the typed channel built by Channel.from"
 endpoint = "PATCH CHANNEL = /channels/{channelID} (auth)"
@@ -1390,7 +1390,7 @@ read = true
 summary = "Replaces the role connection metadata records of the application."
 [fn.cases]
 key-check = "a record key that is not 1 to 50 characters of a-z, 0-9 or _ throws \"Role connection keys can only contain lowercase characters (a-z), numbers (0-9) or underscores (_)\" before any request"
-key-absent = "records without key are not checked"
+key-absent = "records without key are not checked (Rust: key is a required field of ApplicationRoleConnectionMetadata, so every record is checked)"
 body = "the records array as given"
 endpoint = "PUT ROLE_CONNECTION_METADATA_RECORDS = /applications/{this.application.id}/role-connections/metadata (auth)"
 
@@ -1668,7 +1668,7 @@ lines = "3100-3105"
 read = true
 summary = "Fetches the bot gateway URL, recommended shard count and session start limits."
 [fn.cases]
-bot-prefix = "a token without the \"Bot \" prefix gets it permanently before the request"
+bot-prefix = "a token without the \"Bot \" prefix gets it permanently before the request (Rust: the client keeps its token behind a lock, so the prefixed token is used by every later request)"
 response = "resolves with the raw { url, shards, session_start_limit }"
 endpoint = "GET GATEWAY_BOT = /gateway/bot (auth)"
 
@@ -1803,7 +1803,7 @@ summary = "Fetches an application emoji."
 [fn.nested]
 "call:then#1" = "merges the emoji user into the user cache and returns the emoji"
 [fn.cases]
-user-cached = "the emoji's user, when present, is merged into the user cache"
+user-cached = "the emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users())"
 response = "resolves with the raw emoji object"
 endpoint = "GET APPLICATION_EMOJI = /applications/{this.application.id}/emojis/{emojiID} (auth)"
 
@@ -1827,7 +1827,7 @@ summary = "Lists the application emojis."
 "call:then#1" = "merges the users of the listed emojis into the user cache"
 "call:then#1/call:map#1" = "merges one emoji user into the user cache"
 [fn.cases]
-user-cached = "each emoji's user, when present, is merged into the user cache"
+user-cached = "each emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users())"
 response = "resolves with { items }"
 endpoint = "GET APPLICATION_EMOJIS = /applications/{this.application.id}/emojis (auth)"
 
@@ -2129,7 +2129,7 @@ summary = "Lists the users interested in an event or in one of its occurrences."
 exception-endpoint = "options.exceptionID switches to the exception users endpoint"
 query = "after, before, limit, with_member from withMember"
 options-default = "options default to {}"
-member = "an entry member gets id = user id and is merged into the cached guild's members, or built as a standalone Member when the guild is not cached"
+member = "an entry member gets id = user id and is merged into the cached guild's members, or built as a standalone Member when the guild is not cached; Eris builds the member before caching the user, so in a cached guild a member whose user is not cached yet rejects with \"User associated with Member not found\", while the Rust port caches the user first (divergence noted in PLAN.md)"
 response = "resolves with [{ guildScheduledEventExceptionID (null when absent), guildScheduledEventID, member, response, user (cached) }]"
 endpoint = "GET endpoint (auth)"
 
@@ -2373,7 +2373,7 @@ number-options = "a non-object options argument is the limit (legacy form)"
 limit-default = "limit defaults to 50 (legacy behavior)"
 positional-args = "before, after and around arguments, when given, override the options"
 single-request = "a limit up to 100 makes one request with the options as the query string"
-message-error = "a message that fails to build emits error \"Error creating message from channel messages\\n<stack>\\n<messages JSON>\" and becomes null in the result"
+message-error = "a message that fails to build emits error \"Error creating message from channel messages\\n<stack>\\n<messages JSON>\" and becomes null in the result (Rust: Message::new builds from any JSON object and cannot fail, so every message is kept and there is no error to emit)"
 paging-before = "above 100 without after, pages of 100 go backwards from before, each next page before the last id, appended in order"
 paging-after = "with after, pages go forward from after, each next page after the first id of the previous page, prepended so the result stays newest first"
 paging-trim = "the last page is cut to the remaining limit (the newest for after, the first ones otherwise)"
@@ -2385,7 +2385,7 @@ endpoint-1 = "GET CHANNEL_MESSAGES = /channels/{channelID}/messages (auth)"
 endpoint-2 = "GET CHANNEL_MESSAGES = /channels/{channelID}/messages (auth)"
 query = "limit, before, after and around are the query parameters (single request); each paged request sends limit 100 with the current before and/or after"
 paging-both = "above 100 with both before and after, every page sends both (before moves to the last id of the previous page, after to its first id) and pages are prepended as with after"
-paging-no-catch = "in paged mode a message that fails to build rejects the whole call (only the single request catches per message)"
+paging-no-catch = "in paged mode a message that fails to build rejects the whole call (only the single request catches per message) (Rust: building a message cannot fail, so the paged mode never rejects for it)"
 
 [[fn]]
 id = "js:lib/Client.js#Client.getNitroStickerPacks"
@@ -2996,7 +2996,7 @@ summary = "Deletes up to limit recent messages (under two weeks old) matching an
 number-options = "a non-object options argument is the limit (legacy form)"
 positional-args = "filter, before, after and reason arguments, when given, override the options"
 string-filter = "a string filter keeps messages whose content contains it"
-invalid-limit = "a limit that is not a number rejects with TypeError \"Invalid limit: <limit>\""
+invalid-limit = "a limit that is not a number rejects with TypeError \"Invalid limit: <limit>\" (Rust: the limit is an i64, so a value that is not a number cannot be passed)"
 zero-limit = "a limit of 0 or below (other than -1) resolves with 0 without request"
 unlimited = "a limit of -1 scans until the history ends or a message older than two weeks"
 scan = "pages of 100 messages are fetched with getMessages from before (backwards) or after (forwards)"
@@ -3222,7 +3222,7 @@ lines = "5130-5132"
 read = true
 summary = "Checks whether a discovery search term is allowed."
 [fn.cases]
-query = "?term=<term> appended with encodeURI (not component encoding)"
+query = "?term=<term> appended with encodeURI (not component encoding), so &, =, # and / in the term pass as is: a term can add query parameters or cut the URL; the Rust port encodes it as a URI component, so it stays one query value (divergence noted in PLAN.md: security)"
 response = "resolves with the raw { valid }"
 endpoint = "GET DISCOVERY_VALIDATION = /discovery/valid-term (auth)"
 
@@ -3375,7 +3375,7 @@ read = true
 summary = "Converts a recurrence rule to Discord keys."
 [fn.cases]
 falsy = "a missing rule (or null) is returned as is"
-keys = "byMonth, byMonthDay, byNWeekday, byWeekday, byYearDay become by_month, by_month_day, by_n_weekday, by_weekday, by_year_day; start, end, frequency, interval, count kept"
+keys = "byMonth, byMonthDay, byNWeekday, byWeekday, byYearDay become by_month, by_month_day, by_n_weekday, by_weekday, by_year_day; start, end, frequency, interval, count kept (Rust: start and end are Unix milliseconds sent as ISO strings, as a Date gives them)"
 mutates = "Eris renames the keys on the caller's object; the Rust port builds a new value"
 
 [[fn]]

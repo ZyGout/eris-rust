@@ -20,7 +20,7 @@
 # `current` is the last finished milestone: `cargo xtask parity` (default scope) checks every
 # entry and case of that milestone and the ones before it.
 
-current = "m1"
+current = "m2"
 
 [[milestone]]
 id = "m1"
@@ -79,6 +79,24 @@ id = '^(dts:class:Message#prop:|js:lib/structures/Message\.js#Message@prop:)(com
 [[entry_rule]]
 milestone = "m2"
 id = '^dts:class:(TextChannel|VoiceChannel)#method:(createWebhook|getWebhooks)\('
+
+# The application command endpoints are only requested by the command methods of the Client,
+# which belong to m4 (see the case rule above), so they are tested there.
+[[entry_rule]]
+milestone = "m4"
+id = '^endpoint:(COMMAND|COMMANDS|COMMAND_PERMISSIONS|GUILD_COMMAND|GUILD_COMMANDS|GUILD_COMMAND_PERMISSIONS)$'
+
+# The top-level requestTimeout still times the gateway requests (its REST fallback is
+# deprecated), so it is ported with the gateway.
+[[entry_rule]]
+milestone = "m3"
+id = '^option:Client\.options\.requestTimeout$'
+
+# The channel information request of the gateway (Guild.fetchChannelInfo, Shard.requestChannelInfo)
+# and the 401 check of Client.connect belong with the gateway.
+[[entry_rule]]
+milestone = "m3"
+id = '^(dts:interface:GuildChannelInfoOptions(\..*)?|httpstatus:lib/Client\.js:===401)$'
 
 # ------------------------------------------------------------------------------ m6: voice
 
@@ -185,6 +203,16 @@ anchor = '^dts:event:EventListeners\.interactionCreate$'
 [[rule]]
 milestone = "m4"
 anchor = '^dispatch:INTERACTION_CREATE$'
+
+# The command methods of Guild delegate to those Client methods.
+[[rule]]
+milestone = "m4"
+anchor = '^js:lib/structures/Guild\.js#Guild\.(bulkEditCommands|createCommand|deleteCommand|editCommand|editCommandPermissions|getCommand|getCommandPermissions|getCommands|getGuildCommandPermissions)$'
+
+# The Client methods of application commands and interaction responses build m4 structures.
+[[rule]]
+milestone = "m4"
+anchor = '^js:lib/Client\.js#(formatCommandOption|Client\.(bulkEditCommands|bulkEditGuildCommands|createCommand|createGuildCommand|createInteractionResponse|deleteCommand|deleteGuildCommand|editCommand|editCommandPermissions|editGuildCommand|getCommand|getCommandPermissions|getCommands|getGuildCommand|getGuildCommandPermissions|getGuildCommands|_formatCommand))$'
 
 [[rule]]
 milestone = "m4"

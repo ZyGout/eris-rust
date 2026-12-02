@@ -594,12 +594,53 @@ fn endpoints(p: &Parity) -> Result<String, String> {
 ",
     );
     out.push_str(
-        "//! [`CLIENT_URL`]. Arguments are inserted as given (Eris does not encode them either).
+        "//! [`CLIENT_URL`]. Each argument of a REST or client path is one path segment: `/`, `\\`, `?` and `#` in it are
+//! percent-encoded, and so is an argument that is `.` or `..`, or whose percent-encoded form
+//! decodes to one (its `%` become `%25`, so a server or proxy that normalizes the path cannot
+//! read it as a dot segment), so that no argument can lead the request to another endpoint (Eris
+//! inserts arguments as given). Encoded reserved characters such as `%2F` stay as they are: they
+//! are data for Discord, and arguments encoded on purpose (reactions, identities) rely on them.
+//! CDN paths take Discord's asset hashes and paths as given.
 
 ",
     );
     out.push_str(
         "use std::fmt::Display;
+
+/// An argument as one path segment.
+fn segment(value: impl Display) -> String {
+    let s = value.to_string();
+    if s == \".\" || s == \"..\" {
+        return s.replace('.', \"%2E\");
+    }
+    let escape_percent = s.contains('%') && decodes_to_dot_segment(&s);
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '/' => out.push_str(\"%2F\"),
+            '\\\\' => out.push_str(\"%5C\"),
+            '?' => out.push_str(\"%3F\"),
+            '#' => out.push_str(\"%23\"),
+            '%' if escape_percent => out.push_str(\"%25\"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+/// Whether decoding the percent-encoded characters of an argument once or twice gives `.` or
+/// `..`, which a server or proxy normalizing the path would treat as a dot segment.
+fn decodes_to_dot_segment(s: &str) -> bool {
+    let mut current = s.to_string();
+    for _ in 0..2 {
+        match crate::util::uri::decode_uri_component(&current) {
+            Some(decoded) if decoded == \".\" || decoded == \"..\" => return true,
+            Some(decoded) if decoded != current => current = decoded,
+            _ => return false,
+        }
+    }
+    false
+}
 
 ",
     );
@@ -613,6 +654,8 @@ fn endpoints(p: &Parity) -> Result<String, String> {
             .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
             .unwrap_or_default();
         let doc = format!("`{name}`: `{template}`.");
+        // CDN paths take asset paths from Discord (nameplates have slashes), inserted as given.
+        let cdn = e.fields.get("cdn").and_then(Value::as_bool).unwrap_or(false);
         if params.is_empty() {
             let _ = writeln!(
                 out,
@@ -628,6 +671,7 @@ pub const {name}: &str = {};
             .map(|p| format!("{}: impl Display", param_ident(p)))
             .collect();
         let mut body = String::new();
+        let mut used: Vec<String> = Vec::new();
         let mut rest = template;
         while let Some(start) = rest.find('{') {
             let end = rest[start..]
@@ -639,9 +683,12 @@ pub const {name}: &str = {};
             if !params.iter().any(|p| p == param) {
                 return Err(format!("{name}: template names {param}, which is not a parameter"));
             }
-            body.push('{');
-            body.push_str(&param_ident(param));
-            body.push('}');
+            body.push_str("{}");
+            if cdn {
+                used.push(param_ident(param));
+            } else {
+                used.push(format!("segment({})", param_ident(param)));
+            }
             rest = &rest[end + 1..];
         }
         body.push_str(&rest.replace('{', "{{").replace('}', "}}"));
@@ -649,12 +696,13 @@ pub const {name}: &str = {};
             out,
             "/// {doc}
 pub fn {}({}) -> String {{
-    format!({})
+    format!({}, {})
 }}
 ",
             snake(name),
             args.join(", "),
-            rust_string(&body)
+            rust_string(&body),
+            used.join(", ")
         );
     }
     Ok(out)

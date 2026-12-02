@@ -1,0 +1,901 @@
+# Status of the m2 entries of lib/rest/Endpoints.js.
+
+[[done]]
+ids = ["endpoint:ACHIEVEMENT_ICON"]
+rust = ["rest::endpoints::achievement_icon"]
+tests = ["eris_rust::rest::endpoint_tests::application_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:APPLICATION"]
+rust = ["rest::endpoints::application"]
+tests = ["eris_rust::client::rest::applications::tests::current_application"]
+
+[[done]]
+ids = ["endpoint:APPLICATION_ACTIVITY_INSTANCE"]
+rust = ["rest::endpoints::application_activity_instance"]
+tests = ["eris_rust::client::rest::applications::tests::activity_instance"]
+
+[[done]]
+ids = ["endpoint:APPLICATION_ASSET"]
+rust = ["rest::endpoints::application_asset"]
+tests = ["eris_rust::rest::endpoint_tests::application_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:APPLICATION_ATTACHMENT"]
+rust = ["rest::endpoints::application_attachment"]
+tests = ["eris_rust::client::rest::applications::tests::upload_attachment"]
+
+[[done]]
+ids = ["endpoint:APPLICATION_COVER"]
+rust = ["rest::endpoints::application_cover"]
+tests = ["eris_rust::rest::endpoint_tests::application_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:APPLICATION_EMOJI"]
+rust = ["rest::endpoints::application_emoji"]
+tests = ["eris_rust::client::rest::emojis::tests::application_emojis"]
+
+[[done]]
+ids = ["endpoint:APPLICATION_EMOJIS"]
+rust = ["rest::endpoints::application_emojis"]
+tests = ["eris_rust::client::rest::emojis::tests::application_emojis"]
+
+[[done]]
+ids = ["endpoint:APPLICATION_ICON"]
+rust = ["rest::endpoints::application_icon"]
+tests = ["eris_rust::rest::endpoint_tests::application_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:APPLICATION_IDENTITIES"]
+rust = ["rest::endpoints::application_identities"]
+tests = ["eris_rust::client::rest::applications::tests::identities"]
+
+[[done]]
+ids = ["endpoint:APPLICATION_IDENTITY_PROFILE"]
+rust = ["rest::endpoints::application_identity_profile"]
+tests = ["eris_rust::client::rest::applications::tests::identity_profiles"]
+
+[[done]]
+ids = ["endpoint:APPLICATION_SKUS"]
+rust = ["rest::endpoints::application_skus"]
+tests = ["eris_rust::client::rest::monetization::tests::skus"]
+
+[[done]]
+ids = ["endpoint:AUTO_MODERATION_RULE"]
+rust = ["rest::endpoints::auto_moderation_rule"]
+tests = ["eris_rust::client::rest::auto_moderation::tests::edit_fetch_and_delete_rules"]
+
+[[done]]
+ids = ["endpoint:AUTO_MODERATION_RULES"]
+rust = ["rest::endpoints::auto_moderation_rules"]
+tests = ["eris_rust::client::rest::auto_moderation::tests::create_rule"]
+
+[[done]]
+ids = ["endpoint:BANNER"]
+rust = ["rest::endpoints::banner"]
+tests = ["eris_rust::rest::endpoint_tests::guild_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:BASE_URL"]
+rust = ["rest::endpoints::BASE_URL"]
+tests = ["eris_rust::rest::endpoint_tests::base_urls"]
+
+[[done]]
+ids = ["endpoint:CDN_URL"]
+rust = ["rest::endpoints::CDN_URL"]
+tests = ["eris_rust::rest::endpoint_tests::base_urls"]
+
+[[done]]
+ids = ["endpoint:CHANNEL"]
+rust = ["rest::endpoints::channel"]
+tests = ["eris_rust::client::rest::channels::tests::edit_and_delete_channel"]
+
+[[done]]
+ids = ["endpoint:CHANNELS"]
+rust = ["rest::endpoints::CHANNELS"]
+tests = ["eris_rust::rest::endpoint_tests::base_urls"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_BULK_DELETE"]
+rust = ["rest::endpoints::channel_bulk_delete"]
+tests = ["eris_rust::client::rest::message_history::tests::delete_messages"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_CROSSPOST"]
+rust = ["rest::endpoints::channel_crosspost"]
+tests = ["eris_rust::client::rest::message_history::tests::crosspost_poll_and_pins"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_FOLLOW"]
+rust = ["rest::endpoints::channel_follow"]
+tests = ["eris_rust::client::rest::channels::tests::follow_typing_and_status"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_ICON"]
+rust = ["rest::endpoints::channel_icon"]
+tests = ["eris_rust::rest::endpoint_tests::guild_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_INVITES"]
+rust = ["rest::endpoints::channel_invites"]
+tests = ["eris_rust::client::rest::invites::tests::create_channel_invite"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_MESSAGE"]
+rust = ["rest::endpoints::channel_message"]
+tests = ["eris_rust::client::rest::message_history::tests::edit_message"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_MESSAGES"]
+rust = ["rest::endpoints::channel_messages"]
+tests = ["eris_rust::client::rest::message_history::tests::get_messages_single_page", "eris_rust::client::rest::messages::tests::create_message_from_text"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_MESSAGE_REACTION"]
+rust = ["rest::endpoints::channel_message_reaction"]
+tests = ["eris_rust::client::rest::message_history::tests::reaction_lists"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_MESSAGE_REACTIONS"]
+rust = ["rest::endpoints::channel_message_reactions"]
+tests = ["eris_rust::client::rest::message_history::tests::remove_reactions"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_MESSAGE_REACTION_USER"]
+rust = ["rest::endpoints::channel_message_reaction_user"]
+tests = ["eris_rust::client::rest::messages::tests::add_message_reaction"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_PERMISSION"]
+rust = ["rest::endpoints::channel_permission"]
+tests = ["eris_rust::client::rest::channels::tests::permission_overwrites"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_PERMISSIONS"]
+rust = ["rest::endpoints::channel_permissions"]
+tests = ["eris_rust::rest::endpoint_tests::rest_and_client_paths"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_PERMISSIONS_MEMBER"]
+rust = ["rest::endpoints::channel_permissions_member"]
+tests = ["eris_rust::client::rest::channels::tests::computed_permissions"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_PERMISSIONS_ROLE"]
+rust = ["rest::endpoints::channel_permissions_role"]
+tests = ["eris_rust::client::rest::channels::tests::computed_permissions"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_PIN"]
+rust = ["rest::endpoints::channel_pin"]
+tests = ["eris_rust::client::rest::message_history::tests::crosspost_poll_and_pins"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_PINS"]
+rust = ["rest::endpoints::channel_pins"]
+tests = ["eris_rust::client::rest::message_history::tests::pins_page"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_RECIPIENT"]
+rust = ["rest::endpoints::channel_recipient"]
+tests = ["eris_rust::client::rest::channels::tests::group_channels"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_TYPING"]
+rust = ["rest::endpoints::channel_typing"]
+tests = ["eris_rust::client::rest::channels::tests::follow_typing_and_status"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_VOICE_STATUS"]
+rust = ["rest::endpoints::channel_voice_status"]
+tests = ["eris_rust::client::rest::channels::tests::follow_typing_and_status"]
+
+[[done]]
+ids = ["endpoint:CHANNEL_WEBHOOKS"]
+rust = ["rest::endpoints::channel_webhooks"]
+tests = ["eris_rust::client::rest::webhooks::tests::create_and_list_webhooks"]
+
+[[done]]
+ids = ["endpoint:CLIENT_URL"]
+rust = ["rest::endpoints::CLIENT_URL"]
+tests = ["eris_rust::rest::endpoint_tests::base_urls"]
+
+[[done]]
+ids = ["endpoint:CUSTOM_EMOJI"]
+rust = ["rest::endpoints::custom_emoji"]
+tests = ["eris_rust::rest::endpoint_tests::user_and_asset_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:CUSTOM_EMOJI_GUILD"]
+rust = ["rest::endpoints::custom_emoji_guild"]
+tests = ["eris_rust::client::rest::emojis::tests::emoji_guild"]
+
+[[done]]
+ids = ["endpoint:DEFAULT_USER_AVATAR"]
+rust = ["rest::endpoints::default_user_avatar"]
+tests = ["eris_rust::rest::endpoint_tests::user_and_asset_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:DISCOVERY_CATEGORIES"]
+rust = ["rest::endpoints::DISCOVERY_CATEGORIES"]
+tests = ["eris_rust::client::rest::community::tests::discovery_categories_and_terms"]
+
+[[done]]
+ids = ["endpoint:DISCOVERY_VALIDATION"]
+rust = ["rest::endpoints::DISCOVERY_VALIDATION"]
+tests = ["eris_rust::client::rest::community::tests::discovery_categories_and_terms"]
+
+[[done]]
+ids = ["endpoint:ENTITLEMENT"]
+rust = ["rest::endpoints::entitlement"]
+tests = ["eris_rust::client::rest::monetization::tests::entitlements"]
+
+[[done]]
+ids = ["endpoint:ENTITLEMENTS"]
+rust = ["rest::endpoints::entitlements"]
+tests = ["eris_rust::client::rest::monetization::tests::list_entitlements"]
+
+[[done]]
+ids = ["endpoint:ENTITLEMENT_CONSUME"]
+rust = ["rest::endpoints::entitlement_consume"]
+tests = ["eris_rust::client::rest::monetization::tests::entitlements"]
+
+[[done]]
+ids = ["endpoint:GATEWAY"]
+rust = ["rest::endpoints::GATEWAY"]
+tests = ["eris_rust::client::rest::users::tests::gateway"]
+
+[[done]]
+ids = ["endpoint:GATEWAY_BOT"]
+rust = ["rest::endpoints::GATEWAY_BOT"]
+tests = ["eris_rust::client::rest::users::tests::gateway"]
+
+[[done]]
+ids = ["endpoint:GUILD"]
+rust = ["rest::endpoints::guild"]
+tests = ["eris_rust::client::rest::guilds::tests::edit_guild"]
+
+[[done]]
+ids = ["endpoint:GUILD_AUDIT_LOGS"]
+rust = ["rest::endpoints::guild_audit_logs"]
+tests = ["eris_rust::client::rest::guilds::tests::audit_log_uncached_guild"]
+
+[[done]]
+ids = ["endpoint:GUILD_AVATAR"]
+rust = ["rest::endpoints::guild_avatar"]
+tests = ["eris_rust::rest::endpoint_tests::user_and_asset_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:GUILD_BAN"]
+rust = ["rest::endpoints::guild_ban"]
+tests = ["eris_rust::client::rest::members::tests::bans_and_kicks"]
+
+[[done]]
+ids = ["endpoint:GUILD_BANS"]
+rust = ["rest::endpoints::guild_bans"]
+tests = ["eris_rust::client::rest::members::tests::get_guild_bans_pages"]
+
+[[done]]
+ids = ["endpoint:GUILD_BULK_BAN"]
+rust = ["rest::endpoints::guild_bulk_ban"]
+tests = ["eris_rust::client::rest::members::tests::bulk_ban"]
+
+[[done]]
+ids = ["endpoint:GUILD_CHANNELS"]
+rust = ["rest::endpoints::guild_channels"]
+tests = ["eris_rust::client::rest::channels::tests::channel_positions"]
+
+[[done]]
+ids = ["endpoint:GUILD_DISCOVERY"]
+rust = ["rest::endpoints::guild_discovery"]
+tests = ["eris_rust::client::rest::community::tests::discovery_metadata"]
+
+[[done]]
+ids = ["endpoint:GUILD_DISCOVERY_CATEGORY"]
+rust = ["rest::endpoints::guild_discovery_category"]
+tests = ["eris_rust::client::rest::community::tests::discovery_subcategories"]
+
+[[done]]
+ids = ["endpoint:GUILD_DISCOVERY_SPLASH"]
+rust = ["rest::endpoints::guild_discovery_splash"]
+tests = ["eris_rust::rest::endpoint_tests::guild_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:GUILD_EMOJI"]
+rust = ["rest::endpoints::guild_emoji"]
+tests = ["eris_rust::client::rest::emojis::tests::guild_emojis"]
+
+[[done]]
+ids = ["endpoint:GUILD_EMOJIS"]
+rust = ["rest::endpoints::guild_emojis"]
+tests = ["eris_rust::client::rest::emojis::tests::guild_emojis"]
+
+[[done]]
+ids = ["endpoint:GUILD_ICON"]
+rust = ["rest::endpoints::guild_icon"]
+tests = ["eris_rust::rest::endpoint_tests::guild_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:GUILD_INCIDENT_ACTIONS"]
+rust = ["rest::endpoints::guild_incident_actions"]
+tests = ["eris_rust::client::rest::community::tests::incident_actions"]
+
+[[done]]
+ids = ["endpoint:GUILD_INTEGRATION"]
+rust = ["rest::endpoints::guild_integration"]
+tests = ["eris_rust::client::rest::guilds::tests::integrations"]
+
+[[done]]
+ids = ["endpoint:GUILD_INTEGRATIONS"]
+rust = ["rest::endpoints::guild_integrations"]
+tests = ["eris_rust::client::rest::guilds::tests::integrations"]
+
+[[done]]
+ids = ["endpoint:GUILD_INTEGRATION_SYNC"]
+rust = ["rest::endpoints::guild_integration_sync"]
+tests = ["eris_rust::client::rest::guilds::tests::integrations"]
+
+[[done]]
+ids = ["endpoint:GUILD_INVITES"]
+rust = ["rest::endpoints::guild_invites"]
+tests = ["eris_rust::client::rest::invites::tests::list_invites"]
+
+[[done]]
+ids = ["endpoint:GUILD_JOIN_REQUEST"]
+rust = ["rest::endpoints::guild_join_request"]
+tests = ["eris_rust::client::rest::community::tests::edit_join_request"]
+
+[[done]]
+ids = ["endpoint:GUILD_JOIN_REQUESTS"]
+rust = ["rest::endpoints::guild_join_requests"]
+tests = ["eris_rust::client::rest::community::tests::join_requests"]
+
+[[done]]
+ids = ["endpoint:GUILD_MEMBER"]
+rust = ["rest::endpoints::guild_member"]
+tests = ["eris_rust::client::rest::members::tests::add_guild_member"]
+
+[[done]]
+ids = ["endpoint:GUILD_MEMBERS"]
+rust = ["rest::endpoints::guild_members"]
+tests = ["eris_rust::client::rest::members::tests::rest_mode_members"]
+
+[[done]]
+ids = ["endpoint:GUILD_MEMBERS_SEARCH"]
+rust = ["rest::endpoints::guild_members_search"]
+tests = ["eris_rust::client::rest::members::tests::self_member_and_search"]
+
+[[done]]
+ids = ["endpoint:GUILD_MEMBER_BANNER"]
+rust = ["rest::endpoints::guild_member_banner"]
+tests = ["eris_rust::rest::endpoint_tests::user_and_asset_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:GUILD_MEMBER_ROLE"]
+rust = ["rest::endpoints::guild_member_role"]
+tests = ["eris_rust::client::rest::members::tests::member_roles"]
+
+[[done]]
+ids = ["endpoint:GUILD_MESSAGES_SEARCH"]
+rust = ["rest::endpoints::guild_messages_search"]
+tests = ["eris_rust::client::rest::message_history::tests::search_messages"]
+
+[[done]]
+ids = ["endpoint:GUILD_NEW_MEMBER_WELCOME"]
+rust = ["rest::endpoints::guild_new_member_welcome"]
+tests = ["eris_rust::client::rest::community::tests::new_member_welcome"]
+
+[[done]]
+ids = ["endpoint:GUILD_ONBOARDING"]
+rust = ["rest::endpoints::guild_onboarding"]
+tests = ["eris_rust::client::rest::guilds::tests::onboarding"]
+
+[[done]]
+ids = ["endpoint:GUILD_PERMISSIONS_MEMBER"]
+rust = ["rest::endpoints::guild_permissions_member"]
+tests = ["eris_rust::client::rest::members::tests::member_permissions"]
+
+[[done]]
+ids = ["endpoint:GUILD_PERMISSIONS_ROLE"]
+rust = ["rest::endpoints::guild_permissions_role"]
+tests = ["eris_rust::client::rest::roles::tests::role_counts_and_permissions"]
+
+[[done]]
+ids = ["endpoint:GUILD_PREVIEW"]
+rust = ["rest::endpoints::guild_preview"]
+tests = ["eris_rust::client::rest::guilds::tests::guild_preview"]
+
+[[done]]
+ids = ["endpoint:GUILD_PRUNE"]
+rust = ["rest::endpoints::guild_prune"]
+tests = ["eris_rust::client::rest::members::tests::prunes"]
+
+[[done]]
+ids = ["endpoint:GUILD_ROLE"]
+rust = ["rest::endpoints::guild_role"]
+tests = ["eris_rust::client::rest::roles::tests::edit_and_delete_role"]
+
+[[done]]
+ids = ["endpoint:GUILD_ROLES"]
+rust = ["rest::endpoints::guild_roles"]
+tests = ["eris_rust::client::rest::roles::tests::edit_role_position"]
+
+[[done]]
+ids = ["endpoint:GUILD_ROLE_MEMBER_COUNTS"]
+rust = ["rest::endpoints::guild_role_member_counts"]
+tests = ["eris_rust::client::rest::roles::tests::role_counts_and_permissions"]
+
+[[done]]
+ids = ["endpoint:GUILD_SCHEDULED_EVENT"]
+rust = ["rest::endpoints::guild_scheduled_event"]
+tests = ["eris_rust::client::rest::scheduled_events::tests::edit_and_delete_event"]
+
+[[done]]
+ids = ["endpoint:GUILD_SCHEDULED_EVENTS"]
+rust = ["rest::endpoints::guild_scheduled_events"]
+tests = ["eris_rust::client::rest::scheduled_events::tests::create_event"]
+
+[[done]]
+ids = ["endpoint:GUILD_SCHEDULED_EVENT_COVER"]
+rust = ["rest::endpoints::guild_scheduled_event_cover"]
+tests = ["eris_rust::rest::endpoint_tests::guild_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:GUILD_SCHEDULED_EVENT_EXCEPTION"]
+rust = ["rest::endpoints::guild_scheduled_event_exception"]
+tests = ["eris_rust::client::rest::scheduled_events::tests::event_exceptions"]
+
+[[done]]
+ids = ["endpoint:GUILD_SCHEDULED_EVENT_EXCEPTIONS"]
+rust = ["rest::endpoints::guild_scheduled_event_exceptions"]
+tests = ["eris_rust::client::rest::scheduled_events::tests::event_exceptions"]
+
+[[done]]
+ids = ["endpoint:GUILD_SCHEDULED_EVENT_EXCEPTION_USERS"]
+rust = ["rest::endpoints::guild_scheduled_event_exception_users"]
+tests = ["eris_rust::client::rest::scheduled_events::tests::event_users"]
+
+[[done]]
+ids = ["endpoint:GUILD_SCHEDULED_EVENT_USERS"]
+rust = ["rest::endpoints::guild_scheduled_event_users"]
+tests = ["eris_rust::client::rest::scheduled_events::tests::event_users"]
+
+[[done]]
+ids = ["endpoint:GUILD_SCHEDULED_EVENT_USER_COUNTS"]
+rust = ["rest::endpoints::guild_scheduled_event_user_counts"]
+tests = ["eris_rust::client::rest::scheduled_events::tests::event_user_counts"]
+
+[[done]]
+ids = ["endpoint:GUILD_SPLASH"]
+rust = ["rest::endpoints::guild_splash"]
+tests = ["eris_rust::rest::endpoint_tests::guild_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:GUILD_STICKER"]
+rust = ["rest::endpoints::guild_sticker"]
+tests = ["eris_rust::client::rest::emojis::tests::edit_and_delete_sticker"]
+
+[[done]]
+ids = ["endpoint:GUILD_STICKERS"]
+rust = ["rest::endpoints::guild_stickers"]
+tests = ["eris_rust::client::rest::emojis::tests::create_sticker"]
+
+[[done]]
+ids = ["endpoint:GUILD_TAG_BADGE"]
+rust = ["rest::endpoints::guild_tag_badge"]
+tests = ["eris_rust::rest::endpoint_tests::guild_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:GUILD_TEMPLATE"]
+rust = ["rest::endpoints::guild_template"]
+tests = ["eris_rust::client::rest::soundboard::tests::create_and_fetch_templates"]
+
+[[done]]
+ids = ["endpoint:GUILD_TEMPLATES"]
+rust = ["rest::endpoints::guild_templates"]
+tests = ["eris_rust::client::rest::soundboard::tests::create_and_fetch_templates"]
+
+[[done]]
+ids = ["endpoint:GUILD_TEMPLATE_GUILD"]
+rust = ["rest::endpoints::guild_template_guild"]
+tests = ["eris_rust::client::rest::soundboard::tests::edit_sync_and_delete_templates"]
+
+[[done]]
+ids = ["endpoint:GUILD_VANITY_URL"]
+rust = ["rest::endpoints::guild_vanity_url"]
+tests = ["eris_rust::client::rest::guilds::tests::vanity"]
+
+[[done]]
+ids = ["endpoint:GUILD_VOICE_REGIONS"]
+rust = ["rest::endpoints::guild_voice_regions"]
+tests = ["eris_rust::client::rest::community::tests::voice_regions"]
+
+[[done]]
+ids = ["endpoint:GUILD_VOICE_STATE"]
+rust = ["rest::endpoints::guild_voice_state"]
+tests = ["eris_rust::client::rest::members::tests::voice_states"]
+
+[[done]]
+ids = ["endpoint:GUILD_WEBHOOKS"]
+rust = ["rest::endpoints::guild_webhooks"]
+tests = ["eris_rust::client::rest::webhooks::tests::create_and_list_webhooks"]
+
+[[done]]
+ids = ["endpoint:GUILD_WELCOME_SCREEN"]
+rust = ["rest::endpoints::guild_welcome_screen"]
+tests = ["eris_rust::client::rest::guilds::tests::welcome_screen"]
+
+[[done]]
+ids = ["endpoint:GUILD_WIDGET"]
+rust = ["rest::endpoints::guild_widget"]
+tests = ["eris_rust::client::rest::guilds::tests::widget"]
+
+[[done]]
+ids = ["endpoint:GUILD_WIDGET_IMAGE"]
+rust = ["rest::endpoints::guild_widget_image"]
+tests = ["eris_rust::client::rest::guilds::tests::widget"]
+
+[[done]]
+ids = ["endpoint:GUILD_WIDGET_SETTINGS"]
+rust = ["rest::endpoints::guild_widget_settings"]
+tests = ["eris_rust::client::rest::guilds::tests::widget_settings"]
+
+[[done]]
+ids = ["endpoint:INTERACTION_RESPOND"]
+rust = ["rest::endpoints::interaction_respond"]
+tests = ["eris_rust::rest::endpoint_tests::paths_eris_never_requests"]
+
+[[done]]
+ids = ["endpoint:INVITE"]
+rust = ["rest::endpoints::invite"]
+tests = ["eris_rust::client::rest::invites::tests::get_and_delete_invite"]
+
+[[done]]
+ids = ["endpoint:INVITE_TARGET_USER"]
+rust = ["rest::endpoints::invite_target_user"]
+tests = ["eris_rust::client::rest::invites::tests::target_users"]
+
+[[done]]
+ids = ["endpoint:INVITE_TARGET_USERS"]
+rust = ["rest::endpoints::invite_target_users"]
+tests = ["eris_rust::client::rest::invites::tests::target_users_files"]
+
+[[done]]
+ids = ["endpoint:INVITE_TARGET_USERS_BULK_ADD"]
+rust = ["rest::endpoints::invite_target_users_bulk_add"]
+tests = ["eris_rust::client::rest::invites::tests::target_users"]
+
+[[done]]
+ids = ["endpoint:INVITE_TARGET_USERS_BULK_DELETE"]
+rust = ["rest::endpoints::invite_target_users_bulk_delete"]
+tests = ["eris_rust::client::rest::invites::tests::target_users"]
+
+[[done]]
+ids = ["endpoint:INVITE_TARGET_USERS_JOB_STATUS"]
+rust = ["rest::endpoints::invite_target_users_job_status"]
+tests = ["eris_rust::client::rest::invites::tests::target_users_reads"]
+
+[[done]]
+ids = ["endpoint:LOBBIES"]
+rust = ["rest::endpoints::LOBBIES"]
+tests = ["eris_rust::client::rest::lobbies::tests::create_lobbies"]
+
+[[done]]
+ids = ["endpoint:LOBBY"]
+rust = ["rest::endpoints::lobby"]
+tests = ["eris_rust::client::rest::lobbies::tests::lobby_crud"]
+
+[[done]]
+ids = ["endpoint:LOBBY_CHANNEL_LINKING"]
+rust = ["rest::endpoints::lobby_channel_linking"]
+tests = ["eris_rust::client::rest::lobbies::tests::linked_channel"]
+
+[[done]]
+ids = ["endpoint:LOBBY_MEMBER"]
+rust = ["rest::endpoints::lobby_member"]
+tests = ["eris_rust::client::rest::lobbies::tests::lobby_members"]
+
+[[done]]
+ids = ["endpoint:LOBBY_MEMBERS_BULK"]
+rust = ["rest::endpoints::lobby_members_bulk"]
+tests = ["eris_rust::client::rest::lobbies::tests::bulk_edit_members"]
+
+[[done]]
+ids = ["endpoint:LOBBY_MEMBER_INVITES"]
+rust = ["rest::endpoints::lobby_member_invites"]
+tests = ["eris_rust::client::rest::lobbies::tests::lobby_channel_invite"]
+
+[[done]]
+ids = ["endpoint:LOBBY_MESSAGES"]
+rust = ["rest::endpoints::lobby_messages"]
+tests = ["eris_rust::client::rest::lobbies::tests::lobby_messages"]
+
+[[done]]
+ids = ["endpoint:LOBBY_MESSAGE_MODERATION_METADATA"]
+rust = ["rest::endpoints::lobby_message_moderation_metadata"]
+tests = ["eris_rust::client::rest::lobbies::tests::moderation_metadata"]
+
+[[done]]
+ids = ["endpoint:MESSAGE_LINK"]
+rust = ["rest::endpoints::message_link"]
+tests = ["eris_rust::rest::endpoint_tests::rest_and_client_paths"]
+
+[[done]]
+ids = ["endpoint:OAUTH2_APPLICATION"]
+rust = ["rest::endpoints::OAUTH2_APPLICATION"]
+tests = ["eris_rust::client::rest::applications::tests::oauth2"]
+
+[[done]]
+ids = ["endpoint:OAUTH2_AUTHORIZATION"]
+rust = ["rest::endpoints::OAUTH2_AUTHORIZATION"]
+tests = ["eris_rust::client::rest::applications::tests::oauth2"]
+
+[[done]]
+ids = ["endpoint:OAUTH2_KEYS"]
+rust = ["rest::endpoints::OAUTH2_KEYS"]
+tests = ["eris_rust::client::rest::applications::tests::oauth2"]
+
+[[done]]
+ids = ["endpoint:ORIGINAL_INTERACTION_RESPONSE"]
+rust = ["rest::endpoints::original_interaction_response"]
+tests = ["eris_rust::rest::endpoint_tests::paths_eris_never_requests"]
+
+[[done]]
+ids = ["endpoint:PARTNER_SDK_CHILD_TOKEN"]
+rust = ["rest::endpoints::PARTNER_SDK_CHILD_TOKEN"]
+tests = ["eris_rust::client::rest::applications::tests::child_token"]
+
+[[done]]
+ids = ["endpoint:PARTNER_SDK_DM_MESSAGE_MODERATION_METADATA"]
+rust = ["rest::endpoints::partner_sdk_dm_message_moderation_metadata"]
+tests = ["eris_rust::client::rest::message_history::tests::dm_moderation_metadata"]
+
+[[done]]
+ids = ["endpoint:PARTNER_SDK_TOKEN"]
+rust = ["rest::endpoints::PARTNER_SDK_TOKEN"]
+tests = ["eris_rust::client::rest::applications::tests::provisional_tokens"]
+
+[[done]]
+ids = ["endpoint:PARTNER_SDK_TOKEN_BOT"]
+rust = ["rest::endpoints::PARTNER_SDK_TOKEN_BOT"]
+tests = ["eris_rust::client::rest::applications::tests::provisional_tokens"]
+
+[[done]]
+ids = ["endpoint:PARTNER_SDK_UNMERGE"]
+rust = ["rest::endpoints::PARTNER_SDK_UNMERGE"]
+tests = ["eris_rust::client::rest::applications::tests::unmerge"]
+
+[[done]]
+ids = ["endpoint:PARTNER_SDK_UNMERGE_BOT"]
+rust = ["rest::endpoints::PARTNER_SDK_UNMERGE_BOT"]
+tests = ["eris_rust::client::rest::applications::tests::unmerge"]
+
+[[done]]
+ids = ["endpoint:POLL_ANSWER_VOTERS"]
+rust = ["rest::endpoints::poll_answer_voters"]
+tests = ["eris_rust::client::rest::message_history::tests::poll_voters"]
+
+[[done]]
+ids = ["endpoint:POLL_END"]
+rust = ["rest::endpoints::poll_end"]
+tests = ["eris_rust::client::rest::message_history::tests::crosspost_poll_and_pins"]
+
+[[done]]
+ids = ["endpoint:ROLE_CONNECTION_METADATA_RECORDS"]
+rust = ["rest::endpoints::role_connection_metadata_records"]
+tests = ["eris_rust::client::rest::users::tests::role_connection_metadata"]
+
+[[done]]
+ids = ["endpoint:ROLE_ICON"]
+rust = ["rest::endpoints::role_icon"]
+tests = ["eris_rust::rest::endpoint_tests::guild_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:SKU_SUBSCRIPTION"]
+rust = ["rest::endpoints::sku_subscription"]
+tests = ["eris_rust::client::rest::monetization::tests::subscriptions"]
+
+[[done]]
+ids = ["endpoint:SKU_SUBSCRIPTIONS"]
+rust = ["rest::endpoints::sku_subscriptions"]
+tests = ["eris_rust::client::rest::monetization::tests::subscriptions"]
+
+[[done]]
+ids = ["endpoint:SOUNDBOARD_SOUNDS"]
+rust = ["rest::endpoints::soundboard_sounds"]
+tests = ["eris_rust::rest::endpoint_tests::user_and_asset_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:SOUNDBOARD_SOUNDS_DEFAULT"]
+rust = ["rest::endpoints::SOUNDBOARD_SOUNDS_DEFAULT"]
+tests = ["eris_rust::client::rest::soundboard::tests::list_sounds"]
+
+[[done]]
+ids = ["endpoint:SOUNDBOARD_SOUNDS_GUILD"]
+rust = ["rest::endpoints::soundboard_sounds_guild"]
+tests = ["eris_rust::client::rest::soundboard::tests::create_sound"]
+
+[[done]]
+ids = ["endpoint:SOUNDBOARD_SOUNDS_SEND"]
+rust = ["rest::endpoints::soundboard_sounds_send"]
+tests = ["eris_rust::client::rest::soundboard::tests::send_sound"]
+
+[[done]]
+ids = ["endpoint:SOUNDBOARD_SOUND_GUILD"]
+rust = ["rest::endpoints::soundboard_sound_guild"]
+tests = ["eris_rust::client::rest::soundboard::tests::edit_get_and_delete_sound"]
+
+[[done]]
+ids = ["endpoint:STAGE_INSTANCE"]
+rust = ["rest::endpoints::stage_instance"]
+tests = ["eris_rust::client::rest::soundboard::tests::stage_instances"]
+
+[[done]]
+ids = ["endpoint:STAGE_INSTANCES"]
+rust = ["rest::endpoints::STAGE_INSTANCES"]
+tests = ["eris_rust::client::rest::soundboard::tests::stage_instances"]
+
+[[done]]
+ids = ["endpoint:STICKER"]
+rust = ["rest::endpoints::sticker"]
+tests = ["eris_rust::client::rest::emojis::tests::rest_emojis_and_stickers"]
+
+[[done]]
+ids = ["endpoint:STICKER_PACK"]
+rust = ["rest::endpoints::sticker_pack"]
+tests = ["eris_rust::client::rest::emojis::tests::sticker_packs"]
+
+[[done]]
+ids = ["endpoint:STICKER_PACKS"]
+rust = ["rest::endpoints::STICKER_PACKS"]
+tests = ["eris_rust::client::rest::emojis::tests::sticker_packs"]
+
+[[done]]
+ids = ["endpoint:TEAM_ICON"]
+rust = ["rest::endpoints::team_icon"]
+tests = ["eris_rust::rest::endpoint_tests::application_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:THREADS_ARCHIVED"]
+rust = ["rest::endpoints::threads_archived"]
+tests = ["eris_rust::client::rest::threads::tests::archived_threads"]
+
+[[done]]
+ids = ["endpoint:THREADS_ARCHIVED_JOINED"]
+rust = ["rest::endpoints::threads_archived_joined"]
+tests = ["eris_rust::client::rest::threads::tests::joined_private_archived_threads"]
+
+[[done]]
+ids = ["endpoint:THREADS_GUILD_ACTIVE"]
+rust = ["rest::endpoints::threads_guild_active"]
+tests = ["eris_rust::client::rest::threads::tests::active_guild_threads"]
+
+[[done]]
+ids = ["endpoint:THREADS_SEARCH"]
+rust = ["rest::endpoints::threads_search"]
+tests = ["eris_rust::client::rest::threads::tests::search_threads"]
+
+[[done]]
+ids = ["endpoint:THREAD_MEMBER"]
+rust = ["rest::endpoints::thread_member"]
+tests = ["eris_rust::client::rest::threads::tests::join_and_leave"]
+
+[[done]]
+ids = ["endpoint:THREAD_MEMBERS"]
+rust = ["rest::endpoints::thread_members"]
+tests = ["eris_rust::client::rest::threads::tests::thread_members"]
+
+[[done]]
+ids = ["endpoint:THREAD_WITHOUT_MESSAGE"]
+rust = ["rest::endpoints::thread_without_message"]
+tests = ["eris_rust::client::rest::threads::tests::create_thread_without_message"]
+
+[[done]]
+ids = ["endpoint:THREAD_WITH_MESSAGE"]
+rust = ["rest::endpoints::thread_with_message"]
+tests = ["eris_rust::client::rest::threads::tests::create_thread_from_message"]
+
+[[done]]
+ids = ["endpoint:USER"]
+rust = ["rest::endpoints::user"]
+tests = ["eris_rust::client::rest::users::tests::self_user"]
+
+[[done]]
+ids = ["endpoint:USER_APPLICATION_ENTITLEMENTS"]
+rust = ["rest::endpoints::user_application_entitlements"]
+tests = ["eris_rust::client::rest::monetization::tests::self_entitlements"]
+
+[[done]]
+ids = ["endpoint:USER_APPLICATION_IDENTITIES"]
+rust = ["rest::endpoints::user_application_identities"]
+tests = ["eris_rust::client::rest::applications::tests::identities"]
+
+[[done]]
+ids = ["endpoint:USER_APPLICATION_IDENTITY_DELETE"]
+rust = ["rest::endpoints::user_application_identity_delete"]
+tests = ["eris_rust::client::rest::applications::tests::delete_identity"]
+
+[[done]]
+ids = ["endpoint:USER_APPLICATION_ROLE_CONNECTION"]
+rust = ["rest::endpoints::user_application_role_connection"]
+tests = ["eris_rust::client::rest::users::tests::role_connections"]
+
+[[done]]
+ids = ["endpoint:USER_AVATAR"]
+rust = ["rest::endpoints::user_avatar"]
+tests = ["eris_rust::rest::endpoint_tests::user_and_asset_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:USER_AVATAR_DECORATION"]
+rust = ["rest::endpoints::user_avatar_decoration"]
+tests = ["eris_rust::rest::endpoint_tests::user_and_asset_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:USER_CHANNELS"]
+rust = ["rest::endpoints::user_channels"]
+tests = ["eris_rust::client::rest::channels::tests::group_channels"]
+
+[[done]]
+ids = ["endpoint:USER_CONNECTIONS"]
+rust = ["rest::endpoints::user_connections"]
+tests = ["eris_rust::client::rest::users::tests::connections"]
+
+[[done]]
+ids = ["endpoint:USER_GUILD"]
+rust = ["rest::endpoints::user_guild"]
+tests = ["eris_rust::client::rest::users::tests::leave_guild"]
+
+[[done]]
+ids = ["endpoint:USER_GUILDS"]
+rust = ["rest::endpoints::user_guilds"]
+tests = ["eris_rust::client::rest::guilds::tests::rest_guilds"]
+
+[[done]]
+ids = ["endpoint:USER_GUILD_MEMBER"]
+rust = ["rest::endpoints::user_guild_member"]
+tests = ["eris_rust::client::rest::members::tests::self_member_and_search"]
+
+[[done]]
+ids = ["endpoint:USER_NAMEPLATE"]
+rust = ["rest::endpoints::user_nameplate"]
+tests = ["eris_rust::rest::endpoint_tests::user_and_asset_cdn_paths"]
+
+[[done]]
+ids = ["endpoint:VOICE_REGIONS"]
+rust = ["rest::endpoints::VOICE_REGIONS"]
+tests = ["eris_rust::client::rest::community::tests::voice_regions"]
+
+[[done]]
+ids = ["endpoint:WEBHOOK"]
+rust = ["rest::endpoints::webhook"]
+tests = ["eris_rust::client::rest::webhooks::tests::webhook_with_and_without_token"]
+
+[[done]]
+ids = ["endpoint:WEBHOOK_MESSAGE"]
+rust = ["rest::endpoints::webhook_message"]
+tests = ["eris_rust::client::rest::webhooks::tests::get_and_delete_webhook_messages"]
+
+[[done]]
+ids = ["endpoint:WEBHOOK_SLACK"]
+rust = ["rest::endpoints::webhook_slack"]
+tests = ["eris_rust::rest::endpoint_tests::paths_eris_never_requests"]
+
+[[done]]
+ids = ["endpoint:WEBHOOK_TOKEN"]
+rust = ["rest::endpoints::webhook_token"]
+tests = ["eris_rust::client::rest::webhooks::tests::webhook_with_and_without_token"]
+
+[[done]]
+ids = ["endpoint:WEBHOOK_TOKEN_GITHUB"]
+rust = ["rest::endpoints::webhook_token_github"]
+tests = ["eris_rust::client::rest::webhooks::tests::execute_github_webhook"]
+
+[[done]]
+ids = ["endpoint:WEBHOOK_TOKEN_SLACK"]
+rust = ["rest::endpoints::webhook_token_slack"]
+tests = ["eris_rust::client::rest::webhooks::tests::execute_slack_webhook"]
+
+[[done]]
+ids = ["require:lib/rest/Endpoints.js:../Constants"]
+rust = ["constants"]
+tests = []

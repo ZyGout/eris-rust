@@ -12,7 +12,7 @@ This document was the stop point before any crate code was written. Everything a
 | Inventory, extracted by AST (TypeScript compiler API 5.9.3 from the source's `node_modules`) | `tools/extract/extract.js` → `parity/inventory.json`, 17,635 entries with stable ids | done |
 | Manual review list of the inventory (what the script cannot resolve statically) | 111 items, each with a status in `parity/review.toml` | done: all 111 `covered`, each pointing to the registry cases that specify it |
 | Behavior registry, function by function | `parity/registry/lib/**/*.js.toml`: 79 files, 1,007 functions and 454 nested callbacks, timers and handlers, 3,503 edge cases | done: every function read in full, 0 problems in the coverage check |
-| Exclusions (deprecated, browser, ETF only) | `parity/excluded.toml`, one line per item with its reason | done: 498 entries and 73 registry cases, plus 17 deprecated-flagged entries kept with one behavior excluded |
+| Exclusions (deprecated, browser, ETF only) | `parity/excluded.toml`, one line per item with its reason | done: 511 entries and 75 registry cases, plus 17 deprecated-flagged entries kept with one behavior excluded |
 | Voice feasibility study | section 7, `tools/voice-probe` | done: 19 of 19 checks pass on Windows |
 
 Re-running the extractor overwrites `inventory.json` only; the registry, `review.toml` and `excluded.toml` are written by hand (or by checked scripts) and are validated against the inventory by `cargo xtask parity`.
@@ -220,8 +220,8 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 110 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
-- **Appendix B: 37 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
+- **Appendix A: 116 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix B: 52 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
 ### 8.10 Porting conventions (as built)
@@ -233,6 +233,7 @@ The registry records every place where the port does not do what Eris does. Each
 - **Timestamps** are Unix milliseconds (`u64`); one Eris would parse to `NaN` is `None`.
 - **Caches**: `util::collection::Collection` with the `Cached`/`FromPayload` traits (`FromPayload::build` is Eris's constructor and may fail like it); `ToJson` gives Eris's `toJSON` form.
 - **Data types** of `index.d.ts` that are not classes live in `src/types/<domain>.rs`: raw Discord objects keep Discord's keys, objects Eris converts serialize with Eris's keys.
+- **URLs**: every argument of a REST or client path is one path segment (`/`, `\`, `?`, `#` and dot segments are percent-encoded, and so are the `%` of an argument whose percent-decoding is a dot segment, which a normalizing server or proxy would otherwise resolve), so a string argument such as an invite code or a reaction cannot lead a request to another endpoint; Eris inserts them as given. Encoded reserved characters (`%2F`...) stay as they are: Discord reads them as data, and the reaction and identity arguments are encoded on purpose.
 - **Tests** sit next to the code (`#[cfg(test)] mod tests`) or in `tests/`; each one names what it proves in a `// parity: <function>:<case>` comment. `crate::test_util::client()` gives a client with default options.
 
 ## 9. Exclusions
@@ -241,14 +242,17 @@ Only your three categories are excluded. Everything excluded stays in the invent
 
 | Category | Inventory entries | Registry cases |
 |---|---|---|
-| deprecated | 434 | 72 |
+| deprecated | 447 | 74 |
 | browser (BrowserWebSocket) | 62 | 1 |
 | etf (erlpack) | 2 | 0 |
 
-- **Deprecated entries.** The 434 entries cover:
+- **Deprecated entries.** The 447 entries cover:
   - the 245 entries flagged deprecated by the extractor (index.d.ts `@deprecated`, JSDoc `[DEPRECATED]`), with their parameters;
   - 12 functions deprecated as a whole, with all their nested code, and `emitDeprecation` (section 12), with its export and the 3 requires that load it;
   - 2 endpoints used only by those functions (`GUILD_MEMBER_NICK`, `OAUTH2_USERINFO`);
+  - the top-level `agent`, `latencyThreshold` and `ratelimiterOffset` client options (moved under `rest`) and the `forceQueueing` handler option;
+  - `OpenIDUserInfo` and its fields, which only type the result of the deprecated `getOpenIDUserInfo`;
+  - the `shardPreReady` listener of the `RequestHandler` constructor, only reachable through `forceQueueing`, which only the deprecated `(client, forceQueueing)` constructor sets (`RequestHandlerOptions` has no such option);
   - the code that only fills a deprecated property (`Guild.nsfw`, `Invite.stageInstance`, `Message.interaction`, `Message.stickers`, `ApplicationCommand.dmPermission` and `.defaultPermission`): its assignments, the payload reads that feed them and the nested functions that build them, named one by one, with the documented sub-properties of those properties and the two interfaces whose only use is to type them (`InviteStageInstance`, `MessageInteraction`).
 - **Constants.** A deprecated constant that is an alias keeps its current name with the same value. A deprecated value with no current name (`InteractionResponseTypes.PREMIUM_REQUIRED`, `AutoModerationTriggerTypes.HARMFUL_LINK`...) still deserializes, as `Unknown(raw)`.
 - **Entries flagged but ported.** For 17 entries the flag concerns only one behavior. The entry is ported and only that behavior is excluded:
@@ -283,7 +287,7 @@ The command:
    - a test fails, does not build, or a marker names something that does not exist or is attached to no test that ran;
    - a `done` record names a Rust symbol that does not exist, names no test when its kind needs one, or names a test that did not pass in this run;
    - the code (`src/`, `tests/`, `examples/`, `xtask/src/`) contains the unfinished-work macros or marker word, or a function with an empty body;
-   - in scope: an inventory entry that is neither excluded nor done, a registry case that is neither excluded nor covered by a passing test, a gateway event without a passing deserialization test, or an endpoint without a passing test (a mock-server request test, whose body uses `MockServer`, except for the URL-only endpoints of section 12).
+   - in scope: an inventory entry that is neither excluded nor done, a registry case that is neither excluded nor covered by a passing test, a gateway event without a passing deserialization test, or an endpoint without a passing test (a mock-server request test, whose body uses `MockServer` or the `mock()` helper that starts one, except for the URL-only endpoints of section 12).
 4. Prints the remaining counts per milestone and category, whatever the scope.
 
 Scope: `--scope current` (the default) checks the milestones up to `current`; `--scope m3` or `--scope all` check further. A milestone is committed only with zero problems in its scope; the remaining counts of the later milestones are printed every time. "Partial" is not a status.
@@ -291,7 +295,7 @@ Scope: `--scope current` (the default) checks the milestones up to `current`; `-
 Generated tests come with the milestones that need them (`cargo xtask gen`, with a check that the generated files are up to date), so that the expectations come from the inventory and not from the hand that writes the code:
 
 - **Constants** (models milestone): every value of Constants.js, compared with the Rust constant.
-- **REST** (REST milestone): for every method that calls an endpoint, a test calls the Rust method against a local mock HTTP server with every option set, and checks the HTTP method, the path with its parameters, the query string, every body key in snake_case, the audit-log reason header and multipart where they apply. The expected values come from the inventory's `js.rest_call` entries and the registry's `request`/`body`/`query` cases; `parity/calls.toml` only says how to call each Rust method with all its options.
+- **REST** (REST milestone, written by hand rather than generated): for every method that calls an endpoint, a test calls the Rust method against the local mock HTTP server and checks the HTTP method, the path with its parameters, the query string, every body key in snake_case, the audit-log reason header and multipart where they apply; each test names the registry cases and endpoints it proves in `// parity:` markers, and the endpoint check accepts only a test that runs the mock server (URL-only endpoints get exact URL tests). The request shapes vary too much (multipart, raw bodies, query strings built by hand, token or bot authorization, retries) for a `calls.toml` table to describe them without restating the code, so the planned generator was dropped; the registry cases keep the expectations independent of the code. The structure methods that delegate to a Client method are tested the same way, by the request they send.
 - **Events** (gateway milestone): for every dispatched event, a realistic payload fixture (`parity/fixtures/events/`, with unknown fields and unknown types) is fed through the dispatcher; the test checks that every payload field reaches the typed event and the cache effect stated in the registry.
 
 ## 11. Milestones (one Conventional Commit each, parity passing in scope)
@@ -305,7 +309,7 @@ Generated tests come with the milestones that need them (`cargo xtask gen`, with
    - The mock HTTP server.
    - RequestHandler: global block, buckets, latency threshold and compensation, ratelimiter offset, clock offset, retries after 429 and 502, multipart, audit-log reason, rawBody, restMode and Bearer tokens.
    - Every Client REST method and every structure method that calls one.
-   - Generated request tests.
+   - Mock-server request tests for every endpoint and registry case (written by hand, see section 10).
 3. **Gateway, sharding and cache.**
    - The mock WebSocket server.
    - Shard: identify, resume, heartbeat and missing ACK, reconnect and resume limits, invalid session, send buckets, max_concurrency and shardConcurrency, guildCreateTimeout, getAllUsers, requestGuildMembers, disableEvents.
@@ -343,11 +347,13 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-110 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+116 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
+| `Client.js` | `Client.addMessageReaction` | `encode` | a reaction that is not already URI-encoded (equal to its decoded form) is URI-component-encoded; Eris sends an already encoded one as is, so a / in it can lead the request to another endpoint, while the Rust port decodes it and encodes it again as a whole, which gives the same URL for valid reactions; security |
 | `Client.js` | `Client.createThread` | `reason-with-file` | with a file, reason stays inside payload_json, so Eris sends no X-Audit-Log-Reason header and the reason is lost; the Rust port sends the header in both cases |
+| `Client.js` | `Client.editChannel` | `body` | applied_tags, archived, auto_archive_duration, available_tags, bitrate, default_auto_archive_duration, default_forum_layout, default_reaction_emoji, default_sort_order, default_tag_setting, default_thread_rate_limit_per_user, flags, icon, invitable, locked, name, nsfw, parent_id, position, rate_limit_per_user, rtc_region, topic, user_limit, video_quality_mode, permission_overwrites from the camelCase options; index.d.ts also declares type (EditNewsChannelOptions.type, to turn a text channel into an announcement channel or back), which Eris leaves out, while the Rust port sends it |
 | `Client.js` | `Client.editChannelPosition` | `guild-not-cached` | Eris throws a TypeError when the channel's guild is not cached; the Rust port returns an error |
 | `Client.js` | `Client.editGuildWelcomeScreen` | `welcome-channels-absent` | Eris throws a TypeError when welcomeChannels is absent; the Rust port omits welcome_channels |
 | `Client.js` | `Client.editRolePosition` | `guild-not-cached` | Eris throws a TypeError when the guild is not cached; the Rust port returns an error |
@@ -356,10 +362,12 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.getGuildAuditLog` | `threads` | threads are merged into the cached guild's thread collection; Eris throws a TypeError when the guild is not cached, the Rust port builds them with Channel.from instead |
 | `Client.js` | `Client.getGuildAuditLog` | `integrations-uncached-guild` | Eris throws a TypeError for an integration with a user when the guild is not cached; the Rust port binds the integration to the guild id |
 | `Client.js` | `Client.getGuildIntegrations` | `uncached-guild` | Eris throws a TypeError for an integration with a user when the guild is not cached; the Rust port binds it to the guild id |
+| `Client.js` | `Client.getGuildScheduledEventUsers` | `member` | an entry member gets id = user id and is merged into the cached guild's members, or built as a standalone Member when the guild is not cached; Eris builds the member before caching the user, so in a cached guild a member whose user is not cached yet rejects with "User associated with Member not found", while the Rust port caches the user first |
 | `Client.js` | `Client.getGuildSoundboardSounds` | `response` | resolves with a SoundboardSound per sound (Discord wraps them in { items }; Eris maps the response directly, the Rust port reads items) |
 | `Client.js` | `Client.getPruneCount` | `include-roles-format` | Eris passes includeRoles as an array, which the query builder repeats per id; Discord documents a comma-delimited list, which the Rust port sends |
 | `Client.js` | `Client.getRESTGuildRole` | `rust-guild-id` | the Rust Role keeps the requested guild id |
 | `Client.js` | `Client.getRESTGuildRoles` | `response` | resolves with a Role per role, built without guild (Eris roles then throw on iconURL; the Rust roles keep the guild id and the client) |
+| `Client.js` | `Client.validateDiscoverySearchTerm` | `query` | ?term=<term> appended with encodeURI (not component encoding), so &, =, # and / in the term pass as is: a term can add query parameters or cut the URL; the Rust port encodes it as a URI component, so it stays one query value; security |
 | `command/Command.js` | `Command.permissionCheck` | `role-names-validation` | Eris checks the member's names instead of the requirement, so a non-array requirement is iterated as is; the Rust port rejects it with "Role names requirement is not an array" |
 | `command/Command.js` | `Command.permissionCheck` | `no-member` | a guild message without member (webhook) counts as having no role (Eris throws a TypeError) |
 | `command/Command.js` | `Command.process` | `fire-and-forget` | deletions and check replies are not awaited; Eris leaves their failures unhandled, the Rust port emits them as error |
@@ -433,6 +441,8 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `structures/TextChannel.js` | `TextChannel.createThread` | `eris-bug-this-client` | Eris calls it with this = this.client (undefined) instead of this._client, so the method throws in JS; the Rust port performs the documented call |
 | `structures/ThreadMember.js` | `ThreadMember.constructor` | `uncached-guild` | Eris throws when the thread's guild is not cached; the Rust port leaves guildMember empty instead |
 | `structures/VoiceState.js` | `VoiceState.update` | `request-to-speak` | request_to_speak_timestamp parsed to a timestamp when present; Eris turns null into NaN, the Rust port gives None |
+| `util/MultipartData.js` | `MultipartData.constructor` | `fixed-boundary` | the boundary is the constant ----------------Eris, so a part whose data contains it can end the part and inject others; the Rust port appends 16 random characters to it for each body; security |
+| `util/MultipartData.js` | `MultipartData.attach` | `filename-param` | a filename adds ; filename="name" to Content-Disposition; Eris inserts field and file names as is, so a quote or a line break in them can inject headers or parts, while the Rust port percent-encodes ", CR and LF in both, as browsers do; security |
 | `voice/Piper.js` | `Piper.encode` | `opus-packets-string` | Eris throws a TypeError for format "opusPackets" with a string source; the Rust port emits error "Invalid source type" and returns false |
 | `voice/Piper.js` | `Piper.encode` | `missing-converter` | Eris throws "Invalid converter command" when no converter exists without inlineVolume; the Rust port emits error "FFmpeg/avconv was not found on this system. Playback of this audio format is impossible" and returns false |
 | `voice/Piper.js` | `Piper.encode` | `pcm-no-libopus` | Eris passes raw PCM through FFmpeg without its input format when libopus is missing, which FFmpeg cannot probe; the Rust port encodes the PCM directly |
@@ -460,7 +470,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix B. Other Rust-side notes in the registry
 
-37 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
+52 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -468,12 +478,27 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.constructor` | `compress-unavailable` | compress is forced to false when no zlib implementation is available (Rust: compress requires the compression cargo feature; without it the option is rejected at compile time) |
 | `Client.js` | `Client.constructor` | `token-hidden` | the token is stored as a non-enumerable property (Rust: not printed by Debug) |
 | `Client.js` | `Client.bulkEditCommands` | `application-required` | uses the cached application id (Rust: returns an error before ready instead of throwing a TypeError) |
+| `Client.js` | `Client.createRole` | `response-uncached` | otherwise resolves with a Role without guild (Rust: the Role keeps the guild id, as the other REST roles) |
 | `Client.js` | `Client.deleteMessages` | `caller-array` | Eris consumes the caller's array with splice; the Rust port takes the ids by value |
+| `Client.js` | `Client.editRoleConnectionMetadataRecords` | `key-absent` | records without key are not checked (Rust: key is a required field of ApplicationRoleConnectionMetadata, so every record is checked) |
+| `Client.js` | `Client.getBotGateway` | `bot-prefix` | a token without the "Bot " prefix gets it permanently before the request (Rust: the client keeps its token behind a lock, so the prefixed token is used by every later request) |
 | `Client.js` | `Client.getChannel` | `missing` | undefined when not cached anywhere (Rust: None) |
+| `Client.js` | `Client.getEmoji` | `user-cached` | the emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users()) |
+| `Client.js` | `Client.getEmojis` | `user-cached` | each emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users()) |
+| `Client.js` | `Client.getMessages` | `message-error` | a message that fails to build emits error "Error creating message from channel messages\n<stack>\n<messages JSON>" and becomes null in the result (Rust: Message::new builds from any JSON object and cannot fail, so every message is kept and there is no error to emit) |
+| `Client.js` | `Client.getMessages` | `paging-no-catch` | in paged mode a message that fails to build rejects the whole call (only the single request catches per message) (Rust: building a message cannot fail, so the paged mode never rejects for it) |
+| `Client.js` | `Client.purgeChannel` | `invalid-limit` | a limit that is not a number rejects with TypeError "Invalid limit: <limit>" (Rust: the limit is an i64, so a value that is not a number cannot be passed) |
+| `Client.js` | `Client._formatScheduledEventRecurrence` | `keys` | byMonth, byMonthDay, byNWeekday, byWeekday, byYearDay become by_month, by_month_day, by_n_weekday, by_weekday, by_year_day; start, end, frequency, interval, count kept (Rust: start and end are Unix milliseconds sent as ISO strings, as a Date gives them) |
 | `Client.js` | `Client._formatScheduledEventRecurrence` | `mutates` | Eris renames the keys on the caller's object; the Rust port builds a new value |
 | `Client.js` | `Client.toString` | `before-ready` | Eris throws before the bot user is known; the Rust port prints [Client] without id |
+| `errors/DiscordHTTPError.js` | `DiscordHTTPError.constructor` | `non-enumerable` | req, res, response, code and message are non-enumerable (not serialized) (Rust: the request, the response and the body sit in the request field and the error has no Serialize impl, so nothing is serialized; code and message are read through methods) |
+| `errors/DiscordHTTPError.js` | `DiscordHTTPError.constructor` | `stack-chaining` | when a captured stack is given, the error stack is '<name>: <message>' followed by the original call-site stack (Rust: the call site is a std Backtrace captured when the request is queued and kept in request.backtrace; Display writes '<name>: <message>') |
+| `errors/DiscordRESTError.js` | `DiscordRESTError.constructor` | `non-enumerable` | req, res, response, code and message are non-enumerable (Rust: the request, the response and the body sit in the request field and the error has no Serialize impl, so nothing is serialized; code and message are read through methods) |
+| `errors/DiscordRESTError.js` | `DiscordRESTError.constructor` | `stack-chaining` | a captured stack is appended after '<name>: <message>' (Rust: the call site is a std Backtrace captured when the request is queued and kept in request.backtrace; Display writes '<name>: <message>') |
 | `gateway/Shard.js` | `Shard.identify` | `compress-missing` | with compress but no zlib implementation, emits error "pako/zlib-sync not found, cannot decompress data" and stops (Rust: the compression feature is compiled in, so this cannot happen) |
 | `gateway/Shard.js` | `Shard.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation without the token) |
+| `rest/RequestHandler.js` | `RequestHandler.request` | `query-dates-iso` | Date values are sent as ISO strings without URI-encoding (Rust: there is no Date value; a time is passed as its ISO string, which is URI-encoded like every string (':' becomes %3A), the same value once decoded) |
+| `rest/RequestHandler.js` | `RequestHandler.request` | `https-target` | the request goes to https://<domain><baseURL><url> with the configured agent (Rust: the agent is an HttpAgent: TCP keep-alive, idle connections kept, connect timeout and extra root certificates of the hyper client) |
 | `structures/AutoModerationRule.js` | `AutoModerationRule.update` | `trigger-metadata-mutates` | Eris renames the keys in the raw payload object itself (mutation); the Rust port deserializes into a typed struct, without side effect |
 | `structures/Guild.js` | `Guild.constructor` | `shard-formula` | otherwise shard (id >> 22) % maxShards (Eris computes it on a float, losing precision on large snowflakes; the Rust port uses the exact integer shift) |
 | `structures/Guild.js` | `Guild.constructor` | `joined-at` | joined_at parsed to a timestamp (NaN when absent in Eris; Rust: None) |
@@ -534,17 +559,18 @@ Full list, one line per item with its reason: `parity/excluded.toml`.
 | deprecated | `dts.param` | 96 |
 | deprecated | `dts.constant` | 44 |
 | deprecated | `dts.method` | 33 |
+| deprecated | `dts.field` | 31 |
 | deprecated | `js.param_access` | 27 |
 | deprecated | `const.value` | 24 |
-| deprecated | `dts.field` | 24 |
-| deprecated | `js.function` | 17 |
+| deprecated | `js.function` | 18 |
 | deprecated | `js.jsdoc_prop` | 15 |
 | deprecated | `dts.property` | 11 |
 | deprecated | `js.field_assign` | 10 |
+| deprecated | `option` | 4 |
+| deprecated | `dts.interface` | 3 |
 | deprecated | `dts.type` | 3 |
 | deprecated | `js.require` | 3 |
 | deprecated | `js.rest_call` | 3 |
-| deprecated | `dts.interface` | 2 |
 | deprecated | `js.emit` | 2 |
 | deprecated | `endpoint` | 2 |
 | deprecated | `dts.param_field` | 1 |
@@ -554,9 +580,9 @@ Full list, one line per item with its reason: `parity/excluded.toml`.
 | deprecated | `js.module_export` | 1 |
 | etf | `js.require` | 2 |
 
-Registry cases excluded: 73 (browser 1, deprecated 72).
+Registry cases excluded: 75 (browser 1, deprecated 74).
 
-Whole functions excluded (deprecated): `Client.createThreadWithoutMessage`, `Client.editNickname`, `Client.get:privateChannelMap`, `Client.get:privateChannels`, `Client.getGuildAuditLogs`, `Client.getNitroStickerPacks`, `Client.getOpenIDUserInfo`, `Guild.editNickname`, `Guild.getAuditLogs`, `Invite.constructor/call:map`, `Member.get:permission`, `TextChannel.createThreadWithoutMessage`, `VoiceConnection._sendAudioPacket`, `exports`.
+Whole functions excluded (deprecated): `Client.createThreadWithoutMessage`, `Client.editNickname`, `Client.get:privateChannelMap`, `Client.get:privateChannels`, `Client.getGuildAuditLogs`, `Client.getNitroStickerPacks`, `Client.getOpenIDUserInfo`, `Guild.editNickname`, `Guild.getAuditLogs`, `Invite.constructor/call:map`, `Member.get:permission`, `RequestHandler.constructor/once:shardPreReady`, `TextChannel.createThreadWithoutMessage`, `VoiceConnection._sendAudioPacket`, `exports`.
 
 Flagged deprecated by the extractor but ported, with only a behavior excluded:
 

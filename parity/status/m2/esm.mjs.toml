@@ -1,0 +1,26 @@
+# Status of the m2 entries of esm.mjs.
+
+[[done]]
+ids = ["export:esm:Bucket"]
+rust = ["util::bucket::Bucket"]
+tests = []
+
+[[done]]
+ids = ["export:esm:DiscordHTTPError"]
+rust = ["errors::DiscordHttpError"]
+tests = []
+
+[[done]]
+ids = ["export:esm:DiscordRESTError"]
+rust = ["errors::DiscordRestError"]
+tests = []
+
+[[done]]
+ids = ["export:esm:RequestHandler"]
+rust = ["rest::request_handler::RequestHandler"]
+tests = []
+
+[[done]]
+ids = ["export:esm:SequentialBucket"]
+rust = ["util::sequential_bucket::SequentialBucket"]
+tests = []

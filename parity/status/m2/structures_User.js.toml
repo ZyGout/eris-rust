@@ -1,0 +1,36 @@
+# Status of the m2 entries of lib/structures/User.js.
+
+[[done]]
+ids = ["defaults:js:lib/structures/User.js#User.getEntitlements", "js:lib/structures/User.js#User.getEntitlements", "js:lib/structures/User.js#User.getEntitlements@arg:options"]
+rust = ["structures::user::User::get_entitlements"]
+tests = ["eris_rust::structures::rest_methods::tests::user_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.createTestEntitlement", "js:lib/structures/User.js#User.createTestEntitlement@arg:skuID"]
+rust = ["structures::user::User::create_test_entitlement"]
+tests = ["eris_rust::structures::rest_methods::tests::user_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.deleteApplicationIdentity", "js:lib/structures/User.js#User.deleteApplicationIdentity@arg:providerID", "js:lib/structures/User.js#User.deleteApplicationIdentity@arg:providerIssuedUserID", "js:lib/structures/User.js#User.deleteApplicationIdentity@arg:providerType"]
+rust = ["structures::user::User::delete_application_identity"]
+tests = ["eris_rust::structures::rest_methods::tests::user_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.editApplicationIdentityProfile", "js:lib/structures/User.js#User.editApplicationIdentityProfile@arg:options", "js:lib/structures/User.js#User.editApplicationIdentityProfile@arg:providerIssuedUserID"]
+rust = ["structures::user::User::edit_application_identity_profile"]
+tests = ["eris_rust::structures::rest_methods::tests::user_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.getApplicationIdentities"]
+rust = ["structures::user::User::get_application_identities"]
+tests = ["eris_rust::structures::rest_methods::tests::user_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.getApplicationIdentityProfile", "js:lib/structures/User.js#User.getApplicationIdentityProfile@arg:providerIssuedUserID"]
+rust = ["structures::user::User::get_application_identity_profile"]
+tests = ["eris_rust::structures::rest_methods::tests::user_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.getDMChannel"]
+rust = ["structures::user::User::get_dm_channel"]
+tests = ["eris_rust::structures::rest_methods::tests::user_delegations"]

@@ -10,8 +10,8 @@ summary = "Error for an HTTP failure without a JSON error code (e.g. 502), carry
 code-is-status = "code is the HTTP status code of the response"
 message-format = "message is '<status> <statusMessage> on <METHOD> <path>'"
 message-field-errors = "each array field of the parsed body (except message and code) adds a line '  <field>: <value>' to the message"
-non-enumerable = "req, res, response, code and message are non-enumerable (not serialized)"
-stack-chaining = "when a captured stack is given, the error stack is '<name>: <message>' followed by the original call-site stack"
+non-enumerable = "req, res, response, code and message are non-enumerable (not serialized) (Rust: the request, the response and the body sit in the request field and the error has no Serialize impl, so nothing is serialized; code and message are read through methods)"
+stack-chaining = "when a captured stack is given, the error stack is '<name>: <message>' followed by the original call-site stack (Rust: the call site is a std Backtrace captured when the request is queued and kept in request.backtrace; Display writes '<name>: <message>')"
 
 [[fn]]
 id = "js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.get:headers"

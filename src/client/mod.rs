@@ -1,5 +1,7 @@
 //! The client: one handle that owns the REST API, the gateway connection and the cache.
 
+pub mod rest;
+
 use std::collections::HashMap;
 use std::fmt;
 use std::hash::Hash;
@@ -9,8 +11,9 @@ use std::sync::{Arc, PoisonError, RwLock, Weak};
 use crate::constants::{IMAGE_FORMATS, ImageSizeBoundaries};
 use crate::error::{Error, Result};
 use crate::events::Event;
-use crate::id::{ChannelId, GuildId, UserId};
+use crate::id::{ApplicationId, ChannelId, GuildId, UserId};
 use crate::rest::endpoints;
+use crate::rest::{RequestHandler, RestOptions};
 use crate::structures::channel::AnyChannel;
 use crate::structures::dm_channel::DmChannel;
 use crate::structures::extended_user::ExtendedUser;
@@ -19,6 +22,7 @@ use crate::structures::unavailable_guild::UnavailableGuild;
 use crate::structures::user::User;
 use crate::structures::voice_state::VoiceState;
 use crate::util::collection::Collection;
+use rest::AllowedMentions;
 
 /// Options of a [`Client`] (Eris's `ClientOptions`). Every field has Eris's default.
 #[derive(Debug, Clone)]
@@ -32,6 +36,13 @@ pub struct ClientOptions {
     pub message_limit: usize,
     /// Number of shards (default 1).
     pub max_shards: MaxShards,
+    /// Options of the REST handler (Eris's `rest`).
+    pub rest: RestOptions,
+    /// Which mentions of the messages the client sends ping by default (users and roles).
+    pub allowed_mentions: AllowedMentions,
+    /// Whether the methods that only make sense without a gateway connection are enabled
+    /// (Eris's `restMode`, default `false`).
+    pub rest_mode: bool,
 }
 
 /// How many shards the client runs (Eris's `maxShards`).
@@ -56,6 +67,9 @@ impl Default for ClientOptions {
             default_image_size: 128,
             message_limit: 100,
             max_shards: MaxShards::default(),
+            rest: RestOptions::default(),
+            allowed_mentions: AllowedMentions::client_default(),
+            rest_mode: false,
         }
     }
 }
@@ -81,8 +95,11 @@ impl<K: Eq + Hash + Copy, V: Copy> IdMap<K, V> {
 }
 
 pub(crate) struct ClientInner {
-    #[allow(dead_code)] // Read by the REST and gateway milestones.
-    pub(crate) token: String,
+    /// The token sent as the `Authorization` header (`Bot ` is prepended by `get_bot_gateway`).
+    pub(crate) token: RwLock<String>,
+    pub(crate) request_handler: RequestHandler,
+    /// The id of the bot's application, known once ready.
+    pub(crate) application_id: RwLock<Option<ApplicationId>>,
     pub(crate) options: ClientOptions,
     pub(crate) users: Collection<User>,
     pub(crate) guilds: Collection<Guild>,
@@ -152,9 +169,12 @@ impl Client {
             MaxShards::Auto => 0,
             MaxShards::Count(n) => n,
         };
+        let rest = options.rest.clone();
         Ok(Self {
-            inner: Arc::new(ClientInner {
-                token: token.into(),
+            inner: Arc::new_cyclic(|weak| ClientInner {
+                token: RwLock::new(token.into()),
+                request_handler: RequestHandler::new(ClientRef(weak.clone()), rest),
+                application_id: RwLock::new(None),
                 options,
                 users: Collection::new(None),
                 guilds: Collection::new(None),
@@ -169,6 +189,16 @@ impl Client {
                 subscribers: RwLock::new(Vec::new()),
             }),
         })
+    }
+
+    /// The token sent as the `Authorization` header.
+    pub(crate) fn token(&self) -> String {
+        self.inner.token.read().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+
+    /// The REST request handler (Eris's `requestHandler`).
+    pub fn request_handler(&self) -> &RequestHandler {
+        &self.inner.request_handler
     }
 
     /// The handle structures keep.
@@ -309,3 +339,6 @@ impl Client {
         format!("{}{url}.{format}?size={size}", endpoints::CDN_URL)
     }
 }
+
+#[cfg(test)]
+mod tests;

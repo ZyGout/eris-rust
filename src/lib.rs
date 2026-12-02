@@ -17,6 +17,7 @@ mod macros;
 pub mod client;
 pub mod constants;
 pub mod error;
+pub mod errors;
 pub mod events;
 pub mod id;
 pub mod rest;
@@ -28,7 +29,7 @@ pub mod util;
 pub(crate) mod test_util;
 
 pub use client::{Client, ClientOptions};
+pub use error::{Error, Result};
 
 /// The version of this crate (Eris's `VERSION`, also sent in the `User-Agent` header).
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-pub use error::{Error, Result};

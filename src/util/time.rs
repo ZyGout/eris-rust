@@ -1,5 +1,5 @@
-//! ISO 8601 timestamps as sent by Discord, converted to Unix milliseconds like JavaScript's
-//! `Date.parse`.
+//! ISO 8601 timestamps as sent by Discord, converted to and from Unix milliseconds like
+//! JavaScript's `Date.parse` and `Date.prototype.toISOString`.
 
 /// Days since 1970-01-01 of a proleptic Gregorian date.
 fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
@@ -10,6 +10,20 @@ fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
     let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + i64::from(day) - 1;
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
     era * 146_097 + doe - 719_468
+}
+
+/// The date of a day count since 1970-01-01.
+fn civil_from_days(days: i64) -> (i64, u32, u32) {
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = (doy - (153 * mp + 2) / 5 + 1) as u32;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    (year, month, day)
 }
 
 fn digits(s: &[u8], at: usize, n: usize) -> Option<u32> {
@@ -103,6 +117,15 @@ pub fn parse_iso8601(text: &str) -> Option<i64> {
     }
 }
 
+/// `Date.prototype.toISOString` of Unix milliseconds: `2016-04-30T11:18:25.796Z`.
+pub fn to_iso8601(ms: i64) -> String {
+    let days = ms.div_euclid(86_400_000);
+    let rem = ms.rem_euclid(86_400_000);
+    let (year, month, day) = civil_from_days(days);
+    let (h, m, s, milli) = (rem / 3_600_000, rem / 60_000 % 60, rem / 1000 % 60, rem % 1000);
+    format!("{year:04}-{month:02}-{day:02}T{h:02}:{m:02}:{s:02}.{milli:03}Z")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -117,6 +140,16 @@ mod tests {
         assert_eq!(parse_iso8601("2021-01-01"), Some(1609459200000));
         assert_eq!(parse_iso8601("2024-02-29T12:00:00Z"), Some(1709208000000));
         assert_eq!(parse_iso8601("1970-01-01T00:00:00.9Z"), Some(900));
+    }
+
+    #[test]
+    fn writes_like_to_iso_string() {
+        assert_eq!(to_iso8601(1462015105796), "2016-04-30T11:18:25.796Z");
+        assert_eq!(to_iso8601(0), "1970-01-01T00:00:00.000Z");
+        assert_eq!(to_iso8601(1709208000000), "2024-02-29T12:00:00.000Z");
+        for ms in [0, 1, 951782400000, 4102444800000] {
+            assert_eq!(parse_iso8601(&to_iso8601(ms)), Some(ms));
+        }
     }
 
     #[test]

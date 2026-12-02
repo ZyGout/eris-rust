@@ -7,7 +7,7 @@ lines = "4-7"
 read = true
 summary = "multipart/form-data body builder with a fixed boundary."
 [fn.cases]
-fixed-boundary = "the boundary is the constant ----------------Eris"
+fixed-boundary = "the boundary is the constant ----------------Eris, so a part whose data contains it can end the part and inject others; the Rust port appends 16 random characters to it for each body (divergence noted in PLAN.md: security)"
 
 [[fn]]
 id = "js:lib/util/MultipartData.js#MultipartData.attach"
@@ -17,7 +17,7 @@ summary = "Appends one form-data part, guessing the Content-Type from the file e
 [fn.cases]
 undefined-skipped = "a field whose data is undefined is not attached"
 part-header = "each part starts with CRLF--boundary CRLF Content-Disposition: form-data; name=\"field\""
-filename-param = "a filename adds ; filename=\"name\" to Content-Disposition"
+filename-param = "a filename adds ; filename=\"name\" to Content-Disposition; Eris inserts field and file names as is, so a quote or a line break in them can inject headers or parts, while the Rust port percent-encodes \", CR and LF in both, as browsers do (divergence noted in PLAN.md: security)"
 image-types = "extensions png, apng, gif, jpg, jpeg, webp give image/<ext>; svg gives image/svg+xml (case-insensitive match, lower-cased type)"
 json-type = "a .json filename gives application/json"
 csv-type = "a .csv filename gives text/csv"

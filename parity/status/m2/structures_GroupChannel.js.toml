@@ -1,0 +1,21 @@
+# Status of the m2 entries of lib/structures/GroupChannel.js.
+
+[[done]]
+ids = ["js:lib/structures/GroupChannel.js#GroupChannel.addRecipient", "js:lib/structures/GroupChannel.js#GroupChannel.addRecipient@arg:options", "js:lib/structures/GroupChannel.js#GroupChannel.addRecipient@arg:options.accessToken", "js:lib/structures/GroupChannel.js#GroupChannel.addRecipient@arg:options.nick", "js:lib/structures/GroupChannel.js#GroupChannel.addRecipient@arg:userID"]
+rust = ["structures::group_channel::GroupChannel::add_recipient"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GroupChannel.js#GroupChannel.delete"]
+rust = ["structures::group_channel::GroupChannel::delete"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GroupChannel.js#GroupChannel.edit", "js:lib/structures/GroupChannel.js#GroupChannel.edit@arg:options", "js:lib/structures/GroupChannel.js#GroupChannel.edit@arg:options.icon", "js:lib/structures/GroupChannel.js#GroupChannel.edit@arg:options.name"]
+rust = ["structures::group_channel::GroupChannel::edit"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/GroupChannel.js#GroupChannel.removeRecipient", "js:lib/structures/GroupChannel.js#GroupChannel.removeRecipient@arg:userID"]
+rust = ["structures::group_channel::GroupChannel::remove_recipient"]
+tests = ["eris_rust::structures::channel_rest::tests::private_channel_delegations"]

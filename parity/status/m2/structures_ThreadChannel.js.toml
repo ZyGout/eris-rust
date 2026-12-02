@@ -1,0 +1,36 @@
+# Status of the m2 entries of lib/structures/ThreadChannel.js.
+
+[[done]]
+ids = ["js:lib/structures/ThreadChannel.js#ThreadChannel.getMember", "js:lib/structures/ThreadChannel.js#ThreadChannel.getMember@arg:userID", "js:lib/structures/ThreadChannel.js#ThreadChannel.getMember@arg:withMember"]
+rust = ["structures::thread_channel::ThreadChannel::get_member"]
+tests = ["eris_rust::structures::channel_rest::tests::thread_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/ThreadChannel.js#ThreadChannel.getMembers", "js:lib/structures/ThreadChannel.js#ThreadChannel.getMembers@arg:options", "js:lib/structures/ThreadChannel.js#ThreadChannel.getMembers@arg:options.after", "js:lib/structures/ThreadChannel.js#ThreadChannel.getMembers@arg:options.limit", "js:lib/structures/ThreadChannel.js#ThreadChannel.getMembers@arg:options.withMember"]
+rust = ["structures::thread_channel::ThreadChannel::get_members"]
+tests = ["eris_rust::structures::channel_rest::tests::thread_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/ThreadChannel.js#ThreadChannel.getPins", "js:lib/structures/ThreadChannel.js#ThreadChannel.getPins@arg:options", "js:lib/structures/ThreadChannel.js#ThreadChannel.getPins@arg:options.before", "js:lib/structures/ThreadChannel.js#ThreadChannel.getPins@arg:options.limit"]
+rust = ["structures::thread_channel::ThreadChannel::get_pins"]
+tests = ["eris_rust::structures::channel_rest::tests::thread_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/ThreadChannel.js#ThreadChannel.join", "js:lib/structures/ThreadChannel.js#ThreadChannel.join@arg:userID"]
+rust = ["structures::thread_channel::ThreadChannel::join"]
+tests = ["eris_rust::structures::channel_rest::tests::thread_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/ThreadChannel.js#ThreadChannel.leave", "js:lib/structures/ThreadChannel.js#ThreadChannel.leave@arg:userID"]
+rust = ["structures::thread_channel::ThreadChannel::leave"]
+tests = ["eris_rust::structures::channel_rest::tests::thread_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/ThreadChannel.js#ThreadChannel.pinMessage", "js:lib/structures/ThreadChannel.js#ThreadChannel.pinMessage@arg:messageID"]
+rust = ["structures::thread_channel::ThreadChannel::pin_message"]
+tests = ["eris_rust::structures::channel_rest::tests::thread_channel_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/ThreadChannel.js#ThreadChannel.unpinMessage", "js:lib/structures/ThreadChannel.js#ThreadChannel.unpinMessage@arg:messageID"]
+rust = ["structures::thread_channel::ThreadChannel::unpin_message"]
+tests = ["eris_rust::structures::channel_rest::tests::thread_channel_delegations"]
