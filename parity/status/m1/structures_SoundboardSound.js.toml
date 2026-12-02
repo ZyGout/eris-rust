@@ -1,0 +1,76 @@
+# Status of the models milestone entries of lib/structures/SoundboardSound.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/SoundboardSound.js#SoundboardSound.constructor/this._client"]
+rust = ["structures::soundboard_sound::SoundboardSound::client"]
+tests = ["eris_rust::structures::guild_parts_tests::soundboard_sound"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SoundboardSound.js#SoundboardSound.constructor/this.guild", "js:lib/structures/SoundboardSound.js#SoundboardSound@prop:guild"]
+rust = ["structures::soundboard_sound::SoundboardSound::guild_id"]
+tests = ["eris_rust::structures::guild_parts_tests::soundboard_sound"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SoundboardSound.js#SoundboardSound.update/this.available", "js:lib/structures/SoundboardSound.js#SoundboardSound@prop:available"]
+rust = ["structures::soundboard_sound::SoundboardSound::available"]
+tests = ["eris_rust::structures::guild_parts_tests::soundboard_sound"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SoundboardSound.js#SoundboardSound.update/this.emojiID", "js:lib/structures/SoundboardSound.js#SoundboardSound@prop:emojiID"]
+rust = ["structures::soundboard_sound::SoundboardSound::emoji_id"]
+tests = ["eris_rust::structures::guild_parts_tests::soundboard_sound"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SoundboardSound.js#SoundboardSound.update/this.emojiName", "js:lib/structures/SoundboardSound.js#SoundboardSound@prop:emojiName"]
+rust = ["structures::soundboard_sound::SoundboardSound::emoji_name"]
+tests = ["eris_rust::structures::guild_parts_tests::soundboard_sound"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SoundboardSound.js#SoundboardSound.update/this.name", "js:lib/structures/SoundboardSound.js#SoundboardSound@prop:name"]
+rust = ["structures::soundboard_sound::SoundboardSound::name"]
+tests = ["eris_rust::structures::guild_parts_tests::soundboard_sound"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SoundboardSound.js#SoundboardSound.update/this.user", "js:lib/structures/SoundboardSound.js#SoundboardSound@prop:user"]
+rust = ["structures::soundboard_sound::SoundboardSound::user"]
+tests = ["eris_rust::structures::guild_parts_tests::soundboard_sound"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SoundboardSound.js#SoundboardSound.update/this.volume", "js:lib/structures/SoundboardSound.js#SoundboardSound@prop:volume"]
+rust = ["structures::soundboard_sound::SoundboardSound::volume"]
+tests = ["eris_rust::structures::guild_parts_tests::soundboard_sound"]
+
+[[done]]
+ids = ["js-export:lib/structures/SoundboardSound.js:default", "js:lib/structures/SoundboardSound.js#SoundboardSound"]
+rust = ["structures::soundboard_sound::SoundboardSound"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/SoundboardSound.js#SoundboardSound.constructor"]
+rust = ["structures::soundboard_sound::SoundboardSound::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/SoundboardSound.js#SoundboardSound.update"]
+rust = ["structures::soundboard_sound::SoundboardSound::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/SoundboardSound.js#SoundboardSound@prop:id"]
+rust = ["structures::soundboard_sound::SoundboardSound::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/SoundboardSound.js#SoundboardSound.constructor/client.guilds", "param:js:lib/structures/SoundboardSound.js#SoundboardSound.constructor/data.guild_id", "param:js:lib/structures/SoundboardSound.js#SoundboardSound.constructor/data.id"]
+rust = ["structures::soundboard_sound::SoundboardSound::new"]
+tests = ["eris_rust::structures::guild_parts_tests::soundboard_sound"]
+
+[[done]]
+ids = ["param:js:lib/structures/SoundboardSound.js#SoundboardSound.update/data.available", "param:js:lib/structures/SoundboardSound.js#SoundboardSound.update/data.emoji_id", "param:js:lib/structures/SoundboardSound.js#SoundboardSound.update/data.emoji_name", "param:js:lib/structures/SoundboardSound.js#SoundboardSound.update/data.name", "param:js:lib/structures/SoundboardSound.js#SoundboardSound.update/data.user", "param:js:lib/structures/SoundboardSound.js#SoundboardSound.update/data.volume"]
+rust = ["structures::soundboard_sound::SoundboardSound::update"]
+tests = ["eris_rust::structures::guild_parts_tests::soundboard_sound"]
+
+[[done]]
+ids = ["require:lib/structures/SoundboardSound.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

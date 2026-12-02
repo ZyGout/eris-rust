@@ -1,0 +1,86 @@
+# Status of the models milestone entries of lib/structures/GuildChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildChannel.js#GuildChannel.constructor/this.guild", "js:lib/structures/GuildChannel.js#GuildChannel@prop:guild"]
+rust = ["structures::guild_channel::GuildChannel::guild"]
+tests = ["eris_rust::structures::channel_tests::guild_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildChannel.js#GuildChannel.update/this.flags", "js:lib/structures/GuildChannel.js#GuildChannel@prop:flags"]
+rust = ["structures::guild_channel::GuildChannel::flags"]
+tests = ["eris_rust::structures::channel_tests::guild_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildChannel.js#GuildChannel.update/this.name", "js:lib/structures/GuildChannel.js#GuildChannel@prop:name"]
+rust = ["structures::guild_channel::GuildChannel::name"]
+tests = ["eris_rust::structures::channel_tests::guild_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildChannel.js#GuildChannel.update/this.parentID", "js:lib/structures/GuildChannel.js#GuildChannel@prop:parentID"]
+rust = ["structures::guild_channel::GuildChannel::parent_id"]
+tests = ["eris_rust::structures::channel_tests::guild_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildChannel.js#GuildChannel.update/this.type"]
+rust = ["structures::channel::Channel::kind"]
+tests = ["eris_rust::structures::channel_tests::guild_channel_fields"]
+
+[[done]]
+ids = ["js-export:lib/structures/GuildChannel.js:default", "js:lib/structures/GuildChannel.js#GuildChannel"]
+rust = ["structures::guild_channel::GuildChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildChannel.js#GuildChannel.constructor"]
+rust = ["structures::guild_channel::GuildChannel::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildChannel.js#GuildChannel.permissionsOf"]
+rust = ["structures::channel::AnyChannel::permissions_of", "structures::channel::AnyChannel::permissions_of_member"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildChannel.js#GuildChannel.permissionsOf@arg:memberID"]
+rust = ["structures::channel::AnyChannel::permissions_of", "structures::channel::AnyChannel::permissions_of_member"]
+tests = ["eris_rust::structures::channel_tests::channel_permissions_follow_the_overwrite_order", "eris_rust::structures::channel_tests::thread_permissions_use_the_parent"]
+
+[[done]]
+ids = ["js:lib/structures/GuildChannel.js#GuildChannel.toJSON"]
+rust = ["structures::guild_channel::GuildChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildChannel.js#GuildChannel.update"]
+rust = ["structures::guild_channel::GuildChannel::update"]
+tests = []
+
+[[done]]
+ids = ["param:js:lib/structures/GuildChannel.js#GuildChannel.constructor/client.guilds", "param:js:lib/structures/GuildChannel.js#GuildChannel.constructor/data.guild_id"]
+rust = ["structures::guild_channel::GuildChannel::new"]
+tests = ["eris_rust::structures::channel_tests::guild_channel_fields"]
+
+[[done]]
+ids = ["param:js:lib/structures/GuildChannel.js#GuildChannel.update/data.flags", "param:js:lib/structures/GuildChannel.js#GuildChannel.update/data.name", "param:js:lib/structures/GuildChannel.js#GuildChannel.update/data.parent_id", "param:js:lib/structures/GuildChannel.js#GuildChannel.update/data.type"]
+rust = ["structures::guild_channel::GuildChannel::update"]
+tests = ["eris_rust::structures::channel_tests::guild_channel_fields"]
+
+[[done]]
+ids = ["require:lib/structures/GuildChannel.js:../Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildChannel.js:./Channel"]
+rust = ["structures::channel::Channel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildChannel.js:./Permission"]
+rust = ["structures::permission::Permission"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildChannel.js:./ThreadChannel"]
+rust = ["structures::thread_channel::ThreadChannel"]
+tests = []

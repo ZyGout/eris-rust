@@ -1,0 +1,91 @@
+# Status of the models milestone entries of lib/structures/Permission.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Permission.js#Permission.constructor/this.allow"]
+rust = ["structures::permission::Permission::allow"]
+tests = ["eris_rust::structures::permission::tests::builds_from_objects_numbers_and_strings"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Permission.js#Permission.constructor/this.deny"]
+rust = ["structures::permission::Permission::deny"]
+tests = ["eris_rust::structures::permission::tests::builds_from_objects_numbers_and_strings"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Permission.js#Permission.get:json/this._json", "assign:js:lib/structures/Permission.js#Permission.get:json/this._json.[]", "assign:js:lib/structures/Permission.js#Permission.get:json/this._json.[]~2", "js:lib/structures/Permission.js#Permission@prop:json"]
+rust = ["structures::permission::Permission::json"]
+tests = ["eris_rust::structures::permission::tests::json_maps_names_to_booleans"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Permission.js#Permission.update/this.allow"]
+rust = ["structures::permission::Permission::allow"]
+tests = ["eris_rust::structures::permission::tests::deny_defaults_to_zero"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Permission.js#Permission.update/this.deny"]
+rust = ["structures::permission::Permission::deny"]
+tests = ["eris_rust::structures::permission::tests::deny_defaults_to_zero"]
+
+[[done]]
+ids = ["js-export:lib/structures/Permission.js:default", "js:lib/structures/Permission.js#Permission"]
+rust = ["structures::permission::Permission"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Permission.js#Permission.constructor"]
+rust = ["structures::permission::Permission::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Permission.js#Permission.get:json"]
+rust = ["structures::permission::Permission::json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Permission.js#Permission.has"]
+rust = ["structures::permission::Permission::has"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Permission.js#Permission.has@arg:permission"]
+rust = ["structures::permission::Permission::has"]
+tests = ["eris_rust::structures::permission::tests::has_names_and_masks"]
+
+[[done]]
+ids = ["js:lib/structures/Permission.js#Permission.toJSON"]
+rust = ["structures::permission::Permission::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Permission.js#Permission.toString"]
+rust = ["structures::permission::Permission::fmt"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Permission.js#Permission.update"]
+rust = ["structures::permission::Permission::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Permission.js#Permission@prop:allow"]
+rust = ["structures::permission::Permission::allow"]
+tests = ["eris_rust::structures::permission::tests::builds_from_objects_numbers_and_strings", "eris_rust::structures::permission::tests::deny_defaults_to_zero"]
+
+[[done]]
+ids = ["js:lib/structures/Permission.js#Permission@prop:deny"]
+rust = ["structures::permission::Permission::deny"]
+tests = ["eris_rust::structures::permission::tests::builds_from_objects_numbers_and_strings", "eris_rust::structures::permission::tests::deny_defaults_to_zero"]
+
+[[done]]
+ids = ["param:js:lib/structures/Permission.js#Permission.update/data.allow", "param:js:lib/structures/Permission.js#Permission.update/data.deny"]
+rust = ["structures::permission::Permission::update"]
+tests = ["eris_rust::structures::permission::tests::deny_defaults_to_zero"]
+
+[[done]]
+ids = ["require:lib/structures/Permission.js:../Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Permission.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

@@ -20,7 +20,7 @@
 # `current` is the last finished milestone: `cargo xtask parity` (default scope) checks every
 # entry and case of that milestone and the ones before it.
 
-current = "m0"
+current = "m1"
 
 [[milestone]]
 id = "m1"
@@ -63,6 +63,22 @@ case = '^js:lib/Client\.js#Client\.constructor:voice-manager$'
 [[case_rule]]
 milestone = "m6"
 case = '^js:lib/structures/Guild\.js#Guild\.constructor:seed-voice$'
+
+# ------------------------------------------------------------------------------ entries
+
+# Entry rules come first: they place the few entries whose anchor, shared with their class, does
+# not tell where they belong.
+
+# Message.command and Message.prefix are set by the command framework.
+[[entry_rule]]
+milestone = "m5"
+id = '^(dts:class:Message#prop:|js:lib/structures/Message\.js#Message@prop:)(command|prefix)$'
+
+# index.d.ts declares webhook methods on TextChannel and VoiceChannel that the JavaScript classes
+# do not define (only MediaChannel and Guild do): REST methods, ported with the REST milestone.
+[[entry_rule]]
+milestone = "m2"
+id = '^dts:class:(TextChannel|VoiceChannel)#method:(createWebhook|getWebhooks)\('
 
 # ------------------------------------------------------------------------------ m6: voice
 
@@ -224,6 +240,11 @@ anchor = '^dts:class:(Client|Shard|ShardManager)$'
 milestone = "m3"
 anchor = '^dts:interface:(ClientOptions|ClientPresence|GatewayRateLimit|Old\w+|RawPacket|RequestChannelInfoPromise|RequestGuildMembersOptions|RequestGuildSoundboardSoundsOptions|RequestMembersPromise|RequestSoundboardSoundsPromise|ShardManagerOptions|Uncached|UncachedMemberVoiceState|VoiceChannelEffect)$'
 
+# Event payloads that only the gateway builds.
+[[rule]]
+milestone = "m3"
+anchor = '^dts:interface:(AutoModerationActionExecution|ChannelInfo|DeletedGuildIntegration|MemberPartial|VoiceStatus|WebhookData)$'
+
 [[rule]]
 milestone = "m3"
 anchor = '^dts:type:(PossiblyUncached\w+|ReconnectDelayFunction)$'
@@ -269,6 +290,15 @@ anchor = '^dts:interface:(\w*Options\w*|\w+(Response|Result)|GuildSoundboardSoun
 [[rule]]
 milestone = "m2"
 anchor = '^dts:type:(\w+Options|MessageContent|MessageContentEdit|RequestMethod)$'
+
+# Data that only REST methods return or take: the type lands with the method that builds it.
+[[rule]]
+milestone = "m2"
+anchor = '^dts:interface:(AccessToken|ApplicationActivityInstance\w*|ApplicationEmojis|ApplicationIdentity\w*|ApplicationRoleConnectionMetadata|ChannelFollow|DiscoveryCategory|DiscoveryMetadata|EmojiBase|GuildAuditLog|GuildBan|GuildJoinRequests?|GuildNewMember\w+|GuildOnboarding\w*|GuildResourceChannel|GuildScheduledEventUser|GuildScheduledEventUserCounts|GuildSoundboardSoundBase|GuildVanity|InviteTargetUsersJob|Listed\w+Threads|LobbyInvite|LobbyMessage|MessageReference(Base|Forward|Reply)|OAuth2Authorization|OAuth2Key|OpenIDUserInfo|PartialAttachment|PartialChannel|PartialRole|RoleConnection|StickerPack|UserConnection|VoiceRegion|Webhook|Widget\w*)$'
+
+[[rule]]
+milestone = "m2"
+anchor = '^dts:type:ApplicationIdentityProfileDynamicField$'
 
 [[rule]]
 milestone = "m2"

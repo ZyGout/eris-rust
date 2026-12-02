@@ -1,0 +1,61 @@
+# Status of the models milestone entries of lib/structures/GuildTextableChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.constructor/this.lastMessageID", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel@prop:lastMessageID"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::last_message_id"]
+tests = ["eris_rust::structures::channel_tests::textable_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.constructor/this.messages", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel@prop:messages"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::messages"]
+tests = ["eris_rust::structures::channel_tests::textable_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.update/this.rateLimitPerUser", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel@prop:rateLimitPerUser"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::rate_limit_per_user"]
+tests = ["eris_rust::structures::channel_tests::textable_channel_fields"]
+
+[[done]]
+ids = ["js-export:lib/structures/GuildTextableChannel.js:default", "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.constructor"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.toJSON"]
+rust = ["structures::guild_channel::GuildChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.update"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::update"]
+tests = []
+
+[[done]]
+ids = ["param:js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.constructor/client.options.messageLimit", "param:js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.constructor/data.last_message_id"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::new"]
+tests = ["eris_rust::structures::channel_tests::textable_channel_fields"]
+
+[[done]]
+ids = ["param:js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.update/data.rate_limit_per_user"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel::update"]
+tests = ["eris_rust::structures::channel_tests::textable_channel_fields"]
+
+[[done]]
+ids = ["require:lib/structures/GuildTextableChannel.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildTextableChannel.js:./GuildChannel"]
+rust = ["structures::guild_channel::GuildChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildTextableChannel.js:./Message"]
+rust = ["structures::message::Message"]
+tests = []

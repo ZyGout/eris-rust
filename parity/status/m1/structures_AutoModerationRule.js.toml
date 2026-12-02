@@ -1,0 +1,146 @@
+# Status of the models milestone entries of lib/structures/AutoModerationRule.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor/this._client"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::client"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor/this.creator", "js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:creator"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::creator"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor/this.guild", "js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:guild"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::guild_id"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor/this.triggerType", "js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:triggerType"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::trigger_type"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/this.actions", "js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:actions"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::actions"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/this.enabled", "js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:enabled"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::enabled"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/this.eventType", "js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:eventType"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::event_type"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/this.exemptChannels", "js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:exemptChannels"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::exempt_channels"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/this.exemptRoles", "js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:exemptRoles"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::exempt_roles"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/this.name", "js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:name"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::name"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/this.triggerMetadata", "js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:triggerMetadata"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::trigger_metadata"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["js-export:lib/structures/AutoModerationRule.js:default", "js:lib/structures/AutoModerationRule.js#AutoModerationRule"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule.toJSON"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule.update", "js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/call:map#1"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:actions[].metadata"]
+rust = ["types::auto_moderation::AutoModerationAction::metadata"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:actions[].metadata.channelID"]
+rust = ["types::auto_moderation::AutoModerationActionMetadata::channel_id"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:actions[].metadata.customMessage"]
+rust = ["types::auto_moderation::AutoModerationActionMetadata::custom_message"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:actions[].metadata.durationSeconds"]
+rust = ["types::auto_moderation::AutoModerationActionMetadata::duration_seconds"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:id"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:triggerMetadata.allowList"]
+rust = ["types::auto_moderation::AutoModerationTriggerMetadata::allow_list"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:triggerMetadata.keywordFilter"]
+rust = ["types::auto_moderation::AutoModerationTriggerMetadata::keyword_filter"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:triggerMetadata.mentionRaidProtectionEnabled"]
+rust = ["types::auto_moderation::AutoModerationTriggerMetadata::mention_raid_protection_enabled"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:triggerMetadata.mentionTotalLimit"]
+rust = ["types::auto_moderation::AutoModerationTriggerMetadata::mention_total_limit"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:triggerMetadata.presets"]
+rust = ["types::auto_moderation::AutoModerationTriggerMetadata::presets"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["js:lib/structures/AutoModerationRule.js#AutoModerationRule@prop:triggerMetadata.regexPatterns"]
+rust = ["types::auto_moderation::AutoModerationTriggerMetadata::regex_patterns"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor/client.guilds", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor/client.users", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor/data.creator_id", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor/data.guild_id", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor/data.id", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.constructor/data.trigger_type"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::new"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/call:map#1/action.metadata", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/call:map#1/action.metadata.channelID", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/call:map#1/action.metadata.channel_id", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/call:map#1/action.metadata.customMessage", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/call:map#1/action.metadata.custom_message", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/call:map#1/action.metadata.durationSeconds", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/call:map#1/action.metadata.duration_seconds", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.actions", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.enabled", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.event_type", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.exempt_channels", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.exempt_roles", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.name", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata.allowList", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata.allow_list", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata.keywordFilter", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata.keyword_filter", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata.mentionRaidProtectionEnabled", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata.mentionTotalLimit", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata.mention_raid_protection_enabled", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata.mention_total_limit", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata.regexPatterns", "param:js:lib/structures/AutoModerationRule.js#AutoModerationRule.update/data.trigger_metadata.regex_patterns"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule::update"]
+tests = ["eris_rust::structures::guild_parts_tests::auto_moderation_rule"]
+
+[[done]]
+ids = ["require:lib/structures/AutoModerationRule.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

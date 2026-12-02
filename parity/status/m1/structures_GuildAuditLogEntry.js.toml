@@ -1,0 +1,151 @@
+# Status of the models milestone entries of lib/structures/GuildAuditLogEntry.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/call:forEach#1/this.after.[]", "assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.after", "assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.after~2", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:after"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::after"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/call:forEach#1/this.before.[]", "assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.before", "assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.before~2", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:before"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::before"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this._client"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::client"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.actionType", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:actionType"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::action_type"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.autoModerationRuleName", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:autoModerationRuleName"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::auto_moderation_rule_name"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.autoModerationRuleTriggerType", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:autoModerationRuleTriggerType"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::auto_moderation_rule_trigger_type"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.channel", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:channel"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::channel"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.count", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:count"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::count"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.deleteMemberDays", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:deleteMemberDays"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::delete_member_days"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.guild", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:guild"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::guild_id"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.member", "assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.member~2", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:member"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::member"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.membersRemoved", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:membersRemoved"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::members_removed"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.message", "assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.message~2", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:message"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::message"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.reason", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:reason"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::reason"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.role", "assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.role~2", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:role"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::role"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.status", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:status"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::status"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.targetID", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:targetID"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::target_id"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/this.user", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:user"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::user"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["js-export:lib/structures/GuildAuditLogEntry.js:default", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/call:forEach#1"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.get:target", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.get:target/call:find#1", "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.get:target/call:find#2"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::target"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.toJSON"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:id"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry@prop:target", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.get:target/call:find#1/emoji.id", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.get:target/call:find#2/sticker.id", "throw:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.get:target#1"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::target"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_targets"]
+
+[[done]]
+ids = ["param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/call:forEach#1/change.key", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/call:forEach#1/change.new_value", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/call:forEach#1/change.old_value", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/client.guilds", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/client.users", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.action_type", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.changes", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.guild_id", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.id", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.auto_moderation_rule_name", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.auto_moderation_rule_trigger_type", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.channel_id", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.count", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.delete_member_days", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.id", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.members_removed", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.message_id", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.role_name", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.status", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.options.type", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.reason", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.target_id", "param:js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor/data.user_id"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry::new"]
+tests = ["eris_rust::structures::invite_audit_tests::audit_log_entry_fields", "eris_rust::structures::invite_audit_tests::audit_log_entry_options"]
+
+[[done]]
+ids = ["require:lib/structures/GuildAuditLogEntry.js:../Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildAuditLogEntry.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildAuditLogEntry.js:./Guild"]
+rust = ["structures::guild::Guild"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildAuditLogEntry.js:./GuildChannel"]
+rust = ["structures::guild_channel::GuildChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildAuditLogEntry.js:./Invite"]
+rust = ["structures::invite::Invite"]
+tests = []

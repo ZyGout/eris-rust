@@ -1,0 +1,86 @@
+# Status of the models milestone entries of lib/structures/GuildTemplate.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this._client"]
+rust = ["structures::guild_template::GuildTemplate::client"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this.code", "js:lib/structures/GuildTemplate.js#GuildTemplate@prop:code"]
+rust = ["structures::guild_template::GuildTemplate::code"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this.createdAt", "js:lib/structures/GuildTemplate.js#GuildTemplate@prop:createdAt"]
+rust = ["structures::guild_template::GuildTemplate::created_at"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this.creator", "js:lib/structures/GuildTemplate.js#GuildTemplate@prop:creator"]
+rust = ["structures::guild_template::GuildTemplate::creator"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this.description", "js:lib/structures/GuildTemplate.js#GuildTemplate@prop:description"]
+rust = ["structures::guild_template::GuildTemplate::description"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this.isDirty", "js:lib/structures/GuildTemplate.js#GuildTemplate@prop:isDirty"]
+rust = ["structures::guild_template::GuildTemplate::is_dirty"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this.name", "js:lib/structures/GuildTemplate.js#GuildTemplate@prop:name"]
+rust = ["structures::guild_template::GuildTemplate::name"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this.serializedSourceGuild", "js:lib/structures/GuildTemplate.js#GuildTemplate@prop:serializedSourceGuild"]
+rust = ["structures::guild_template::GuildTemplate::serialized_source_guild"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this.sourceGuild", "js:lib/structures/GuildTemplate.js#GuildTemplate@prop:sourceGuild"]
+rust = ["structures::guild_template::GuildTemplate::source_guild"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this.updatedAt", "js:lib/structures/GuildTemplate.js#GuildTemplate@prop:updatedAt"]
+rust = ["structures::guild_template::GuildTemplate::updated_at"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/this.usageCount", "js:lib/structures/GuildTemplate.js#GuildTemplate@prop:usageCount"]
+rust = ["structures::guild_template::GuildTemplate::usage_count"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["js-export:lib/structures/GuildTemplate.js:default", "js:lib/structures/GuildTemplate.js#GuildTemplate"]
+rust = ["structures::guild_template::GuildTemplate"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildTemplate.js#GuildTemplate.constructor"]
+rust = ["structures::guild_template::GuildTemplate::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildTemplate.js#GuildTemplate.toJSON"]
+rust = ["structures::guild_template::GuildTemplate::to_json"]
+tests = []
+
+[[done]]
+ids = ["param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/client.guilds", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/client.users", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/data.code", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/data.created_at", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/data.creator", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/data.description", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/data.is_dirty", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/data.name", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/data.serialized_source_guild", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/data.source_guild_id", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/data.updated_at", "param:js:lib/structures/GuildTemplate.js#GuildTemplate.constructor/data.usage_count"]
+rust = ["structures::guild_template::GuildTemplate::new"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_template"]
+
+[[done]]
+ids = ["require:lib/structures/GuildTemplate.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildTemplate.js:./Guild"]
+rust = ["structures::guild::Guild"]
+tests = []

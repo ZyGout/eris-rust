@@ -1,0 +1,61 @@
+# Status of the models milestone entries of lib/structures/SKU.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/SKU.js#SKU.constructor/this._client"]
+rust = ["structures::sku::Sku::client"]
+tests = ["eris_rust::structures::guild_parts_tests::sku"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SKU.js#SKU.constructor/this.applicationID", "js:lib/structures/SKU.js#SKU@prop:applicationID"]
+rust = ["structures::sku::Sku::application_id"]
+tests = ["eris_rust::structures::guild_parts_tests::sku"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SKU.js#SKU.constructor/this.flags", "js:lib/structures/SKU.js#SKU@prop:flags"]
+rust = ["structures::sku::Sku::flags"]
+tests = ["eris_rust::structures::guild_parts_tests::sku"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SKU.js#SKU.constructor/this.name", "js:lib/structures/SKU.js#SKU@prop:name"]
+rust = ["structures::sku::Sku::name"]
+tests = ["eris_rust::structures::guild_parts_tests::sku"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SKU.js#SKU.constructor/this.slug", "js:lib/structures/SKU.js#SKU@prop:slug"]
+rust = ["structures::sku::Sku::slug"]
+tests = ["eris_rust::structures::guild_parts_tests::sku"]
+
+[[done]]
+ids = ["assign:js:lib/structures/SKU.js#SKU.constructor/this.type", "js:lib/structures/SKU.js#SKU@prop:type"]
+rust = ["structures::sku::Sku::kind"]
+tests = ["eris_rust::structures::guild_parts_tests::sku"]
+
+[[done]]
+ids = ["js-export:lib/structures/SKU.js:default", "js:lib/structures/SKU.js#SKU"]
+rust = ["structures::sku::Sku"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/SKU.js#SKU.constructor"]
+rust = ["structures::sku::Sku::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/SKU.js#SKU.toJSON"]
+rust = ["structures::sku::Sku::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/SKU.js#SKU@prop:id"]
+rust = ["structures::sku::Sku::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/SKU.js#SKU.constructor/data.application_id", "param:js:lib/structures/SKU.js#SKU.constructor/data.flags", "param:js:lib/structures/SKU.js#SKU.constructor/data.id", "param:js:lib/structures/SKU.js#SKU.constructor/data.name", "param:js:lib/structures/SKU.js#SKU.constructor/data.slug", "param:js:lib/structures/SKU.js#SKU.constructor/data.type"]
+rust = ["structures::sku::Sku::new"]
+tests = ["eris_rust::structures::guild_parts_tests::sku"]
+
+[[done]]
+ids = ["require:lib/structures/SKU.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

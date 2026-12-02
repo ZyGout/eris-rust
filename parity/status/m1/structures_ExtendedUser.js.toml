@@ -1,0 +1,61 @@
+# Status of the models milestone entries of lib/structures/ExtendedUser.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/ExtendedUser.js#ExtendedUser.update/this.email", "js:lib/structures/ExtendedUser.js#ExtendedUser@prop:email"]
+rust = ["structures::extended_user::ExtendedUser::email"]
+tests = ["eris_rust::structures::extended_user::tests::reads_and_updates_the_account_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ExtendedUser.js#ExtendedUser.update/this.flags", "js:lib/structures/ExtendedUser.js#ExtendedUser@prop:flags"]
+rust = ["structures::extended_user::ExtendedUser::flags"]
+tests = ["eris_rust::structures::extended_user::tests::reads_and_updates_the_account_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ExtendedUser.js#ExtendedUser.update/this.locale", "js:lib/structures/ExtendedUser.js#ExtendedUser@prop:locale"]
+rust = ["structures::extended_user::ExtendedUser::locale"]
+tests = ["eris_rust::structures::extended_user::tests::reads_and_updates_the_account_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ExtendedUser.js#ExtendedUser.update/this.mfaEnabled", "js:lib/structures/ExtendedUser.js#ExtendedUser@prop:mfaEnabled"]
+rust = ["structures::extended_user::ExtendedUser::mfa_enabled"]
+tests = ["eris_rust::structures::extended_user::tests::reads_and_updates_the_account_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ExtendedUser.js#ExtendedUser.update/this.premiumType", "js:lib/structures/ExtendedUser.js#ExtendedUser@prop:premiumType"]
+rust = ["structures::extended_user::ExtendedUser::premium_type"]
+tests = ["eris_rust::structures::extended_user::tests::reads_and_updates_the_account_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ExtendedUser.js#ExtendedUser.update/this.verified", "js:lib/structures/ExtendedUser.js#ExtendedUser@prop:verified"]
+rust = ["structures::extended_user::ExtendedUser::verified"]
+tests = ["eris_rust::structures::extended_user::tests::reads_and_updates_the_account_fields"]
+
+[[done]]
+ids = ["js-export:lib/structures/ExtendedUser.js:default", "js:lib/structures/ExtendedUser.js#ExtendedUser"]
+rust = ["structures::extended_user::ExtendedUser"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/ExtendedUser.js#ExtendedUser.constructor"]
+rust = ["structures::extended_user::ExtendedUser::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/ExtendedUser.js#ExtendedUser.toJSON"]
+rust = ["structures::extended_user::ExtendedUser::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/ExtendedUser.js#ExtendedUser.update"]
+rust = ["structures::extended_user::ExtendedUser::update"]
+tests = []
+
+[[done]]
+ids = ["param:js:lib/structures/ExtendedUser.js#ExtendedUser.update/data.email", "param:js:lib/structures/ExtendedUser.js#ExtendedUser.update/data.flags", "param:js:lib/structures/ExtendedUser.js#ExtendedUser.update/data.locale", "param:js:lib/structures/ExtendedUser.js#ExtendedUser.update/data.mfa_enabled", "param:js:lib/structures/ExtendedUser.js#ExtendedUser.update/data.premium_type", "param:js:lib/structures/ExtendedUser.js#ExtendedUser.update/data.verified"]
+rust = ["structures::extended_user::ExtendedUser::update"]
+tests = ["eris_rust::structures::extended_user::tests::reads_and_updates_the_account_fields"]
+
+[[done]]
+ids = ["require:lib/structures/ExtendedUser.js:./User"]
+rust = ["structures::user::User"]
+tests = []

@@ -1,0 +1,111 @@
+# Status of the models milestone entries of lib/structures/Entitlement.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.constructor/this._client"]
+rust = ["structures::entitlement::Entitlement::client"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.constructor/this.applicationID", "js:lib/structures/Entitlement.js#Entitlement@prop:applicationID"]
+rust = ["structures::entitlement::Entitlement::application_id"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.constructor/this.guildID", "js:lib/structures/Entitlement.js#Entitlement@prop:guildID"]
+rust = ["structures::entitlement::Entitlement::guild_id"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.constructor/this.skuID", "js:lib/structures/Entitlement.js#Entitlement@prop:skuID"]
+rust = ["structures::entitlement::Entitlement::sku_id"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.constructor/this.type", "js:lib/structures/Entitlement.js#Entitlement@prop:type"]
+rust = ["structures::entitlement::Entitlement::kind"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.constructor/this.userID", "js:lib/structures/Entitlement.js#Entitlement@prop:userID"]
+rust = ["structures::entitlement::Entitlement::user_id"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.update/this.consumed", "js:lib/structures/Entitlement.js#Entitlement@prop:consumed"]
+rust = ["structures::entitlement::Entitlement::consumed"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.update/this.deleted", "js:lib/structures/Entitlement.js#Entitlement@prop:deleted"]
+rust = ["structures::entitlement::Entitlement::deleted"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.update/this.endsAt", "js:lib/structures/Entitlement.js#Entitlement@prop:endsAt"]
+rust = ["structures::entitlement::Entitlement::ends_at"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.update/this.fulfilledAt", "js:lib/structures/Entitlement.js#Entitlement@prop:fulfilledAt"]
+rust = ["structures::entitlement::Entitlement::fulfilled_at"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.update/this.fulfillmentStatus", "js:lib/structures/Entitlement.js#Entitlement@prop:fulfillmentStatus"]
+rust = ["structures::entitlement::Entitlement::fulfillment_status"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.update/this.gifterUserID", "js:lib/structures/Entitlement.js#Entitlement@prop:gifterUserID"]
+rust = ["structures::entitlement::Entitlement::gifter_user_id"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.update/this.parentID", "js:lib/structures/Entitlement.js#Entitlement@prop:parentID"]
+rust = ["structures::entitlement::Entitlement::parent_id"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Entitlement.js#Entitlement.update/this.startsAt", "js:lib/structures/Entitlement.js#Entitlement@prop:startsAt"]
+rust = ["structures::entitlement::Entitlement::starts_at"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["js-export:lib/structures/Entitlement.js:default", "js:lib/structures/Entitlement.js#Entitlement"]
+rust = ["structures::entitlement::Entitlement"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Entitlement.js#Entitlement.constructor"]
+rust = ["structures::entitlement::Entitlement::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Entitlement.js#Entitlement.toJSON"]
+rust = ["structures::entitlement::Entitlement::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Entitlement.js#Entitlement.update"]
+rust = ["structures::entitlement::Entitlement::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Entitlement.js#Entitlement@prop:id"]
+rust = ["structures::entitlement::Entitlement::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/Entitlement.js#Entitlement.constructor/data.application_id", "param:js:lib/structures/Entitlement.js#Entitlement.constructor/data.guild_id", "param:js:lib/structures/Entitlement.js#Entitlement.constructor/data.id", "param:js:lib/structures/Entitlement.js#Entitlement.constructor/data.sku_id", "param:js:lib/structures/Entitlement.js#Entitlement.constructor/data.type", "param:js:lib/structures/Entitlement.js#Entitlement.constructor/data.user_id"]
+rust = ["structures::entitlement::Entitlement::new"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["param:js:lib/structures/Entitlement.js#Entitlement.update/data.consumed", "param:js:lib/structures/Entitlement.js#Entitlement.update/data.deleted", "param:js:lib/structures/Entitlement.js#Entitlement.update/data.ends_at", "param:js:lib/structures/Entitlement.js#Entitlement.update/data.fulfilled_at", "param:js:lib/structures/Entitlement.js#Entitlement.update/data.fulfillment_status", "param:js:lib/structures/Entitlement.js#Entitlement.update/data.gifter_user_id", "param:js:lib/structures/Entitlement.js#Entitlement.update/data.parent_id", "param:js:lib/structures/Entitlement.js#Entitlement.update/data.starts_at"]
+rust = ["structures::entitlement::Entitlement::update"]
+tests = ["eris_rust::structures::guild_parts_tests::entitlement"]
+
+[[done]]
+ids = ["require:lib/structures/Entitlement.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

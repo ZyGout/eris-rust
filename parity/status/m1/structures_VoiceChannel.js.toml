@@ -1,0 +1,96 @@
+# Status of the models milestone entries of lib/structures/VoiceChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceChannel.js#VoiceChannel.constructor/this.voiceMembers", "js:lib/structures/VoiceChannel.js#VoiceChannel@prop:voiceMembers"]
+rust = ["structures::voice_channel::VoiceChannel::voice_members"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceChannel.js#VoiceChannel.update/this.bitrate", "js:lib/structures/VoiceChannel.js#VoiceChannel@prop:bitrate"]
+rust = ["structures::voice_channel::VoiceChannel::bitrate"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceChannel.js#VoiceChannel.update/this.nsfw", "js:lib/structures/VoiceChannel.js#VoiceChannel@prop:nsfw"]
+rust = ["structures::voice_channel::VoiceChannel::nsfw"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceChannel.js#VoiceChannel.update/this.permissionOverwrites", "js:lib/structures/VoiceChannel.js#VoiceChannel@prop:permissionOverwrites"]
+rust = ["structures::voice_channel::VoiceChannel::permission_overwrites"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceChannel.js#VoiceChannel.update/this.position", "js:lib/structures/VoiceChannel.js#VoiceChannel@prop:position"]
+rust = ["structures::voice_channel::VoiceChannel::position"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceChannel.js#VoiceChannel.update/this.rtcRegion", "js:lib/structures/VoiceChannel.js#VoiceChannel@prop:rtcRegion"]
+rust = ["structures::voice_channel::VoiceChannel::rtc_region"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceChannel.js#VoiceChannel.update/this.status", "js:lib/structures/VoiceChannel.js#VoiceChannel@prop:status"]
+rust = ["structures::voice_channel::VoiceChannel::status"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceChannel.js#VoiceChannel.update/this.userLimit", "js:lib/structures/VoiceChannel.js#VoiceChannel@prop:userLimit"]
+rust = ["structures::voice_channel::VoiceChannel::user_limit"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceChannel.js#VoiceChannel.update/this.videoQualityMode", "js:lib/structures/VoiceChannel.js#VoiceChannel@prop:videoQualityMode"]
+rust = ["structures::voice_channel::VoiceChannel::video_quality_mode"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceChannel.js#VoiceChannel.update/this.voiceStartTime", "js:lib/structures/VoiceChannel.js#VoiceChannel@prop:voiceStartTime"]
+rust = ["structures::voice_channel::VoiceChannel::voice_start_time"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["js-export:lib/structures/VoiceChannel.js:default", "js:lib/structures/VoiceChannel.js#VoiceChannel"]
+rust = ["structures::voice_channel::VoiceChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.constructor"]
+rust = ["structures::voice_channel::VoiceChannel::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.toJSON"]
+rust = ["structures::voice_channel::VoiceChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.update", "js:lib/structures/VoiceChannel.js#VoiceChannel.update/call:forEach#1"]
+rust = ["structures::voice_channel::VoiceChannel::update"]
+tests = []
+
+[[done]]
+ids = ["param:js:lib/structures/VoiceChannel.js#VoiceChannel.update/data.bitrate", "param:js:lib/structures/VoiceChannel.js#VoiceChannel.update/data.nsfw", "param:js:lib/structures/VoiceChannel.js#VoiceChannel.update/data.permission_overwrites", "param:js:lib/structures/VoiceChannel.js#VoiceChannel.update/data.position", "param:js:lib/structures/VoiceChannel.js#VoiceChannel.update/data.rtc_region", "param:js:lib/structures/VoiceChannel.js#VoiceChannel.update/data.status", "param:js:lib/structures/VoiceChannel.js#VoiceChannel.update/data.user_limit", "param:js:lib/structures/VoiceChannel.js#VoiceChannel.update/data.video_quality_mode", "param:js:lib/structures/VoiceChannel.js#VoiceChannel.update/data.voice_start_time"]
+rust = ["structures::voice_channel::VoiceChannel::update"]
+tests = ["eris_rust::structures::channel_tests::voice_channel_fields"]
+
+[[done]]
+ids = ["require:lib/structures/VoiceChannel.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/VoiceChannel.js:./GuildTextableChannel"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/VoiceChannel.js:./Member"]
+rust = ["structures::member::Member"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/VoiceChannel.js:./PermissionOverwrite"]
+rust = ["structures::permission_overwrite::PermissionOverwrite"]
+tests = []

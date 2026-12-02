@@ -1,0 +1,131 @@
+# Status of the models milestone entries of lib/structures/VoiceState.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.constructor/this.deaf"]
+rust = ["structures::voice_state::VoiceState::deaf"]
+tests = ["eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.constructor/this.mute"]
+rust = ["structures::voice_state::VoiceState::mute"]
+tests = ["eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.constructor/this.requestToSpeakTimestamp"]
+rust = ["structures::voice_state::VoiceState::request_to_speak_timestamp"]
+tests = ["eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.constructor/this.selfDeaf"]
+rust = ["structures::voice_state::VoiceState::self_deaf"]
+tests = ["eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.constructor/this.selfMute"]
+rust = ["structures::voice_state::VoiceState::self_mute"]
+tests = ["eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.constructor/this.selfStream"]
+rust = ["structures::voice_state::VoiceState::self_stream"]
+tests = ["eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.constructor/this.selfVideo"]
+rust = ["structures::voice_state::VoiceState::self_video"]
+tests = ["eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.constructor/this.suppress"]
+rust = ["structures::voice_state::VoiceState::suppress"]
+tests = ["eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.update/this.channelID", "assign:js:lib/structures/VoiceState.js#VoiceState.update/this.channelID~2", "js:lib/structures/VoiceState.js#VoiceState@prop:channelID"]
+rust = ["structures::voice_state::VoiceState::channel_id"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.update/this.deaf", "js:lib/structures/VoiceState.js#VoiceState@prop:deaf"]
+rust = ["structures::voice_state::VoiceState::deaf"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.update/this.mute", "js:lib/structures/VoiceState.js#VoiceState@prop:mute"]
+rust = ["structures::voice_state::VoiceState::mute"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.update/this.requestToSpeakTimestamp", "js:lib/structures/VoiceState.js#VoiceState@prop:requestToSpeakTimestamp"]
+rust = ["structures::voice_state::VoiceState::request_to_speak_timestamp"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.update/this.selfDeaf", "js:lib/structures/VoiceState.js#VoiceState@prop:selfDeaf"]
+rust = ["structures::voice_state::VoiceState::self_deaf"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.update/this.selfMute", "js:lib/structures/VoiceState.js#VoiceState@prop:selfMute"]
+rust = ["structures::voice_state::VoiceState::self_mute"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.update/this.selfStream", "js:lib/structures/VoiceState.js#VoiceState@prop:selfStream"]
+rust = ["structures::voice_state::VoiceState::self_stream"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.update/this.selfVideo", "js:lib/structures/VoiceState.js#VoiceState@prop:selfVideo"]
+rust = ["structures::voice_state::VoiceState::self_video"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.update/this.sessionID", "assign:js:lib/structures/VoiceState.js#VoiceState.update/this.sessionID~2", "js:lib/structures/VoiceState.js#VoiceState@prop:sessionID"]
+rust = ["structures::voice_state::VoiceState::session_id"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["assign:js:lib/structures/VoiceState.js#VoiceState.update/this.suppress", "js:lib/structures/VoiceState.js#VoiceState@prop:suppress"]
+rust = ["structures::voice_state::VoiceState::suppress"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["js-export:lib/structures/VoiceState.js:default", "js:lib/structures/VoiceState.js#VoiceState"]
+rust = ["structures::voice_state::VoiceState"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/VoiceState.js#VoiceState.constructor"]
+rust = ["structures::voice_state::VoiceState::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/VoiceState.js#VoiceState.toJSON"]
+rust = ["structures::voice_state::VoiceState::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/VoiceState.js#VoiceState.update"]
+rust = ["structures::voice_state::VoiceState::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/VoiceState.js#VoiceState@prop:id"]
+rust = ["structures::voice_state::VoiceState::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/VoiceState.js#VoiceState.constructor/data.id", "param:js:lib/structures/VoiceState.js#VoiceState.constructor/data.user_id"]
+rust = ["structures::voice_state::VoiceState::new"]
+tests = ["eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["param:js:lib/structures/VoiceState.js#VoiceState.update/data.channel_id", "param:js:lib/structures/VoiceState.js#VoiceState.update/data.deaf", "param:js:lib/structures/VoiceState.js#VoiceState.update/data.mute", "param:js:lib/structures/VoiceState.js#VoiceState.update/data.request_to_speak_timestamp", "param:js:lib/structures/VoiceState.js#VoiceState.update/data.self_deaf", "param:js:lib/structures/VoiceState.js#VoiceState.update/data.self_mute", "param:js:lib/structures/VoiceState.js#VoiceState.update/data.self_stream", "param:js:lib/structures/VoiceState.js#VoiceState.update/data.self_video", "param:js:lib/structures/VoiceState.js#VoiceState.update/data.session_id", "param:js:lib/structures/VoiceState.js#VoiceState.update/data.suppress"]
+rust = ["structures::voice_state::VoiceState::update"]
+tests = ["eris_rust::structures::voice_state::tests::channel_is_kept_without_channel_id", "eris_rust::structures::voice_state::tests::reads_every_field"]
+
+[[done]]
+ids = ["require:lib/structures/VoiceState.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

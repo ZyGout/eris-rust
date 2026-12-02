@@ -1,0 +1,416 @@
+# Status of the models milestone entries of lib/structures/Member.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.constructor/this.guild", "js:lib/structures/Member.js#Member@prop:guild"]
+rust = ["structures::member::Member::guild_id"]
+tests = ["eris_rust::structures::member_tests::constructor_with_a_guild", "eris_rust::structures::member_tests::constructor_without_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.constructor/this.nick"]
+rust = ["structures::member::Member::nick"]
+tests = ["eris_rust::structures::member_tests::constructor_with_a_guild", "eris_rust::structures::member_tests::constructor_without_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.constructor/this.roles"]
+rust = ["structures::member::Member::roles"]
+tests = ["eris_rust::structures::member_tests::constructor_with_a_guild", "eris_rust::structures::member_tests::constructor_without_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.constructor/this.user", "assign:js:lib/structures/Member.js#Member.constructor/this.user~2", "assign:js:lib/structures/Member.js#Member.constructor/this.user~3", "assign:js:lib/structures/Member.js#Member.constructor/this.user~4", "assign:js:lib/structures/Member.js#Member.constructor/this.user~5", "js:lib/structures/Member.js#Member@prop:user"]
+rust = ["structures::member::Member::user"]
+tests = ["eris_rust::structures::member_tests::constructor_with_a_guild", "eris_rust::structures::member_tests::constructor_without_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this._avatarDecorationData"]
+rust = ["structures::member::Member::avatar_decoration_data"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this._banner"]
+rust = ["structures::member::Member::banner"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this._collectibles"]
+rust = ["structures::member::Member::collectibles"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.activities", "js:lib/structures/Member.js#Member@prop:activities"]
+rust = ["structures::member::Member::activities"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.avatar", "js:lib/structures/Member.js#Member@prop:avatar"]
+rust = ["structures::member::Member::avatar"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.clientStatus", "js:lib/structures/Member.js#Member@prop:clientStatus"]
+rust = ["structures::member::Member::client_status"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.communicationDisabledUntil", "assign:js:lib/structures/Member.js#Member.update/this.communicationDisabledUntil~2", "js:lib/structures/Member.js#Member@prop:communicationDisabledUntil"]
+rust = ["structures::member::Member::communication_disabled_until"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.flags", "js:lib/structures/Member.js#Member@prop:flags"]
+rust = ["structures::member::Member::flags"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.joinedAt", "js:lib/structures/Member.js#Member@prop:joinedAt"]
+rust = ["structures::member::Member::joined_at"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.nick"]
+rust = ["structures::member::Member::nick"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.pending", "js:lib/structures/Member.js#Member@prop:pending"]
+rust = ["structures::member::Member::pending"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.premiumSince", "js:lib/structures/Member.js#Member@prop:premiumSince"]
+rust = ["structures::member::Member::premium_since"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.roles"]
+rust = ["structures::member::Member::roles"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Member.js#Member.update/this.status", "js:lib/structures/Member.js#Member@prop:status"]
+rust = ["structures::member::Member::status"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["field-default:Member.clientStatus.desktop", "js:lib/structures/Member.js#Member@prop:clientStatus.desktop"]
+rust = ["types::presence::ClientStatus::desktop"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["field-default:Member.clientStatus.mobile", "js:lib/structures/Member.js#Member@prop:clientStatus.mobile"]
+rust = ["types::presence::ClientStatus::mobile"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["field-default:Member.clientStatus.web", "js:lib/structures/Member.js#Member@prop:clientStatus.web"]
+rust = ["types::presence::ClientStatus::web"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["js-export:lib/structures/Member.js:default", "js:lib/structures/Member.js#Member"]
+rust = ["structures::member::Member"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.constructor"]
+rust = ["structures::member::Member::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.dynamicAvatarURL"]
+rust = ["structures::member::Member::dynamic_avatar_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.dynamicAvatarURL@arg:format", "js:lib/structures/Member.js#Member.dynamicAvatarURL@arg:size"]
+rust = ["structures::member::Member::dynamic_avatar_url"]
+tests = ["eris_rust::structures::member_tests::avatar_and_banner_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.dynamicBannerURL"]
+rust = ["structures::member::Member::dynamic_banner_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.dynamicBannerURL@arg:format", "js:lib/structures/Member.js#Member.dynamicBannerURL@arg:size"]
+rust = ["structures::member::Member::dynamic_banner_url"]
+tests = ["eris_rust::structures::member_tests::avatar_and_banner_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:accentColor"]
+rust = ["structures::member::Member::accent_color"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:animatedNameplateURL"]
+rust = ["structures::member::Member::animated_nameplate_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:avatarDecorationData"]
+rust = ["structures::member::Member::avatar_decoration_data"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:avatarDecorationURL"]
+rust = ["structures::member::Member::avatar_decoration_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:avatarURL"]
+rust = ["structures::member::Member::avatar_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:banner"]
+rust = ["structures::member::Member::banner"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:bannerURL"]
+rust = ["structures::member::Member::banner_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:bot"]
+rust = ["structures::member::Member::bot"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:collectibles"]
+rust = ["structures::member::Member::collectibles"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:createdAt"]
+rust = ["structures::member::Member::created_at"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:defaultAvatar"]
+rust = ["structures::member::Member::default_avatar"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:defaultAvatarURL"]
+rust = ["structures::member::Member::default_avatar_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:discriminator"]
+rust = ["structures::member::Member::discriminator"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:game"]
+rust = ["structures::member::Member::game"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:globalName"]
+rust = ["structures::member::Member::global_name"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:mention"]
+rust = ["structures::member::Member::mention"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:permissions"]
+rust = ["structures::member::Member::permissions"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:staticAvatarURL"]
+rust = ["structures::member::Member::static_avatar_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:staticNameplateURL"]
+rust = ["structures::member::Member::static_nameplate_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:username"]
+rust = ["structures::member::Member::username"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.get:voiceState"]
+rust = ["structures::member::Member::voice_state"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.toJSON"]
+rust = ["structures::member::Member::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member.update"]
+rust = ["structures::member::Member::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:accentColor"]
+rust = ["structures::member::Member::accent_color"]
+tests = ["eris_rust::structures::member_tests::getters_delegate_to_the_user"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:animatedNameplateURL"]
+rust = ["structures::member::Member::animated_nameplate_url"]
+tests = ["eris_rust::structures::member_tests::decorations_and_nameplates"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:avatarDecorationData"]
+rust = ["structures::member::Member::avatar_decoration_data"]
+tests = ["eris_rust::structures::member_tests::decorations_and_nameplates"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:avatarDecorationURL"]
+rust = ["structures::member::Member::avatar_decoration_url"]
+tests = ["eris_rust::structures::member_tests::decorations_and_nameplates"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:avatarURL"]
+rust = ["structures::member::Member::avatar_url"]
+tests = ["eris_rust::structures::member_tests::avatar_and_banner_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:banner"]
+rust = ["structures::member::Member::banner"]
+tests = ["eris_rust::structures::member_tests::avatar_and_banner_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:bannerURL"]
+rust = ["structures::member::Member::banner_url"]
+tests = ["eris_rust::structures::member_tests::avatar_and_banner_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:bot"]
+rust = ["structures::member::Member::bot"]
+tests = ["eris_rust::structures::member_tests::getters_delegate_to_the_user"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:collectibles"]
+rust = ["structures::member::Member::collectibles"]
+tests = ["eris_rust::structures::member_tests::decorations_and_nameplates"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:createdAt"]
+rust = ["structures::member::Member::created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch", "eris_rust::structures::member_tests::getters_delegate_to_the_user"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:defaultAvatar"]
+rust = ["structures::member::Member::default_avatar"]
+tests = ["eris_rust::structures::member_tests::getters_delegate_to_the_user"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:defaultAvatarURL"]
+rust = ["structures::member::Member::default_avatar_url"]
+tests = ["eris_rust::structures::member_tests::getters_delegate_to_the_user"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:discriminator"]
+rust = ["structures::member::Member::discriminator"]
+tests = ["eris_rust::structures::member_tests::getters_delegate_to_the_user"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:game"]
+rust = ["structures::member::Member::game"]
+tests = ["eris_rust::structures::member_tests::game_permissions_and_voice_state"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:game.name"]
+rust = ["types::presence::Activity::name"]
+tests = ["eris_rust::structures::member_tests::game_permissions_and_voice_state"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:game.type"]
+rust = ["types::presence::Activity::kind"]
+tests = ["eris_rust::structures::member_tests::game_permissions_and_voice_state"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:game.url"]
+rust = ["types::presence::Activity::url"]
+tests = ["eris_rust::structures::member_tests::game_permissions_and_voice_state"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:globalName"]
+rust = ["structures::member::Member::global_name"]
+tests = ["eris_rust::structures::member_tests::getters_delegate_to_the_user"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:id"]
+rust = ["structures::member::Member::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:mention"]
+rust = ["structures::member::Member::mention"]
+tests = ["eris_rust::structures::member_tests::getters_delegate_to_the_user"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:nick"]
+rust = ["structures::member::Member::nick"]
+tests = ["eris_rust::structures::member_tests::constructor_with_a_guild", "eris_rust::structures::member_tests::constructor_without_a_guild", "eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:permissions"]
+rust = ["structures::member::Member::permissions"]
+tests = ["eris_rust::structures::member_tests::game_permissions_and_voice_state"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:roles"]
+rust = ["structures::member::Member::roles"]
+tests = ["eris_rust::structures::member_tests::constructor_with_a_guild", "eris_rust::structures::member_tests::constructor_without_a_guild", "eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:staticAvatarURL"]
+rust = ["structures::member::Member::static_avatar_url"]
+tests = ["eris_rust::structures::member_tests::getters_delegate_to_the_user"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:staticNameplateURL"]
+rust = ["structures::member::Member::static_nameplate_url"]
+tests = ["eris_rust::structures::member_tests::decorations_and_nameplates"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:username"]
+rust = ["structures::member::Member::username"]
+tests = ["eris_rust::structures::member_tests::getters_delegate_to_the_user"]
+
+[[done]]
+ids = ["js:lib/structures/Member.js#Member@prop:voiceState"]
+rust = ["structures::member::Member::voice_state"]
+tests = ["eris_rust::structures::member_tests::game_permissions_and_voice_state"]
+
+[[done]]
+ids = ["param:js:lib/structures/Member.js#Member.constructor/client.users", "param:js:lib/structures/Member.js#Member.constructor/data.id", "param:js:lib/structures/Member.js#Member.constructor/data.user", "param:js:lib/structures/Member.js#Member.constructor/data.user.id", "param:js:lib/structures/Member.js#Member.constructor/guild._client", "param:js:lib/structures/Member.js#Member.constructor/guild._client.users", "throw:js:lib/structures/Member.js#Member.constructor#1"]
+rust = ["structures::member::Member::new"]
+tests = ["eris_rust::structures::member_tests::constructor_with_a_guild", "eris_rust::structures::member_tests::constructor_without_a_guild"]
+
+[[done]]
+ids = ["param:js:lib/structures/Member.js#Member.update/data.activities", "param:js:lib/structures/Member.js#Member.update/data.avatar", "param:js:lib/structures/Member.js#Member.update/data.avatar_decoration_data", "param:js:lib/structures/Member.js#Member.update/data.banner", "param:js:lib/structures/Member.js#Member.update/data.channel_id", "param:js:lib/structures/Member.js#Member.update/data.client_status", "param:js:lib/structures/Member.js#Member.update/data.collectibles", "param:js:lib/structures/Member.js#Member.update/data.communication_disabled_until", "param:js:lib/structures/Member.js#Member.update/data.deaf", "param:js:lib/structures/Member.js#Member.update/data.flags", "param:js:lib/structures/Member.js#Member.update/data.joined_at", "param:js:lib/structures/Member.js#Member.update/data.member", "param:js:lib/structures/Member.js#Member.update/data.mute", "param:js:lib/structures/Member.js#Member.update/data.nick", "param:js:lib/structures/Member.js#Member.update/data.pending", "param:js:lib/structures/Member.js#Member.update/data.premium_since", "param:js:lib/structures/Member.js#Member.update/data.roles", "param:js:lib/structures/Member.js#Member.update/data.status", "param:js:lib/structures/Member.js#Member.update/data.suppress", "param:js:lib/structures/Member.js#Member.update/data.user"]
+rust = ["structures::member::Member::update"]
+tests = ["eris_rust::structures::member_tests::update_applies_only_present_fields", "eris_rust::structures::member_tests::update_with_a_nested_user", "eris_rust::structures::member_tests::update_with_voice_state_payloads"]
+
+[[done]]
+ids = ["require:lib/structures/Member.js:../rest/Endpoints"]
+rust = ["rest::endpoints"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Member.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Member.js:./User"]
+rust = ["structures::user::User"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Member.js:./VoiceState"]
+rust = ["structures::voice_state::VoiceState"]
+tests = []

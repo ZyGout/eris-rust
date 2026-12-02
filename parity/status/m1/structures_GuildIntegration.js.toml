@@ -1,0 +1,136 @@
+# Status of the models milestone entries of lib/structures/GuildIntegration.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/this.account", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:account"]
+rust = ["structures::guild_integration::GuildIntegration::account"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/this.guild", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:guild"]
+rust = ["structures::guild_integration::GuildIntegration::guild_id"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/this.name", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:name"]
+rust = ["structures::guild_integration::GuildIntegration::name"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/this.roleID", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:roleID"]
+rust = ["structures::guild_integration::GuildIntegration::role_id"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/this.type", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:type"]
+rust = ["structures::guild_integration::GuildIntegration::kind"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/this.user", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:user"]
+rust = ["structures::guild_integration::GuildIntegration::user"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.update/this.application", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:application"]
+rust = ["structures::guild_integration::GuildIntegration::application"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.update/this.enableEmoticons", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:enableEmoticons"]
+rust = ["structures::guild_integration::GuildIntegration::enable_emoticons"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.update/this.enabled", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:enabled"]
+rust = ["structures::guild_integration::GuildIntegration::enabled"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.update/this.expireBehavior", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:expireBehavior"]
+rust = ["structures::guild_integration::GuildIntegration::expire_behavior"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.update/this.expireGracePeriod", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:expireGracePeriod"]
+rust = ["structures::guild_integration::GuildIntegration::expire_grace_period"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.update/this.revoked", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:revoked"]
+rust = ["structures::guild_integration::GuildIntegration::revoked"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.update/this.scopes", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:scopes"]
+rust = ["structures::guild_integration::GuildIntegration::scopes"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.update/this.subscriberCount", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:subscriberCount"]
+rust = ["structures::guild_integration::GuildIntegration::subscriber_count"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.update/this.syncedAt", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:syncedAt"]
+rust = ["structures::guild_integration::GuildIntegration::synced_at"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildIntegration.js#GuildIntegration.update/this.syncing", "js:lib/structures/GuildIntegration.js#GuildIntegration@prop:syncing"]
+rust = ["structures::guild_integration::GuildIntegration::syncing"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["js-export:lib/structures/GuildIntegration.js:default", "js:lib/structures/GuildIntegration.js#GuildIntegration"]
+rust = ["structures::guild_integration::GuildIntegration"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildIntegration.js#GuildIntegration.constructor"]
+rust = ["structures::guild_integration::GuildIntegration::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildIntegration.js#GuildIntegration.toJSON"]
+rust = ["structures::guild_integration::GuildIntegration::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildIntegration.js#GuildIntegration.update"]
+rust = ["structures::guild_integration::GuildIntegration::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildIntegration.js#GuildIntegration@prop:account.id"]
+rust = ["structures::guild_integration::IntegrationAccount::id"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["js:lib/structures/GuildIntegration.js#GuildIntegration@prop:account.name"]
+rust = ["structures::guild_integration::IntegrationAccount::name"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["js:lib/structures/GuildIntegration.js#GuildIntegration@prop:createdAt"]
+rust = ["id::IntegrationId::created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch", "eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["js:lib/structures/GuildIntegration.js#GuildIntegration@prop:id"]
+rust = ["structures::guild_integration::GuildIntegration::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/data.account", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/data.id", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/data.name", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/data.role_id", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/data.type", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/data.user", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/guild.shard.client", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.constructor/guild.shard.client.users"]
+rust = ["structures::guild_integration::GuildIntegration::new"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["param:js:lib/structures/GuildIntegration.js#GuildIntegration.update/data.application", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.update/data.enable_emoticons", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.update/data.enabled", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.update/data.expire_behavior", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.update/data.expire_grace_period", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.update/data.revoked", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.update/data.scopes", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.update/data.subscriber_count", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.update/data.synced_at", "param:js:lib/structures/GuildIntegration.js#GuildIntegration.update/data.syncing"]
+rust = ["structures::guild_integration::GuildIntegration::update"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_integration"]
+
+[[done]]
+ids = ["require:lib/structures/GuildIntegration.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

@@ -1,0 +1,31 @@
+# Status of the models milestone entries of lib/structures/ForumChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/ForumChannel.js#ForumChannel.constructor/this.defaultForumLayout", "js:lib/structures/ForumChannel.js#ForumChannel@prop:defaultForumLayout"]
+rust = ["structures::forum_channel::ForumChannel::default_forum_layout"]
+tests = ["eris_rust::structures::channel_tests::forum_channel_threads_and_layout"]
+
+[[done]]
+ids = ["js-export:lib/structures/ForumChannel.js:default", "js:lib/structures/ForumChannel.js#ForumChannel"]
+rust = ["structures::forum_channel::ForumChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/ForumChannel.js#ForumChannel.constructor"]
+rust = ["structures::forum_channel::ForumChannel::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/ForumChannel.js#ForumChannel.toJSON"]
+rust = ["structures::forum_channel::ForumChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["param:js:lib/structures/ForumChannel.js#ForumChannel.constructor/data.default_forum_layout"]
+rust = ["structures::forum_channel::ForumChannel::new"]
+tests = ["eris_rust::structures::channel_tests::forum_channel_threads_and_layout"]
+
+[[done]]
+ids = ["require:lib/structures/ForumChannel.js:./MediaChannel"]
+rust = ["structures::media_channel::MediaChannel"]
+tests = []

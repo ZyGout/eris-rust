@@ -1,0 +1,71 @@
+# Status of the models milestone entries of lib/structures/StageInstance.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/StageInstance.js#StageInstance.constructor/this._client"]
+rust = ["structures::stage_instance::StageInstance::client"]
+tests = ["eris_rust::structures::guild_parts_tests::stage_instance"]
+
+[[done]]
+ids = ["assign:js:lib/structures/StageInstance.js#StageInstance.constructor/this.channel", "js:lib/structures/StageInstance.js#StageInstance@prop:channel"]
+rust = ["structures::stage_instance::StageInstance::channel"]
+tests = ["eris_rust::structures::guild_parts_tests::stage_instance"]
+
+[[done]]
+ids = ["assign:js:lib/structures/StageInstance.js#StageInstance.constructor/this.guild", "js:lib/structures/StageInstance.js#StageInstance@prop:guild"]
+rust = ["structures::stage_instance::StageInstance::guild"]
+tests = ["eris_rust::structures::guild_parts_tests::stage_instance"]
+
+[[done]]
+ids = ["assign:js:lib/structures/StageInstance.js#StageInstance.update/this.discoverableDisabled", "js:lib/structures/StageInstance.js#StageInstance@prop:discoverableDisabled"]
+rust = ["structures::stage_instance::StageInstance::discoverable_disabled"]
+tests = ["eris_rust::structures::guild_parts_tests::stage_instance"]
+
+[[done]]
+ids = ["assign:js:lib/structures/StageInstance.js#StageInstance.update/this.guildScheduledEventID", "js:lib/structures/StageInstance.js#StageInstance@prop:guildScheduledEventID"]
+rust = ["structures::stage_instance::StageInstance::guild_scheduled_event_id"]
+tests = ["eris_rust::structures::guild_parts_tests::stage_instance"]
+
+[[done]]
+ids = ["assign:js:lib/structures/StageInstance.js#StageInstance.update/this.privacyLevel", "js:lib/structures/StageInstance.js#StageInstance@prop:privacyLevel"]
+rust = ["structures::stage_instance::StageInstance::privacy_level"]
+tests = ["eris_rust::structures::guild_parts_tests::stage_instance"]
+
+[[done]]
+ids = ["assign:js:lib/structures/StageInstance.js#StageInstance.update/this.topic", "js:lib/structures/StageInstance.js#StageInstance@prop:topic"]
+rust = ["structures::stage_instance::StageInstance::topic"]
+tests = ["eris_rust::structures::guild_parts_tests::stage_instance"]
+
+[[done]]
+ids = ["js-export:lib/structures/StageInstance.js:default", "js:lib/structures/StageInstance.js#StageInstance"]
+rust = ["structures::stage_instance::StageInstance"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/StageInstance.js#StageInstance.constructor"]
+rust = ["structures::stage_instance::StageInstance::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/StageInstance.js#StageInstance.update"]
+rust = ["structures::stage_instance::StageInstance::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/StageInstance.js#StageInstance@prop:id"]
+rust = ["structures::stage_instance::StageInstance::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/StageInstance.js#StageInstance.constructor/client.guilds", "param:js:lib/structures/StageInstance.js#StageInstance.constructor/data.channel_id", "param:js:lib/structures/StageInstance.js#StageInstance.constructor/data.guild_id", "param:js:lib/structures/StageInstance.js#StageInstance.constructor/data.id"]
+rust = ["structures::stage_instance::StageInstance::new"]
+tests = ["eris_rust::structures::guild_parts_tests::stage_instance"]
+
+[[done]]
+ids = ["param:js:lib/structures/StageInstance.js#StageInstance.update/data.discoverable_disabled", "param:js:lib/structures/StageInstance.js#StageInstance.update/data.guild_scheduled_event_id", "param:js:lib/structures/StageInstance.js#StageInstance.update/data.privacy_level", "param:js:lib/structures/StageInstance.js#StageInstance.update/data.topic"]
+rust = ["structures::stage_instance::StageInstance::update"]
+tests = ["eris_rust::structures::guild_parts_tests::stage_instance"]
+
+[[done]]
+ids = ["require:lib/structures/StageInstance.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

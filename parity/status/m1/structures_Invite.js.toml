@@ -1,0 +1,216 @@
+# Status of the models milestone entries of lib/structures/Invite.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this._client"]
+rust = ["structures::invite::Invite::client"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this._createdAt"]
+rust = ["structures::invite::Invite::created_at"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this._expiresAt"]
+rust = ["structures::invite::Invite::expires_at"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.channel", "assign:js:lib/structures/Invite.js#Invite.constructor/this.channel~2", "js:lib/structures/Invite.js#Invite@prop:channel"]
+rust = ["structures::invite::Invite::channel"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.code", "js:lib/structures/Invite.js#Invite@prop:code"]
+rust = ["structures::invite::Invite::code"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.flags", "js:lib/structures/Invite.js#Invite@prop:flags"]
+rust = ["structures::invite::Invite::flags"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.guild", "assign:js:lib/structures/Invite.js#Invite.constructor/this.guild~2", "assign:js:lib/structures/Invite.js#Invite.constructor/this.guild~3", "js:lib/structures/Invite.js#Invite@prop:guild"]
+rust = ["structures::invite::Invite::guild"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.guildScheduledEvent", "js:lib/structures/Invite.js#Invite@prop:guildScheduledEvent"]
+rust = ["structures::invite::Invite::guild_scheduled_event"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.inviter", "js:lib/structures/Invite.js#Invite@prop:inviter"]
+rust = ["structures::invite::Invite::inviter"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.isContact", "js:lib/structures/Invite.js#Invite@prop:isContact"]
+rust = ["structures::invite::Invite::is_contact"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.isNicknameChangeable", "js:lib/structures/Invite.js#Invite@prop:isNicknameChangeable"]
+rust = ["structures::invite::Invite::is_nickname_changeable"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.maxAge", "js:lib/structures/Invite.js#Invite@prop:maxAge"]
+rust = ["structures::invite::Invite::max_age"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.maxUses", "js:lib/structures/Invite.js#Invite@prop:maxUses"]
+rust = ["structures::invite::Invite::max_uses"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.memberCount", "js:lib/structures/Invite.js#Invite@prop:memberCount"]
+rust = ["structures::invite::Invite::member_count"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.presenceCount", "js:lib/structures/Invite.js#Invite@prop:presenceCount"]
+rust = ["structures::invite::Invite::presence_count"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.roleIDs", "js:lib/structures/Invite.js#Invite@prop:roleIDs"]
+rust = ["structures::invite::Invite::role_ids"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.roles", "js:lib/structures/Invite.js#Invite@prop:roles"]
+rust = ["structures::invite::Invite::roles"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.targetApplicationID", "js:lib/structures/Invite.js#Invite@prop:targetApplicationID"]
+rust = ["structures::invite::Invite::target_application_id"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.targetChannelID", "js:lib/structures/Invite.js#Invite@prop:targetChannelID"]
+rust = ["structures::invite::Invite::target_channel_id"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.targetMessageID", "js:lib/structures/Invite.js#Invite@prop:targetMessageID"]
+rust = ["structures::invite::Invite::target_message_id"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.targetType", "js:lib/structures/Invite.js#Invite@prop:targetType"]
+rust = ["structures::invite::Invite::target_type"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.targetUser", "js:lib/structures/Invite.js#Invite@prop:targetUser"]
+rust = ["structures::invite::Invite::target_user"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.temporary", "js:lib/structures/Invite.js#Invite@prop:temporary"]
+rust = ["structures::invite::Invite::temporary"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.type", "js:lib/structures/Invite.js#Invite@prop:type"]
+rust = ["structures::invite::Invite::kind"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Invite.js#Invite.constructor/this.uses", "js:lib/structures/Invite.js#Invite@prop:uses"]
+rust = ["structures::invite::Invite::uses"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["js-export:lib/structures/Invite.js:default", "js:lib/structures/Invite.js#Invite"]
+rust = ["structures::invite::Invite"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite.constructor", "js:lib/structures/Invite.js#Invite.constructor/call:map#3"]
+rust = ["structures::invite::Invite::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite.get:createdAt"]
+rust = ["structures::invite::Invite::created_at"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite.get:expiresAt"]
+rust = ["structures::invite::Invite::expires_at"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite.toJSON"]
+rust = ["structures::invite::Invite::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite.toString"]
+rust = ["structures::invite::Invite::fmt"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite@prop:channel.icon"]
+rust = ["structures::invite::InvitePartialChannel::icon"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields", "eris_rust::types::types_tests::invite_partial_channel"]
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite@prop:channel.id"]
+rust = ["structures::invite::InvitePartialChannel::id"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields", "eris_rust::types::types_tests::invite_partial_channel"]
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite@prop:channel.name"]
+rust = ["structures::invite::InvitePartialChannel::name"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields", "eris_rust::types::types_tests::invite_partial_channel"]
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite@prop:channel.type"]
+rust = ["structures::invite::InvitePartialChannel::kind"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields", "eris_rust::types::types_tests::invite_partial_channel"]
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite@prop:createdAt"]
+rust = ["structures::invite::Invite::created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch", "eris_rust::structures::invite_audit_tests::invite_dates_json_and_string"]
+
+[[done]]
+ids = ["js:lib/structures/Invite.js#Invite@prop:expiresAt"]
+rust = ["structures::invite::Invite::expires_at"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_dates_json_and_string"]
+
+[[done]]
+ids = ["param:js:lib/structures/Invite.js#Invite.constructor/call:map#3/role.id", "param:js:lib/structures/Invite.js#Invite.constructor/client.guilds", "param:js:lib/structures/Invite.js#Invite.constructor/client.users", "param:js:lib/structures/Invite.js#Invite.constructor/data.approximate_member_count", "param:js:lib/structures/Invite.js#Invite.constructor/data.approximate_presence_count", "param:js:lib/structures/Invite.js#Invite.constructor/data.channel", "param:js:lib/structures/Invite.js#Invite.constructor/data.code", "param:js:lib/structures/Invite.js#Invite.constructor/data.created_at", "param:js:lib/structures/Invite.js#Invite.constructor/data.expires_at", "param:js:lib/structures/Invite.js#Invite.constructor/data.flags", "param:js:lib/structures/Invite.js#Invite.constructor/data.guild", "param:js:lib/structures/Invite.js#Invite.constructor/data.guild.id", "param:js:lib/structures/Invite.js#Invite.constructor/data.guild_scheduled_event", "param:js:lib/structures/Invite.js#Invite.constructor/data.inviter", "param:js:lib/structures/Invite.js#Invite.constructor/data.is_contact", "param:js:lib/structures/Invite.js#Invite.constructor/data.is_nickname_changeable", "param:js:lib/structures/Invite.js#Invite.constructor/data.max_age", "param:js:lib/structures/Invite.js#Invite.constructor/data.max_uses", "param:js:lib/structures/Invite.js#Invite.constructor/data.role_ids", "param:js:lib/structures/Invite.js#Invite.constructor/data.roles", "param:js:lib/structures/Invite.js#Invite.constructor/data.target_application", "param:js:lib/structures/Invite.js#Invite.constructor/data.target_application.id", "param:js:lib/structures/Invite.js#Invite.constructor/data.target_channel_id", "param:js:lib/structures/Invite.js#Invite.constructor/data.target_message_id", "param:js:lib/structures/Invite.js#Invite.constructor/data.target_type", "param:js:lib/structures/Invite.js#Invite.constructor/data.target_user", "param:js:lib/structures/Invite.js#Invite.constructor/data.temporary", "param:js:lib/structures/Invite.js#Invite.constructor/data.type", "param:js:lib/structures/Invite.js#Invite.constructor/data.uses"]
+rust = ["structures::invite::Invite::new"]
+tests = ["eris_rust::structures::invite_audit_tests::invite_of_a_cached_guild", "eris_rust::structures::invite_audit_tests::invite_of_an_uncached_guild", "eris_rust::structures::invite_audit_tests::invite_related_objects", "eris_rust::structures::invite_audit_tests::invite_scalar_fields"]
+
+[[done]]
+ids = ["require:lib/structures/Invite.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Invite.js:./Guild"]
+rust = ["structures::guild::Guild"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Invite.js:./GuildScheduledEvent"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Invite.js:./Member"]
+rust = ["structures::member::Member"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Invite.js:./Role"]
+rust = ["structures::role::Role"]
+tests = []

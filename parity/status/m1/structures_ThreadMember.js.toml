@@ -1,0 +1,66 @@
+# Status of the models milestone entries of lib/structures/ThreadMember.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/ThreadMember.js#ThreadMember.constructor/this._client"]
+rust = ["structures::thread_member::ThreadMember::client"]
+tests = ["eris_rust::structures::guild_parts_tests::thread_member"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ThreadMember.js#ThreadMember.constructor/this.guildMember", "js:lib/structures/ThreadMember.js#ThreadMember@prop:guildMember"]
+rust = ["structures::thread_member::ThreadMember::guild_member"]
+tests = ["eris_rust::structures::guild_parts_tests::thread_member"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ThreadMember.js#ThreadMember.constructor/this.joinTimestamp", "js:lib/structures/ThreadMember.js#ThreadMember@prop:joinTimestamp"]
+rust = ["structures::thread_member::ThreadMember::join_timestamp"]
+tests = ["eris_rust::structures::guild_parts_tests::thread_member"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ThreadMember.js#ThreadMember.constructor/this.threadID", "js:lib/structures/ThreadMember.js#ThreadMember@prop:threadID"]
+rust = ["structures::thread_member::ThreadMember::thread_id"]
+tests = ["eris_rust::structures::guild_parts_tests::thread_member"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ThreadMember.js#ThreadMember.update/this.flags", "js:lib/structures/ThreadMember.js#ThreadMember@prop:flags"]
+rust = ["structures::thread_member::ThreadMember::flags"]
+tests = ["eris_rust::structures::guild_parts_tests::thread_member"]
+
+[[done]]
+ids = ["js-export:lib/structures/ThreadMember.js:default", "js:lib/structures/ThreadMember.js#ThreadMember"]
+rust = ["structures::thread_member::ThreadMember"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/ThreadMember.js#ThreadMember.constructor"]
+rust = ["structures::thread_member::ThreadMember::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/ThreadMember.js#ThreadMember.toJSON"]
+rust = ["structures::thread_member::ThreadMember::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/ThreadMember.js#ThreadMember.update"]
+rust = ["structures::thread_member::ThreadMember::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/ThreadMember.js#ThreadMember@prop:id"]
+rust = ["structures::thread_member::ThreadMember::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/ThreadMember.js#ThreadMember.constructor/data.id", "param:js:lib/structures/ThreadMember.js#ThreadMember.constructor/data.join_timestamp", "param:js:lib/structures/ThreadMember.js#ThreadMember.constructor/data.member", "param:js:lib/structures/ThreadMember.js#ThreadMember.constructor/data.member.id", "param:js:lib/structures/ThreadMember.js#ThreadMember.constructor/data.presence", "param:js:lib/structures/ThreadMember.js#ThreadMember.constructor/data.thread_id", "param:js:lib/structures/ThreadMember.js#ThreadMember.constructor/data.user_id"]
+rust = ["structures::thread_member::ThreadMember::new"]
+tests = ["eris_rust::structures::guild_parts_tests::thread_member"]
+
+[[done]]
+ids = ["param:js:lib/structures/ThreadMember.js#ThreadMember.update/data.flags"]
+rust = ["structures::thread_member::ThreadMember::update"]
+tests = ["eris_rust::structures::guild_parts_tests::thread_member"]
+
+[[done]]
+ids = ["require:lib/structures/ThreadMember.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

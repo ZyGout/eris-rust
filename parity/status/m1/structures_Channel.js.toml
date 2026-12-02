@@ -1,0 +1,136 @@
+# Status of the models milestone entries of lib/structures/Channel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Channel.js#Channel.constructor/this._client"]
+rust = ["structures::channel::Channel::client"]
+tests = ["eris_rust::structures::channel_tests::channel_base"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Channel.js#Channel.constructor/this.type", "js:lib/structures/Channel.js#Channel@prop:type"]
+rust = ["structures::channel::Channel::kind"]
+tests = ["eris_rust::structures::channel_tests::channel_base"]
+
+[[done]]
+ids = ["emit:js:lib/structures/Channel.js#Channel.static:from!warn#1", "emit:js:lib/structures/Channel.js#Channel.static:from!warn#2", "emit:js:lib/structures/Channel.js#Channel.static:from!warn#3", "param:js:lib/structures/Channel.js#Channel.static:from/data.guild_id", "param:js:lib/structures/Channel.js#Channel.static:from/data.last_message_id", "param:js:lib/structures/Channel.js#Channel.static:from/data.type"]
+rust = ["structures::channel::AnyChannel::from_payload"]
+tests = ["eris_rust::structures::channel_tests::from_builds_the_class_of_each_type", "eris_rust::structures::channel_tests::from_falls_back_and_warns_on_unknown_types"]
+
+[[done]]
+ids = ["js-export:lib/structures/Channel.js:default", "js:lib/structures/Channel.js#Channel"]
+rust = ["structures::channel::Channel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Channel.js#Channel.constructor"]
+rust = ["structures::channel::Channel::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Channel.js#Channel.get:mention"]
+rust = ["structures::channel::Channel::mention"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Channel.js#Channel.static:from"]
+rust = ["structures::channel::AnyChannel::from_payload"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Channel.js#Channel.toJSON"]
+rust = ["structures::channel::Channel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Channel.js#Channel@prop:createdAt"]
+rust = ["id::ChannelId::created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch", "eris_rust::structures::channel_tests::channel_base"]
+
+[[done]]
+ids = ["js:lib/structures/Channel.js#Channel@prop:id"]
+rust = ["structures::channel::Channel::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["js:lib/structures/Channel.js#Channel@prop:mention"]
+rust = ["structures::channel::Channel::mention"]
+tests = ["eris_rust::structures::channel_tests::channel_base"]
+
+[[done]]
+ids = ["param:js:lib/structures/Channel.js#Channel.constructor/data.id", "param:js:lib/structures/Channel.js#Channel.constructor/data.type"]
+rust = ["structures::channel::Channel::new"]
+tests = ["eris_rust::structures::channel_tests::channel_base"]
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:../Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./CategoryChannel"]
+rust = ["structures::category_channel::CategoryChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./DMChannel"]
+rust = ["structures::dm_channel::DmChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./ForumChannel"]
+rust = ["structures::forum_channel::ForumChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./GroupChannel"]
+rust = ["structures::group_channel::GroupChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./GuildChannel"]
+rust = ["structures::guild_channel::GuildChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./MediaChannel"]
+rust = ["structures::media_channel::MediaChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./NewsChannel"]
+rust = ["structures::news_channel::NewsChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./NewsThreadChannel"]
+rust = ["structures::news_thread_channel::NewsThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./PrivateThreadChannel"]
+rust = ["structures::private_thread_channel::PrivateThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./PublicThreadChannel"]
+rust = ["structures::public_thread_channel::PublicThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./StageChannel"]
+rust = ["structures::stage_channel::StageChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./TextChannel"]
+rust = ["structures::text_channel::TextChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Channel.js:./VoiceChannel"]
+rust = ["structures::voice_channel::VoiceChannel"]
+tests = []

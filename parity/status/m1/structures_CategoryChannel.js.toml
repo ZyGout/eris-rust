@@ -1,0 +1,61 @@
+# Status of the models milestone entries of lib/structures/CategoryChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/CategoryChannel.js#CategoryChannel.update/this.permissionOverwrites", "js:lib/structures/CategoryChannel.js#CategoryChannel@prop:permissionOverwrites"]
+rust = ["structures::category_channel::CategoryChannel::permission_overwrites"]
+tests = ["eris_rust::structures::channel_tests::category_channel_fields_and_children"]
+
+[[done]]
+ids = ["assign:js:lib/structures/CategoryChannel.js#CategoryChannel.update/this.position", "js:lib/structures/CategoryChannel.js#CategoryChannel@prop:position"]
+rust = ["structures::category_channel::CategoryChannel::position"]
+tests = ["eris_rust::structures::channel_tests::category_channel_fields_and_children"]
+
+[[done]]
+ids = ["js-export:lib/structures/CategoryChannel.js:default", "js:lib/structures/CategoryChannel.js#CategoryChannel"]
+rust = ["structures::category_channel::CategoryChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/CategoryChannel.js#CategoryChannel.constructor"]
+rust = ["structures::category_channel::CategoryChannel::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/CategoryChannel.js#CategoryChannel.get:channels"]
+rust = ["structures::category_channel::CategoryChannel::channels"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/CategoryChannel.js#CategoryChannel.toJSON"]
+rust = ["structures::category_channel::CategoryChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/CategoryChannel.js#CategoryChannel.update", "js:lib/structures/CategoryChannel.js#CategoryChannel.update/call:forEach#1"]
+rust = ["structures::category_channel::CategoryChannel::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/CategoryChannel.js#CategoryChannel@prop:channels"]
+rust = ["structures::category_channel::CategoryChannel::channels"]
+tests = ["eris_rust::structures::channel_tests::category_channel_fields_and_children"]
+
+[[done]]
+ids = ["param:js:lib/structures/CategoryChannel.js#CategoryChannel.update/data.permission_overwrites", "param:js:lib/structures/CategoryChannel.js#CategoryChannel.update/data.position"]
+rust = ["structures::category_channel::CategoryChannel::update"]
+tests = ["eris_rust::structures::channel_tests::category_channel_fields_and_children"]
+
+[[done]]
+ids = ["require:lib/structures/CategoryChannel.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/CategoryChannel.js:./GuildChannel"]
+rust = ["structures::guild_channel::GuildChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/CategoryChannel.js:./PermissionOverwrite"]
+rust = ["structures::permission_overwrite::PermissionOverwrite"]
+tests = []

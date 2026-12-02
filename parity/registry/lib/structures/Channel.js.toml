@@ -24,7 +24,7 @@ read = true
 summary = "Builds the right channel variant from its type, with fallbacks for unknown types."
 [fn.cases]
 known-types = "types 0 text, 1 DM, 2 voice, 3 group DM, 4 category, 5 news, 10 news thread, 11 public thread, 12 private thread, 13 stage, 15 forum, 16 media map to their classes"
-directory-hub = "types 14 (directory) and 6 (server hub) become a plain GuildChannel"
+directory-hub = "types 14 (GUILD_DIRECTORY) and 20 (GUILD_SERVER_HUB) become a plain GuildChannel"
 unknown-guild-text = "an unknown type with guild_id and a last_message_id field becomes a TextChannel and emits warn Error('Unknown guild text channel type: <type>\\n<json>')"
 unknown-guild = "an unknown type with guild_id otherwise becomes a GuildChannel and emits warn Error('Unknown guild channel type: ...')"
 unknown-other = "an unknown type without guild_id becomes a plain Channel and emits warn Error('Unknown channel type: ...')"

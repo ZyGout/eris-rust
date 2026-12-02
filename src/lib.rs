@@ -10,3 +10,25 @@
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
+
+#[macro_use]
+mod macros;
+
+pub mod client;
+pub mod constants;
+pub mod error;
+pub mod events;
+pub mod id;
+pub mod rest;
+pub mod structures;
+pub mod types;
+pub mod util;
+
+#[cfg(test)]
+pub(crate) mod test_util;
+
+pub use client::{Client, ClientOptions};
+
+/// The version of this crate (Eris's `VERSION`, also sent in the `User-Agent` header).
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+pub use error::{Error, Result};

@@ -1,0 +1,56 @@
+# Status of the models milestone entries of lib/structures/LobbyMember.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/LobbyMember.js#LobbyMember.constructor/this._client"]
+rust = ["structures::lobby_member::LobbyMember::client"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["assign:js:lib/structures/LobbyMember.js#LobbyMember.constructor/this.additionalName", "js:lib/structures/LobbyMember.js#LobbyMember@prop:additionalName"]
+rust = ["structures::lobby_member::LobbyMember::additional_name"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["assign:js:lib/structures/LobbyMember.js#LobbyMember.constructor/this.flags", "js:lib/structures/LobbyMember.js#LobbyMember@prop:flags"]
+rust = ["structures::lobby_member::LobbyMember::flags"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["assign:js:lib/structures/LobbyMember.js#LobbyMember.constructor/this.lobbyID", "js:lib/structures/LobbyMember.js#LobbyMember@prop:lobbyID"]
+rust = ["structures::lobby_member::LobbyMember::lobby_id"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["assign:js:lib/structures/LobbyMember.js#LobbyMember.constructor/this.metadata", "js:lib/structures/LobbyMember.js#LobbyMember@prop:metadata"]
+rust = ["structures::lobby_member::LobbyMember::metadata"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["js-export:lib/structures/LobbyMember.js:default", "js:lib/structures/LobbyMember.js#LobbyMember"]
+rust = ["structures::lobby_member::LobbyMember"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/LobbyMember.js#LobbyMember.constructor"]
+rust = ["structures::lobby_member::LobbyMember::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/LobbyMember.js#LobbyMember.toJSON"]
+rust = ["structures::lobby_member::LobbyMember::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/LobbyMember.js#LobbyMember@prop:id"]
+rust = ["structures::lobby_member::LobbyMember::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/LobbyMember.js#LobbyMember.constructor/data.additional_name", "param:js:lib/structures/LobbyMember.js#LobbyMember.constructor/data.flags", "param:js:lib/structures/LobbyMember.js#LobbyMember.constructor/data.id", "param:js:lib/structures/LobbyMember.js#LobbyMember.constructor/data.metadata"]
+rust = ["structures::lobby_member::LobbyMember::new"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["require:lib/structures/LobbyMember.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

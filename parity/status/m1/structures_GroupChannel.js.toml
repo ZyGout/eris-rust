@@ -1,0 +1,106 @@
+# Status of the models milestone entries of lib/structures/GroupChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/GroupChannel.js#GroupChannel.constructor/this.applicationID", "js:lib/structures/GroupChannel.js#GroupChannel@prop:applicationID"]
+rust = ["structures::group_channel::GroupChannel::application_id"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GroupChannel.js#GroupChannel.constructor/this.flags", "js:lib/structures/GroupChannel.js#GroupChannel@prop:flags"]
+rust = ["structures::group_channel::GroupChannel::flags"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GroupChannel.js#GroupChannel.constructor/this.icon", "js:lib/structures/GroupChannel.js#GroupChannel@prop:icon"]
+rust = ["structures::group_channel::GroupChannel::icon"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GroupChannel.js#GroupChannel.constructor/this.lastMessageID", "js:lib/structures/GroupChannel.js#GroupChannel@prop:lastMessageID"]
+rust = ["structures::group_channel::GroupChannel::last_message_id"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GroupChannel.js#GroupChannel.constructor/this.lastPinTimestamp", "js:lib/structures/GroupChannel.js#GroupChannel@prop:lastPinTimestamp"]
+rust = ["structures::group_channel::GroupChannel::last_pin_timestamp"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GroupChannel.js#GroupChannel.constructor/this.managed", "js:lib/structures/GroupChannel.js#GroupChannel@prop:managed"]
+rust = ["structures::group_channel::GroupChannel::managed"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GroupChannel.js#GroupChannel.constructor/this.name", "js:lib/structures/GroupChannel.js#GroupChannel@prop:name"]
+rust = ["structures::group_channel::GroupChannel::name"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GroupChannel.js#GroupChannel.constructor/this.ownerID", "js:lib/structures/GroupChannel.js#GroupChannel@prop:ownerID"]
+rust = ["structures::group_channel::GroupChannel::owner_id"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GroupChannel.js#GroupChannel.constructor/this.recipients", "js:lib/structures/GroupChannel.js#GroupChannel@prop:recipients"]
+rust = ["structures::group_channel::GroupChannel::recipients"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["js-export:lib/structures/GroupChannel.js:default", "js:lib/structures/GroupChannel.js#GroupChannel"]
+rust = ["structures::group_channel::GroupChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GroupChannel.js#GroupChannel.constructor", "js:lib/structures/GroupChannel.js#GroupChannel.constructor/call:forEach#1"]
+rust = ["structures::group_channel::GroupChannel::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GroupChannel.js#GroupChannel.dynamicIconURL"]
+rust = ["structures::group_channel::GroupChannel::dynamic_icon_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GroupChannel.js#GroupChannel.dynamicIconURL@arg:format", "js:lib/structures/GroupChannel.js#GroupChannel.dynamicIconURL@arg:size"]
+rust = ["structures::group_channel::GroupChannel::dynamic_icon_url"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["js:lib/structures/GroupChannel.js#GroupChannel.get:iconURL"]
+rust = ["structures::group_channel::GroupChannel::icon_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GroupChannel.js#GroupChannel.toJSON"]
+rust = ["structures::group_channel::GroupChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GroupChannel.js#GroupChannel@prop:iconURL"]
+rust = ["structures::group_channel::GroupChannel::icon_url"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["param:js:lib/structures/GroupChannel.js#GroupChannel.constructor/client.users", "param:js:lib/structures/GroupChannel.js#GroupChannel.constructor/data.application_id", "param:js:lib/structures/GroupChannel.js#GroupChannel.constructor/data.flags", "param:js:lib/structures/GroupChannel.js#GroupChannel.constructor/data.icon", "param:js:lib/structures/GroupChannel.js#GroupChannel.constructor/data.last_message_id", "param:js:lib/structures/GroupChannel.js#GroupChannel.constructor/data.last_pin_timestamp", "param:js:lib/structures/GroupChannel.js#GroupChannel.constructor/data.managed", "param:js:lib/structures/GroupChannel.js#GroupChannel.constructor/data.name", "param:js:lib/structures/GroupChannel.js#GroupChannel.constructor/data.owner_id", "param:js:lib/structures/GroupChannel.js#GroupChannel.constructor/data.recipients"]
+rust = ["structures::group_channel::GroupChannel::new"]
+tests = ["eris_rust::structures::channel_tests::group_channel_fields"]
+
+[[done]]
+ids = ["require:lib/structures/GroupChannel.js:../rest/Endpoints"]
+rust = ["rest::endpoints"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GroupChannel.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GroupChannel.js:./Channel"]
+rust = ["structures::channel::Channel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GroupChannel.js:./User"]
+rust = ["structures::user::User"]
+tests = []

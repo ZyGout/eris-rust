@@ -1,0 +1,226 @@
+# Status of the models milestone entries of index.js.
+
+[[done]]
+ids = ["export:cjs:AutoModerationRule"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:CategoryChannel"]
+rust = ["structures::category_channel::CategoryChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Channel"]
+rust = ["structures::channel::Channel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:DMChannel"]
+rust = ["structures::dm_channel::DmChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Entitlement"]
+rust = ["structures::entitlement::Entitlement"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:ExtendedUser"]
+rust = ["structures::extended_user::ExtendedUser"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:ForumChannel"]
+rust = ["structures::forum_channel::ForumChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:GroupChannel"]
+rust = ["structures::group_channel::GroupChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Guild"]
+rust = ["structures::guild::Guild"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:GuildAuditLogEntry"]
+rust = ["structures::guild_audit_log_entry::GuildAuditLogEntry"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:GuildChannel"]
+rust = ["structures::guild_channel::GuildChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:GuildIntegration"]
+rust = ["structures::guild_integration::GuildIntegration"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:GuildPreview"]
+rust = ["structures::guild_preview::GuildPreview"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:GuildScheduledEvent"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:GuildTemplate"]
+rust = ["structures::guild_template::GuildTemplate"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:GuildTextableChannel"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Invite"]
+rust = ["structures::invite::Invite"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Lobby"]
+rust = ["structures::lobby::Lobby"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:LobbyMember"]
+rust = ["structures::lobby_member::LobbyMember"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:MediaChannel"]
+rust = ["structures::media_channel::MediaChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Member"]
+rust = ["structures::member::Member"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Message"]
+rust = ["structures::message::Message"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:NewsChannel"]
+rust = ["structures::news_channel::NewsChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:NewsThreadChannel"]
+rust = ["structures::news_thread_channel::NewsThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Permission"]
+rust = ["structures::permission::Permission"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:PermissionOverwrite"]
+rust = ["structures::permission_overwrite::PermissionOverwrite"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:PrivateThreadChannel"]
+rust = ["structures::private_thread_channel::PrivateThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:PublicThreadChannel"]
+rust = ["structures::public_thread_channel::PublicThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Role"]
+rust = ["structures::role::Role"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:SKU"]
+rust = ["structures::sku::Sku"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:SoundboardSound"]
+rust = ["structures::soundboard_sound::SoundboardSound"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:StageChannel"]
+rust = ["structures::stage_channel::StageChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:StageInstance"]
+rust = ["structures::stage_instance::StageInstance"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Subscription"]
+rust = ["structures::subscription::Subscription"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:TextChannel"]
+rust = ["structures::text_channel::TextChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:ThreadChannel"]
+rust = ["structures::thread_channel::ThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:ThreadMember"]
+rust = ["structures::thread_member::ThreadMember"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:UnavailableGuild"]
+rust = ["structures::unavailable_guild::UnavailableGuild"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:User"]
+rust = ["structures::user::User"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:VERSION"]
+rust = ["VERSION"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:VoiceChannel"]
+rust = ["structures::voice_channel::VoiceChannel"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:VoiceState"]
+rust = ["structures::voice_state::VoiceState"]
+tests = []

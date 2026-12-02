@@ -2,6 +2,56 @@
 # Allowed categories: deprecated, browser, etf. Nothing else is excluded.
 
 [[entry]]
+id = "assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.defaultPermission"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:defaultPermission"
+
+[[entry]]
+id = "assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.dmPermission"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:dmPermission"
+
+[[entry]]
+id = "assign:js:lib/structures/Guild.js#Guild.update/this.nsfw"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Guild.js#Guild@prop:nsfw"
+
+[[entry]]
+id = "assign:js:lib/structures/Invite.js#Invite.constructor/this.stageInstance"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Invite.js#Invite@prop:stageInstance"
+
+[[entry]]
+id = "assign:js:lib/structures/Invite.js#Invite.constructor/this.stageInstance~2"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Invite.js#Invite@prop:stageInstance"
+
+[[entry]]
+id = "assign:js:lib/structures/Message.js#Message.constructor/this.interaction"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "assign:js:lib/structures/Message.js#Message.constructor/this.interaction.member"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "assign:js:lib/structures/Message.js#Message.constructor/this.interaction.user"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "assign:js:lib/structures/Message.js#Message.constructor/this.interaction~2"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "assign:js:lib/structures/Message.js#Message.update/this.stickers"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:stickers"
+
+[[entry]]
 id = "const:ActivityTypes.GAME"
 category = "deprecated"
 reason = "deprecated alias of PLAYING (same value)"
@@ -1217,6 +1267,61 @@ category = "deprecated"
 reason = "@deprecated in index.d.ts"
 
 [[entry]]
+id = "dts:interface:InviteStageInstance"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Invite#prop:stageInstance only"
+
+[[entry]]
+id = "dts:interface:InviteStageInstance.members"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Invite#prop:stageInstance only"
+
+[[entry]]
+id = "dts:interface:InviteStageInstance.participantCount"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Invite#prop:stageInstance only"
+
+[[entry]]
+id = "dts:interface:InviteStageInstance.speakerCount"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Invite#prop:stageInstance only"
+
+[[entry]]
+id = "dts:interface:InviteStageInstance.topic"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Invite#prop:stageInstance only"
+
+[[entry]]
+id = "dts:interface:MessageInteraction"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Message#prop:interaction only"
+
+[[entry]]
+id = "dts:interface:MessageInteraction.id"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Message#prop:interaction only"
+
+[[entry]]
+id = "dts:interface:MessageInteraction.member"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Message#prop:interaction only"
+
+[[entry]]
+id = "dts:interface:MessageInteraction.name"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Message#prop:interaction only"
+
+[[entry]]
+id = "dts:interface:MessageInteraction.type"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Message#prop:interaction only"
+
+[[entry]]
+id = "dts:interface:MessageInteraction.user"
+category = "deprecated"
+reason = "type of the deprecated dts:class:Message#prop:interaction only"
+
+[[entry]]
 id = "dts:interface:OldGuild.nsfw"
 category = "deprecated"
 reason = "@deprecated in index.d.ts"
@@ -1877,6 +1982,16 @@ category = "deprecated"
 reason = "[DEPRECATED] in its JSDoc"
 
 [[entry]]
+id = "js:lib/structures/Invite.js#Invite.constructor/call:map#1"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Invite.js#Invite@prop:stageInstance"
+
+[[entry]]
+id = "js:lib/structures/Invite.js#Invite.constructor/call:map#2"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Invite.js#Invite@prop:stageInstance"
+
+[[entry]]
 id = "js:lib/structures/Invite.js#Invite@prop:stageInstance"
 category = "deprecated"
 reason = "[DEPRECATED] in its JSDoc"
@@ -1925,6 +2040,31 @@ reason = "[DEPRECATED] in its JSDoc"
 id = "js:lib/structures/Message.js#Message@prop:interaction"
 category = "deprecated"
 reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message@prop:interaction.id"
+category = "deprecated"
+reason = "part of js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message@prop:interaction.member"
+category = "deprecated"
+reason = "part of js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message@prop:interaction.name"
+category = "deprecated"
+reason = "part of js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message@prop:interaction.type"
+category = "deprecated"
+reason = "part of js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message@prop:interaction.user"
+category = "deprecated"
+reason = "part of js:lib/structures/Message.js#Message@prop:interaction"
 
 [[entry]]
 id = "js:lib/structures/Message.js#Message@prop:stickers"
@@ -2180,6 +2320,86 @@ reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
 id = "param:js:lib/Client.js#Client.getOpenIDUserInfo/call:then#1/data.sub"
 category = "deprecated"
 reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.default_permission"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:defaultPermission"
+
+[[entry]]
+id = "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.dm_permission"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:dmPermission"
+
+[[entry]]
+id = "param:js:lib/structures/Guild.js#Guild.update/data.nsfw"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Guild.js#Guild@prop:nsfw"
+
+[[entry]]
+id = "param:js:lib/structures/Invite.js#Invite.constructor/call:map#1/m.id"
+category = "deprecated"
+reason = "part of js:lib/structures/Invite.js#Invite.constructor/call:map#1"
+
+[[entry]]
+id = "param:js:lib/structures/Invite.js#Invite.constructor/call:map#1/m.user.id"
+category = "deprecated"
+reason = "part of js:lib/structures/Invite.js#Invite.constructor/call:map#1"
+
+[[entry]]
+id = "param:js:lib/structures/Invite.js#Invite.constructor/data.stage_instance"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Invite.js#Invite@prop:stageInstance"
+
+[[entry]]
+id = "param:js:lib/structures/Invite.js#Invite.constructor/data.stage_instance.members"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Invite.js#Invite@prop:stageInstance"
+
+[[entry]]
+id = "param:js:lib/structures/Invite.js#Invite.constructor/data.stage_instance.participant_count"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Invite.js#Invite@prop:stageInstance"
+
+[[entry]]
+id = "param:js:lib/structures/Invite.js#Invite.constructor/data.stage_instance.speaker_count"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Invite.js#Invite@prop:stageInstance"
+
+[[entry]]
+id = "param:js:lib/structures/Invite.js#Invite.constructor/data.stage_instance.topic"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Invite.js#Invite@prop:stageInstance"
+
+[[entry]]
+id = "param:js:lib/structures/Message.js#Message.constructor/data.interaction"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "param:js:lib/structures/Message.js#Message.constructor/data.interaction.member"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "param:js:lib/structures/Message.js#Message.constructor/data.interaction.member.id"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "param:js:lib/structures/Message.js#Message.constructor/data.interaction.user"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "param:js:lib/structures/Message.js#Message.constructor/data.interaction.user.id"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:interaction"
+
+[[entry]]
+id = "param:js:lib/structures/Message.js#Message.update/data.stickers"
+category = "deprecated"
+reason = "only fills the deprecated js:lib/structures/Message.js#Message@prop:stickers"
 
 [[entry]]
 id = "param:js:lib/util/BrowserWebSocket.js#BrowserWebSocket._onMessage/event.data"
@@ -2612,6 +2832,12 @@ registry = "js:lib/structures/Invite.js#Invite.constructor"
 case = "stage-instance"
 category = "deprecated"
 reason = "Invite.stageInstance is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/Invite.js#Invite.constructor"
+case = "stage-members"
+category = "deprecated"
+reason = "Invite.stageInstance is [DEPRECATED]: its members are not read either"
 
 [[case]]
 registry = "js:lib/structures/Member.js#Member.get:permission"

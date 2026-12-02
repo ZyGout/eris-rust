@@ -1,0 +1,61 @@
+# Status of the models milestone entries of lib/structures/Base.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Base.js#Base.constructor/this.id", "js:lib/structures/Base.js#Base@prop:id"]
+rust = ["id::Snowflake"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch"]
+
+[[done]]
+ids = ["js-export:lib/structures/Base.js:default", "js:lib/structures/Base.js#Base", "js:lib/structures/Base.js#Base.constructor"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Base.js#AnonymousClass", "require:lib/structures/Base.js:util"]
+rust = ["structures::base::DebugOptional"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Base.js#Base.[util.inspect.custom]"]
+rust = ["structures::base::DebugAlways", "structures::base::DebugOptional"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Base.js#Base.get:createdAt"]
+rust = ["id::Snowflake::created_at", "structures::base::Base::get_created_at"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Base.js#Base.static:getCreatedAt"]
+rust = ["structures::base::Base::get_created_at"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Base.js#Base.static:getCreatedAt@arg:id"]
+rust = ["structures::base::Base::get_created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch"]
+
+[[done]]
+ids = ["js:lib/structures/Base.js#Base.static:getDiscordEpoch"]
+rust = ["structures::base::Base::get_discord_epoch"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Base.js#Base.static:getDiscordEpoch@arg:id"]
+rust = ["structures::base::Base::get_discord_epoch"]
+tests = ["eris_rust::structures::base::tests::discord_epoch_is_exact_on_64_bits"]
+
+[[done]]
+ids = ["js:lib/structures/Base.js#Base.toJSON"]
+rust = ["util::collection::ToJson::to_json", "util::json::JsonOut"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Base.js#Base.toString"]
+rust = ["structures::display_id"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Base.js#Base@prop:createdAt"]
+rust = ["id::Snowflake::created_at", "structures::base::Base::get_created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch"]

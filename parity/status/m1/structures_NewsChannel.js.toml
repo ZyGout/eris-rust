@@ -1,0 +1,16 @@
+# Status of the models milestone entries of lib/structures/NewsChannel.js.
+
+[[done]]
+ids = ["js-export:lib/structures/NewsChannel.js:default", "js:lib/structures/NewsChannel.js#NewsChannel"]
+rust = ["structures::news_channel::NewsChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/NewsChannel.js#NewsChannel.update"]
+rust = ["structures::news_channel::NewsChannel::update"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/NewsChannel.js:./TextChannel"]
+rust = ["structures::text_channel::TextChannel"]
+tests = []

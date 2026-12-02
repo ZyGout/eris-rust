@@ -1,0 +1,156 @@
+# Status of the models milestone entries of lib/structures/GuildPreview.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this._client"]
+rust = ["structures::guild_preview::GuildPreview::client"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.approximateMemberCount", "js:lib/structures/GuildPreview.js#GuildPreview@prop:approximateMemberCount"]
+rust = ["structures::guild_preview::GuildPreview::approximate_member_count"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.approximatePresenceCount", "js:lib/structures/GuildPreview.js#GuildPreview@prop:approximatePresenceCount"]
+rust = ["structures::guild_preview::GuildPreview::approximate_presence_count"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.description", "js:lib/structures/GuildPreview.js#GuildPreview@prop:description"]
+rust = ["structures::guild_preview::GuildPreview::description"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.discoverySplash", "js:lib/structures/GuildPreview.js#GuildPreview@prop:discoverySplash"]
+rust = ["structures::guild_preview::GuildPreview::discovery_splash"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.emojis", "js:lib/structures/GuildPreview.js#GuildPreview@prop:emojis"]
+rust = ["structures::guild_preview::GuildPreview::emojis"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.features", "js:lib/structures/GuildPreview.js#GuildPreview@prop:features"]
+rust = ["structures::guild_preview::GuildPreview::features"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.homeHeader", "js:lib/structures/GuildPreview.js#GuildPreview@prop:homeHeader"]
+rust = ["structures::guild_preview::GuildPreview::home_header"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.icon", "js:lib/structures/GuildPreview.js#GuildPreview@prop:icon"]
+rust = ["structures::guild_preview::GuildPreview::icon"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.name", "js:lib/structures/GuildPreview.js#GuildPreview@prop:name"]
+rust = ["structures::guild_preview::GuildPreview::name"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.splash", "js:lib/structures/GuildPreview.js#GuildPreview@prop:splash"]
+rust = ["structures::guild_preview::GuildPreview::splash"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildPreview.js#GuildPreview.constructor/this.stickers", "js:lib/structures/GuildPreview.js#GuildPreview@prop:stickers"]
+rust = ["structures::guild_preview::GuildPreview::stickers"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["js-export:lib/structures/GuildPreview.js:default", "js:lib/structures/GuildPreview.js#GuildPreview"]
+rust = ["structures::guild_preview::GuildPreview"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.constructor"]
+rust = ["structures::guild_preview::GuildPreview::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.dynamicDiscoverySplashURL"]
+rust = ["structures::guild_preview::GuildPreview::dynamic_discovery_splash_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.dynamicDiscoverySplashURL@arg:format", "js:lib/structures/GuildPreview.js#GuildPreview.dynamicDiscoverySplashURL@arg:size"]
+rust = ["structures::guild_preview::GuildPreview::dynamic_discovery_splash_url"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.dynamicIconURL"]
+rust = ["structures::guild_preview::GuildPreview::dynamic_icon_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.dynamicIconURL@arg:format", "js:lib/structures/GuildPreview.js#GuildPreview.dynamicIconURL@arg:size"]
+rust = ["structures::guild_preview::GuildPreview::dynamic_icon_url"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.dynamicSplashURL"]
+rust = ["structures::guild_preview::GuildPreview::dynamic_splash_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.dynamicSplashURL@arg:format", "js:lib/structures/GuildPreview.js#GuildPreview.dynamicSplashURL@arg:size"]
+rust = ["structures::guild_preview::GuildPreview::dynamic_splash_url"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.get:discoverySplashURL"]
+rust = ["structures::guild_preview::GuildPreview::discovery_splash_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.get:iconURL"]
+rust = ["structures::guild_preview::GuildPreview::icon_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.get:splashURL"]
+rust = ["structures::guild_preview::GuildPreview::splash_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview.toJSON"]
+rust = ["structures::guild_preview::GuildPreview::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview@prop:discoverySplashURL"]
+rust = ["structures::guild_preview::GuildPreview::discovery_splash_url"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview@prop:iconURL"]
+rust = ["structures::guild_preview::GuildPreview::icon_url"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview@prop:id"]
+rust = ["structures::guild_preview::GuildPreview::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["js:lib/structures/GuildPreview.js#GuildPreview@prop:splashURL"]
+rust = ["structures::guild_preview::GuildPreview::splash_url"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.approximate_member_count", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.approximate_presence_count", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.description", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.discovery_splash", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.emojis", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.features", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.home_header", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.icon", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.id", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.name", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.splash", "param:js:lib/structures/GuildPreview.js#GuildPreview.constructor/data.stickers"]
+rust = ["structures::guild_preview::GuildPreview::new"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_preview"]
+
+[[done]]
+ids = ["require:lib/structures/GuildPreview.js:../rest/Endpoints.js"]
+rust = ["rest::endpoints"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildPreview.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
