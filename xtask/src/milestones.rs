@@ -203,6 +203,10 @@ pub fn assign(p: &Parity) -> Result<Assignment, String> {
     for r in &m.case_rule {
         case_rules.push((compile(&r.case, "case")?, index(&r.milestone)?));
     }
+    let mut entry_rules = Vec::new();
+    for r in &m.entry_rule {
+        entry_rules.push((compile(&r.id, "id")?, index(&r.milestone)?));
+    }
     let classify = |anchor: &str| rules.iter().find(|(re, _)| re.is_match(anchor)).map(|&(_, ms)| ms);
 
     let inv = &p.inventory;
@@ -211,7 +215,8 @@ pub fn assign(p: &Parity) -> Result<Assignment, String> {
     let mut anchors = Vec::with_capacity(inv.entries.len());
     for e in &inv.entries {
         let a = anchor(inv, &dts, e);
-        entry.push(classify(&a));
+        let by_id = entry_rules.iter().find(|(re, _)| re.is_match(&e.id)).map(|&(_, ms)| ms);
+        entry.push(by_id.or_else(|| classify(&a)));
         anchors.push(a);
     }
 

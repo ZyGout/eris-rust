@@ -3,6 +3,7 @@
 //! `cargo xtask parity [--scope <milestone|current|all>] [--no-run] [--verbose]` checks the port
 //! against the Eris inventory (see `PLAN.md`, section 10).
 
+mod codegen;
 mod consistency;
 mod data;
 mod milestones;
@@ -18,7 +19,7 @@ use data::Parity;
 use milestones::Ms;
 use tests::Outcome;
 
-const USAGE: &str = "usage: cargo xtask parity [--scope <m1..m6|current|all>] [--no-run] [--verbose] [--anchors]";
+const USAGE: &str = "usage: cargo xtask gen [--check] | cargo xtask symbols | cargo xtask parity [--scope <m1..m6|current|all>] [--no-run] [--verbose] [--anchors]";
 
 /// Kinds whose `done` record may name no test: their Rust symbol is the evidence (functions
 /// are proven by their registry cases, which are checked one by one).
@@ -51,8 +52,60 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("parity") => parity(&args[1..]),
+        Some("gen") => generate(&args[1..]),
+        Some("symbols") if args.len() == 1 => {
+            // Tooling aid: every path of the symbol index, sorted.
+            let s = symbols::index(&root());
+            let mut paths: Vec<&String> = s.paths.iter().collect();
+            paths.sort();
+            for p in paths {
+                println!("{p}");
+            }
+            for p in &s.problems {
+                eprintln!("{p}");
+            }
+            ExitCode::SUCCESS
+        }
         _ => {
             eprintln!("{USAGE}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn generate(args: &[String]) -> ExitCode {
+    let check = match args {
+        [] => false,
+        [a] if a == "--check" => true,
+        _ => {
+            eprintln!("usage: cargo xtask gen [--check]");
+            return ExitCode::from(2);
+        }
+    };
+    let root = root();
+    let p = match Parity::load(&root) {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!("gen: {e}");
+            return ExitCode::from(2);
+        }
+    };
+    // Only the exclusion sets are needed here; `cargo xtask parity` reports the data problems
+    // (including those of the status file this command rewrites).
+    let (_, excl) = consistency::check(&root, &p);
+    match codegen::run(&root, &p, &excl.entries, check) {
+        Ok(lines) => {
+            for l in &lines {
+                println!("{l}");
+            }
+            if check && !lines.is_empty() {
+                ExitCode::FAILURE
+            } else {
+                ExitCode::SUCCESS
+            }
+        }
+        Err(e) => {
+            eprintln!("gen: {e}");
             ExitCode::from(2)
         }
     }
@@ -195,6 +248,7 @@ fn parity(args: &[String]) -> ExitCode {
         tests::Results::default()
     };
     let placeholders = scan::scan(&root);
+    let stale = codegen::run(&root, &p, &excl.entries, true).unwrap_or_else(|e| vec![e]);
 
     let inv = &p.inventory;
 
@@ -403,6 +457,10 @@ fn parity(args: &[String]) -> ExitCode {
         Category {
             name: "placeholders in the code",
             items: placeholders,
+        },
+        Category {
+            name: "generated files out of date",
+            items: stale,
         },
         Category {
             name: "entries without status",

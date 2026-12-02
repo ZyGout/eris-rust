@@ -57,6 +57,55 @@ fn type_name(ty: &Type) -> Option<String> {
     }
 }
 
+/// `structure! { #[doc] pub struct Name { fields } client; }` (the crate's structure macro) ->
+/// ("Name", [field names]).
+fn structure_item(tokens: &TokenStream) -> Option<(String, Vec<String>)> {
+    let trees: Vec<TokenTree> = tokens.clone().into_iter().collect();
+    let at = trees
+        .iter()
+        .position(|t| matches!(t, TokenTree::Ident(id) if id == "struct"))?;
+    let TokenTree::Ident(name) = trees.get(at + 1)? else {
+        return None;
+    };
+    let body = trees[at + 2..].iter().find_map(|t| match t {
+        TokenTree::Group(g) if g.delimiter() == proc_macro2::Delimiter::Brace => Some(g.clone()),
+        _ => None,
+    })?;
+    let fields: syn::FieldsNamed = syn::parse2(TokenStream::from(TokenTree::Group(body))).ok()?;
+    let mut names: Vec<String> = fields
+        .named
+        .iter()
+        .filter_map(|f| f.ident.as_ref().map(ToString::to_string))
+        .collect();
+    // `client;` after the fields adds the client handle; the macro also implements `Debug`.
+    if trees[at + 2..]
+        .iter()
+        .any(|t| matches!(t, TokenTree::Ident(id) if id == "client"))
+    {
+        names.push("client".to_string());
+    }
+    names.push("fmt".to_string());
+    Some((name.to_string(), names))
+}
+
+/// `snowflakes! { #[doc] Name, ... }` (the crate's id macro) -> the type names it declares.
+fn snowflake_items(tokens: &TokenStream) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut after_hash = false;
+    for t in tokens.clone() {
+        match t {
+            TokenTree::Punct(p) if p.as_char() == '#' => after_hash = true,
+            TokenTree::Group(_) if after_hash => after_hash = false,
+            TokenTree::Ident(id) => out.push(id.to_string()),
+            _ => after_hash = false,
+        }
+    }
+    out
+}
+
+/// What the id macro defines on each id type.
+const SNOWFLAKE_MEMBERS: &[&str] = &["new", "get", "created_at", "cast", "fmt", "from_str"];
+
 /// `bitflags! { pub struct Name: Ty { const A = ...; ... } }` -> ("Name", ["A", ...]).
 fn bitflags_items(tokens: &TokenStream) -> Vec<(String, Vec<String>)> {
     let mut out = Vec::new();
@@ -172,6 +221,33 @@ impl Walker {
                         } else {
                             join(module, &name.to_string())
                         });
+                    } else if last.as_deref() == Some("structure") {
+                        if let Some((name, fields)) = structure_item(&m.mac.tokens) {
+                            self.define_type(module, &name);
+                            for f in fields {
+                                self.add(join(module, &format!("{name}::{f}")));
+                            }
+                        } else {
+                            self.symbols
+                                .problems
+                                .push(format!("{module}: a structure! invocation could not be read"));
+                        }
+                    } else if last.as_deref() == Some("snowflakes") {
+                        for name in snowflake_items(&m.mac.tokens) {
+                            self.define_type(module, &name);
+                            for member in SNOWFLAKE_MEMBERS {
+                                self.add(join(module, &format!("{name}::{member}")));
+                            }
+                        }
+                    } else if last.as_deref() == Some("display_id") {
+                        // `display_id!(Name)` implements `Display` for a type defined elsewhere.
+                        if let Some(TokenTree::Ident(name)) = m.mac.tokens.clone().into_iter().next() {
+                            self.impls.push(PendingImpl {
+                                module: module.to_string(),
+                                self_name: name.to_string(),
+                                members: vec!["fmt".to_string()],
+                            });
+                        }
                     } else if last.as_deref() == Some("bitflags") {
                         for (name, consts) in bitflags_items(&m.mac.tokens) {
                             self.define_type(module, &name);
@@ -313,7 +389,7 @@ mod tests {
                 ("src/a/inner.rs", "pub fn f() -> u8 { 3 }\n"),
                 (
                     "src/b/c.rs",
-                    "bitflags::bitflags! { pub struct Flags: u64 { const ONE = 1; const TWO = 2; } }\nimpl crate::a::S { pub fn other(&self) -> u8 { 4 } }\n",
+                    "bitflags::bitflags! { pub struct Flags: u64 { const ONE = 1; const TWO = 2; } }\nimpl crate::a::S { pub fn other(&self) -> u8 { 4 } }\nstructure! {\n    /// Doc.\n    pub struct Made {\n        /// Field.\n        pub id: u64,\n        pub name: Option<String>,\n    }\n    client;\n}\nimpl Made { pub fn go(&self) {} }\ndisplay_id!(Made);\nsnowflakes! {\n    /// A doc.\n    OneId,\n    TwoId,\n}\n",
                 ),
             ],
         );
@@ -335,6 +411,15 @@ mod tests {
             "b::c::Flags",
             "b::c::Flags::ONE",
             "b::c::Flags::TWO",
+            "b::c::Made",
+            "b::c::Made::id",
+            "b::c::Made::name",
+            "b::c::Made::go",
+            "b::c::Made::client",
+            "b::c::Made::fmt",
+            "b::c::OneId",
+            "b::c::OneId::created_at",
+            "b::c::TwoId::new",
             "m",
         ] {
             assert!(s.contains(p), "missing {p}");

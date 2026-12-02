@@ -250,6 +250,20 @@ pub struct MilestoneFile {
     /// Case rules, first match wins.
     #[serde(default)]
     pub case_rule: Vec<CaseRule>,
+    /// Entry rules, tried before the anchor rules: first match wins.
+    #[serde(default)]
+    pub entry_rule: Vec<EntryRule>,
+}
+
+/// A rule on the id of an inventory entry, for the few entries whose anchor (shared with their
+/// class) does not tell their milestone.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EntryRule {
+    /// Milestone given by the rule.
+    pub milestone: String,
+    /// Regex on the entry id.
+    pub id: String,
 }
 
 /// Everything under `parity/`.

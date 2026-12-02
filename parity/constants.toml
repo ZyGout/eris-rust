@@ -1,0 +1,418 @@
+# Rust form of every group of Eris's lib/Constants.js, read by `cargo xtask gen`, which writes
+# src/constants.rs, tests/constants.rs and parity/status/constants.toml from the inventory.
+#
+# form:
+# - "enum": numeric values, a Rust enum with an `Unknown(u64)` variant;
+# - "flags": bit values, a `bitflags` type (`serde = "string"` serializes it as a string);
+# - "string_enum": string values, a Rust enum with an `Unknown(String)` variant;
+# - "array": a string array, a `&[&str]` constant plus a string enum named by `enum_name`
+#   (when given) for typed fields;
+# - "consts": a few named numbers, associated constants of a unit struct.
+#
+# Variant names are derived from the Eris names (GUILD_TEXT -> GuildText, guildMembers ->
+# GUILD_MEMBERS for flags); `rename` overrides a derived name.
+
+[group.ActivityFlags]
+rust = "ActivityFlags"
+form = "flags"
+
+[group.ActivityTypes]
+rust = "ActivityType"
+form = "enum"
+
+[group.ApplicationCommandOptionTypes]
+rust = "ApplicationCommandOptionType"
+form = "enum"
+
+[group.ApplicationCommandPermissionTypes]
+rust = "ApplicationCommandPermissionType"
+form = "enum"
+
+[group.ApplicationCommandTypes]
+rust = "ApplicationCommandType"
+form = "enum"
+
+[group.ApplicationEventWebhookStatus]
+rust = "ApplicationEventWebhookStatus"
+form = "enum"
+
+[group.ApplicationExplicitContentFilterTypes]
+rust = "ApplicationExplicitContentFilterType"
+form = "enum"
+
+[group.ApplicationFlags]
+rust = "ApplicationFlags"
+form = "flags"
+
+[group.ApplicationIntegrationTypes]
+rust = "ApplicationIntegrationType"
+form = "enum"
+
+[group.AttachmentFlags]
+rust = "AttachmentFlags"
+form = "flags"
+
+[group.AuditLogActions]
+rust = "AuditLogAction"
+form = "enum"
+
+[group.AutoModerationActionTypes]
+rust = "AutoModerationActionType"
+form = "enum"
+
+[group.AutoModerationEventTypes]
+rust = "AutoModerationEventType"
+form = "enum"
+
+[group.AutoModerationKeywordPresetTypes]
+rust = "AutoModerationKeywordPresetType"
+form = "enum"
+
+[group.AutoModerationTriggerTypes]
+rust = "AutoModerationTriggerType"
+form = "enum"
+
+[group.BaseThemeTypes]
+rust = "BaseThemeType"
+form = "enum"
+
+[group.ButtonStyles]
+rust = "ButtonStyle"
+form = "enum"
+
+[group.ChannelFlags]
+rust = "ChannelFlags"
+form = "flags"
+
+[group.ChannelTypes]
+rust = "ChannelType"
+form = "enum"
+
+[group.ComponentTypes]
+rust = "ComponentType"
+form = "enum"
+
+[group.ConnectionVisibilityTypes]
+rust = "ConnectionVisibilityType"
+form = "enum"
+
+[group.ContentScanMetadataFlags]
+rust = "ContentScanMetadataFlags"
+form = "flags"
+
+[group.ForumLayoutTypes]
+rust = "ForumLayoutType"
+form = "enum"
+
+[group.DefaultMessageNotificationLevels]
+rust = "DefaultMessageNotificationLevel"
+form = "enum"
+
+[group.SortOrderTypes]
+rust = "SortOrderType"
+form = "enum"
+
+[group.EmbedFlags]
+rust = "EmbedFlags"
+form = "flags"
+
+[group.EmbedMediaFlags]
+rust = "EmbedMediaFlags"
+form = "flags"
+
+[group.EntitlementOwnerTypes]
+rust = "EntitlementOwnerType"
+form = "enum"
+
+[group.EntitlementTypes]
+rust = "EntitlementType"
+form = "enum"
+
+[group.EntitlementFulfillmentStatuses]
+rust = "EntitlementFulfillmentStatus"
+form = "enum"
+rename = { UNKNOWN = "UnknownStatus" }
+
+[group.EntryPointCommandHandlerTypes]
+rust = "EntryPointCommandHandlerType"
+form = "enum"
+
+[group.ExplicitContentFilterLevels]
+rust = "ExplicitContentFilterLevel"
+form = "enum"
+
+[group.GatewayOPCodes]
+rust = "GatewayOpcode"
+form = "enum"
+
+[group.GuildFeatures]
+rust = "GUILD_FEATURES"
+form = "array"
+enum_name = "GuildFeature"
+
+[group.GuildIntegrationExpireBehavior]
+rust = "GuildIntegrationExpireBehavior"
+form = "enum"
+
+[group.GuildIntegrationTypes]
+rust = "GUILD_INTEGRATION_TYPES"
+form = "array"
+enum_name = "GuildIntegrationType"
+
+[group.GuildNSFWLevels]
+rust = "GuildNsfwLevel"
+form = "enum"
+
+[group.GuildOnboardingModes]
+rust = "GuildOnboardingMode"
+form = "enum"
+
+[group.GuildOnboardingPromptTypes]
+rust = "GuildOnboardingPromptType"
+form = "enum"
+
+[group.GuildJoinRequestStatuses]
+rust = "GuildJoinRequestStatus"
+form = "string_enum"
+
+[group.GuildMemberVerificationFormFieldTypes]
+rust = "GuildMemberVerificationFormFieldType"
+form = "string_enum"
+
+[group.GuildScheduledEventEntityTypes]
+rust = "GuildScheduledEventEntityType"
+form = "enum"
+
+[group.GuildScheduledEventPrivacyLevel]
+rust = "GuildScheduledEventPrivacyLevel"
+form = "enum"
+
+[group.GuildScheduledEventRecurrenceRuleFrequency]
+rust = "GuildScheduledEventRecurrenceRuleFrequency"
+form = "enum"
+
+[group.GuildScheduledEventRecurrenceRuleMonth]
+rust = "GuildScheduledEventRecurrenceRuleMonth"
+form = "enum"
+
+[group.GuildScheduledEventRecurrenceRuleWeekday]
+rust = "GuildScheduledEventRecurrenceRuleWeekday"
+form = "enum"
+
+[group.GuildScheduledEventStatus]
+rust = "GuildScheduledEventStatus"
+form = "enum"
+
+[group.GuildScheduledEventUserResponses]
+rust = "GuildScheduledEventUserResponse"
+form = "enum"
+
+[group.GuildWidgetStyles]
+rust = "GuildWidgetStyle"
+form = "string_enum"
+
+[group.ImageFormats]
+rust = "IMAGE_FORMATS"
+form = "array"
+enum_name = "ImageFormat"
+
+[group.ImageSizeBoundaries]
+rust = "ImageSizeBoundaries"
+form = "consts"
+
+[group.Intents]
+rust = "Intents"
+form = "flags"
+
+[group.InteractionResponseTypes]
+rust = "InteractionResponseType"
+form = "enum"
+
+[group.InteractionContextTypes]
+rust = "InteractionContextType"
+form = "enum"
+
+[group.InteractionTypes]
+rust = "InteractionType"
+form = "enum"
+
+[group.InviteFlags]
+rust = "InviteFlags"
+form = "flags"
+
+[group.InviteTargetTypes]
+rust = "InviteTargetType"
+form = "enum"
+
+[group.InviteTargetUsersJobStatus]
+rust = "InviteTargetUsersJobStatus"
+form = "enum"
+
+[group.InviteTypes]
+rust = "InviteType"
+form = "enum"
+
+[group.LobbyMemberFlags]
+rust = "LobbyMemberFlags"
+form = "flags"
+
+[group.Locales]
+rust = "Locale"
+form = "string_enum"
+
+[group.MemberFlags]
+rust = "MemberFlags"
+form = "flags"
+
+[group.MembershipState]
+rust = "MembershipState"
+form = "enum"
+
+[group.MessageActivityTypes]
+rust = "MessageActivityType"
+form = "enum"
+
+[group.MessageFlags]
+rust = "MessageFlags"
+form = "flags"
+
+[group.MessageTypes]
+rust = "MessageType"
+form = "enum"
+
+[group.NewMemberActionTypes]
+rust = "NewMemberActionType"
+form = "enum"
+
+[group.MessageReferenceTypes]
+rust = "MessageReferenceType"
+form = "enum"
+
+[group.MFALevels]
+rust = "MfaLevel"
+form = "enum"
+
+[group.OAuthTeamMemberRoleTypes]
+rust = "OAuthTeamMemberRoleType"
+form = "string_enum"
+
+[group.PermissionOverwriteTypes]
+rust = "PermissionOverwriteType"
+form = "enum"
+
+[group.Permissions]
+rust = "Permissions"
+form = "flags"
+serde = "string"
+
+[group.PollLayoutTypes]
+rust = "PollLayoutType"
+form = "enum"
+
+[group.PremiumTiers]
+rust = "PremiumTier"
+form = "enum"
+
+[group.PremiumTypes]
+rust = "PremiumType"
+form = "enum"
+
+[group.ProfileDynamicFieldTypes]
+rust = "ProfileDynamicFieldType"
+form = "enum"
+
+[group.ReactionTypes]
+rust = "ReactionType"
+form = "enum"
+
+[group.RoleConnectionMetadataTypes]
+rust = "RoleConnectionMetadataType"
+form = "enum"
+
+[group.RoleFlags]
+rust = "RoleFlags"
+form = "flags"
+
+[group.SeparatorSpacingSizes]
+rust = "SeparatorSpacingSize"
+form = "enum"
+
+[group.SKUPurchaseIneligibilityReasons]
+rust = "SkuPurchaseIneligibilityReason"
+form = "enum"
+
+[group.SKUFlags]
+rust = "SkuFlags"
+form = "flags"
+
+[group.SKUTypes]
+rust = "SkuType"
+form = "enum"
+
+[group.StageInstancePrivacyLevel]
+rust = "StageInstancePrivacyLevel"
+form = "enum"
+
+[group.StickerFormats]
+rust = "StickerFormat"
+form = "enum"
+
+[group.StatusDisplayTypes]
+rust = "StatusDisplayType"
+form = "enum"
+
+[group.StickerTypes]
+rust = "StickerType"
+form = "enum"
+
+[group.SubscriptionStatuses]
+rust = "SubscriptionStatus"
+form = "enum"
+
+[group.SystemChannelFlags]
+rust = "SystemChannelFlags"
+form = "flags"
+
+[group.SystemJoinMessages]
+rust = "SYSTEM_JOIN_MESSAGES"
+form = "array"
+
+[group.ThreadSearchTagSettings]
+rust = "ThreadSearchTagSetting"
+form = "string_enum"
+
+[group.ThreadMemberFlags]
+rust = "ThreadMemberFlags"
+form = "flags"
+
+[group.TextInputStyles]
+rust = "TextInputStyle"
+form = "enum"
+
+[group.UnfurledMediaItemFlags]
+rust = "UnfurledMediaItemFlags"
+form = "flags"
+
+[group.UserFlags]
+rust = "UserFlags"
+form = "flags"
+
+[group.VerificationLevels]
+rust = "VerificationLevel"
+form = "enum"
+
+[group.VideoQualityModes]
+rust = "VideoQualityMode"
+form = "enum"
+
+[group.VoiceChannelEffectAnimationTypes]
+rust = "VoiceChannelEffectAnimationType"
+form = "enum"
+
+[group.VoiceOPCodes]
+rust = "VoiceOpcode"
+form = "enum"
+
+[group.WebhookTypes]
+rust = "WebhookType"
+form = "enum"
