@@ -92,6 +92,12 @@ id = '^endpoint:(COMMAND|COMMANDS|COMMAND_PERMISSIONS|GUILD_COMMAND|GUILD_COMMAN
 milestone = "m3"
 id = '^option:Client\.options\.requestTimeout$'
 
+# The channel information request of the gateway (Guild.fetchChannelInfo, Shard.requestChannelInfo)
+# and the 401 check of Client.connect belong with the gateway.
+[[entry_rule]]
+milestone = "m3"
+id = '^(dts:interface:GuildChannelInfoOptions(\..*)?|httpstatus:lib/Client\.js:===401)$'
+
 # ------------------------------------------------------------------------------ m6: voice
 
 [[rule]]

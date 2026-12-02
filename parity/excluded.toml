@@ -1327,6 +1327,46 @@ category = "deprecated"
 reason = "@deprecated in index.d.ts"
 
 [[entry]]
+id = "dts:interface:OpenIDUserInfo"
+category = "deprecated"
+reason = "only types the result of the deprecated getOpenIDUserInfo (excluded whole function)"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.email"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.emailVerified"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.locale"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.nickname"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.picture"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.preferredUsername"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
+id = "dts:interface:OpenIDUserInfo.sub"
+category = "deprecated"
+reason = "part of dts:interface:OpenIDUserInfo"
+
+[[entry]]
 id = "dts:interface:Pinnable.getPins()"
 category = "deprecated"
 reason = "@deprecated in index.d.ts"

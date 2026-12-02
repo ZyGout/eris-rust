@@ -15,7 +15,7 @@ use crate::util::json::{self, JsonOut};
 use crate::util::time::to_iso8601;
 
 use super::items;
-use super::messages::{AllowedMentions, EmbedOptions, add_components_v2_flag};
+use super::messages::{AllowedMentions, EmbedOptions, PartialAttachment, add_components_v2_flag};
 
 /// Options of [`Client::create_thread_with_message`], and the base of the other thread options
 /// (`CreateThreadOptions`).
@@ -39,7 +39,7 @@ pub struct ForumThreadMessage {
     /// Which mentions ping (the client's default when absent).
     pub allowed_mentions: Option<AllowedMentions>,
     /// Attachments (raw).
-    pub attachments: Option<Vec<Value>>,
+    pub attachments: Option<Vec<PartialAttachment>>,
     /// Components (raw; typed with the interactions milestone).
     pub components: Option<Vec<Value>>,
     /// Text.

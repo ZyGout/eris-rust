@@ -1052,3 +1052,23 @@ fn invite_partial_channel() {
         vec!["a", "b"]
     );
 }
+
+#[test]
+fn guild_creation_types_and_integration_options() {
+    use crate::types::guild_settings::{IntegrationOptions, PartialChannel, PartialRole};
+    let channel: PartialChannel = round_trip(json!({
+        "bitrate": 64000, "id": "1", "name": "voice", "nsfw": false, "parent_id": 2, "rate_limit_per_user": 0, "topic": null,
+        "type": 2, "user_limit": 5, "permission_overwrites": [{ "id": "3", "type": 0, "allow": "1024", "deny": "0" }]
+    }));
+    assert_eq!(
+        (channel.kind, channel.topic.clone(), channel.parent_id),
+        (2, Some(None), Some(2))
+    );
+    let role: PartialRole = round_trip(
+        json!({ "color": 1, "flags": 0, "hoist": true, "id": "4", "mentionable": false, "name": "r", "permissions": 8, "position": 1 }),
+    );
+    assert_eq!((role.id, role.permissions), (Snowflake::new(4), Some(8)));
+    let options: IntegrationOptions =
+        round_trip(json!({ "enableEmoticons": "true", "expireBehavior": "0", "expireGracePeriod": "7" }));
+    assert_eq!(options.expire_grace_period.as_deref(), Some("7"));
+}

@@ -12,7 +12,7 @@ use crate::structures::message::Message;
 use crate::types::webhook::Webhook;
 use crate::util::json::JsonOut;
 
-use super::messages::{AllowedMentions, EmbedOptions, PollCreateOptions, add_components_v2_flag};
+use super::messages::{AllowedMentions, EmbedOptions, PartialAttachment, PollCreateOptions, add_components_v2_flag};
 use super::{Call, read};
 
 /// Options of [`Client::create_channel_webhook`] (`WebhookCreateOptions`).
@@ -43,7 +43,7 @@ pub struct WebhookPayload {
     /// Tags of the thread created with `thread_name` (forum and media channels).
     pub applied_tags: Option<Vec<Snowflake>>,
     /// Attachments (`PartialAttachment`, raw).
-    pub attachments: Option<Vec<Value>>,
+    pub attachments: Option<Vec<PartialAttachment>>,
     /// Whether to send the bot authorization too.
     pub auth: bool,
     /// Avatar URL of this message.
@@ -80,7 +80,7 @@ pub struct WebhookPayloadEdit {
     /// Which mentions ping (sent only when set).
     pub allowed_mentions: Option<AllowedMentions>,
     /// Attachments to keep (`PartialAttachment`, raw).
-    pub attachments: Option<Option<Vec<Value>>>,
+    pub attachments: Option<Option<Vec<PartialAttachment>>>,
     /// Components (raw; typed with the interactions milestone).
     pub components: Option<Option<Vec<Value>>>,
     /// Text.

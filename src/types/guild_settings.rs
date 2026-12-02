@@ -496,3 +496,85 @@ impl GuildNewMemberWelcome {
         }
     }
 }
+
+/// A channel as Eris's typings describe it for guild creation (`PartialChannel`), with Discord's
+/// keys.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct PartialChannel {
+    /// Bitrate of a voice channel.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bitrate: Option<u64>,
+    /// Id (a placeholder number for a new channel).
+    pub id: Snowflake,
+    /// Name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Whether the channel is age-restricted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nsfw: Option<bool>,
+    /// The placeholder id of the parent category.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_id: Option<u64>,
+    /// Permission overwrites.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub permission_overwrites: Option<Vec<crate::types::channel::Overwrite>>,
+    /// Slowmode, in seconds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rate_limit_per_user: Option<u64>,
+    /// Topic (`Some(None)` for `null`).
+    #[serde(
+        default,
+        deserialize_with = "crate::util::serde::double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub topic: Option<Option<String>>,
+    /// Type.
+    #[serde(rename = "type")]
+    pub kind: u64,
+    /// User limit of a voice channel.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user_limit: Option<u64>,
+}
+
+/// A role as Eris's typings describe it for guild creation (`PartialRole`).
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct PartialRole {
+    /// Color.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<u64>,
+    /// Role flags.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flags: Option<u64>,
+    /// Whether members are shown apart.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hoist: Option<bool>,
+    /// Id (a placeholder number for a new role).
+    pub id: Snowflake,
+    /// Whether anyone can mention the role.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mentionable: Option<bool>,
+    /// Name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Permissions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub permissions: Option<u64>,
+    /// Position.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position: Option<i64>,
+}
+
+/// The settings of a guild integration as Eris's typings describe them (`IntegrationOptions`),
+/// with Eris's keys.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct IntegrationOptions {
+    /// Whether emoticons are synced (Twitch).
+    #[serde(rename = "enableEmoticons", default, skip_serializing_if = "Option::is_none")]
+    pub enable_emoticons: Option<String>,
+    /// What happens when a subscription expires.
+    #[serde(rename = "expireBehavior", default, skip_serializing_if = "Option::is_none")]
+    pub expire_behavior: Option<String>,
+    /// Grace period before that, in days.
+    #[serde(rename = "expireGracePeriod", default, skip_serializing_if = "Option::is_none")]
+    pub expire_grace_period: Option<String>,
+}

@@ -19,7 +19,7 @@ use crate::util::latency::now_ms;
 
 use super::items;
 use super::lobbies::Metadata;
-use super::messages::{AllowedMentions, EmbedOptions, add_components_v2_flag, encode_reaction};
+use super::messages::{AllowedMentions, EmbedOptions, PartialAttachment, add_components_v2_flag, encode_reaction};
 
 /// The content of a message edit (`AdvancedMessageContentEdit`). `Some(None)` sends `null`.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -27,7 +27,7 @@ pub struct AdvancedMessageContentEdit {
     /// Which mentions ping (the client's default when content or embeds change).
     pub allowed_mentions: Option<AllowedMentions>,
     /// Attachments to keep.
-    pub attachments: Option<Option<Vec<Value>>>,
+    pub attachments: Option<Option<Vec<PartialAttachment>>>,
     /// Components (raw; typed with the interactions milestone).
     pub components: Option<Option<Vec<Value>>>,
     /// Text, or `null` to remove it.

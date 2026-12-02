@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use crate::client::Client;
 use crate::constants::{BaseThemeType, MessageFlags, MessageReferenceType, PollLayoutType};
 use crate::error::{Error, Result};
-use crate::id::{ChannelId, GuildId, MessageId, RoleId, StickerId, UserId};
+use crate::id::{AttachmentId, ChannelId, GuildId, MessageId, RoleId, StickerId, UserId};
 use crate::rest::{RequestFiles, endpoints};
 use crate::structures::message::Message;
 use crate::types::message::{PollAnswer, PollMedia};
@@ -265,12 +265,55 @@ impl MessageReferenceOptions {
 }
 
 /// The content of a message to send (`AdvancedMessageContent`).
+/// An attachment of a message being sent or edited (`PartialAttachment`): a new upload by its
+/// index in the files, or an attachment the message keeps by its id.
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
+pub struct PartialAttachment {
+    /// Alt text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    /// Length of a voice message, in seconds.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration_secs: Option<f64>,
+    /// File name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub filename: Option<String>,
+    /// The index of the upload, or the id of an attachment the message has.
+    pub id: PartialAttachmentId,
+    /// Whether to blur it (also works on an attachment the message already has).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_spoiler: Option<bool>,
+    /// Title.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// Waveform of a voice message, base64.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub waveform: Option<String>,
+}
+
+/// Which attachment a [`PartialAttachment`] describes (`string | number`): the index of a new
+/// upload (sent as a number) or the id of an attachment the message has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(untagged)]
+pub enum PartialAttachmentId {
+    /// The index of a file uploaded with the request.
+    Index(u64),
+    /// The id of an attachment the message already has.
+    Id(AttachmentId),
+}
+
+impl Default for PartialAttachmentId {
+    fn default() -> Self {
+        Self::Index(0)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct AdvancedMessageContent {
     /// Which mentions ping (the client's default when absent).
     pub allowed_mentions: Option<AllowedMentions>,
     /// Attachments to keep or describe (`PartialAttachment`).
-    pub attachments: Option<Vec<Value>>,
+    pub attachments: Option<Vec<PartialAttachment>>,
     /// Components (raw; typed with the interactions milestone).
     pub components: Option<Vec<Value>>,
     /// Text.

@@ -3,6 +3,8 @@
 //! client. Methods of a parent (such as [`GuildTextableChannel`]) are reached from its children
 //! through `Deref`.
 
+use std::future::Future;
+
 use crate::client::rest::*;
 use crate::constants::{PermissionOverwriteType, Permissions};
 use crate::error::Result;
@@ -27,12 +29,66 @@ use crate::structures::user::User;
 use crate::structures::voice_channel::VoiceChannel;
 use crate::types::webhook::Webhook;
 
-/// The permission overwrite and invite methods shared by the guild channel kinds that have them.
-macro_rules! permission_and_invite_methods {
-    ($name:ident) => {
-        impl $name {
-            /// Creates or replaces a permission overwrite (Eris's `editPermission`).
-            pub async fn edit_permission(
+/// A channel that can have invites (`Invitable` of index.d.ts).
+pub trait Invitable {
+    /// Creates an invite.
+    fn create_invite(
+        &self,
+        options: CreateChannelInviteOptions,
+        reason: Option<&str>,
+    ) -> impl Future<Output = Result<Invite>> + Send;
+
+    /// Lists the invites.
+    fn get_invites(&self) -> impl Future<Output = Result<Vec<Invite>>> + Send;
+}
+
+/// A channel that has permission overwrites (`Permissionable` of index.d.ts).
+pub trait Permissionable {
+    /// Creates or replaces a permission overwrite.
+    fn edit_permission(
+        &self,
+        overwrite_id: Snowflake,
+        allow: Permissions,
+        deny: Permissions,
+        kind: PermissionOverwriteType,
+        reason: Option<&str>,
+    ) -> impl Future<Output = Result<()>> + Send;
+
+    /// Deletes a permission overwrite.
+    fn delete_permission(
+        &self,
+        overwrite_id: Snowflake,
+        reason: Option<&str>,
+    ) -> impl Future<Output = Result<()>> + Send;
+}
+
+/// A channel that has pinned messages (`Pinnable` of index.d.ts).
+pub trait Pinnable {
+    /// Lists the pinned messages.
+    fn get_pins(&self, options: GetPinsOptions) -> impl Future<Output = Result<GetPinsResponse>> + Send;
+
+    /// Pins a message.
+    fn pin_message(&self, message_id: MessageId) -> impl Future<Output = Result<()>> + Send;
+
+    /// Unpins a message.
+    fn unpin_message(&self, message_id: MessageId) -> impl Future<Output = Result<()>> + Send;
+}
+
+/// Implements the channel traits with the inherent methods of the same names.
+macro_rules! channel_traits {
+    (invitable $name:ident) => {
+        impl Invitable for $name {
+            async fn create_invite(&self, options: CreateChannelInviteOptions, reason: Option<&str>) -> Result<Invite> {
+                $name::create_invite(self, options, reason).await
+            }
+            async fn get_invites(&self) -> Result<Vec<Invite>> {
+                $name::get_invites(self).await
+            }
+        }
+    };
+    (permissionable $name:ident) => {
+        impl Permissionable for $name {
+            async fn edit_permission(
                 &self,
                 overwrite_id: Snowflake,
                 allow: Permissions,
@@ -40,67 +96,216 @@ macro_rules! permission_and_invite_methods {
                 kind: PermissionOverwriteType,
                 reason: Option<&str>,
             ) -> Result<()> {
-                self.client
-                    .require()?
-                    .edit_channel_permission(self.id, overwrite_id, allow, deny, kind, reason)
-                    .await
+                $name::edit_permission(self, overwrite_id, allow, deny, kind, reason).await
             }
-
-            /// Deletes a permission overwrite (Eris's `deletePermission`).
-            pub async fn delete_permission(&self, overwrite_id: Snowflake, reason: Option<&str>) -> Result<()> {
-                self.client
-                    .require()?
-                    .delete_channel_permission(self.id, overwrite_id, reason)
-                    .await
+            async fn delete_permission(&self, overwrite_id: Snowflake, reason: Option<&str>) -> Result<()> {
+                $name::delete_permission(self, overwrite_id, reason).await
+            }
+        }
+    };
+    (pinnable $name:ident) => {
+        impl Pinnable for $name {
+            async fn get_pins(&self, options: GetPinsOptions) -> Result<GetPinsResponse> {
+                $name::get_pins(self, options).await
+            }
+            async fn pin_message(&self, message_id: MessageId) -> Result<()> {
+                $name::pin_message(self, message_id).await
+            }
+            async fn unpin_message(&self, message_id: MessageId) -> Result<()> {
+                $name::unpin_message(self, message_id).await
             }
         }
     };
 }
 
-/// The invite and webhook methods of the channels that can have them.
-macro_rules! invite_and_webhook_methods {
-    ($name:ident) => {
-        impl $name {
-            /// Creates an invite (Eris's `createInvite`).
-            pub async fn create_invite(
-                &self,
-                options: CreateChannelInviteOptions,
-                reason: Option<&str>,
-            ) -> Result<Invite> {
-                self.client
-                    .require()?
-                    .create_channel_invite(self.id, options, reason)
-                    .await
-            }
+channel_traits!(invitable TextChannel);
+channel_traits!(invitable VoiceChannel);
+channel_traits!(invitable MediaChannel);
+channel_traits!(permissionable TextChannel);
+channel_traits!(permissionable VoiceChannel);
+channel_traits!(permissionable MediaChannel);
+channel_traits!(permissionable CategoryChannel);
+channel_traits!(pinnable TextChannel);
+channel_traits!(pinnable ThreadChannel);
+channel_traits!(pinnable DmChannel);
 
-            /// Lists the invites (Eris's `getInvites`).
-            pub async fn get_invites(&self) -> Result<Vec<Invite>> {
-                self.client.require()?.get_channel_invites(self.id).await
-            }
+impl TextChannel {
+    /// Creates or replaces a permission overwrite (Eris's `editPermission`).
+    pub async fn edit_permission(
+        &self,
+        overwrite_id: Snowflake,
+        allow: Permissions,
+        deny: Permissions,
+        kind: PermissionOverwriteType,
+        reason: Option<&str>,
+    ) -> Result<()> {
+        self.client
+            .require()?
+            .edit_channel_permission(self.id, overwrite_id, allow, deny, kind, reason)
+            .await
+    }
 
-            /// Creates a webhook (`createWebhook`).
-            pub async fn create_webhook(&self, options: WebhookCreateOptions, reason: Option<&str>) -> Result<Webhook> {
-                self.client
-                    .require()?
-                    .create_channel_webhook(self.id, options, reason)
-                    .await
-            }
+    /// Deletes a permission overwrite (Eris's `deletePermission`).
+    pub async fn delete_permission(&self, overwrite_id: Snowflake, reason: Option<&str>) -> Result<()> {
+        self.client
+            .require()?
+            .delete_channel_permission(self.id, overwrite_id, reason)
+            .await
+    }
 
-            /// Lists the webhooks (`getWebhooks`).
-            pub async fn get_webhooks(&self) -> Result<Vec<Webhook>> {
-                self.client.require()?.get_channel_webhooks(self.id).await
-            }
-        }
-    };
+    /// Creates an invite (Eris's `createInvite`).
+    pub async fn create_invite(&self, options: CreateChannelInviteOptions, reason: Option<&str>) -> Result<Invite> {
+        self.client
+            .require()?
+            .create_channel_invite(self.id, options, reason)
+            .await
+    }
+
+    /// Lists the invites (Eris's `getInvites`).
+    pub async fn get_invites(&self) -> Result<Vec<Invite>> {
+        self.client.require()?.get_channel_invites(self.id).await
+    }
+
+    /// Creates a webhook (`createWebhook`).
+    pub async fn create_webhook(&self, options: WebhookCreateOptions, reason: Option<&str>) -> Result<Webhook> {
+        self.client
+            .require()?
+            .create_channel_webhook(self.id, options, reason)
+            .await
+    }
+
+    /// Lists the webhooks (`getWebhooks`).
+    pub async fn get_webhooks(&self) -> Result<Vec<Webhook>> {
+        self.client.require()?.get_channel_webhooks(self.id).await
+    }
 }
 
-permission_and_invite_methods!(TextChannel);
-permission_and_invite_methods!(VoiceChannel);
-permission_and_invite_methods!(MediaChannel);
-permission_and_invite_methods!(CategoryChannel);
-invite_and_webhook_methods!(TextChannel);
-invite_and_webhook_methods!(VoiceChannel);
-invite_and_webhook_methods!(MediaChannel);
+impl VoiceChannel {
+    /// Creates or replaces a permission overwrite (Eris's `editPermission`).
+    pub async fn edit_permission(
+        &self,
+        overwrite_id: Snowflake,
+        allow: Permissions,
+        deny: Permissions,
+        kind: PermissionOverwriteType,
+        reason: Option<&str>,
+    ) -> Result<()> {
+        self.client
+            .require()?
+            .edit_channel_permission(self.id, overwrite_id, allow, deny, kind, reason)
+            .await
+    }
+
+    /// Deletes a permission overwrite (Eris's `deletePermission`).
+    pub async fn delete_permission(&self, overwrite_id: Snowflake, reason: Option<&str>) -> Result<()> {
+        self.client
+            .require()?
+            .delete_channel_permission(self.id, overwrite_id, reason)
+            .await
+    }
+
+    /// Creates an invite (Eris's `createInvite`).
+    pub async fn create_invite(&self, options: CreateChannelInviteOptions, reason: Option<&str>) -> Result<Invite> {
+        self.client
+            .require()?
+            .create_channel_invite(self.id, options, reason)
+            .await
+    }
+
+    /// Lists the invites (Eris's `getInvites`).
+    pub async fn get_invites(&self) -> Result<Vec<Invite>> {
+        self.client.require()?.get_channel_invites(self.id).await
+    }
+
+    /// Creates a webhook (`createWebhook`).
+    pub async fn create_webhook(&self, options: WebhookCreateOptions, reason: Option<&str>) -> Result<Webhook> {
+        self.client
+            .require()?
+            .create_channel_webhook(self.id, options, reason)
+            .await
+    }
+
+    /// Lists the webhooks (`getWebhooks`).
+    pub async fn get_webhooks(&self) -> Result<Vec<Webhook>> {
+        self.client.require()?.get_channel_webhooks(self.id).await
+    }
+}
+
+impl MediaChannel {
+    /// Creates or replaces a permission overwrite (Eris's `editPermission`).
+    pub async fn edit_permission(
+        &self,
+        overwrite_id: Snowflake,
+        allow: Permissions,
+        deny: Permissions,
+        kind: PermissionOverwriteType,
+        reason: Option<&str>,
+    ) -> Result<()> {
+        self.client
+            .require()?
+            .edit_channel_permission(self.id, overwrite_id, allow, deny, kind, reason)
+            .await
+    }
+
+    /// Deletes a permission overwrite (Eris's `deletePermission`).
+    pub async fn delete_permission(&self, overwrite_id: Snowflake, reason: Option<&str>) -> Result<()> {
+        self.client
+            .require()?
+            .delete_channel_permission(self.id, overwrite_id, reason)
+            .await
+    }
+
+    /// Creates an invite (Eris's `createInvite`).
+    pub async fn create_invite(&self, options: CreateChannelInviteOptions, reason: Option<&str>) -> Result<Invite> {
+        self.client
+            .require()?
+            .create_channel_invite(self.id, options, reason)
+            .await
+    }
+
+    /// Lists the invites (Eris's `getInvites`).
+    pub async fn get_invites(&self) -> Result<Vec<Invite>> {
+        self.client.require()?.get_channel_invites(self.id).await
+    }
+
+    /// Creates a webhook (`createWebhook`).
+    pub async fn create_webhook(&self, options: WebhookCreateOptions, reason: Option<&str>) -> Result<Webhook> {
+        self.client
+            .require()?
+            .create_channel_webhook(self.id, options, reason)
+            .await
+    }
+
+    /// Lists the webhooks (`getWebhooks`).
+    pub async fn get_webhooks(&self) -> Result<Vec<Webhook>> {
+        self.client.require()?.get_channel_webhooks(self.id).await
+    }
+}
+
+impl CategoryChannel {
+    /// Creates or replaces a permission overwrite (Eris's `editPermission`).
+    pub async fn edit_permission(
+        &self,
+        overwrite_id: Snowflake,
+        allow: Permissions,
+        deny: Permissions,
+        kind: PermissionOverwriteType,
+        reason: Option<&str>,
+    ) -> Result<()> {
+        self.client
+            .require()?
+            .edit_channel_permission(self.id, overwrite_id, allow, deny, kind, reason)
+            .await
+    }
+
+    /// Deletes a permission overwrite (Eris's `deletePermission`).
+    pub async fn delete_permission(&self, overwrite_id: Snowflake, reason: Option<&str>) -> Result<()> {
+        self.client
+            .require()?
+            .delete_channel_permission(self.id, overwrite_id, reason)
+            .await
+    }
+}
 
 impl GuildChannel {
     /// Edits the channel (Eris's `edit`).

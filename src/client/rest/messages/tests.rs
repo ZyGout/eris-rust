@@ -128,7 +128,11 @@ async fn create_message_with_every_option() {
             everyone: true,
             ..AllowedMentions::default()
         }),
-        attachments: Some(vec![json!({ "id": 0, "description": "alt" })]),
+        attachments: Some(vec![PartialAttachment {
+            id: PartialAttachmentId::Index(0),
+            description: Some("alt".into()),
+            ..PartialAttachment::default()
+        }]),
         components: Some(vec![json!({ "type": 10, "content": "v2" })]),
         content: Some("hi".into()),
         embeds: Some(vec![EmbedOptions {
@@ -272,5 +276,30 @@ async fn add_message_reaction() {
         server.requests()[3].path,
         "/api/v10/channels/10/messages/20/reactions/A%2F..%2F..%2Fguilds%2F1/@me",
         "an encoded reaction cannot leave its segment"
+    );
+}
+
+#[test]
+fn partial_attachments_name_an_upload_or_an_attachment() {
+    let new = PartialAttachment {
+        id: PartialAttachmentId::Index(1),
+        filename: Some("a.ogg".into()),
+        duration_secs: Some(1.5),
+        waveform: Some("AA==".into()),
+        ..Default::default()
+    };
+    assert_eq!(
+        serde_json::to_value(&new).unwrap(),
+        json!({ "id": 1, "filename": "a.ogg", "duration_secs": 1.5, "waveform": "AA==" })
+    );
+    let kept = PartialAttachment {
+        id: PartialAttachmentId::Id(crate::id::AttachmentId::new(5)),
+        is_spoiler: Some(true),
+        title: Some("t".into()),
+        ..Default::default()
+    };
+    assert_eq!(
+        serde_json::to_value(&kept).unwrap(),
+        json!({ "id": "5", "is_spoiler": true, "title": "t" })
     );
 }

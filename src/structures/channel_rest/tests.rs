@@ -317,3 +317,62 @@ async fn private_channel_delegations() {
         ]
     );
 }
+
+async fn invite_and_pin(channel: &(impl Invitable + Pinnable)) {
+    let _ = Invitable::create_invite(channel, CreateChannelInviteOptions::default(), None).await;
+    let _ = Invitable::get_invites(channel).await;
+    let _ = Pinnable::get_pins(channel, GetPinsOptions::default()).await;
+    let _ = Pinnable::pin_message(channel, M).await;
+    let _ = Pinnable::unpin_message(channel, M).await;
+}
+
+async fn permissions(channel: &impl Permissionable) {
+    let kind = PermissionOverwriteType::from_value(0);
+    let _ = Permissionable::edit_permission(
+        channel,
+        Snowflake::new(3),
+        Permissions::empty(),
+        Permissions::empty(),
+        kind,
+        None,
+    )
+    .await;
+    let _ = Permissionable::delete_permission(channel, Snowflake::new(3), None).await;
+}
+
+#[tokio::test]
+async fn the_channel_interfaces_are_traits() {
+    let (server, c) = mock().await;
+    let text = TextChannel::new(&data(ChannelType::GuildText), &c);
+    invite_and_pin(&text).await;
+    permissions(&CategoryChannel::new(
+        &json!({ "id": "12", "type": 4, "guild_id": "1" }),
+        &c,
+    ))
+    .await;
+    let dm = DmChannel::new(&json!({ "id": "13", "type": 1 }), &c);
+    let _ = Pinnable::get_pins(&dm, GetPinsOptions::default()).await;
+    let voice = VoiceChannel::new(&data(ChannelType::GuildVoice), &c);
+    let _ = Invitable::get_invites(&voice).await;
+    let media = MediaChannel::new(&data(ChannelType::GuildMedia), &c);
+    permissions(&media).await;
+    let thread = ThreadChannel::new(&data(ChannelType::GuildPublicThread), &c);
+    let _ = Pinnable::pin_message(&thread, M).await;
+    assert_eq!(
+        seen(&server),
+        [
+            "POST /api/v10/channels/10/invites",
+            "GET /api/v10/channels/10/invites",
+            "GET /api/v10/channels/10/messages/pins",
+            "PUT /api/v10/channels/10/messages/pins/20",
+            "DELETE /api/v10/channels/10/messages/pins/20",
+            "PUT /api/v10/channels/12/permissions/3",
+            "DELETE /api/v10/channels/12/permissions/3",
+            "GET /api/v10/channels/13/messages/pins",
+            "GET /api/v10/channels/10/invites",
+            "PUT /api/v10/channels/10/permissions/3",
+            "DELETE /api/v10/channels/10/permissions/3",
+            "PUT /api/v10/channels/10/messages/pins/20",
+        ]
+    );
+}

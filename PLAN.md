@@ -12,7 +12,7 @@ This document was the stop point before any crate code was written. Everything a
 | Inventory, extracted by AST (TypeScript compiler API 5.9.3 from the source's `node_modules`) | `tools/extract/extract.js` → `parity/inventory.json`, 17,635 entries with stable ids | done |
 | Manual review list of the inventory (what the script cannot resolve statically) | 111 items, each with a status in `parity/review.toml` | done: all 111 `covered`, each pointing to the registry cases that specify it |
 | Behavior registry, function by function | `parity/registry/lib/**/*.js.toml`: 79 files, 1,007 functions and 454 nested callbacks, timers and handlers, 3,503 edge cases | done: every function read in full, 0 problems in the coverage check |
-| Exclusions (deprecated, browser, ETF only) | `parity/excluded.toml`, one line per item with its reason | done: 503 entries and 75 registry cases, plus 17 deprecated-flagged entries kept with one behavior excluded |
+| Exclusions (deprecated, browser, ETF only) | `parity/excluded.toml`, one line per item with its reason | done: 511 entries and 75 registry cases, plus 17 deprecated-flagged entries kept with one behavior excluded |
 | Voice feasibility study | section 7, `tools/voice-probe` | done: 19 of 19 checks pass on Windows |
 
 Re-running the extractor overwrites `inventory.json` only; the registry, `review.toml` and `excluded.toml` are written by hand (or by checked scripts) and are validated against the inventory by `cargo xtask parity`.
@@ -242,15 +242,16 @@ Only your three categories are excluded. Everything excluded stays in the invent
 
 | Category | Inventory entries | Registry cases |
 |---|---|---|
-| deprecated | 439 | 74 |
+| deprecated | 447 | 74 |
 | browser (BrowserWebSocket) | 62 | 1 |
 | etf (erlpack) | 2 | 0 |
 
-- **Deprecated entries.** The 439 entries cover:
+- **Deprecated entries.** The 447 entries cover:
   - the 245 entries flagged deprecated by the extractor (index.d.ts `@deprecated`, JSDoc `[DEPRECATED]`), with their parameters;
   - 12 functions deprecated as a whole, with all their nested code, and `emitDeprecation` (section 12), with its export and the 3 requires that load it;
   - 2 endpoints used only by those functions (`GUILD_MEMBER_NICK`, `OAUTH2_USERINFO`);
   - the top-level `agent`, `latencyThreshold` and `ratelimiterOffset` client options (moved under `rest`) and the `forceQueueing` handler option;
+  - `OpenIDUserInfo` and its fields, which only type the result of the deprecated `getOpenIDUserInfo`;
   - the `shardPreReady` listener of the `RequestHandler` constructor, only reachable through `forceQueueing`, which only the deprecated `(client, forceQueueing)` constructor sets (`RequestHandlerOptions` has no such option);
   - the code that only fills a deprecated property (`Guild.nsfw`, `Invite.stageInstance`, `Message.interaction`, `Message.stickers`, `ApplicationCommand.dmPermission` and `.defaultPermission`): its assignments, the payload reads that feed them and the nested functions that build them, named one by one, with the documented sub-properties of those properties and the two interfaces whose only use is to type them (`InviteStageInstance`, `MessageInteraction`).
 - **Constants.** A deprecated constant that is an alias keeps its current name with the same value. A deprecated value with no current name (`InteractionResponseTypes.PREMIUM_REQUIRED`, `AutoModerationTriggerTypes.HARMFUL_LINK`...) still deserializes, as `Unknown(raw)`.
@@ -557,18 +558,18 @@ Full list, one line per item with its reason: `parity/excluded.toml`.
 | deprecated | `dts.param` | 96 |
 | deprecated | `dts.constant` | 44 |
 | deprecated | `dts.method` | 33 |
+| deprecated | `dts.field` | 31 |
 | deprecated | `js.param_access` | 27 |
 | deprecated | `const.value` | 24 |
-| deprecated | `dts.field` | 24 |
 | deprecated | `js.function` | 18 |
 | deprecated | `js.jsdoc_prop` | 15 |
 | deprecated | `dts.property` | 11 |
 | deprecated | `js.field_assign` | 10 |
 | deprecated | `option` | 4 |
+| deprecated | `dts.interface` | 3 |
 | deprecated | `dts.type` | 3 |
 | deprecated | `js.require` | 3 |
 | deprecated | `js.rest_call` | 3 |
-| deprecated | `dts.interface` | 2 |
 | deprecated | `js.emit` | 2 |
 | deprecated | `endpoint` | 2 |
 | deprecated | `dts.param_field` | 1 |
