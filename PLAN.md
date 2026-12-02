@@ -220,8 +220,8 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 114 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
-- **Appendix B: 48 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
+- **Appendix A: 115 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix B: 49 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
 ### 8.10 Porting conventions (as built)
@@ -345,7 +345,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-114 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+115 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -359,6 +359,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.getGuildAuditLog` | `threads` | threads are merged into the cached guild's thread collection; Eris throws a TypeError when the guild is not cached, the Rust port builds them with Channel.from instead |
 | `Client.js` | `Client.getGuildAuditLog` | `integrations-uncached-guild` | Eris throws a TypeError for an integration with a user when the guild is not cached; the Rust port binds the integration to the guild id |
 | `Client.js` | `Client.getGuildIntegrations` | `uncached-guild` | Eris throws a TypeError for an integration with a user when the guild is not cached; the Rust port binds it to the guild id |
+| `Client.js` | `Client.getGuildScheduledEventUsers` | `member` | an entry member gets id = user id and is merged into the cached guild's members, or built as a standalone Member when the guild is not cached; Eris builds the member before caching the user, so in a cached guild a member whose user is not cached yet rejects with "User associated with Member not found", while the Rust port caches the user first |
 | `Client.js` | `Client.getGuildSoundboardSounds` | `response` | resolves with a SoundboardSound per sound (Discord wraps them in { items }; Eris maps the response directly, the Rust port reads items) |
 | `Client.js` | `Client.getPruneCount` | `include-roles-format` | Eris passes includeRoles as an array, which the query builder repeats per id; Discord documents a comma-delimited list, which the Rust port sends |
 | `Client.js` | `Client.getRESTGuildRole` | `rust-guild-id` | the Rust Role keeps the requested guild id |
@@ -466,7 +467,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix B. Other Rust-side notes in the registry
 
-48 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
+49 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -482,6 +483,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.getMessages` | `message-error` | a message that fails to build emits error "Error creating message from channel messages\n<stack>\n<messages JSON>" and becomes null in the result (Rust: Message::new builds from any JSON object and cannot fail, so every message is kept and there is no error to emit) |
 | `Client.js` | `Client.getMessages` | `paging-no-catch` | in paged mode a message that fails to build rejects the whole call (only the single request catches per message) (Rust: building a message cannot fail, so the paged mode never rejects for it) |
 | `Client.js` | `Client.purgeChannel` | `invalid-limit` | a limit that is not a number rejects with TypeError "Invalid limit: <limit>" (Rust: the limit is an i64, so a value that is not a number cannot be passed) |
+| `Client.js` | `Client._formatScheduledEventRecurrence` | `keys` | byMonth, byMonthDay, byNWeekday, byWeekday, byYearDay become by_month, by_month_day, by_n_weekday, by_weekday, by_year_day; start, end, frequency, interval, count kept (Rust: start and end are Unix milliseconds sent as ISO strings, as a Date gives them) |
 | `Client.js` | `Client._formatScheduledEventRecurrence` | `mutates` | Eris renames the keys on the caller's object; the Rust port builds a new value |
 | `Client.js` | `Client.toString` | `before-ready` | Eris throws before the bot user is known; the Rust port prints [Client] without id |
 | `errors/DiscordHTTPError.js` | `DiscordHTTPError.constructor` | `non-enumerable` | req, res, response, code and message are non-enumerable (not serialized) (Rust: the request, the response and the body sit in the request field and the error has no Serialize impl, so nothing is serialized; code and message are read through methods) |

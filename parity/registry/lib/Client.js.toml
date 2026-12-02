@@ -2129,7 +2129,7 @@ summary = "Lists the users interested in an event or in one of its occurrences."
 exception-endpoint = "options.exceptionID switches to the exception users endpoint"
 query = "after, before, limit, with_member from withMember"
 options-default = "options default to {}"
-member = "an entry member gets id = user id and is merged into the cached guild's members, or built as a standalone Member when the guild is not cached"
+member = "an entry member gets id = user id and is merged into the cached guild's members, or built as a standalone Member when the guild is not cached; Eris builds the member before caching the user, so in a cached guild a member whose user is not cached yet rejects with \"User associated with Member not found\", while the Rust port caches the user first (divergence noted in PLAN.md)"
 response = "resolves with [{ guildScheduledEventExceptionID (null when absent), guildScheduledEventID, member, response, user (cached) }]"
 endpoint = "GET endpoint (auth)"
 
@@ -3375,7 +3375,7 @@ read = true
 summary = "Converts a recurrence rule to Discord keys."
 [fn.cases]
 falsy = "a missing rule (or null) is returned as is"
-keys = "byMonth, byMonthDay, byNWeekday, byWeekday, byYearDay become by_month, by_month_day, by_n_weekday, by_weekday, by_year_day; start, end, frequency, interval, count kept"
+keys = "byMonth, byMonthDay, byNWeekday, byWeekday, byYearDay become by_month, by_month_day, by_n_weekday, by_weekday, by_year_day; start, end, frequency, interval, count kept (Rust: start and end are Unix milliseconds sent as ISO strings, as a Date gives them)"
 mutates = "Eris renames the keys on the caller's object; the Rust port builds a new value"
 
 [[fn]]

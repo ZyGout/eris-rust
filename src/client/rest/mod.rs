@@ -22,6 +22,7 @@ pub mod members;
 pub mod message_history;
 pub mod messages;
 pub mod roles;
+pub mod scheduled_events;
 pub mod threads;
 
 pub use channels::*;
@@ -34,6 +35,7 @@ pub use members::*;
 pub use message_history::*;
 pub use messages::*;
 pub use roles::*;
+pub use scheduled_events::*;
 pub use threads::*;
 
 /// A REST call being prepared (authorized by default).
