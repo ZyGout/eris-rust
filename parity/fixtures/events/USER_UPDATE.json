@@ -1,0 +1,29 @@
+{
+  "t": "USER_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "1",
+    "username": "erisbot2",
+    "global_name": "Erisbot2",
+    "discriminator": "0",
+    "avatar": "a_erisbot2hash",
+    "avatar_decoration_data": null,
+    "collectibles": null,
+    "primary_guild": null,
+    "public_flags": 0,
+    "bot": true,
+    "verified": true,
+    "mfa_enabled": true,
+    "flags": 0,
+    "locale": "fr",
+    "email": null,
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

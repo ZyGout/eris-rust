@@ -1,0 +1,116 @@
+# Status of the m3 entries of lib/gateway/ShardManager.js.
+
+[[done]]
+ids = ["emit:js:lib/gateway/ShardManager.js#ShardManager.spawn/on:disconnect#1!disconnect#1", "emit:js:lib/gateway/ShardManager.js#ShardManager.spawn/on:disconnect#1!shardDisconnect#1", "emit:js:lib/gateway/ShardManager.js#ShardManager.spawn/on:ready#1!ready#1", "emit:js:lib/gateway/ShardManager.js#ShardManager.spawn/on:ready#1!shardReady#1", "emit:js:lib/gateway/ShardManager.js#ShardManager.spawn/on:resume#1!ready#1", "emit:js:lib/gateway/ShardManager.js#ShardManager.spawn/on:resume#1!shardResume#1", "js:lib/gateway/ShardManager.js#ShardManager.spawn"]
+rust = ["gateway::shard_manager::ShardManager::spawn"]
+tests = ["eris_rust::gateway::shard::tests::lifecycle::a_shard_identifies_and_turns_ready", "eris_rust::gateway::shard::tests::manager::spawning_again_reuses_the_shard"]
+
+[[done]]
+ids = ["event:Client#disconnect"]
+rust = ["events::Event::Disconnect"]
+tests = ["eris_rust::gateway::shard::tests::manager::the_client_is_ready_when_every_shard_is", "eris_rust::gateway::shard::tests::methods::disconnect_without_reconnect_hard_resets"]
+
+[[done]]
+ids = ["event:Client#ready"]
+rust = ["events::Event::Ready"]
+tests = ["eris_rust::client::gateway::tests::events_reach_every_subscriber", "eris_rust::gateway::dispatch::tests::guilds::ready_with_guilds_and_private_channels", "eris_rust::gateway::shard::tests::lifecycle::a_reconnect_request_keeps_the_session", "eris_rust::gateway::shard::tests::lifecycle::a_shard_identifies_and_turns_ready", "eris_rust::gateway::shard::tests::lifecycle::an_unacknowledged_heartbeat_reconnects", "eris_rust::gateway::shard::tests::manager::the_client_is_ready_when_every_shard_is"]
+
+[[done]]
+ids = ["event:Client#shardDisconnect"]
+rust = ["events::Event::ShardDisconnect"]
+tests = ["eris_rust::gateway::shard::tests::lifecycle::a_dropped_connection_is_a_reset", "eris_rust::gateway::shard::tests::lifecycle::a_reconnect_request_keeps_the_session", "eris_rust::gateway::shard::tests::lifecycle::an_unacknowledged_heartbeat_reconnects", "eris_rust::gateway::shard::tests::lifecycle::close_codes_map_to_errors", "eris_rust::gateway::shard::tests::methods::disconnect_without_reconnect_hard_resets"]
+
+[[done]]
+ids = ["event:Client#shardDisconnect@prop:error"]
+rust = ["events::Event::ShardDisconnect::error"]
+tests = ["eris_rust::gateway::shard::tests::lifecycle::a_dropped_connection_is_a_reset", "eris_rust::gateway::shard::tests::lifecycle::a_reconnect_request_keeps_the_session", "eris_rust::gateway::shard::tests::lifecycle::an_unacknowledged_heartbeat_reconnects", "eris_rust::gateway::shard::tests::lifecycle::close_codes_map_to_errors", "eris_rust::gateway::shard::tests::methods::disconnect_without_reconnect_hard_resets"]
+
+[[done]]
+ids = ["event:Client#shardDisconnect@prop:id"]
+rust = ["events::Event::ShardDisconnect::shard_id"]
+tests = ["eris_rust::gateway::shard::tests::lifecycle::a_dropped_connection_is_a_reset", "eris_rust::gateway::shard::tests::lifecycle::a_reconnect_request_keeps_the_session", "eris_rust::gateway::shard::tests::lifecycle::an_unacknowledged_heartbeat_reconnects", "eris_rust::gateway::shard::tests::lifecycle::close_codes_map_to_errors", "eris_rust::gateway::shard::tests::methods::disconnect_without_reconnect_hard_resets"]
+
+[[done]]
+ids = ["event:Client#shardReady"]
+rust = ["events::Event::ShardReady"]
+tests = ["eris_rust::gateway::shard::tests::manager::the_client_is_ready_when_every_shard_is", "eris_rust::gateway::shard::tests::methods::the_guild_create_timeout"]
+
+[[done]]
+ids = ["event:Client#shardReady@prop:id"]
+rust = ["events::Event::ShardReady::shard_id"]
+tests = ["eris_rust::gateway::shard::tests::manager::the_client_is_ready_when_every_shard_is", "eris_rust::gateway::shard::tests::methods::the_guild_create_timeout"]
+
+[[done]]
+ids = ["event:Client#shardResume"]
+rust = ["events::Event::ShardResume"]
+tests = ["eris_rust::gateway::dispatch::tests::guilds::resumed", "eris_rust::gateway::shard::tests::lifecycle::a_reconnect_request_keeps_the_session", "eris_rust::gateway::shard::tests::manager::the_client_is_ready_when_every_shard_is"]
+
+[[done]]
+ids = ["event:Client#shardResume@prop:id"]
+rust = ["events::Event::ShardResume::shard_id"]
+tests = ["eris_rust::gateway::dispatch::tests::guilds::resumed", "eris_rust::gateway::shard::tests::lifecycle::a_reconnect_request_keeps_the_session", "eris_rust::gateway::shard::tests::manager::the_client_is_ready_when_every_shard_is"]
+
+[[done]]
+ids = ["js-export:lib/gateway/ShardManager.js:default", "js:lib/gateway/ShardManager.js#ShardManager"]
+rust = ["gateway::shard_manager::ShardManager"]
+tests = []
+
+[[done]]
+ids = ["js:lib/gateway/ShardManager.js#ShardManager._readyPacketCB"]
+rust = ["gateway::shard_manager::ShardManager::ready_packet"]
+tests = ["eris_rust::gateway::shard::tests::manager::shards_wait_for_their_identify_bucket"]
+
+[[done]]
+ids = ["js:lib/gateway/ShardManager.js#ShardManager.connect"]
+rust = ["gateway::shard_manager::ShardManager::connect"]
+tests = ["eris_rust::gateway::shard::tests::lifecycle::a_shard_identifies_and_turns_ready"]
+
+[[done]]
+ids = ["js:lib/gateway/ShardManager.js#ShardManager.constructor"]
+rust = ["gateway::shard_manager::ShardManager::new"]
+tests = ["eris_rust::gateway::shard::tests::manager::a_new_manager_is_empty"]
+
+[[done]]
+ids = ["js:lib/gateway/ShardManager.js#ShardManager.setConcurrency"]
+rust = ["gateway::shard_manager::ShardManager::set_concurrency"]
+tests = ["eris_rust::gateway::shard::tests::manager::a_new_manager_is_empty"]
+
+[[done]]
+ids = ["js:lib/gateway/ShardManager.js#ShardManager.spawn/on:disconnect#1", "js:lib/gateway/ShardManager.js#ShardManager.spawn/on:ready#1", "js:lib/gateway/ShardManager.js#ShardManager.spawn/on:resume#1"]
+rust = ["gateway::shard_manager::ShardManager::on_shard_disconnect", "gateway::shard_manager::ShardManager::on_shard_ready", "gateway::shard_manager::ShardManager::on_shard_resume"]
+tests = ["eris_rust::gateway::shard::tests::manager::the_client_is_ready_when_every_shard_is"]
+
+[[done]]
+ids = ["js:lib/gateway/ShardManager.js#ShardManager.toJSON"]
+rust = ["gateway::shard_manager::ShardManager::to_json"]
+tests = ["eris_rust::gateway::shard::tests::manager::a_new_manager_is_empty"]
+
+[[done]]
+ids = ["js:lib/gateway/ShardManager.js#ShardManager.toString"]
+rust = ["gateway::shard_manager::ShardManager::fmt"]
+tests = ["eris_rust::gateway::shard::tests::manager::a_new_manager_is_empty"]
+
+[[done]]
+ids = ["js:lib/gateway/ShardManager.js#ShardManager.tryConnect", "js:lib/gateway/ShardManager.js#ShardManager.tryConnect/call:findIndex#1", "js:lib/gateway/ShardManager.js#ShardManager.tryConnect/call:some#1", "js:lib/gateway/ShardManager.js#ShardManager.tryConnect/setTimeout#1", "param:js:lib/gateway/ShardManager.js#ShardManager.tryConnect/call:findIndex#1/s.id", "param:js:lib/gateway/ShardManager.js#ShardManager.tryConnect/call:some#1/s.connecting", "param:js:lib/gateway/ShardManager.js#ShardManager.tryConnect/call:some#1/s.id"]
+rust = ["gateway::shard_manager::ShardManager::try_connect"]
+tests = ["eris_rust::gateway::shard::tests::lifecycle::a_shard_identifies_and_turns_ready", "eris_rust::gateway::shard::tests::manager::shards_wait_for_their_identify_bucket"]
+
+[[done]]
+ids = ["option:ShardManager.options.concurrency"]
+rust = ["gateway::shard_manager::ShardManagerOptions::concurrency"]
+tests = ["eris_rust::gateway::shard::tests::manager::a_new_manager_is_empty"]
+
+[[done]]
+ids = ["require:lib/gateway/ShardManager.js:../structures/Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/gateway/ShardManager.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/gateway/ShardManager.js:./Shard"]
+rust = ["gateway::shard::Shard"]
+tests = []

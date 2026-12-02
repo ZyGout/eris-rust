@@ -1,0 +1,25 @@
+{
+  "t": "CHANNEL_DELETE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "201",
+    "type": 2,
+    "guild_id": "100",
+    "name": "Voice",
+    "position": 1,
+    "permission_overwrites": [],
+    "parent_id": null,
+    "flags": 0,
+    "bitrate": 64000,
+    "user_limit": 0,
+    "rtc_region": null,
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

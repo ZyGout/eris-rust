@@ -1,0 +1,28 @@
+{
+  "t": "SUBSCRIPTION_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "1400",
+    "user_id": "11",
+    "sku_ids": [
+      "1300"
+    ],
+    "entitlement_ids": [
+      "1200"
+    ],
+    "renewal_sku_ids": null,
+    "current_period_start": "2024-06-01T00:00:00+00:00",
+    "current_period_end": "2024-07-01T00:00:00+00:00",
+    "status": 1,
+    "canceled_at": "2024-06-15T00:00:00+00:00",
+    "country": "FR",
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

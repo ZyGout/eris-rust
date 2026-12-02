@@ -1,0 +1,17 @@
+{
+  "t": "VOICE_SERVER_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "token": "voicetoken",
+    "guild_id": "100",
+    "endpoint": "us-east1.discord.media:443",
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

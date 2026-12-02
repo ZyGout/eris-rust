@@ -1,0 +1,15 @@
+{
+  "t": "GUILD_INTEGRATIONS_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "guild_id": "100",
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

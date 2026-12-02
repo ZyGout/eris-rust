@@ -1,0 +1,136 @@
+{
+  "t": "GUILD_CREATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "102",
+    "name": "Joined Guild",
+    "icon": "iconhash",
+    "owner_id": "13",
+    "afk_timeout": 300,
+    "verification_level": 1,
+    "default_message_notifications": 1,
+    "explicit_content_filter": 2,
+    "features": [
+      "COMMUNITY",
+      "NEW_FEATURE_2030"
+    ],
+    "mfa_level": 0,
+    "system_channel_flags": 0,
+    "premium_tier": 1,
+    "preferred_locale": "fr",
+    "nsfw_level": 0,
+    "joined_at": "2024-06-01T00:00:00.000000+00:00",
+    "large": false,
+    "unavailable": false,
+    "member_count": 2,
+    "roles": [
+      {
+        "id": "102",
+        "name": "@everyone",
+        "permissions": "104320577",
+        "position": 0,
+        "color": 0,
+        "hoist": false,
+        "managed": false,
+        "mentionable": false,
+        "flags": 0
+      }
+    ],
+    "channels": [
+      {
+        "id": "250",
+        "type": 0,
+        "name": "general",
+        "position": 0,
+        "permission_overwrites": []
+      },
+      {
+        "id": "251",
+        "type": 77,
+        "name": "from-the-future",
+        "position": 1
+      }
+    ],
+    "threads": [],
+    "members": [
+      {
+        "user": {
+          "id": "13",
+          "username": "dave",
+          "global_name": "Dave",
+          "discriminator": "0",
+          "avatar": "a_davehash",
+          "avatar_decoration_data": null,
+          "collectibles": null,
+          "primary_guild": null,
+          "public_flags": 0,
+          "bot": false
+        },
+        "nick": null,
+        "avatar": null,
+        "banner": null,
+        "roles": [],
+        "joined_at": "2024-05-01T10:00:00.000000+00:00",
+        "premium_since": null,
+        "deaf": false,
+        "mute": false,
+        "flags": 0,
+        "pending": false,
+        "communication_disabled_until": null,
+        "unusual_dm_activity_until": null
+      },
+      {
+        "user": {
+          "id": "1",
+          "username": "erisbot",
+          "global_name": "Erisbot",
+          "discriminator": "0",
+          "avatar": "a_erisbothash",
+          "avatar_decoration_data": null,
+          "collectibles": null,
+          "primary_guild": null,
+          "public_flags": 0,
+          "bot": false
+        },
+        "nick": null,
+        "avatar": null,
+        "banner": null,
+        "roles": [],
+        "joined_at": "2024-05-01T10:00:00.000000+00:00",
+        "premium_since": null,
+        "deaf": false,
+        "mute": false,
+        "flags": 0,
+        "pending": false,
+        "communication_disabled_until": null,
+        "unusual_dm_activity_until": null
+      }
+    ],
+    "voice_states": [],
+    "presences": [
+      {
+        "user": {
+          "id": "13"
+        },
+        "status": "online",
+        "activities": [],
+        "client_status": {
+          "desktop": "online"
+        }
+      }
+    ],
+    "stage_instances": [],
+    "guild_scheduled_events": [],
+    "soundboard_sounds": [],
+    "emojis": [],
+    "stickers": [],
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

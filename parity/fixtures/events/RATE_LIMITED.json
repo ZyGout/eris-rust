@@ -1,0 +1,20 @@
+{
+  "t": "RATE_LIMITED",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "opcode": 8,
+    "retry_after": 29.5,
+    "meta": {
+      "guild_id": "100",
+      "nonce": "rl-nonce"
+    },
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

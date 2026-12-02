@@ -1,0 +1,53 @@
+{
+  "t": "VOICE_STATE_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "guild_id": "100",
+    "channel_id": "202",
+    "user_id": "11",
+    "member": {
+      "user": {
+        "id": "11",
+        "username": "bob",
+        "global_name": "Bob",
+        "discriminator": "0",
+        "avatar": "a_bobhash",
+        "avatar_decoration_data": null,
+        "collectibles": null,
+        "primary_guild": null,
+        "public_flags": 0,
+        "bot": false
+      },
+      "nick": null,
+      "avatar": null,
+      "banner": null,
+      "roles": [
+        "110"
+      ],
+      "joined_at": "2024-05-01T10:00:00.000000+00:00",
+      "premium_since": null,
+      "deaf": false,
+      "mute": false,
+      "flags": 0,
+      "pending": false,
+      "communication_disabled_until": null,
+      "unusual_dm_activity_until": null
+    },
+    "session_id": "vs1",
+    "deaf": false,
+    "mute": false,
+    "self_deaf": false,
+    "self_mute": true,
+    "self_video": false,
+    "suppress": true,
+    "request_to_speak_timestamp": null,
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

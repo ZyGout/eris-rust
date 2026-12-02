@@ -1,0 +1,35 @@
+{
+  "t": "GUILD_EMOJIS_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "guild_id": "100",
+    "emojis": [
+      {
+        "id": "800",
+        "name": "blob",
+        "roles": [],
+        "require_colons": true,
+        "managed": false,
+        "animated": true,
+        "available": true
+      },
+      {
+        "id": "801",
+        "name": "cat",
+        "roles": [],
+        "require_colons": true,
+        "managed": false,
+        "animated": false,
+        "available": true
+      }
+    ],
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

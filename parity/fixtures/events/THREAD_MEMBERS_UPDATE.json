@@ -1,0 +1,67 @@
+{
+  "t": "THREAD_MEMBERS_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "300",
+    "guild_id": "100",
+    "member_count": 3,
+    "added_members": [
+      {
+        "id": "300",
+        "user_id": "10",
+        "join_timestamp": "2024-06-01T12:00:00.000000+00:00",
+        "flags": 0,
+        "member": {
+          "user": {
+            "id": "10",
+            "username": "alice",
+            "global_name": "Alice",
+            "discriminator": "0",
+            "avatar": "a_alicehash",
+            "avatar_decoration_data": null,
+            "collectibles": null,
+            "primary_guild": null,
+            "public_flags": 0,
+            "bot": false
+          },
+          "nick": "Al",
+          "avatar": null,
+          "banner": null,
+          "roles": [
+            "110"
+          ],
+          "joined_at": "2024-05-01T10:00:00.000000+00:00",
+          "premium_since": null,
+          "deaf": false,
+          "mute": false,
+          "flags": 0,
+          "pending": false,
+          "communication_disabled_until": null,
+          "unusual_dm_activity_until": null
+        },
+        "presence": {
+          "user": {
+            "id": "10"
+          },
+          "status": "online",
+          "activities": [],
+          "client_status": {
+            "web": "online"
+          }
+        }
+      }
+    ],
+    "removed_member_ids": [
+      "11",
+      "13"
+    ],
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

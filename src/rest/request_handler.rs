@@ -85,6 +85,27 @@ pub struct HttpAgent {
     pub timeout: Option<u64>,
 }
 
+/// The TLS settings of an agent: Mozilla's roots plus the agent's extra roots (shared by the
+/// REST client and the gateway WebSocket).
+pub(crate) fn tls_config(agent: Option<&HttpAgent>) -> std::sync::Arc<rustls::ClientConfig> {
+    let mut roots = rustls::RootCertStore {
+        roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
+    };
+    if let Some(agent) = agent {
+        roots.add_parsable_certificates(
+            agent
+                .ca
+                .iter()
+                .map(|der| rustls::pki_types::CertificateDer::from(der.clone())),
+        );
+    }
+    std::sync::Arc::new(
+        rustls::ClientConfig::builder()
+            .with_root_certificates(roots)
+            .with_no_client_auth(),
+    )
+}
+
 impl HttpAgent {
     /// The HTTPS client these settings describe.
     fn build(agent: Option<&HttpAgent>) -> HttpClient<Https, Full<Bytes>> {
@@ -94,18 +115,7 @@ impl HttpAgent {
         http.enforce_http(false);
         http.set_keepalive(agent.keep_alive_msecs.map(Duration::from_millis));
         http.set_connect_timeout(agent.timeout.map(Duration::from_millis));
-        let mut roots = rustls::RootCertStore {
-            roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
-        };
-        roots.add_parsable_certificates(
-            agent
-                .ca
-                .iter()
-                .map(|der| rustls::pki_types::CertificateDer::from(der.clone())),
-        );
-        let tls = rustls::ClientConfig::builder()
-            .with_root_certificates(roots)
-            .with_no_client_auth();
+        let tls = (*tls_config(Some(agent))).clone();
         let https = hyper_rustls::HttpsConnectorBuilder::new()
             .with_tls_config(tls)
             .https_or_http()
@@ -598,7 +608,7 @@ impl Call {
                     match decode_uri_component(&unencoded) {
                         Some(decoded) => unencoded = decoded,
                         None => handler.emit(Event::Error {
-                            error: Error::Invalid("URI malformed".to_string()),
+                            error: std::sync::Arc::new(Error::Invalid("URI malformed".to_string())),
                             shard_id: None,
                         }),
                     }

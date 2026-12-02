@@ -18,11 +18,17 @@ publish = false
 [lib]
 name = "eris_rust"
 
+[features]
+default = []
+# zlib-stream compression of the gateway (`compress` client option).
+compression = []
+
 [dependencies]
 bitflags = "2"
 bytes = "1"
 fastrand = "2"
 flate2 = "1"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 http-body-util = "0.1"
 httpdate = "1"
 hyper = { version = "1", features = ["client", "http1"] }
@@ -33,7 +39,9 @@ regex-lite = "0.1"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
-tokio = { version = "1", features = ["sync", "time", "rt"] }
+tokio = { version = "1", features = ["sync", "time", "rt", "net", "macros"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 webpki-roots = "1"
 
 [dev-dependencies]

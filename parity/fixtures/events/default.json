@@ -1,0 +1,16 @@
+{
+  "t": "BRAND_NEW_EVENT_2030",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "1",
+    "value": "something Discord added",
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

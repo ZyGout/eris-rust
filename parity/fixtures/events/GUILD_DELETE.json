@@ -1,0 +1,16 @@
+{
+  "t": "GUILD_DELETE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "100",
+    "unavailable": true,
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

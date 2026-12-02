@@ -244,3 +244,17 @@ pub struct Presence {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub status: Option<Status>,
 }
+
+/// The bot's own presence, as the shards send it (`ClientPresence`). The client starts
+/// `offline`, with no activity, not AFK.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ClientPresence {
+    /// Activities (`null` until set).
+    pub activities: Option<Vec<ActivityPartial>>,
+    /// Whether the bot is AFK.
+    pub afk: bool,
+    /// Always `null` on the client; a shard sends the time when the status is `idle`.
+    pub since: Option<u64>,
+    /// Status.
+    pub status: Status,
+}

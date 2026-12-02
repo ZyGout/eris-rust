@@ -1,0 +1,51 @@
+# Status of the m3 entries of lib/rest/RequestHandler.js.
+
+[[done]]
+ids = ["event:Client#rawREST", "event:Client#rawREST@prop:request"]
+rust = ["events::Event::RawRest"]
+tests = ["eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug"]
+
+[[done]]
+ids = ["event:Client#rawREST@prop:request.auth"]
+rust = ["events::RawRestEvent::auth"]
+tests = ["eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug"]
+
+[[done]]
+ids = ["event:Client#rawREST@prop:request.body"]
+rust = ["events::RawRestEvent::body"]
+tests = ["eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug"]
+
+[[done]]
+ids = ["event:Client#rawREST@prop:request.file", "event:Client#rawREST@prop:request.file.file", "event:Client#rawREST@prop:request.file.name"]
+rust = ["events::RawRestEvent::file"]
+tests = ["eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug"]
+
+[[done]]
+ids = ["event:Client#rawREST@prop:request.latency"]
+rust = ["events::RawRestEvent::latency"]
+tests = ["eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug"]
+
+[[done]]
+ids = ["event:Client#rawREST@prop:request.method"]
+rust = ["events::RawRestEvent::method"]
+tests = ["eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug"]
+
+[[done]]
+ids = ["event:Client#rawREST@prop:request.resp"]
+rust = ["events::RawRestEvent::status"]
+tests = ["eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug"]
+
+[[done]]
+ids = ["event:Client#rawREST@prop:request.route"]
+rust = ["events::RawRestEvent::route"]
+tests = ["eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug"]
+
+[[done]]
+ids = ["event:Client#rawREST@prop:request.short"]
+rust = ["events::RawRestEvent::short"]
+tests = ["eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug"]
+
+[[done]]
+ids = ["event:Client#rawREST@prop:request.url"]
+rust = ["events::RawRestEvent::url"]
+tests = ["eris_rust::rest::request_handler::tests::latency_raw_rest_and_debug"]

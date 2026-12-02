@@ -551,7 +551,7 @@ summary = "Requests this guild's soundboard sounds over the gateway."
 [fn.nested]
 "call:then#1" = "picks this guild's entry from the per-guild sounds map"
 [fn.cases]
-delegates = "calls shard.requestGuildSoundboardSounds({ guildIDs: [id], ...options }); an options guildIDs overrides the guild id (spread after)"
+delegates = "calls shard.requestGuildSoundboardSounds({ guildIDs: [id], ...options }); an options guildIDs overrides the guild id (spread after; Rust: the method takes only the timeout, so the guild id is always used)"
 result = "resolves with the sounds received for this guild id"
 
 [[fn]]

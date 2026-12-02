@@ -57,7 +57,7 @@ summary = "Inserts a guild from GUILD_CREATE into the cache and starts member ch
 [fn.cases]
 shard-map = "guildShardMap[guild id] = shard id"
 replace = "the guild is added to the client cache replacing any existing entry"
-get-all-users = "with getAllUsers and fewer cached members than memberCount, requests every member (presences when the guildPresences intent is set)"
+get-all-users = "with getAllUsers and fewer cached members than memberCount, requests every member (presences when the guildPresences intent is set; Rust: presences is sent as a boolean, Eris sends the intent bit)"
 returns = "returns the cached guild"
 
 [[fn]]
@@ -73,7 +73,7 @@ heartbeat-stop = "clears the heartbeat interval"
 close-resume = "with reconnect and a session, an open socket is closed with code 4901 \"Eris: reconnect\" (keeps the session resumable); a socket not yet open is terminated with debug \"Terminating websocket (state: <state>)\""
 close-normal = "otherwise the socket is closed with 1000 \"Eris: normal\""
 listeners-removed = "the message and close listeners are removed before closing, so the close does not re-enter"
-close-error = "an exception while closing emits error"
+close-error = "an exception while closing emits error (Rust: closing only queues the close frame, so it cannot fail synchronously)"
 reset = "the socket is dropped and reset() runs"
 error-emitted = "a given error is emitted as error with the shard id"
 disconnect-event = "emits disconnect(error) on the shard only (the ShardManager relays shardDisconnect)"
@@ -99,10 +99,10 @@ lines = "250-268"
 read = true
 summary = "Updates this shard's presence status and activities."
 [fn.cases]
-activities-only = "an object as the only argument is taken as activities"
+activities-only = "an object as the only argument is taken as activities (Rust: edit_status(None, Some(activities)))"
 status = "a truthy status is stored"
-activities-null = "null activities becomes []"
-activities-single = "a single activity object is wrapped in an array"
+activities-null = "null activities becomes [] (Rust: Some(vec![]))"
+activities-single = "a single activity object is wrapped in an array (Rust: a list of one)"
 activities-stored = "defined activities are stored"
 send = "sends a presence update"
 
@@ -136,7 +136,7 @@ summary = "Resets the connection state, the session, the backoff and the rate-li
 reset = "calls reset()"
 session = "seq 0, sessionID and resumeURL null"
 backoff = "reconnectInterval 1000 and connectAttempts 0"
-clear = "ws, heartbeatInterval and guildCreateTimeout null"
+clear = "ws, heartbeatInterval and guildCreateTimeout null (Eris nulls guildCreateTimeout without clearing it, so a pending wait can still mark the shard ready after a hard reset; the Rust port cancels it, divergence noted in PLAN.md)"
 buckets = "a global bucket of 120 commands per 60 s with 5 tokens reserved for priority (heartbeats), and a presence bucket of 5 per 20 s"
 presence-copy = "the presence is a deep copy of the client presence"
 token = "the token is copied from the client as a non-enumerable property"
@@ -148,7 +148,7 @@ read = true
 summary = "Sends a heartbeat, or reconnects when the previous one was not acknowledged."
 [fn.cases]
 not-while-handshaking = "does nothing while identifying or resuming"
-missing-ack = "a scheduled heartbeat (normal) without ack of the previous one emits debug \"Heartbeat timeout; <state JSON>\" and disconnects with reconnect \"auto\" and Error \"Server didn't acknowledge previous heartbeat, possible lost connection\""
+missing-ack = "a scheduled heartbeat (normal) without ack of the previous one emits debug \"Heartbeat timeout; <state JSON>\" (Rust: interval is the heartbeat period in ms; Eris prints its timer object) and disconnects with reconnect \"auto\" and Error \"Server didn't acknowledge previous heartbeat, possible lost connection\""
 ack-reset = "a scheduled heartbeat clears lastHeartbeatAck"
 send = "sends op 1 with the last sequence, with priority, and records lastHeartbeatSent"
 requested = "a heartbeat requested by Discord (op 1) is sent without the ack check"
@@ -174,7 +174,7 @@ summary = "Opens the WebSocket to the gateway or to the resume URL, with a conne
 [fn.nested]
 "setTimeout#1" = "disconnects with \"Connection timeout\" when the handshake did not complete"
 [fn.cases]
-no-token = "without token, disconnects with Error \"Token not specified\""
+no-token = "without token, calls disconnect(null, Error \"Token not specified\"), which returns at once because no socket is open yet: no event, and the shard stays connecting"
 status = "status becomes \"connecting\""
 zlib = "with compress, emits debug \"Initializing zlib-sync-based compression\" and creates a streaming inflater (128 KiB chunks)"
 resume-url = "with a session, connects to the resume URL, warning \"Resume url is not currently present. Discord may disconnect you quicker.\" and using the gateway URL when it is missing"
@@ -664,7 +664,7 @@ lines = "2953-2987"
 read = true
 summary = "Decodes one socket message (zlib-stream when compressed) and handles the packet."
 [fn.cases]
-fragments = "fragmented messages are concatenated"
+fragments = "fragmented messages are concatenated (Rust: the WebSocket library joins the fragments of a message)"
 zlib-flush = "with compress, data ending with 00 00 FF FF completes a message: it is inflated with a sync flush and parsed"
 zlib-partial = "with compress, data without the suffix is pushed to the inflater and waits for the rest"
 zlib-error = "an inflate error emits error \"zlib error <code>: <message>\""

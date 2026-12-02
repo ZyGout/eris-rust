@@ -1,0 +1,16 @@
+# Status of the m3 entries of esm.mjs.
+
+[[done]]
+ids = ["export:esm:Client", "export:esm:default"]
+rust = ["client::Client"]
+tests = []
+
+[[done]]
+ids = ["export:esm:Shard"]
+rust = ["gateway::shard::Shard"]
+tests = []
+
+[[done]]
+ids = ["export:esm:ShardManager"]
+rust = ["gateway::shard_manager::ShardManager"]
+tests = []

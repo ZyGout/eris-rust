@@ -1,0 +1,31 @@
+{
+  "t": "CHANNEL_INFO",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "guild_id": "100",
+    "channels": [
+      {
+        "id": "201",
+        "status": "Chilling",
+        "voice_start_time": 1717243200
+      },
+      {
+        "id": "202",
+        "status": null,
+        "voice_start_time": 0
+      },
+      {
+        "id": "299",
+        "status": "gone"
+      }
+    ],
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "t": "APPLICATION_COMMAND_PERMISSIONS_UPDATE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "1100",
+    "application_id": "7",
+    "guild_id": "100",
+    "permissions": [
+      {
+        "id": "110",
+        "type": 1,
+        "permission": true
+      },
+      {
+        "id": "13",
+        "type": 2,
+        "permission": false
+      }
+    ],
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}

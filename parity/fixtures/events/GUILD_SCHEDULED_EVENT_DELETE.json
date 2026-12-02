@@ -1,0 +1,42 @@
+{
+  "t": "GUILD_SCHEDULED_EVENT_DELETE",
+  "s": 7,
+  "op": 0,
+  "d": {
+    "id": "600",
+    "guild_id": "100",
+    "channel_id": "202",
+    "creator_id": "10",
+    "name": "Town Hall",
+    "description": "Monthly",
+    "scheduled_start_time": "2024-07-01T18:00:00+00:00",
+    "scheduled_end_time": null,
+    "privacy_level": 2,
+    "status": 4,
+    "entity_type": 1,
+    "entity_id": "500",
+    "entity_metadata": null,
+    "user_count": 4,
+    "image": null,
+    "recurrence_rule": null,
+    "creator": {
+      "id": "10",
+      "username": "alice",
+      "global_name": "Alice",
+      "discriminator": "0",
+      "avatar": "a_alicehash",
+      "avatar_decoration_data": null,
+      "collectibles": null,
+      "primary_guild": null,
+      "public_flags": 0,
+      "bot": false
+    },
+    "future_field": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}
