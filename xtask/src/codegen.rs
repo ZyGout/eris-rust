@@ -153,11 +153,10 @@ fn rustfmt(root: &Path, code: &str) -> Result<String, String> {
     String::from_utf8(out.stdout).map_err(|e| format!("rustfmt: {e}"))
 }
 
-fn groups(
-    p: &Parity,
-    excluded: &HashSet<String>,
-    cfg: ConstantsConfig,
-) -> Result<(Vec<Group>, Vec<(String, u64, Vec<String>)>), String> {
+/// A top-level scalar constant: its name, value and inventory ids.
+type Scalar = (String, u64, Vec<String>);
+
+fn groups(p: &Parity, excluded: &HashSet<String>, cfg: ConstantsConfig) -> Result<(Vec<Group>, Vec<Scalar>), String> {
     let inv = &p.inventory;
     let mut cfg = cfg.group;
     let mut out = Vec::new();
