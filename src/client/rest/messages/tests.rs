@@ -233,7 +233,7 @@ async fn create_message_with_files() {
     );
 }
 
-// parity: Client.addMessageReaction:encode, Client.addMessageReaction:custom-emoji, endpoint:CHANNEL_MESSAGE_REACTION_USER
+// parity: Client.addMessageReaction:request, Client.addMessageReaction:endpoint, Client.addMessageReaction:encode, Client.addMessageReaction:custom-emoji, endpoint:CHANNEL_MESSAGE_REACTION_USER
 #[tokio::test]
 async fn add_message_reaction() {
     let server = MockServer::start().await;

@@ -13,6 +13,7 @@ use crate::id::ApplicationId;
 use crate::rest::{RequestFiles, RestRequest};
 
 pub mod channels;
+pub mod guilds;
 pub mod invites;
 pub mod lobbies;
 pub mod members;
@@ -21,6 +22,7 @@ pub mod messages;
 pub mod threads;
 
 pub use channels::*;
+pub use guilds::*;
 pub use invites::*;
 pub use lobbies::*;
 pub use members::*;

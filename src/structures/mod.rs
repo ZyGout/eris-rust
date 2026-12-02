@@ -94,6 +94,7 @@ macro_rules! display_id {
     };
 }
 
+pub mod application_command;
 pub mod auto_moderation_rule;
 pub mod base;
 pub mod category_channel;

@@ -333,3 +333,6 @@ impl Client {
         format!("{}{url}.{format}?size={size}", endpoints::CDN_URL)
     }
 }
+
+#[cfg(test)]
+mod tests;

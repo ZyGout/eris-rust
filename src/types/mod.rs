@@ -7,10 +7,12 @@ pub mod auto_moderation;
 pub mod channel;
 pub mod guild;
 pub mod guild_scheduled_event;
+pub mod guild_settings;
 pub mod message;
 pub mod presence;
 pub mod role;
 pub mod user;
+pub mod webhook;
 
 /// The payload a structure is built from (Eris's `BaseData`: an object with an `id` and any other
 /// keys). Constructors read it as JSON.

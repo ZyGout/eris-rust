@@ -2647,6 +2647,12 @@ category = "deprecated"
 reason = "a number in place of options is [DEPRECATED] behavior"
 
 [[case]]
+registry = "js:lib/Client.js#Client.getGuildAuditLog"
+case = "positional-args"
+category = "deprecated"
+reason = "the before, actionType and userID arguments are only passed by the deprecated getGuildAuditLogs alias (neither the JSDoc nor index.d.ts documents them)"
+
+[[case]]
 registry = "js:lib/Client.js#Client.getGuildAuditLogs"
 case = "deprecated"
 category = "deprecated"
