@@ -1,0 +1,246 @@
+//! Presence data: statuses, client statuses, activities.
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+
+use crate::constants::{ActivityFlags, ActivityType, StatusDisplayType};
+use crate::id::{ApplicationId, EmojiId};
+
+/// A presence status (`Status`, `SelfStatus` and `UserStatus` of `index.d.ts`).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+pub enum Status {
+    /// `online`.
+    Online,
+    /// `idle`.
+    Idle,
+    /// `dnd` (do not disturb).
+    Dnd,
+    /// `invisible` (only for the bot's own status).
+    Invisible,
+    /// `offline`.
+    #[default]
+    Offline,
+    /// A status this version does not know.
+    Unknown(String),
+}
+
+impl Status {
+    /// The string Discord uses.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Status::Online => "online",
+            Status::Idle => "idle",
+            Status::Dnd => "dnd",
+            Status::Invisible => "invisible",
+            Status::Offline => "offline",
+            Status::Unknown(s) => s,
+        }
+    }
+}
+
+impl From<&str> for Status {
+    fn from(s: &str) -> Self {
+        match s {
+            "online" => Status::Online,
+            "idle" => Status::Idle,
+            "dnd" => Status::Dnd,
+            "invisible" => Status::Invisible,
+            "offline" => Status::Offline,
+            other => Status::Unknown(other.to_string()),
+        }
+    }
+}
+
+impl Serialize for Status {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> Deserialize<'de> for Status {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = <std::borrow::Cow<'de, str>>::deserialize(d)?;
+        Ok(Status::from(s.as_ref()))
+    }
+}
+
+/// The status of a user on each client (`ClientStatus`); Eris fills the missing ones with
+/// `offline`.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ClientStatus {
+    /// Status on desktop.
+    #[serde(default)]
+    pub desktop: Status,
+    /// Status on mobile.
+    #[serde(default)]
+    pub mobile: Status,
+    /// Status on the web client.
+    #[serde(default)]
+    pub web: Status,
+}
+
+/// The images of an activity.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ActivityAssets {
+    /// Large image.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub large_image: Option<String>,
+    /// Text of the large image.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub large_text: Option<String>,
+    /// Small image.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub small_image: Option<String>,
+    /// Text of the small image.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub small_text: Option<String>,
+    /// Fields this version does not know, kept as received.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// The emoji of a custom status.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ActivityEmoji {
+    /// Whether the emoji is animated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub animated: Option<bool>,
+    /// Id of a custom emoji.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<EmojiId>,
+    /// Name of the emoji.
+    #[serde(default)]
+    pub name: String,
+}
+
+/// The party of an activity.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ActivityParty {
+    /// Id of the party.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// Current and maximum size.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<[u64; 2]>,
+}
+
+/// The secrets of an activity.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ActivitySecrets {
+    /// Secret to join the party.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub join: Option<String>,
+    /// Secret to spectate.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spectate: Option<String>,
+    /// Secret of the instanced match.
+    #[serde(default, skip_serializing_if = "Option::is_none", rename = "match")]
+    pub match_: Option<String>,
+}
+
+/// The start and end of an activity (Unix milliseconds).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ActivityTimestamps {
+    /// When the activity ends.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end: Option<u64>,
+    /// When the activity started.
+    #[serde(default)]
+    pub start: u64,
+}
+
+/// An activity, as Discord sends it (`Activity`, which extends `ActivityPartial`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Activity {
+    /// Name of the activity.
+    #[serde(default)]
+    pub name: String,
+    /// Kind of activity.
+    #[serde(rename = "type", default = "playing")]
+    pub kind: ActivityType,
+    /// Stream URL.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    /// When the activity was added (Unix milliseconds).
+    #[serde(default)]
+    pub created_at: u64,
+    /// The application.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub application_id: Option<ApplicationId>,
+    /// Labels of the buttons.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub buttons: Option<Vec<String>>,
+    /// Images.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assets: Option<ActivityAssets>,
+    /// What the user is doing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub details: Option<String>,
+    /// Link of the details.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub details_url: Option<String>,
+    /// Custom status emoji.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub emoji: Option<ActivityEmoji>,
+    /// Activity flags.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flags: Option<ActivityFlags>,
+    /// Whether the activity is an instanced game session.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub instance: Option<bool>,
+    /// The party.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub party: Option<ActivityParty>,
+    /// Secrets.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub secrets: Option<ActivitySecrets>,
+    /// The party status, or the custom status text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
+    /// Link of the state.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state_url: Option<String>,
+    /// Which field the status shows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status_display_type: Option<StatusDisplayType>,
+    /// Start and end.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timestamps: Option<ActivityTimestamps>,
+    /// Fields this version does not know, kept as received.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+fn playing() -> ActivityType {
+    ActivityType::Playing
+}
+
+/// The activity of the bot's own presence (`ActivityPartial`): name, kind, state, URL.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ActivityPartial {
+    /// Name.
+    pub name: String,
+    /// Kind (playing when absent).
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<ActivityType>,
+    /// Custom status text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
+    /// Stream URL.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+}
+
+/// A presence (`Presence`): activities, client statuses and status.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct Presence {
+    /// Activities.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub activities: Option<Vec<Activity>>,
+    /// Status per client.
+    #[serde(rename = "clientStatus", default, skip_serializing_if = "Option::is_none")]
+    pub client_status: Option<ClientStatus>,
+    /// Overall status.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<Status>,
+}
