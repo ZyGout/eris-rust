@@ -126,6 +126,7 @@ pub mod permission;
 pub mod permission_overwrite;
 pub mod private_thread_channel;
 pub mod public_thread_channel;
+pub mod rest_methods;
 pub mod role;
 pub mod sku;
 pub mod soundboard_sound;

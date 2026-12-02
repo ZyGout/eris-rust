@@ -108,7 +108,7 @@ impl User {
         }
     }
 
-    fn require_client(&self) -> Result<Client> {
+    pub(crate) fn require_client(&self) -> Result<Client> {
         self.client.require()
     }
 

@@ -241,7 +241,7 @@ impl Member {
             .or_else(|| self.user.clone())
     }
 
-    fn require_client(&self) -> Result<Client> {
+    pub(crate) fn require_client(&self) -> Result<Client> {
         self.client.require()
     }
 
