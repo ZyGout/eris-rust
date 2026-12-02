@@ -18,6 +18,7 @@ pub mod lobbies;
 pub mod members;
 pub mod message_history;
 pub mod messages;
+pub mod threads;
 
 pub use channels::*;
 pub use invites::*;
@@ -25,6 +26,7 @@ pub use lobbies::*;
 pub use members::*;
 pub use message_history::*;
 pub use messages::*;
+pub use threads::*;
 
 /// A REST call being prepared (authorized by default).
 pub(crate) struct Call<'a> {
