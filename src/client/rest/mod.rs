@@ -12,6 +12,7 @@ use crate::error::{Error, Result};
 use crate::id::ApplicationId;
 use crate::rest::{RequestFiles, RestRequest};
 
+pub mod auto_moderation;
 pub mod channels;
 pub mod community;
 pub mod emojis;
@@ -26,6 +27,7 @@ pub mod scheduled_events;
 pub mod soundboard;
 pub mod threads;
 
+pub use auto_moderation::*;
 pub use channels::*;
 pub use community::*;
 pub use emojis::*;

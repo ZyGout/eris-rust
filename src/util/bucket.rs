@@ -235,7 +235,9 @@ mod tests {
             b.queue(log_job(&log, n), false);
         }
         assert_eq!(*log.lock().unwrap(), vec![1, 2], "the last token is reserved");
-        b.lock().timeout.take().map(|t| t.abort());
+        if let Some(t) = b.lock().timeout.take() {
+            t.abort();
+        }
         b.queue(log_job(&log, 9), true);
         assert_eq!(
             *log.lock().unwrap(),
