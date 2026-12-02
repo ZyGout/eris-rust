@@ -603,7 +603,7 @@ body = "name, permissions, color, hoist, icon, mentionable, unicode_emoji from t
 colors = "colors -> { primary_color, secondary_color, tertiary_color } from primaryColor, secondaryColor, tertiaryColor"
 reason = "reason sent as X-Audit-Log-Reason"
 response-cached-guild = "with the guild cached, the role is added to its role cache (the already cached role is returned when GUILD_ROLE_CREATE arrived first)"
-response-uncached = "otherwise resolves with a Role without guild"
+response-uncached = "otherwise resolves with a Role without guild (Rust: the Role keeps the guild id, as the other REST roles)"
 endpoint = "POST GUILD_ROLES = /guilds/{guildID}/roles (auth)"
 
 [[fn]]

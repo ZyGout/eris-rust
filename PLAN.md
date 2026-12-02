@@ -221,7 +221,7 @@ Eris's own error messages are kept word for word wherever the registry records t
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
 - **Appendix A: 114 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
-- **Appendix B: 45 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
+- **Appendix B: 46 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
 ### 8.10 Porting conventions (as built)
@@ -466,7 +466,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix B. Other Rust-side notes in the registry
 
-45 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
+46 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -474,6 +474,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.constructor` | `compress-unavailable` | compress is forced to false when no zlib implementation is available (Rust: compress requires the compression cargo feature; without it the option is rejected at compile time) |
 | `Client.js` | `Client.constructor` | `token-hidden` | the token is stored as a non-enumerable property (Rust: not printed by Debug) |
 | `Client.js` | `Client.bulkEditCommands` | `application-required` | uses the cached application id (Rust: returns an error before ready instead of throwing a TypeError) |
+| `Client.js` | `Client.createRole` | `response-uncached` | otherwise resolves with a Role without guild (Rust: the Role keeps the guild id, as the other REST roles) |
 | `Client.js` | `Client.deleteMessages` | `caller-array` | Eris consumes the caller's array with splice; the Rust port takes the ids by value |
 | `Client.js` | `Client.getChannel` | `missing` | undefined when not cached anywhere (Rust: None) |
 | `Client.js` | `Client.getMessages` | `message-error` | a message that fails to build emits error "Error creating message from channel messages\n<stack>\n<messages JSON>" and becomes null in the result (Rust: Message::new builds from any JSON object and cannot fail, so every message is kept and there is no error to emit) |

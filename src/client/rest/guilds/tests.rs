@@ -3,25 +3,10 @@
 use serde_json::json;
 
 use super::*;
-use crate::client::rest::test_support::mock;
+use crate::client::rest::test_support::{mock, rest_mode};
 use crate::constants::{GuildOnboardingMode, GuildOnboardingPromptType};
 use crate::id::{EmojiId, RoleId};
-use crate::test_util::MockServer;
 use crate::types::guild_settings::{GuildOnboardingPromptOptionOptions, GuildOnboardingPromptOptions};
-
-async fn rest_mode() -> (MockServer, Client) {
-    let server = MockServer::start().await;
-    let options = crate::client::ClientOptions {
-        rest_mode: true,
-        rest: crate::rest::RestOptions {
-            domain: server.domain(),
-            ..Default::default()
-        },
-        ..Default::default()
-    };
-    let c = Client::new("Bot t", options).unwrap();
-    (server, c)
-}
 
 // parity: Client.editGuild:body, Client.editGuild:reason, Client.editGuild:response, Client.editGuild:endpoint, endpoint:GUILD
 #[tokio::test]

@@ -20,6 +20,7 @@ pub mod lobbies;
 pub mod members;
 pub mod message_history;
 pub mod messages;
+pub mod roles;
 pub mod threads;
 
 pub use channels::*;
@@ -30,6 +31,7 @@ pub use lobbies::*;
 pub use members::*;
 pub use message_history::*;
 pub use messages::*;
+pub use roles::*;
 pub use threads::*;
 
 /// A REST call being prepared (authorized by default).
@@ -140,6 +142,21 @@ pub(crate) mod test_support {
         let server = MockServer::start().await;
         let client = client_for(&server);
         *client.inner.application_id.write().unwrap() = Some(ApplicationId::new(7));
+        (server, client)
+    }
+
+    /// A mock server and a client in REST mode sending to it.
+    pub(crate) async fn rest_mode() -> (MockServer, Client) {
+        let server = MockServer::start().await;
+        let options = crate::client::ClientOptions {
+            rest_mode: true,
+            rest: crate::rest::RestOptions {
+                domain: server.domain(),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let client = Client::new("Bot t", options).unwrap();
         (server, client)
     }
 }
