@@ -14,6 +14,7 @@ use crate::rest::{RequestFiles, RestRequest};
 
 pub mod channels;
 pub mod community;
+pub mod emojis;
 pub mod guilds;
 pub mod invites;
 pub mod lobbies;
@@ -25,6 +26,7 @@ pub mod threads;
 
 pub use channels::*;
 pub use community::*;
+pub use emojis::*;
 pub use guilds::*;
 pub use invites::*;
 pub use lobbies::*;

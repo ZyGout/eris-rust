@@ -1,10 +1,10 @@
-//! Guild data: emojis, stickers, welcome screen, incident data.
+//! Guild data: emojis, stickers, sticker packs, welcome screen, incident data.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::constants::{StickerFormat, StickerType};
-use crate::id::{ChannelId, EmojiId, GuildId, RoleId, StickerId, StickerPackId};
+use crate::id::{ChannelId, EmojiId, GuildId, RoleId, SkuId, Snowflake, StickerId, StickerPackId};
 use crate::types::user::PartialUser;
 use crate::util::json;
 
@@ -75,6 +75,33 @@ pub struct Sticker {
     /// Order in the pack.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sort_value: Option<u64>,
+    /// Fields this version does not know, kept as received.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// A pack of standard stickers, as Discord sends it (`StickerPack`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct StickerPack {
+    /// The banner image asset.
+    #[serde(default)]
+    pub banner_asset_id: Option<Snowflake>,
+    /// The sticker shown as the pack icon.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover_sticker_id: Option<StickerId>,
+    /// Description.
+    #[serde(default)]
+    pub description: String,
+    /// Id.
+    pub id: StickerPackId,
+    /// Name.
+    #[serde(default)]
+    pub name: String,
+    /// The SKU of the pack.
+    pub sku_id: SkuId,
+    /// The stickers.
+    #[serde(default)]
+    pub stickers: Vec<Sticker>,
     /// Fields this version does not know, kept as received.
     #[serde(flatten)]
     pub extra: Map<String, Value>,

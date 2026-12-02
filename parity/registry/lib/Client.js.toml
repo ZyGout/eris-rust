@@ -1803,7 +1803,7 @@ summary = "Fetches an application emoji."
 [fn.nested]
 "call:then#1" = "merges the emoji user into the user cache and returns the emoji"
 [fn.cases]
-user-cached = "the emoji's user, when present, is merged into the user cache"
+user-cached = "the emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users())"
 response = "resolves with the raw emoji object"
 endpoint = "GET APPLICATION_EMOJI = /applications/{this.application.id}/emojis/{emojiID} (auth)"
 
@@ -1827,7 +1827,7 @@ summary = "Lists the application emojis."
 "call:then#1" = "merges the users of the listed emojis into the user cache"
 "call:then#1/call:map#1" = "merges one emoji user into the user cache"
 [fn.cases]
-user-cached = "each emoji's user, when present, is merged into the user cache"
+user-cached = "each emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users())"
 response = "resolves with { items }"
 endpoint = "GET APPLICATION_EMOJIS = /applications/{this.application.id}/emojis (auth)"
 
