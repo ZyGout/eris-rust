@@ -4,11 +4,17 @@
 //! ```text
 //! DISCORD_TOKEN=... cargo test --all-features --test live_gateway -- --ignored --nocapture
 //! ```
+//!
+//! `DISCORD_INTENTS=all` asks for every intent (the privileged ones must be enabled for the bot).
+//! When the bot is in a guild where it may manage channels, a guild scenario runs too: it
+//! requests every member, creates a text channel, sends, edits, reacts to and deletes a message,
+//! then deletes the channel, checking each gateway event and its effect on the cache.
 
 use std::sync::Arc;
 use std::time::Duration;
 
-use eris_rust::events::Event;
+use eris_rust::constants::{ChannelType, Intents};
+use eris_rust::events::{Event, PossiblyUncachedMessage, UpdatedMessage};
 use eris_rust::gateway::{DisconnectOptions, Reconnect, RequestGuildMembersOptions};
 use eris_rust::types::presence::{ActivityPartial, Status};
 use eris_rust::{Client, ClientOptions};
@@ -46,6 +52,11 @@ async fn a_bot_connects_resumes_and_disconnects() {
         ClientOptions {
             #[cfg(feature = "compression")]
             compress: true,
+            intents: if std::env::var("DISCORD_INTENTS").as_deref() == Ok("all") {
+                Intents::all().into()
+            } else {
+                Default::default()
+            },
             ..Default::default()
         },
     )
@@ -101,6 +112,7 @@ async fn a_bot_connects_resumes_and_disconnects() {
             .await
             .expect("a valid request");
         eprintln!("guild {}: channel info for {} channel(s)", guild.name, info.len());
+        guild_scenario(&client, &mut events, &guild).await;
     } else {
         eprintln!("the bot is in no guild: member request skipped");
     }
@@ -142,4 +154,123 @@ async fn a_bot_connects_resumes_and_disconnects() {
     until(&mut events, 10, |e| matches!(e, Event::Disconnect).then_some(())).await;
     assert!(!client.ready());
     eprintln!("disconnected; {guild_creates} GUILD_CREATE event(s) seen before ready");
+}
+
+/// Channel and message events of a guild, against the real gateway.
+async fn guild_scenario(
+    client: &Client,
+    events: &mut UnboundedReceiver<Arc<Event>>,
+    guild: &eris_rust::structures::guild::Guild,
+) {
+    if client.intents().contains(Intents::GUILD_MEMBERS) {
+        let members = guild.fetch_all_members(Some(15_000)).await.expect("a valid request");
+        eprintln!(
+            "guild {}: {members} member(s) fetched, {} cached",
+            guild.name,
+            client.guilds().get(&guild.id).unwrap().members.len()
+        );
+    }
+    let channel = match client
+        .create_channel(
+            guild.id,
+            "eris-rust-live",
+            Some(ChannelType::GuildText),
+            Default::default(),
+        )
+        .await
+    {
+        Ok(channel) => channel,
+        Err(e) => {
+            eprintln!("guild {}: no channel scenario ({e})", guild.name);
+            return;
+        }
+    };
+    let channel_id = channel.id();
+    until(events, 30, |e| match e {
+        Event::ChannelCreate { channel } if channel.id() == channel_id => Some(()),
+        _ => None,
+    })
+    .await;
+    assert_eq!(client.channel_guild_id(channel_id), Some(guild.id));
+    eprintln!("CHANNEL_CREATE: channel {channel_id} cached");
+
+    let sent = client
+        .create_message(channel_id, "eris-rust live check", None)
+        .await
+        .expect("sent");
+    let created = until(events, 30, |e| match e {
+        Event::MessageCreate { message } if message.id == sent.id => Some(Arc::clone(message)),
+        _ => None,
+    })
+    .await;
+    assert_eq!(created.content, "eris-rust live check");
+    let cache = client
+        .get_channel(channel_id)
+        .and_then(|c| c.messages().cloned())
+        .expect("a text channel");
+    assert!(cache.has(&sent.id));
+    eprintln!("MESSAGE_CREATE: message {} cached", sent.id);
+
+    client
+        .edit_message(channel_id, sent.id, "eris-rust live check (edited)")
+        .await
+        .expect("edited");
+    let old = until(events, 30, |e| match e {
+        Event::MessageUpdate {
+            message: UpdatedMessage::Message(m),
+            old_message,
+        } if m.id == sent.id => Some(old_message.as_ref().map(|o| o.content.clone())),
+        _ => None,
+    })
+    .await;
+    assert_eq!(old.as_deref(), Some("eris-rust live check"));
+    assert_eq!(cache.get(&sent.id).unwrap().content, "eris-rust live check (edited)");
+    eprintln!("MESSAGE_UPDATE: old content reported, cache updated");
+
+    if client.intents().contains(Intents::GUILD_MESSAGE_REACTIONS) {
+        client
+            .add_message_reaction(channel_id, sent.id, "👍")
+            .await
+            .expect("reacted");
+        until(events, 30, |e| match e {
+            Event::MessageReactionAdd {
+                message: PossiblyUncachedMessage::Cached(m),
+                ..
+            } if m.id == sent.id => Some(()),
+            _ => None,
+        })
+        .await;
+        let reaction = cache
+            .get(&sent.id)
+            .unwrap()
+            .reactions
+            .get("👍")
+            .cloned()
+            .expect("the reaction");
+        assert!(reaction.me && reaction.count == 1);
+        eprintln!("MESSAGE_REACTION_ADD: count 1, me");
+    }
+
+    client.delete_message(channel_id, sent.id, None).await.expect("deleted");
+    until(events, 30, |e| match e {
+        Event::MessageDelete {
+            message: PossiblyUncachedMessage::Cached(m),
+        } if m.id == sent.id => Some(()),
+        _ => None,
+    })
+    .await;
+    assert!(!cache.has(&sent.id));
+    eprintln!("MESSAGE_DELETE: the cached message is reported and removed");
+
+    client
+        .delete_channel(channel_id, Some("eris-rust live check"))
+        .await
+        .expect("channel deleted");
+    until(events, 30, |e| match e {
+        Event::ChannelDelete { channel } if channel.id() == channel_id => Some(()),
+        _ => None,
+    })
+    .await;
+    assert_eq!(client.channel_guild_id(channel_id), None);
+    eprintln!("CHANNEL_DELETE: channel {channel_id} unmapped");
 }
