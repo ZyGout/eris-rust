@@ -1,5 +1,7 @@
 //! The client: one handle that owns the REST API, the gateway connection and the cache.
 
+pub mod rest;
+
 use std::collections::HashMap;
 use std::fmt;
 use std::hash::Hash;
@@ -9,7 +11,7 @@ use std::sync::{Arc, PoisonError, RwLock, Weak};
 use crate::constants::{IMAGE_FORMATS, ImageSizeBoundaries};
 use crate::error::{Error, Result};
 use crate::events::Event;
-use crate::id::{ChannelId, GuildId, UserId};
+use crate::id::{ApplicationId, ChannelId, GuildId, UserId};
 use crate::rest::endpoints;
 use crate::rest::{RequestHandler, RestOptions};
 use crate::structures::channel::AnyChannel;
@@ -20,6 +22,7 @@ use crate::structures::unavailable_guild::UnavailableGuild;
 use crate::structures::user::User;
 use crate::structures::voice_state::VoiceState;
 use crate::util::collection::Collection;
+use rest::AllowedMentions;
 
 /// Options of a [`Client`] (Eris's `ClientOptions`). Every field has Eris's default.
 #[derive(Debug, Clone)]
@@ -35,6 +38,8 @@ pub struct ClientOptions {
     pub max_shards: MaxShards,
     /// Options of the REST handler (Eris's `rest`).
     pub rest: RestOptions,
+    /// Which mentions of the messages the client sends ping by default (users and roles).
+    pub allowed_mentions: AllowedMentions,
 }
 
 /// How many shards the client runs (Eris's `maxShards`).
@@ -60,6 +65,7 @@ impl Default for ClientOptions {
             message_limit: 100,
             max_shards: MaxShards::default(),
             rest: RestOptions::default(),
+            allowed_mentions: AllowedMentions::client_default(),
         }
     }
 }
@@ -87,6 +93,8 @@ impl<K: Eq + Hash + Copy, V: Copy> IdMap<K, V> {
 pub(crate) struct ClientInner {
     pub(crate) token: String,
     pub(crate) request_handler: RequestHandler,
+    /// The id of the bot's application, known once ready.
+    pub(crate) application_id: RwLock<Option<ApplicationId>>,
     pub(crate) options: ClientOptions,
     pub(crate) users: Collection<User>,
     pub(crate) guilds: Collection<Guild>,
@@ -161,6 +169,7 @@ impl Client {
             inner: Arc::new_cyclic(|weak| ClientInner {
                 token: token.into(),
                 request_handler: RequestHandler::new(ClientRef(weak.clone()), rest),
+                application_id: RwLock::new(None),
                 options,
                 users: Collection::new(None),
                 guilds: Collection::new(None),

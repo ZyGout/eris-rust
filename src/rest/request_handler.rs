@@ -943,5 +943,4 @@ fn js_float(f: f64) -> String {
 }
 
 #[cfg(test)]
-#[path = "request_handler_tests.rs"]
 mod tests;

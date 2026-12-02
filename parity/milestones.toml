@@ -186,6 +186,11 @@ anchor = '^dts:event:EventListeners\.interactionCreate$'
 milestone = "m4"
 anchor = '^dispatch:INTERACTION_CREATE$'
 
+# The Client methods of application commands and interaction responses build m4 structures.
+[[rule]]
+milestone = "m4"
+anchor = '^js:lib/Client\.js#(formatCommandOption|Client\.(bulkEditCommands|bulkEditGuildCommands|createCommand|createGuildCommand|createInteractionResponse|deleteCommand|deleteGuildCommand|editCommand|editCommandPermissions|editGuildCommand|getCommand|getCommandPermissions|getCommands|getGuildCommand|getGuildCommandPermissions|getGuildCommands|_formatCommand))$'
+
 [[rule]]
 milestone = "m4"
 anchor = '^dts:interface:(ActionRow|ApplicationCommand\w*|Autocomplete\w+|ButtonBase|ChannelSelectMenu|Checkbox|CheckboxGroup|CommandInteractionData|CommandInteractionResolvedData|ComponentInteraction\w+|Container|File|FileUpload|GuildApplicationCommandPermissions|Interaction\w+|Label|MediaGallery|MediaGalleryItem|ModalChoiceOption|ModalContentActionRow|ModalSubmitInteraction\w*|PremiumButton|RadioGroup|ResolvedSelectMenus|Section|SelectDefaultValues|SelectMenuBase|Separator|StringSelectMenu|StringSelectOptions|TextDisplay|TextInput|Thumbnail|URLButton|UnfurledMediaItem)$'

@@ -117,6 +117,15 @@ impl JsonOut {
         self
     }
 
+    /// Adds a nullable property: skipped when absent, `null` for `Some(None)`.
+    pub(crate) fn nullable<T: Serialize>(&mut self, key: &str, value: &Option<Option<T>>) -> &mut Self {
+        match value {
+            None => self,
+            Some(None) => self.put_json(key, Value::Null),
+            Some(Some(v)) => self.put(key, v),
+        }
+    }
+
     /// The finished object.
     pub(crate) fn build(&mut self) -> Value {
         Value::Object(std::mem::take(&mut self.0))

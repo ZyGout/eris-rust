@@ -169,6 +169,12 @@ fn resolve_ref(r: &str, p: &Parity, short_fns: &HashMap<&str, Vec<&str>>) -> Res
     }
 }
 
+/// Whether a test body sends requests to the mock server: it names `MockServer` or calls the
+/// `mock()` helper that starts one.
+fn uses_mock_server(body: &str) -> bool {
+    body.contains("MockServer") || body.contains("mock().await")
+}
+
 /// Whether the endpoint only builds a URL (CDN paths, client URLs, endpoints no Eris function
 /// calls): its test checks the exact URL instead of a request (PLAN.md, section 12).
 fn url_only_endpoint(p: &Parity, id: &str, called: &HashSet<String>) -> bool {
@@ -375,7 +381,7 @@ fn parity(args: &[String]) -> ExitCode {
             let url_only = url_only_endpoint(&p, &e.id, &called);
             let ok = endpoint_tests.get(&e.id).is_some_and(|ts| {
                 ts.iter()
-                    .any(|i| passed(i) && (url_only || marked[*i].body.contains("MockServer")))
+                    .any(|i| passed(i) && (url_only || uses_mock_server(&marked[*i].body)))
             });
             if !ok {
                 let how = if url_only {

@@ -33,6 +33,30 @@ pub fn decode_uri_component(s: &str) -> Option<String> {
     String::from_utf8(out).ok()
 }
 
+/// Decodes `%XX` sequences as UTF-8 except those of reserved characters (`;/?:@&=+$,#`), which
+/// stay encoded, as `decodeURI`; `None` where JavaScript throws `URIError: URI malformed`.
+pub fn decode_uri(s: &str) -> Option<String> {
+    let bytes = s.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            let hex = std::str::from_utf8(bytes.get(i + 1..i + 3)?).ok()?;
+            let b = u8::from_str_radix(hex, 16).ok()?;
+            if b.is_ascii() && b";/?:@&=+$,#".contains(&b) {
+                out.extend_from_slice(&bytes[i..i + 3]);
+            } else {
+                out.push(b);
+            }
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -47,5 +71,7 @@ mod tests {
         assert_eq!(decode_uri_component("100%"), None);
         assert_eq!(decode_uri_component("%E0%A4%A"), None);
         assert_eq!(decode_uri_component("%FF"), None);
+        assert_eq!(decode_uri("a%20b%3A%C3%A9").as_deref(), Some("a b%3Aé"));
+        assert_eq!(decode_uri("%E0"), None);
     }
 }

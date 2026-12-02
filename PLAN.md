@@ -283,7 +283,7 @@ The command:
    - a test fails, does not build, or a marker names something that does not exist or is attached to no test that ran;
    - a `done` record names a Rust symbol that does not exist, names no test when its kind needs one, or names a test that did not pass in this run;
    - the code (`src/`, `tests/`, `examples/`, `xtask/src/`) contains the unfinished-work macros or marker word, or a function with an empty body;
-   - in scope: an inventory entry that is neither excluded nor done, a registry case that is neither excluded nor covered by a passing test, a gateway event without a passing deserialization test, or an endpoint without a passing test (a mock-server request test, whose body uses `MockServer`, except for the URL-only endpoints of section 12).
+   - in scope: an inventory entry that is neither excluded nor done, a registry case that is neither excluded nor covered by a passing test, a gateway event without a passing deserialization test, or an endpoint without a passing test (a mock-server request test, whose body uses `MockServer` or the `mock()` helper that starts one, except for the URL-only endpoints of section 12).
 4. Prints the remaining counts per milestone and category, whatever the scope.
 
 Scope: `--scope current` (the default) checks the milestones up to `current`; `--scope m3` or `--scope all` check further. A milestone is committed only with zero problems in its scope; the remaining counts of the later milestones are printed every time. "Partial" is not a status.
