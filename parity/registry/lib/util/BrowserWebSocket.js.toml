@@ -1,0 +1,80 @@
+# Behavior registry of lib/util/BrowserWebSocket.js (read in full at 4e7d487)
+# The whole file falls in an excluded category: browser support (BrowserWebSocket).
+source = "lib/util/BrowserWebSocket.js"
+excluded = "browser support (BrowserWebSocket) is one of the three excluded categories"
+
+[[fn]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocketError.constructor"
+lines = "12-15"
+read = true
+summary = "Error carrying the browser error event."
+[fn.cases]
+event-kept = "keeps the browser event on err.event"
+
+[[fn]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor"
+lines = "25-37"
+read = true
+summary = "Wraps window.WebSocket behind the ws-like interface the shard uses."
+[fn.nested]
+"assign:this._ws.onopen#1" = "emits open"
+"assign:this._ws.onerror#1" = "emits error with BrowserWebSocketError('Unknown error', event)"
+"assign:this._ws.onclose#1" = "emits close(code, reason)"
+[fn.cases]
+outside-browser-throws = "throws when window is undefined"
+
+[[fn]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.get:readyState"
+lines = "39-41"
+read = true
+summary = "readyState of the browser socket."
+[fn.cases]
+delegates = "returns window.WebSocket#readyState"
+
+[[fn]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.close"
+lines = "43-45"
+read = true
+summary = "Closes with code and reason."
+[fn.cases]
+delegates = "calls window.WebSocket#close(code, reason)"
+
+[[fn]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.removeEventListener"
+lines = "47-49"
+read = true
+summary = "Alias of removeListener."
+[fn.cases]
+alias = "removes an emitter listener"
+
+[[fn]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.send"
+lines = "51-53"
+read = true
+summary = "Sends data."
+[fn.cases]
+delegates = "calls window.WebSocket#send"
+
+[[fn]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.terminate"
+lines = "55-57"
+read = true
+summary = "Closes without a code."
+[fn.cases]
+close-no-code = "terminate is close() without arguments"
+
+[[fn]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket._onMessage"
+lines = "59-65"
+read = true
+summary = "Emits message, converting Blob payloads to ArrayBuffer."
+[fn.cases]
+blob-to-arraybuffer = "Blob data is awaited as an ArrayBuffer before being emitted"
+
+[[fn]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.[util.inspect.custom]"
+lines = "67-69"
+read = true
+summary = "Node inspect hook delegating to Base's."
+[fn.cases]
+inspect-like-base = "debug output is Base's"

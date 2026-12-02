@@ -1,0 +1,39 @@
+# Behavior registry of lib/voice/streams/BaseTransformer.js (read in full at 4e7d487)
+source = "lib/voice/streams/BaseTransformer.js"
+
+[[fn]]
+id = "js:lib/voice/streams/BaseTransformer.js#BaseTransformer.constructor"
+lines = "8-17"
+read = true
+summary = "Base of the audio transform streams: half-open, no buffering, and a transform callback the voice player can hold back."
+[fn.cases]
+half-open-default = "allowHalfOpen defaults to true"
+high-water-mark-default = "highWaterMark defaults to 0 (no read-ahead buffering)"
+manual-cb = "manualCB starts false"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/voice/streams/BaseTransformer.js#BaseTransformer.setTransformCB"
+lines = "19-26"
+read = true
+summary = "Completes a transform step now, or holds its callback until the consumer asks for more (manualCB)."
+[fn.cases]
+immediate = "without manualCB, the callback is called at once"
+held = "with manualCB, any callback still held is released first, then the new one is held"
+
+[[fn]]
+id = "js:lib/voice/streams/BaseTransformer.js#BaseTransformer.transformCB"
+lines = "28-33"
+read = true
+summary = "Releases the held transform callback."
+[fn.cases]
+release = "calls the held callback once and forgets it"
+none = "does nothing when no callback is held"
+
+[[fn]]
+id = "js:lib/voice/streams/BaseTransformer.js#BaseTransformer.[util.inspect.custom]"
+lines = "35-37"
+read = true
+summary = "Inspection form (borrows Base's)."
+[fn.cases]
+debug = "same output as Base inspection (Rust: Debug implementation)"

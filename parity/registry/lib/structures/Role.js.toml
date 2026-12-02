@@ -1,0 +1,87 @@
+# Behavior registry of lib/structures/Role.js (read in full at 4e7d487)
+source = "lib/structures/Role.js"
+
+[[fn]]
+id = "js:lib/structures/Role.js#Role.constructor"
+lines = "39-43"
+read = true
+summary = "Guild role bound to its guild."
+[fn.cases]
+update-on-create = "the constructor applies update(data)"
+
+[[fn]]
+id = "js:lib/structures/Role.js#Role.update"
+lines = "45-93"
+read = true
+summary = "Partial update of role fields."
+[fn.cases]
+name-partial = "name updated only when present"
+mentionable-partial = "mentionable updated only when present"
+managed-partial = "managed updated only when present"
+hoist-partial = "hoist updated only when present"
+color-partial = "color updated only when present"
+colors = "colors becomes { primaryColor, secondaryColor, tertiaryColor } from primary_color, secondary_color, tertiary_color"
+position-partial = "position updated only when present"
+permissions = "permissions (string or number) becomes a Permission with deny 0"
+tags-raw = "tags kept as the raw object (bot_id, integration_id, subscription_listing_id, ...)"
+tags-null-true = "Discord sends the boolean tags as null when true; Eris converts only the first null one (available_for_purchase, else guild_connections, else premium_subscriber) because of an else-if chain; the Rust port converts each present null tag to true and leaves absent ones false (follows Discord, divergence noted in PLAN.md)"
+icon-partial = "icon updated only when present"
+unicode-emoji-partial = "unicode_emoji -> unicodeEmoji only when present"
+flags-partial = "flags updated only when present"
+
+[[fn]]
+id = "js:lib/structures/Role.js#Role.get:iconURL"
+lines = "95-97"
+read = true
+summary = "Role icon URL."
+[fn.cases]
+null-without-icon = "null without icon"
+url = "/role-icons/<id>/<icon> with the default format and size"
+
+[[fn]]
+id = "js:lib/structures/Role.js#Role.get:json"
+lines = "99-101"
+read = true
+summary = "Permission map of the role."
+[fn.cases]
+delegates = "returns permissions.json"
+
+[[fn]]
+id = "js:lib/structures/Role.js#Role.get:mention"
+lines = "103-105"
+read = true
+summary = "Role mention string."
+[fn.cases]
+format = "returns <@&id>"
+
+[[fn]]
+id = "js:lib/structures/Role.js#Role.delete"
+lines = "112-114"
+read = true
+summary = "Delegates to Client.deleteRole."
+[fn.cases]
+delegates = "calls Client.deleteRole(guild.id, id, reason)"
+
+[[fn]]
+id = "js:lib/structures/Role.js#Role.edit"
+lines = "133-135"
+read = true
+summary = "Delegates to Client.editRole."
+[fn.cases]
+delegates = "calls Client.editRole(guild.id, id, options, reason)"
+
+[[fn]]
+id = "js:lib/structures/Role.js#Role.editPosition"
+lines = "142-144"
+read = true
+summary = "Delegates to Client.editRolePosition."
+[fn.cases]
+delegates = "calls Client.editRolePosition(guild.id, id, position)"
+
+[[fn]]
+id = "js:lib/structures/Role.js#Role.toJSON"
+lines = "146-161"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds color, colors, hoist, icon, managed, mentionable, name, permissions, position, tags, unicodeEmoji"

@@ -1,0 +1,18 @@
+# Behavior registry of lib/structures/ForumChannel.js (read in full at 4e7d487)
+source = "lib/structures/ForumChannel.js"
+
+[[fn]]
+id = "js:lib/structures/ForumChannel.js#ForumChannel.constructor"
+lines = "12-15"
+read = true
+summary = "Guild forum channel: a media channel with a default layout."
+[fn.cases]
+default-layout-create-only = "defaultForumLayout is read from default_forum_layout in the constructor only; Eris never updates it on CHANNEL_UPDATE. The Rust port also updates it when present in an update (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/ForumChannel.js#ForumChannel.toJSON"
+lines = "17-22"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds defaultForumLayout"

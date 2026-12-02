@@ -1,0 +1,46 @@
+# Behavior registry of lib/structures/GuildIntegration.js (read in full at 4e7d487)
+source = "lib/structures/GuildIntegration.js"
+
+[[fn]]
+id = "js:lib/structures/GuildIntegration.js#GuildIntegration.constructor"
+lines = "30-43"
+read = true
+summary = "Guild integration with its account, optional role and user."
+[fn.cases]
+fields = "name, type and account (raw { id, name }) kept"
+role-id-partial = "role_id -> roleID only when present"
+user-cached = "user, when present, added to the client user cache"
+update-on-create = "the constructor applies update(data)"
+
+[[fn]]
+id = "js:lib/structures/GuildIntegration.js#GuildIntegration.update"
+lines = "45-74"
+read = true
+summary = "Update of the integration fields."
+[fn.cases]
+enabled-always = "Eris sets enabled even when absent (it becomes undefined on a partial payload); the Rust port keeps the previous value when absent (divergence noted in PLAN.md)"
+syncing-partial = "syncing updated only when present"
+expire-behavior-partial = "expire_behavior -> expireBehavior only when present"
+expire-grace-partial = "expire_grace_period -> expireGracePeriod only when present"
+enable-emoticons-truthy = "Eris stores enable_emoticons only when true (false is never stored); the Rust port stores both values (divergence noted in PLAN.md)"
+subscriber-count-partial = "subscriber_count -> subscriberCount only when present"
+synced-at-raw = "synced_at -> syncedAt kept as the raw ISO string (not parsed)"
+revoked-partial = "revoked updated only when present"
+application-partial = "application (raw object) only when present"
+scopes-partial = "scopes only when present"
+
+[[fn]]
+id = "js:lib/structures/GuildIntegration.js#GuildIntegration.delete"
+lines = "80-82"
+read = true
+summary = "Delegates to Client.deleteGuildIntegration."
+[fn.cases]
+delegates = "calls Client.deleteGuildIntegration(guild.id, id)"
+
+[[fn]]
+id = "js:lib/structures/GuildIntegration.js#GuildIntegration.toJSON"
+lines = "84-102"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds account, application, enabled, enableEmoticons, expireBehavior, expireGracePeriod, name, revoked, roleID, subscriberCount, syncedAt, syncing, type, user"

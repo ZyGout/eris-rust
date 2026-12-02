@@ -1,0 +1,86 @@
+# Behavior registry of lib/structures/Invite.js (read in full at 4e7d487)
+source = "lib/structures/Invite.js"
+
+[[fn]]
+id = "js:lib/structures/Invite.js#Invite.constructor"
+lines = "43-116"
+read = true
+summary = "Invite with its channel, guild, inviter, counts, stage instance, scheduled event, roles and target."
+[fn.nested]
+"call:map#1" = "sets id = user.id on each raw stage member"
+"call:map#2" = "resolves each stage member through the guild member cache or as a standalone Member"
+"call:map#3" = "resolves each invite role to the cached role or a new Role"
+[fn.cases]
+no-id = "an invite has no snowflake id (Base built without id); code identifies it"
+channel-cached-guild = "when the guild is cached, the invite channel is merged into that guild's channel collection; Eris adds an uncached partial channel to the cache (as a GuildChannel without guild_id); the Rust port updates a cached channel but keeps an uncached one as a partial invite channel without inserting it (divergence noted in PLAN.md)"
+channel-raw = "otherwise channel is the raw partial channel (id, name, type)"
+guild-cached-updated = "a cached guild is updated with the invite's partial guild data"
+guild-built = "an uncached guild with more than an id becomes a standalone Guild (not cached)"
+guild-id-only = "an uncached guild with only an id becomes { id }"
+guild-absent = "without guild (group DM invite) guild is undefined (Rust: None)"
+inviter-cached = "inviter, when present, added to the client user cache"
+uses-null = "uses null when absent"
+max-uses-null = "max_uses -> maxUses, null when absent"
+max-age-null = "max_age -> maxAge, null when absent"
+temporary-null = "temporary null when absent"
+created-expires-raw = "created_at and expires_at kept raw (parsed by the getters), null when absent"
+presence-count-null = "approximate_presence_count -> presenceCount, null when absent"
+member-count-null = "approximate_member_count -> memberCount, null when absent"
+stage-instance = "stage_instance becomes { members, participantCount, speakerCount, topic }, null when absent (field deprecated by Discord but still read)"
+stage-members = "stage instance members get id = user.id; with a real Guild they are merged into its member cache, otherwise built as standalone Members"
+flags-partial = "flags only when present"
+scheduled-event = "guild_scheduled_event, when present, becomes a GuildScheduledEvent"
+role-ids-partial = "role_ids -> roleIDs only when present"
+roles = "roles, when present, map to the cached guild role or a new Role bound to the invite guild"
+type-partial = "type only when present"
+is-contact-partial = "is_contact -> isContact only when present"
+nickname-changeable-partial = "is_nickname_changeable -> isNicknameChangeable only when present"
+target-channel-partial = "target_channel_id -> targetChannelID only when present"
+target-message-partial = "target_message_id -> targetMessageID only when present"
+target-application = "target_application -> targetApplicationID (its id), null when absent"
+target-type-null = "target_type -> targetType, null when absent"
+target-user = "target_user merged into the client user cache, null when absent"
+
+[[fn]]
+id = "js:lib/structures/Invite.js#Invite.get:createdAt"
+lines = "118-120"
+read = true
+summary = "Creation timestamp."
+[fn.cases]
+parsed = "created_at parsed to a timestamp"
+null = "null when absent or unparsable"
+
+[[fn]]
+id = "js:lib/structures/Invite.js#Invite.get:expiresAt"
+lines = "122-124"
+read = true
+summary = "Expiry timestamp."
+[fn.cases]
+parsed = "expires_at parsed to a timestamp"
+null = "null when absent (never expires) or unparsable"
+
+[[fn]]
+id = "js:lib/structures/Invite.js#Invite.delete"
+lines = "131-133"
+read = true
+summary = "Delegates to Client.deleteInvite."
+[fn.cases]
+delegates = "calls Client.deleteInvite(code, reason)"
+
+[[fn]]
+id = "js:lib/structures/Invite.js#Invite.toString"
+lines = "135-137"
+read = true
+summary = "String form."
+[fn.cases]
+format = "formats as [Invite <code>]"
+
+[[fn]]
+id = "js:lib/structures/Invite.js#Invite.toJSON"
+lines = "139-162"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds channel, code, createdAt, flags, guild, guildScheduledEvent, maxAge, maxUses, memberCount, presenceCount, roleIDs, roles, targetApplicationID, targetType, targetUser, temporary, type, uses"
+revoked-never = "Eris lists revoked, which is never set, so it is never serialized"
+no-id = "id and createdAt-from-id are omitted because the invite has no id"

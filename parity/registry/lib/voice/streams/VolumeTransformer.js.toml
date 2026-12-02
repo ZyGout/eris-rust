@@ -1,0 +1,33 @@
+# Behavior registry of lib/voice/streams/VolumeTransformer.js (read in full at 4e7d487)
+source = "lib/voice/streams/VolumeTransformer.js"
+
+[[fn]]
+id = "js:lib/voice/streams/VolumeTransformer.js#VolumeTransformer.constructor"
+lines = "6-11"
+read = true
+summary = "Scales 16-bit PCM samples by a volume."
+[fn.cases]
+default-volume = "the volume starts at 1.0 (unchanged samples)"
+
+[[fn]]
+id = "js:lib/voice/streams/VolumeTransformer.js#VolumeTransformer.setVolume"
+lines = "13-19"
+read = true
+summary = "Sets the volume and its logarithmic gain."
+[fn.cases]
+invalid = "NaN or a negative value throws \"Invalid volume level: <volume>\""
+numeric = "the value is converted to a number"
+gain = "the gain is log2(1 + volume): 0 gives silence, 1 keeps the level, 3 doubles it"
+
+[[fn]]
+id = "js:lib/voice/streams/VolumeTransformer.js#VolumeTransformer._transform"
+lines = "21-47"
+read = true
+summary = "Applies the gain to each 16-bit little-endian sample."
+[fn.cases]
+remainder = "the byte left from the previous chunk is prepended"
+odd = "an odd final byte is kept for the next chunk"
+single-byte = "Eris drops a lone byte when the whole input is 1 byte, shifting every later sample; the Rust port keeps it for the next chunk (divergence noted in PLAN.md)"
+scale = "each sample is multiplied by the gain and truncated toward zero"
+clamp = "results are clamped to [-32767, 32767]"
+push = "the scaled samples are pushed and the step completed through setTransformCB"

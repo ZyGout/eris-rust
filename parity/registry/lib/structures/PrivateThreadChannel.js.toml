@@ -1,0 +1,10 @@
+# Behavior registry of lib/structures/PrivateThreadChannel.js (read in full at 4e7d487)
+source = "lib/structures/PrivateThreadChannel.js"
+
+[[fn]]
+id = "js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel.update"
+lines = "18-23"
+read = true
+summary = "Thread update plus the invitable flag."
+[fn.cases]
+invitable = "thread_metadata.invitable is copied into threadMetadata.invitable when thread_metadata is present"

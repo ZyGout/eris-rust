@@ -1,0 +1,42 @@
+# Behavior registry of lib/voice/streams/PCMOpusTransformer.js (read in full at 4e7d487)
+source = "lib/voice/streams/PCMOpusTransformer.js"
+
+[[fn]]
+id = "js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer.constructor"
+lines = "6-14"
+read = true
+summary = "Encodes 16-bit stereo 48 kHz PCM into Opus frames."
+[fn.cases]
+encoder = "the Opus encoder comes from options.opusFactory()"
+frame-size = "frameSize defaults to 2880 samples (60 ms)"
+pcm-size = "pcmSize defaults to 11520 bytes (2880 samples x 2 channels x 2 bytes)"
+
+[[fn]]
+id = "js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer._destroy"
+lines = "16-22"
+read = true
+summary = "Frees the encoder when the stream is destroyed."
+[fn.cases]
+free = "an encoder with a delete method (WebAssembly encoders) is freed (Rust: dropping the encoder frees it)"
+super = "then destroys the stream normally"
+
+[[fn]]
+id = "js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer._flush"
+lines = "24-33"
+read = true
+summary = "Encodes the last partial frame at the end of the input."
+[fn.cases]
+pad = "a remainder is padded with zero bytes up to pcmSize, encoded and pushed"
+empty = "without remainder nothing is pushed"
+
+[[fn]]
+id = "js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer._transform"
+lines = "35-58"
+read = true
+summary = "Cuts the PCM into frames of pcmSize bytes and encodes them."
+[fn.cases]
+remainder = "the bytes left from the previous chunk are prepended"
+short = "fewer than pcmSize bytes are kept for later"
+frames = "each complete frame is encoded with frameSize and pushed"
+hold-last = "the last frame of a chunk is kept even when complete (strict comparison), and encoded with the next chunk or at the end; the encoded output is the same (Eris behavior kept)"
+complete = "completes the step through setTransformCB"

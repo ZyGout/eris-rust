@@ -1,0 +1,168 @@
+# Behavior registry of lib/command/Command.js (read in full at 4e7d487)
+source = "lib/command/Command.js"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.constructor"
+lines = "93-191"
+read = true
+summary = "Prefix command with its response generator, requirements, cooldown, hooks, reaction buttons and subcommands."
+[fn.nested]
+"call:map#1" = "validates one reaction button and gives it its execute function"
+"call:map#1/assign:button.execute#1" = "returns the button's string response"
+"call:map#1/call:map#1" = "turns one item of a button's response array into a function"
+"call:map#1/call:map#1/return#1" = "returns that string item"
+"call:map#1/assign:button.execute#2" = "calls a random response function of the button"
+"assign:this.execute#1" = "returns the command's string response"
+"call:map#2" = "turns one item of the generator array into a function"
+"call:map#2/return#1" = "returns that string item"
+"assign:this.execute#2" = "calls a random response function of the command"
+[fn.cases]
+texts = "description \"No description\", fullDescription \"No full description\", usage \"\", errorMessage \"\" by default"
+flags = "caseInsensitive, deleteCommand, argsRequired, guildOnly, dmOnly, restartCooldown and hidden as booleans"
+lists = "aliases [], hooks {}, requirements {} with userIDs [] and permissions {} added when missing"
+cooldown = "cooldown 0, cooldownReturns 0, cooldownExclusions with userIDs, guildIDs and channelIDs [] added when missing"
+messages = "cooldownMessage, invalidUsageMessage and permissionMessage false by default"
+cooldown-state = "a non-zero cooldown keeps the users on cooldown, plus their timers with restartCooldown and their attempt counts with cooldownReturns"
+button-string = "a reaction button with a string response replies that string"
+button-array = "an array response picks one of its strings or functions at random; any other item throws \"Invalid reaction button response generator (index <button>:<item>)\""
+button-function = "a function response is called"
+button-cancel = "a button of type cancel may have no response"
+button-invalid = "any other response throws \"Invalid reaction button response generator (index <button>)\""
+buttons-none = "reactionButtons is null without buttons; reactionButtonTimeout defaults to 60000"
+generator-string = "a string generator replies that string (kept as response)"
+generator-array = "an array generator picks one of its strings or functions at random; any other item throws \"Invalid command response generator (index <i>)\""
+generator-function = "a function generator is called with (msg, args)"
+generator-invalid = "any other generator throws \"Invalid command response generator\""
+subcommands = "defaultSubcommandOptions {} by default, no subcommand and no subcommand alias"
+parent = "parentCommand is the parent command of a subcommand"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.get:fullLabel"
+lines = "193-195"
+read = true
+summary = "Label including the parent commands."
+[fn.cases]
+nested = "the parent's full label, a space and the label; the label alone at top level"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.cooldownCheck"
+lines = "197-230"
+read = true
+summary = "Applies the cooldown of a user and tells whether the command may run."
+[fn.nested]
+"setTimeout#1" = "ends the restarted cooldown of the user"
+"setTimeout#2" = "ends the cooldown of the user (restartCooldown)"
+"setTimeout#3" = "ends the cooldown of the user"
+[fn.cases]
+excluded = "an excluded message always passes"
+on-cooldown = "a user on cooldown fails; with cooldownReturns their attempt count grows; with restartCooldown the cooldown starts again"
+start = "otherwise the user is put on cooldown for cooldown ms (attempt count reset to 0) and passes"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.cooldownExclusionCheck"
+lines = "232-234"
+read = true
+summary = "Whether a message is excluded from the cooldown."
+[fn.cases]
+excluded = "its channel id, author id or guild id is in the matching exclusion list"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.executeCommand"
+lines = "236-252"
+read = true
+summary = "Runs the command after the checks."
+[fn.cases]
+post-check = "the postCheck hook (msg, args, true) may replace msg and args"
+execute = "calls the generator with (msg, args)"
+post-execution = "the postExecution hook (msg, args, true) is called (not awaited)"
+returns = "returns the generator's result"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.permissionCheck"
+lines = "254-315"
+read = true
+summary = "Whether the author meets the command requirements."
+[fn.nested]
+"call:map#1" = "gives the name of one of the member's roles from the guild cache"
+[fn.cases]
+custom = "a custom requirement must be a function (\"Custom requirement is not a function\") and must give a truthy value"
+user-ids = "userIDs (array or function giving one, else \"User IDs requirement is not an array\") must contain the author when not empty"
+dm-only = "in a guild, a dmOnly command fails"
+permissions = "in a guild, every permission key of permissions (object or function giving one) must be allowed to the author in the channel"
+role-ids = "in a guild, roleIDs (array or function giving one, else \"Role IDs requirement is not an array\") must all be roles of the member"
+role-names = "in a guild, roleNames (array or function giving one) must all be names of the member's roles"
+role-names-validation = "Eris checks the member's names instead of the requirement, so a non-array requirement is iterated as is; the Rust port rejects it with \"Role names requirement is not an array\" (divergence noted in PLAN.md)"
+no-member = "a guild message without member (webhook) counts as having no role (Eris throws a TypeError, divergence noted in PLAN.md)"
+guild-only = "outside a guild, a guildOnly command fails"
+pass = "otherwise passes"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.process"
+lines = "317-402"
+read = true
+summary = "Runs the checks, then the command or one of its subcommands."
+[fn.cases]
+should-delete = "the invoking message is deleted on the paths below when deleteCommand is set in a guild where the bot may manage messages"
+pre-command = "the preCommand hook (msg, args) may replace msg and args"
+cooldown = "a failed cooldown calls postCheck(msg, args, true) and sends cooldownMessage (value or function result) while the attempts do not exceed cooldownReturns; the message is not deleted"
+permission = "a failed permission check calls postCheck(msg, args, false), deletes the message and sends permissionMessage (value or function result)"
+no-args-required = "without arguments, deletes the message; with argsRequired, calls postCheck(msg, args, true) and sends invalidUsageMessage (value or function result, a string becoming { content }) with %prefix% and %label% replaced in its content"
+no-args-run = "without arguments and argsRequired false, runs the command"
+subcommand = "a first argument naming a subcommand (by alias, exact label, or lowercase label of a case-insensitive subcommand) becomes msg.command and processes the remaining arguments (its own checks apply after the parent's)"
+run = "otherwise deletes the message and runs the command with the arguments"
+dangling-alias = "an alias of a removed subcommand resolves to nothing, so the parent runs (Eris behavior kept)"
+fire-and-forget = "deletions and check replies are not awaited; Eris leaves their failures unhandled, the Rust port emits them as error (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.registerSubcommand"
+lines = "460-482"
+read = true
+summary = "Registers a subcommand."
+[fn.nested]
+"call:forEach#1" = "maps one alias to the subcommand label"
+[fn.cases]
+spaces = "a label with spaces throws \"Subcommand label may not have spaces\""
+duplicate = "an existing label throws \"You have already registered a subcommand for <label>\""
+defaults = "each key of the parent's defaultSubcommandOptions left undefined in options is copied into options and into options.defaultSubcommandOptions, overwriting a value the caller gave there for that key"
+case-insensitive = "a case-insensitive subcommand is stored under its lowercase label"
+duplicate-lowercase = "Eris checks duplicates before lowercasing, so a case-insensitive label can replace an existing lowercase subcommand; the Rust port rejects it (divergence noted in PLAN.md)"
+aliases = "each alias maps to the label"
+returns = "returns the subcommand"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.registerSubcommandAlias"
+lines = "489-498"
+read = true
+summary = "Adds an alias to a subcommand."
+[fn.cases]
+missing = "an unknown label throws \"No subcommand registered for <label>\""
+duplicate = "an existing alias throws \"Alias <label> already registered\" (Eris names the label, kept)"
+register = "maps the alias and appends it to the subcommand's aliases"
+label-shadowing = "an alias equal to another subcommand's label is accepted and wins when resolving that word (subcommandAliases is checked first)"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.unregisterSubcommand"
+lines = "504-512"
+read = true
+summary = "Removes a subcommand or a subcommand alias."
+[fn.cases]
+alias = "an alias is removed from its subcommand's aliases and from the alias map"
+subcommand = "otherwise the subcommand is removed (its aliases stay mapped)"
+alias-of-removed-subcommand = "an alias whose subcommand was already unregistered makes Eris throw a TypeError; the Rust port removes the alias mapping (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.toString"
+lines = "514-516"
+read = true
+summary = "String form."
+[fn.cases]
+format = "\"[Command <label>]\""
+
+[[fn]]
+id = "js:lib/command/Command.js#Command.toJSON"
+lines = "518-550"
+read = true
+summary = "JSON form (borrows Base.toJSON)."
+[fn.cases]
+props = "adds aliases, argsRequired, caseInsensitive, cooldown, cooldownExclusions, cooldownMessage, cooldownReturns, defaultSubcommandOptions, deleteCommand, description, dmOnly, errorMessage, execute, fullDescription, guildOnly, hidden, hooks, invalidUsageMessage, label, parentCommand, permissionMessage, reactionButtons, reactionButtonTimeout, requirements, restartCooldown, subcommands, subcommandAliases, usage to the given props (functions are not serializable: Rust serializes their presence only)"

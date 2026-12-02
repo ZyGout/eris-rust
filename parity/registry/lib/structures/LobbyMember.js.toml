@@ -1,0 +1,45 @@
+# Behavior registry of lib/structures/LobbyMember.js (read in full at 4e7d487)
+source = "lib/structures/LobbyMember.js"
+
+[[fn]]
+id = "js:lib/structures/LobbyMember.js#LobbyMember.constructor"
+lines = "15-22"
+read = true
+summary = "Member of a lobby with optional additional name, flags and metadata."
+[fn.cases]
+lobby-id = "lobbyID is the lobby the member was built for (not from the payload)"
+additional-name = "additional_name -> additionalName, null when absent"
+flags-default = "flags default to 0 when absent or falsy"
+metadata = "metadata (string map) kept, null when absent"
+
+[[fn]]
+id = "js:lib/structures/LobbyMember.js#LobbyMember.createChannelInvite"
+lines = "28-30"
+read = true
+summary = "Delegates to Client.createLobbyChannelInvite."
+[fn.cases]
+delegates = "calls Client.createLobbyChannelInvite(lobbyID, id)"
+
+[[fn]]
+id = "js:lib/structures/LobbyMember.js#LobbyMember.edit"
+lines = "37-39"
+read = true
+summary = "Delegates to Client.addLobbyMember (adding an existing member updates it)."
+[fn.cases]
+delegates = "calls Client.addLobbyMember(lobbyID, id, options)"
+
+[[fn]]
+id = "js:lib/structures/LobbyMember.js#LobbyMember.remove"
+lines = "45-47"
+read = true
+summary = "Delegates to Client.removeLobbyMember."
+[fn.cases]
+delegates = "calls Client.removeLobbyMember(lobbyID, id)"
+
+[[fn]]
+id = "js:lib/structures/LobbyMember.js#LobbyMember.toJSON"
+lines = "49-57"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds additionalName, flags, lobbyID, metadata"

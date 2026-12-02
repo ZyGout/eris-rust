@@ -1,0 +1,167 @@
+# Behavior registry of lib/command/CommandClient.js (read in full at 4e7d487)
+source = "lib/command/CommandClient.js"
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.constructor"
+lines = "32-131"
+read = true
+summary = "Client with a prefix command framework."
+[fn.nested]
+"prop:argsSplitter" = "splits the text on runs of whitespace"
+"once:shardPreReady#1" = "completes the name and replaces @mention in every prefix once the bot user is known"
+"call:registerCommand#1" = "builds the help text of the bot or of one command"
+[fn.cases]
+client = "builds the client with the token and options"
+command-options = "argsSplitter (split on whitespace), defaultHelpCommand true, description \"An Eris-based Discord bot\", ignoreBots true, ignoreSelf true, name null, owner \"an unknown user\", prefix \"@mention \", defaultCommandOptions {} unless given"
+state = "no guild prefix, command, alias or watched message"
+pre-ready = "on the first shardPreReady, sets preReady, names the bot \"**<username>**\" when no name is given, and replaces @mention by the bot mention in the prefixes and guild prefixes"
+listeners = "listens to messageCreate for commands and to messageReactionAdd and messageReactionRemove for reaction buttons"
+help = "with defaultHelpCommand, registers \"help\" (description \"This help text\", fullDescription \"This command is used to view information of different bot commands, including this one.\") and defaults invalidUsageMessage to \"Invalid usage. Do `%prefix%help %label%` to view proper usage.\""
+no-help = "without it, invalidUsageMessage defaults to \"Invalid usage.\""
+help-command = "help <command> [subcommands...] finds the command (alias or exact label) and its subcommands, else replies \"Command not found\""
+help-command-text = "\"**<prefix><labels>** <usage>\\n<fullDescription>\", then \"\\n\\n**Aliases:** <aliases>\" when any, then \"\\n\\n**Subcommands:**\" and \"\\n  **<label>** - <description>\" for each subcommand the author may use"
+help-list = "help alone gives \"<name> - <description>\\n\", \"by <owner>\\n\" when an owner is set, \"\\n**Commands:**\\n\", \"  **<prefix><label>** - <description>\\n\" per visible command the author may use, and \"\\nType <prefix>help <command> for more info on a command.\""
+help-lookup-exact = "help <command> looks commands up by exact label or alias only, without the lowercase fallback of resolveCommand"
+help-subcommands-hidden = "the subcommand list of help <command> does not skip hidden subcommands (only the top-level list skips hidden commands)"
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.checkPrefix"
+lines = "133-144"
+read = true
+summary = "The prefix a message starts with, if any."
+[fn.nested]
+"call:find#1" = "tests whether the normalized content starts with one prefix"
+[fn.cases]
+guild-prefix = "the guild's registered prefix replaces the global one"
+mention-normalized = "<@! mentions are compared as <@"
+string = "a string prefix is returned when the message starts with it, false otherwise"
+array = "an array gives its first matching prefix"
+empty-prefix = "an empty prefix matches but is falsy, so it never triggers commands (Eris behavior kept)"
+unsupported = "another prefix type throws \"Unsupported prefix format | <prefix>\""
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.onMessageCreate"
+lines = "150-213"
+read = true
+summary = "Runs the command a message invokes."
+[fn.nested]
+"call:forEach#1" = "adds one button reaction to the response"
+"setTimeout#1" = "stops watching the response when its buttons expire"
+[fn.cases]
+not-ready = "ignored until the client is ready"
+no-author = "a message without author warns \"Message <id> has author=<author> | Channel <channel id>, timestamp <now>\""
+filters = "the bot's own messages (ignoreSelf) and other bots' (ignoreBots) are ignored; msg.command is false unless a command runs"
+parse = "with a matching prefix (stored as msg.prefix), the rest is split by argsSplitter after trimming; the first part is the label"
+resolve = "the label is resolved with resolveCommand; an unknown label does nothing"
+response = "a response other than null or undefined is sent to the channel unless it already is a Message"
+buttons = "with reaction buttons, each button emoji is added to the response and the response is watched for reactionButtonTimeout ms"
+post-command = "the postCommand hook gets (msg, args, response)"
+error = "an error emits error, calls postExecution(msg, args, false), sends errorMessage (string, or function result unless undefined; failures emitted as error) and calls postCommand(msg, args, errorReply)"
+catch-scope = "the error path also handles a failed send of the response and a postCommand hook that throws; in that last case postCommand runs a second time from the error path"
+button-reactions-unawaited = "button reactions are added without waiting; Eris leaves a failure unhandled, the Rust port emits it as error (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent"
+lines = "215-261"
+read = true
+summary = "Runs the reaction button a reaction triggers."
+[fn.nested]
+"call:find#1" = "finds the button of the emoji"
+[fn.cases]
+ignored = "ignored when not ready, for the bot's own reactions, or on unwatched messages"
+reactor = "the reactor is a member, a user or an id"
+placeholder = "a placeholder message (uncached channel) is replaced by the watched response"
+emoji = "the emoji key is \"name:id\" for a custom emoji, the name otherwise"
+button = "a button with that emoji runs unless its filter(msg, emoji, userID) rejects the reaction"
+cancel = "a cancel button stops watching (removing the reactions in guild channels only), runs its response and edits the message with a non-null result"
+edit = "other buttons run their response and edit the message with a non-null result, which becomes the watched message"
+errors = "errors of the response or the edit are ignored"
+toggle = "adding and removing a reaction both trigger the button"
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.registerCommand"
+lines = "319-372"
+read = true
+summary = "Registers a command."
+[fn.nested]
+"call:forEach#1" = "validates one alias and maps it to the command label"
+[fn.cases]
+spaces = "a label with spaces throws \"Command label may not have spaces\""
+duplicate = "an existing label (or its lowercase form for a case-insensitive command) throws \"You have already registered a command for <label>\""
+alias-collision = "a label used as an alias of an existing command throws \"Alias <label> already registered\""
+defaults = "each defaultCommandOptions key left undefined in options is copied into options and into options.defaultSubcommandOptions, overwriting a value the caller gave there for that key"
+case-insensitive = "a case-insensitive command is stored under its lowercase label and checked again (\"You have already registered a command for <label>\", or \"Alias <existing command> already registered\")"
+aliases = "each alias must not be a command label (\"You have already registered a command for alias <alias>\") nor an alias of an existing command (\"Alias <alias> already registered\"), lowercase forms included for case-insensitive commands, then maps to the label"
+partial-aliases = "Eris maps the aliases one by one, so an invalid alias leaves the earlier ones mapped to a command that is not registered; the Rust port validates every alias first (divergence noted in PLAN.md)"
+returns = "returns the command"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.registerCommandAlias"
+lines = "379-390"
+read = true
+summary = "Adds an alias to a command."
+[fn.cases]
+missing = "an unknown label (exact, or lowercase of a case-insensitive command) throws \"No command registered for <label in lowercase>\""
+lowercase = "the alias is lowercased when the command was found through its lowercase label"
+duplicate = "an existing alias throws \"Alias <alias> already registered\""
+register = "maps the alias and appends it to the command's aliases"
+label-shadowing = "an alias equal to another command's label is accepted, and resolveCommand then gives the aliased command for that word (aliases are checked first)"
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.registerGuildPrefix"
+lines = "397-408"
+read = true
+summary = "Sets the prefix of a guild."
+[fn.cases]
+before-ready = "before preReady, stored as given (@mention replaced at preReady)"
+after-ready = "after, @mention is replaced by the bot mention (in each array item)"
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.resolveCommand"
+lines = "410-422"
+read = true
+summary = "Finds a command by label or alias."
+[fn.cases]
+exact = "an alias or exact label gives its command"
+case-insensitive = "otherwise the lowercase label (or its alias) gives a case-insensitive command"
+none = "otherwise nothing"
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.unregisterCommand"
+lines = "428-436"
+read = true
+summary = "Removes a command or a command alias."
+[fn.cases]
+alias = "an alias is removed from its command's aliases and from the alias map"
+command = "otherwise the command stored under that exact label is removed (lowercase for a case-insensitive command; another casing removes nothing); its aliases stay mapped and resolve to nothing"
+alias-of-removed-command = "an alias whose command was already unregistered makes Eris throw a TypeError; the Rust port removes the alias mapping (divergence noted in PLAN.md)"
+alias-not-listed = "when the alias is missing from its command's aliases list (an alias of a case-insensitive command is mapped lowercased while the list keeps the given casing), Eris's splice(-1, 1) removes the last alias of the list; the Rust port removes only a matching entry (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.unwatchMessage"
+lines = "438-443"
+read = true
+summary = "Stops watching a message for reaction buttons."
+[fn.nested]
+"call:catch#1" = "ignores a failure to remove the reactions"
+[fn.cases]
+forget = "forgets the watched message"
+reactions = "with a channel id, removes the message reactions (failures ignored)"
+timer = "Eris leaves the expiry timer running, so a cancelled message has its reactions removed again later; the Rust port cancels the timer (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.toString"
+lines = "445-447"
+read = true
+summary = "String form."
+[fn.cases]
+format = "\"[CommandClient <bot user id>]\""
+
+[[fn]]
+id = "js:lib/command/CommandClient.js#CommandClient.toJSON"
+lines = "449-458"
+read = true
+summary = "JSON form (extends Client.toJSON)."
+[fn.cases]
+props = "adds activeMessages, commandAliases, commandOptions, commands, guildPrefixes to the given props"

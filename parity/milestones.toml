@@ -1,0 +1,306 @@
+# Milestone of every inventory entry and registry case, read by `cargo xtask parity`.
+#
+# Each inventory entry gets an anchor:
+# - a function, or anything that belongs to one (arguments, parameter accesses, field
+#   assignments, emits, REST calls, throws, defaults): the id of its top-level function;
+# - a class property: the id of its class;
+# - a require or module export outside any function: "file:<source file>";
+# - an index.d.ts method or parameter: the id of the matching JavaScript function when one
+#   exists, otherwise "dts:class:<Class>";
+# - an index.d.ts class property: the id of the JavaScript class when one exists;
+# - an index.d.ts interface, type or constant group and their members: "dts:interface:<Name>",
+#   "dts:type:<Name>", "dts:constants:<Group>";
+# - an index.d.ts event and its arguments: "dts:event:<Interface>.<event>";
+# - anything else: its own id.
+#
+# The rules below are tried in order on the anchor; the first match gives the milestone.
+# A registry case takes the milestone of its function unless a [[case_rule]] matches
+# "<function id>:<case>". An entry or case that no rule matches is reported as unassigned.
+#
+# `current` is the last finished milestone: `cargo xtask parity` (default scope) checks every
+# entry and case of that milestone and the ones before it.
+
+current = "m0"
+
+[[milestone]]
+id = "m1"
+title = "Models and constants"
+
+[[milestone]]
+id = "m2"
+title = "REST and rate limits"
+
+[[milestone]]
+id = "m3"
+title = "Gateway, sharding and cache"
+
+[[milestone]]
+id = "m4"
+title = "Interactions and components"
+
+[[milestone]]
+id = "m5"
+title = "Command framework"
+
+[[milestone]]
+id = "m6"
+title = "Voice"
+
+# ------------------------------------------------------------------------------ registry cases
+
+[[case_rule]]
+milestone = "m4"
+case = '^js:lib/gateway/Shard\.js#Shard\.wsEvent:INTERACTION_CREATE-'
+
+[[case_rule]]
+milestone = "m6"
+case = '^js:lib/gateway/Shard\.js#Shard\.wsEvent:(VOICE_SERVER_UPDATE-|VOICE_STATE_UPDATE-own-|GUILD_DELETE-voice$)'
+
+[[case_rule]]
+milestone = "m6"
+case = '^js:lib/Client\.js#Client\.constructor:voice-manager$'
+
+[[case_rule]]
+milestone = "m6"
+case = '^js:lib/structures/Guild\.js#Guild\.constructor:seed-voice$'
+
+# ------------------------------------------------------------------------------ m6: voice
+
+[[rule]]
+milestone = "m6"
+anchor = '^(js|file):lib/voice/'
+
+[[rule]]
+milestone = "m6"
+anchor = '^(js|file):lib/util/Opus\.js'
+
+[[rule]]
+milestone = "m6"
+anchor = '^js:lib/Client\.js#Client\.(joinVoiceChannel|leaveVoiceChannel|closeVoiceConnection)$'
+
+[[rule]]
+milestone = "m6"
+anchor = '^js:lib/structures/VoiceChannel\.js#VoiceChannel\.(join|leave)$'
+
+[[rule]]
+milestone = "m6"
+anchor = '^js:lib/structures/Guild\.js#Guild\.leaveVoiceChannel$'
+
+[[rule]]
+milestone = "m6"
+anchor = '^(opcode:voice:|closecode:voice:|opcode:lib/Client\.js:)'
+
+[[rule]]
+milestone = "m6"
+anchor = '^event:(VoiceConnection|SharedStream|VoiceDataStream)#'
+
+[[rule]]
+milestone = "m6"
+anchor = '^dts:(events:|event:)(VoiceEvents|StreamEvents|VoiceDataStream|SharedStream|VoiceConnection)\b'
+
+[[rule]]
+milestone = "m6"
+anchor = '^dts:class:(VoiceConnection|VoiceConnectionManager|SharedStream|Piper|VoiceDataStream)$'
+
+[[rule]]
+milestone = "m6"
+anchor = '^dts:interface:(JoinVoiceChannelOptions|VoiceConnectData|VoiceConnectionOptions|VoiceDaveSession|VoiceResourceOptions|VoiceServerUpdateData|VoiceStreamCurrent)$'
+
+[[rule]]
+milestone = "m6"
+anchor = '^dts:type:ConverterCommand$'
+
+[[rule]]
+milestone = "m6"
+anchor = '^dts:import:(require\("opusscript"\)|"dgram"|"stream")$'
+
+[[rule]]
+milestone = "m6"
+anchor = '^option:Client\.options\.(opusOnly|seedVoiceConnections)$'
+
+[[rule]]
+milestone = "m6"
+anchor = '^export:(cjs|esm):(VoiceConnection|VoiceConnectionManager|SharedStream|Piper|VoiceDataStream)$'
+
+# ------------------------------------------------------------------------------ m5: command framework
+
+[[rule]]
+milestone = "m5"
+anchor = '^(js|file):lib/command/'
+
+[[rule]]
+milestone = "m5"
+anchor = '^option:CommandClient\.'
+
+[[rule]]
+milestone = "m5"
+anchor = '^dts:class:(Command|CommandClient)$'
+
+[[rule]]
+milestone = "m5"
+anchor = '^dts:interface:(ActiveMessages|CommandClientOptions|CommandCooldownExclusions|CommandOptions|CommandReactionButtons|CommandReactionButtonsOptions|CommandRequirements|Hooks)$'
+
+[[rule]]
+milestone = "m5"
+anchor = '^dts:type:(CommandGenerator|CommandGeneratorFunction|GeneratorFunctionReturn|GenericCheckFunction|ReactionButtonsFilterFunction|ReactionButtonsGenerator|ReactionButtonsGeneratorFunction)$'
+
+[[rule]]
+milestone = "m5"
+anchor = '^export:(cjs|esm):(Command|CommandClient)$'
+
+# ------------------------------------------------------------------------------ m4: interactions and components
+
+[[rule]]
+milestone = "m4"
+anchor = '^(js|file):lib/structures/(Interaction|AutocompleteInteraction|CommandInteraction|ComponentInteraction|ModalSubmitInteraction|PingInteraction|UnknownInteraction|ApplicationCommand)\.js'
+
+[[rule]]
+milestone = "m4"
+anchor = '^dts:class:(Interaction|AutocompleteInteraction|CommandInteraction|ComponentInteraction|ModalSubmitInteraction|PingInteraction|UnknownInteraction|ApplicationCommand)$'
+
+[[rule]]
+milestone = "m4"
+anchor = '^export:(cjs|esm):(Interaction|AutocompleteInteraction|CommandInteraction|ComponentInteraction|ModalSubmitInteraction|PingInteraction|UnknownInteraction|ApplicationCommand)$'
+
+[[rule]]
+milestone = "m4"
+anchor = '^dts:event:EventListeners\.interactionCreate$'
+
+[[rule]]
+milestone = "m4"
+anchor = '^dispatch:INTERACTION_CREATE$'
+
+[[rule]]
+milestone = "m4"
+anchor = '^dts:interface:(ActionRow|ApplicationCommand\w*|Autocomplete\w+|ButtonBase|ChannelSelectMenu|Checkbox|CheckboxGroup|CommandInteractionData|CommandInteractionResolvedData|ComponentInteraction\w+|Container|File|FileUpload|GuildApplicationCommandPermissions|Interaction\w+|Label|MediaGallery|MediaGalleryItem|ModalChoiceOption|ModalContentActionRow|ModalSubmitInteraction\w*|PremiumButton|RadioGroup|ResolvedSelectMenus|Section|SelectDefaultValues|SelectMenuBase|Separator|StringSelectMenu|StringSelectOptions|TextDisplay|TextInput|Thumbnail|URLButton|UnfurledMediaItem)$'
+
+[[rule]]
+milestone = "m4"
+anchor = '^dts:type:(ActionRowComponents|AnyInteraction|ApplicationCommandOptions\w*|Button|Component|ComponentsV2|ContainerComponent|InteractionCallbackData|InteractionContent\w*|InteractionDataOptions\w*|InteractionResolvedChannel|LabelChildComponent|MessageComponent|ModalComponent|ModalSubmitInteraction\w+|SelectMenu|SelectMenuOptions)$'
+
+# ------------------------------------------------------------------------------ m3: gateway, sharding and cache
+
+[[rule]]
+milestone = "m3"
+anchor = '^(js|file):lib/gateway/'
+
+[[rule]]
+milestone = "m3"
+anchor = '^js:lib/Client\.js#(sleep|Client|Client\.(constructor|connect|disconnect|editAFK|editStatus|getChannel|get:uptime|toString|toJSON))$'
+
+[[rule]]
+milestone = "m3"
+anchor = '^file:lib/Client\.js$'
+
+[[rule]]
+milestone = "m3"
+anchor = '^(file:index\.js|js:index\.js)'
+
+[[rule]]
+milestone = "m3"
+anchor = '^js:lib/structures/Guild\.js#Guild\.(fetchAllMembers|fetchChannelInfo|fetchMembers|fetchSoundboardSounds|get:shard)$'
+
+[[rule]]
+milestone = "m3"
+anchor = '^(dispatch:|opcode:gateway:|closecode:gateway:|event:(Client|Shard)#)'
+
+[[rule]]
+milestone = "m3"
+anchor = '^option:Client\.options\.(autoreconnect|compress|connectionTimeout|disableEvents|firstShardID|getAllUsers|guildCreateTimeout|intents|largeThreshold|lastShardID|maxReconnectAttempts|maxResumeAttempts|maxShards|messageLimit|reconnectDelay|shardConcurrency|ws)\b'
+
+[[rule]]
+milestone = "m3"
+anchor = '^option:ShardManager\.'
+
+[[rule]]
+milestone = "m3"
+anchor = '^dts:(events:(ClientEvents|EventListeners|ShardEvents)$|event:(EventListeners|ClientEvents|ShardEvents)\.)'
+
+[[rule]]
+milestone = "m3"
+anchor = '^dts:class:(Client|Shard|ShardManager)$'
+
+[[rule]]
+milestone = "m3"
+anchor = '^dts:interface:(ClientOptions|ClientPresence|GatewayRateLimit|Old\w+|RawPacket|RequestChannelInfoPromise|RequestGuildMembersOptions|RequestGuildSoundboardSoundsOptions|RequestMembersPromise|RequestSoundboardSoundsPromise|ShardManagerOptions|Uncached|UncachedMemberVoiceState|VoiceChannelEffect)$'
+
+[[rule]]
+milestone = "m3"
+anchor = '^dts:type:(PossiblyUncached\w+|ReconnectDelayFunction)$'
+
+[[rule]]
+milestone = "m3"
+anchor = '^dts:(function:Eris|export-assignment|import:"ws"|import:"events")'
+
+[[rule]]
+milestone = "m3"
+anchor = '^export:(cjs|esm):(Client|Shard|ShardManager|default|function:Eris)$'
+
+# ------------------------------------------------------------------------------ m2: REST and rate limits
+
+[[rule]]
+milestone = "m2"
+anchor = '^(js|file):lib/(rest|errors)/'
+
+[[rule]]
+milestone = "m2"
+anchor = '^(js|file):lib/util/(Bucket|SequentialBucket|MultipartData)\.js'
+
+[[rule]]
+milestone = "m2"
+anchor = '^js:lib/Client\.js#'
+
+[[rule]]
+milestone = "m2"
+anchor = '^(endpoint:|httpstatus:|option:RequestHandler\.|option:Client\.options\.)'
+
+[[rule]]
+milestone = "m2"
+anchor = '^dts:class:(RequestHandler|DiscordHTTPError|DiscordRESTError|Bucket|SequentialBucket)$'
+
+[[rule]]
+milestone = "m2"
+anchor = '^export:(cjs|esm):(RequestHandler|DiscordHTTPError|DiscordRESTError|Bucket|SequentialBucket)$'
+
+[[rule]]
+milestone = "m2"
+anchor = '^dts:interface:(\w*Options\w*|\w+(Response|Result)|GuildSoundboardSound(Create|Edit|Send)|LobbyMessageContent|AdvancedMessageContent|AdvancedMessageContentEdit|AllowedMentions|FileContent|HTTPResponse|Invitable|LatencyRef|Permissionable|Pinnable|RawRESTRequest|WebhookPayload|WebhookPayloadEdit|GetPinsResponseItem|ChannelPosition)$'
+
+[[rule]]
+milestone = "m2"
+anchor = '^dts:type:(\w+Options|MessageContent|MessageContentEdit|RequestMethod)$'
+
+[[rule]]
+milestone = "m2"
+anchor = '^dts:import:("https"|"http"|"url")$'
+
+# Structure methods that call the REST API (getters, update, toJSON and the local helpers stay in m1).
+[[rule]]
+milestone = "m1"
+anchor = '^js:lib/structures/[^#]+#\w+\.(constructor|update|toJSON|toString|get:\w+|dynamic\w+|permissionsOf|has|\[[^\]]+\])$'
+
+[[rule]]
+milestone = "m2"
+anchor = '^js:lib/structures/[^#]+#\w+\.\w+$'
+
+# ------------------------------------------------------------------------------ m1: models and constants
+
+[[rule]]
+milestone = "m1"
+anchor = '^(js|file):lib/structures/'
+
+[[rule]]
+milestone = "m1"
+anchor = '^(js|file):lib/util/Collection\.js'
+
+[[rule]]
+milestone = "m1"
+anchor = '^(const:|const-assign:|field-default:|file:lib/Constants\.js$)'
+
+[[rule]]
+milestone = "m1"
+anchor = '^dts:(constants:|const:|class:|interface:|type:|import:"\./lib/Constants\.d\.ts")'
+
+[[rule]]
+milestone = "m1"
+anchor = '^export:(cjs|esm):'

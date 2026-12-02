@@ -1,0 +1,66 @@
+# Behavior registry of lib/voice/streams/WebmOpusTransformer.js (read in full at 4e7d487)
+source = "lib/voice/streams/WebmOpusTransformer.js"
+
+[[fn]]
+id = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.constructor"
+lines = "19-25"
+read = true
+summary = "Demuxer of WebM (Matroska) Opus streams into Opus packets."
+[fn.cases]
+state = "empty tag stack, reading a tag, 0 bytes consumed"
+
+[[fn]]
+id = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.getVIntLength"
+lines = "27-42"
+read = true
+summary = "Length of an EBML variable-size integer from its leading zero bits."
+[fn.cases]
+length = "the position of the first set bit gives a length of 1 to 8 bytes"
+invalid = "a zero first byte emits debug Error \"VInt length 9 | <hex>\" and gives null"
+need-more = "a length running past the data gives null (more data needed)"
+past-end = "Eris reads past the data when a chunk ends exactly after a tag id and emits the invalid debug spuriously; the Rust port only waits for more data (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.process"
+lines = "44-97"
+read = true
+summary = "Handles one element: audio blocks, codec data and track discovery."
+[fn.cases]
+simple-block = "a SimpleBlock of the first audio track (track number from the low 4 bits of its first byte) is pushed without its 4-byte header"
+simple-block-before-tracks = "Eris throws (stream error) on a SimpleBlock before the audio track is known; the Rust port skips it (divergence noted in PLAN.md)"
+codec-private = "CodecPrivate must start with \"OpusHead\", else error \"Invalid codec: <first 8 bytes>\""
+codec-data = "a valid CodecPrivate gives codecData { version, channelCount, preSkip, inputSampleRate, outputGain, mappingFamily }"
+track-entry = "until an audio track is found, each TrackEntry collects TrackNumber and TrackType (first byte); the first entry with a number and type 2 (audio) becomes the audio track"
+no-audio = "the end of Tracks without an audio track emits error \"No audio track\""
+
+[[fn]]
+id = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readContent"
+lines = "99-129"
+read = true
+summary = "Reads the content of the current element."
+[fn.cases]
+master = "a master element (type m) opens: its children are read next"
+need-more = "waits until the whole content is present"
+leaf = "a leaf element's content is read, processed, and every enclosing master whose end is reached is closed (processed as an end)"
+unknown-size-close = "Eris closes an unknown-size master as soon as one of its children ends; this only matters for Tracks and TrackEntry, which never have an unknown size in practice (Eris behavior kept)"
+
+[[fn]]
+id = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readTag"
+lines = "131-176"
+read = true
+summary = "Reads an element id and size."
+[fn.cases]
+need-more = "waits until the id and the size are complete"
+schema = "known ids (EBML, Segment, SeekHead, Info, Tracks, TrackEntry, TrackNumber, TrackType, CodecID, CodecPrivate, Audio, Cluster, SimpleBlock) get their name and type; others are unknown and skipped"
+size = "the size is the variable integer without its length marker"
+unknown-size = "Eris recognises the unknown (live) size only in 8-byte form; the Rust port recognises it at every length (divergence noted in PLAN.md)"
+large-size = "Eris accumulates sizes with 32-bit shifts, so sizes of 8 MiB or more are corrupted; the Rust port uses 64-bit sizes (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer._transform"
+lines = "178-200"
+read = true
+summary = "Reads elements until the chunk is consumed or more data is needed."
+[fn.cases]
+remainder = "the bytes left from the previous chunk are prepended, and unread bytes are kept for the next one"
+complete = "completes the step through setTransformCB"

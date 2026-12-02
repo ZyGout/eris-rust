@@ -1,0 +1,2808 @@
+# Everything excluded from the port, named one by one (generated from parity/inventory.json and the registry).
+# Allowed categories: deprecated, browser, etf. Nothing else is excluded.
+
+[[entry]]
+id = "const:ActivityTypes.GAME"
+category = "deprecated"
+reason = "deprecated alias of PLAYING (same value)"
+
+[[entry]]
+id = "const:AuditLogActions.VOICE_CHANNEL_STATUS_UPDATE"
+category = "deprecated"
+reason = "deprecated alias of VOICE_CHANNEL_STATUS_CREATE (same value)"
+
+[[entry]]
+id = "const:AutoModerationTriggerTypes.HARMFUL_LINK"
+category = "deprecated"
+reason = "deprecated value with no current name; received values still deserialize (Unknown keeps the raw value)"
+
+[[entry]]
+id = "const:ChannelTypes.GUILD_STAGE"
+category = "deprecated"
+reason = "deprecated alias of GUILD_STAGE_VOICE (same value)"
+
+[[entry]]
+id = "const:ComponentTypes.SELECT_MENU"
+category = "deprecated"
+reason = "deprecated alias of STRING_SELECT (same value)"
+
+[[entry]]
+id = "const:GatewayOPCodes.EVENT"
+category = "deprecated"
+reason = "deprecated alias of DISPATCH (same value)"
+
+[[entry]]
+id = "const:GatewayOPCodes.GET_GUILD_MEMBERS"
+category = "deprecated"
+reason = "deprecated alias of REQUEST_GUILD_MEMBERS (same value)"
+
+[[entry]]
+id = "const:GatewayOPCodes.STATUS_UPDATE"
+category = "deprecated"
+reason = "deprecated alias of PRESENCE_UPDATE (same value)"
+
+[[entry]]
+id = "const:InteractionResponseTypes.PREMIUM_REQUIRED"
+category = "deprecated"
+reason = "deprecated value with no current name; received values still deserialize (Unknown keeps the raw value)"
+
+[[entry]]
+id = "const:MessageActivityTypes.WATCH"
+category = "deprecated"
+reason = "deprecated value with no current name; received values still deserialize (Unknown keeps the raw value)"
+
+[[entry]]
+id = "const:UserFlags.ACTIVE_BOT_DEVELOPER"
+category = "deprecated"
+reason = "deprecated alias of ACTIVE_DEVELOPER (same value)"
+
+[[entry]]
+id = "const:UserFlags.DISCORD_CERTIFIED_MODERATOR"
+category = "deprecated"
+reason = "deprecated alias of CERTIFIED_MODERATOR (same value)"
+
+[[entry]]
+id = "const:UserFlags.DISCORD_EMPLOYEE"
+category = "deprecated"
+reason = "deprecated alias of DISCORD_STAFF (same value)"
+
+[[entry]]
+id = "const:UserFlags.DISCORD_PARTNER"
+category = "deprecated"
+reason = "deprecated alias of PARTNER (same value)"
+
+[[entry]]
+id = "const:UserFlags.EARLY_SUPPORTER"
+category = "deprecated"
+reason = "deprecated alias of PREMIUM_EARLY_SUPPORTER (same value)"
+
+[[entry]]
+id = "const:UserFlags.EARLY_VERIFIED_BOT_DEVELOPER"
+category = "deprecated"
+reason = "deprecated alias of VERIFIED_DEVELOPER (same value)"
+
+[[entry]]
+id = "const:UserFlags.HYPESQUAD_EVENTS"
+category = "deprecated"
+reason = "deprecated alias of HYPESQUAD (same value)"
+
+[[entry]]
+id = "const:UserFlags.HYPESQUAD_ONLINE_HOUSE_1"
+category = "deprecated"
+reason = "deprecated alias of HOUSE_BRAVERY (same value)"
+
+[[entry]]
+id = "const:UserFlags.HYPESQUAD_ONLINE_HOUSE_2"
+category = "deprecated"
+reason = "deprecated alias of HOUSE_BRILLIANCE (same value)"
+
+[[entry]]
+id = "const:UserFlags.HYPESQUAD_ONLINE_HOUSE_3"
+category = "deprecated"
+reason = "deprecated alias of HOUSE_BALANCE (same value)"
+
+[[entry]]
+id = "const:UserFlags.PARTNERED_SERVER_OWNER"
+category = "deprecated"
+reason = "deprecated alias of PARTNER (same value)"
+
+[[entry]]
+id = "const:UserFlags.TEAM_USER"
+category = "deprecated"
+reason = "deprecated alias of TEAM_PSEUDO_USER (same value)"
+
+[[entry]]
+id = "const:UserFlags.VERIFIED_BOT_DEVELOPER"
+category = "deprecated"
+reason = "deprecated alias of VERIFIED_DEVELOPER (same value)"
+
+[[entry]]
+id = "const:VoiceOPCodes.DISCONNECT"
+category = "deprecated"
+reason = "deprecated alias of CLIENT_DISCONNECT (same value)"
+
+[[entry]]
+id = "dts:class:ApplicationCommand#prop:defaultPermission"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:ApplicationCommand#prop:dmPermission"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:close(code,reason)"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:close(code,reason)/param:code"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:close(code,reason)/param:reason"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:constructor(url)"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:constructor(url)/param:url"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:removeEventListener(event,listener)"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:removeEventListener(event,listener)/param:event"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:removeEventListener(event,listener)/param:listener"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:send(data)"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:send(data)/param:data"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#method:terminate()"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#prop:readyState"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#prop:static:CLOSED"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#prop:static:CLOSING"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#prop:static:CONNECTING"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocket#prop:static:OPEN"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocketError"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocketError#method:constructor(message,event)"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocketError#method:constructor(message,event)/param:event"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocketError#method:constructor(message,event)/param:message"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:BrowserWebSocketError#prop:event"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "dts:class:Client#method:banGuildMember(guildID,userID,deleteMessageDays,reason)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:banGuildMember(guildID,userID,deleteMessageDays,reason)/param:deleteMessageDays"
+category = "deprecated"
+reason = "part of dts:class:Client#method:banGuildMember(guildID,userID,deleteMessageDays,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:banGuildMember(guildID,userID,deleteMessageDays,reason)/param:guildID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:banGuildMember(guildID,userID,deleteMessageDays,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:banGuildMember(guildID,userID,deleteMessageDays,reason)/param:reason"
+category = "deprecated"
+reason = "part of dts:class:Client#method:banGuildMember(guildID,userID,deleteMessageDays,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:banGuildMember(guildID,userID,deleteMessageDays,reason)/param:userID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:banGuildMember(guildID,userID,deleteMessageDays,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:createChannel(guildID,name,type,options)~2"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:createChannel(guildID,name,type,options)~2/param:guildID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:createChannel(guildID,name,type,options)~2"
+
+[[entry]]
+id = "dts:class:Client#method:createChannel(guildID,name,type,options)~2/param:name"
+category = "deprecated"
+reason = "part of dts:class:Client#method:createChannel(guildID,name,type,options)~2"
+
+[[entry]]
+id = "dts:class:Client#method:createChannel(guildID,name,type,options)~2/param:options"
+category = "deprecated"
+reason = "part of dts:class:Client#method:createChannel(guildID,name,type,options)~2"
+
+[[entry]]
+id = "dts:class:Client#method:createChannel(guildID,name,type,options)~2/param:type"
+category = "deprecated"
+reason = "part of dts:class:Client#method:createChannel(guildID,name,type,options)~2"
+
+[[entry]]
+id = "dts:class:Client#method:createThreadWithoutMessage(channelID,options)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:createThreadWithoutMessage(channelID,options)/param:channelID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:createThreadWithoutMessage(channelID,options)"
+
+[[entry]]
+id = "dts:class:Client#method:createThreadWithoutMessage(channelID,options)/param:options"
+category = "deprecated"
+reason = "part of dts:class:Client#method:createThreadWithoutMessage(channelID,options)"
+
+[[entry]]
+id = "dts:class:Client#method:editNickname(guildID,nick,reason)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:editNickname(guildID,nick,reason)/param:guildID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:editNickname(guildID,nick,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:editNickname(guildID,nick,reason)/param:nick"
+category = "deprecated"
+reason = "part of dts:class:Client#method:editNickname(guildID,nick,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:editNickname(guildID,nick,reason)/param:reason"
+category = "deprecated"
+reason = "part of dts:class:Client#method:editNickname(guildID,nick,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)/param:actionType"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)"
+
+[[entry]]
+id = "dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)/param:before"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)"
+
+[[entry]]
+id = "dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)/param:guildID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)"
+
+[[entry]]
+id = "dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)"
+
+[[entry]]
+id = "dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)/param:userID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getGuildAuditLogs(guildID,limit,before,actionType,userID)"
+
+[[entry]]
+id = "dts:class:Client#method:getGuildEmbed(guildID)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:getGuildEmbed(guildID)/param:guildID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getGuildEmbed(guildID)"
+
+[[entry]]
+id = "dts:class:Client#method:getInvite(inviteID,options)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:getInvite(inviteID,options)/param:inviteID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getInvite(inviteID,options)"
+
+[[entry]]
+id = "dts:class:Client#method:getInvite(inviteID,options)/param:options"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getInvite(inviteID,options)"
+
+[[entry]]
+id = "dts:class:Client#method:getInvite(inviteID,options)/param:options.withCounts"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getInvite(inviteID,options)"
+
+[[entry]]
+id = "dts:class:Client#method:getInvite(inviteID,withCounts,withExpiration,guildScheduledEventID)~2"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:getInvite(inviteID,withCounts,withExpiration,guildScheduledEventID)~2/param:guildScheduledEventID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getInvite(inviteID,withCounts,withExpiration,guildScheduledEventID)~2"
+
+[[entry]]
+id = "dts:class:Client#method:getInvite(inviteID,withCounts,withExpiration,guildScheduledEventID)~2/param:inviteID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getInvite(inviteID,withCounts,withExpiration,guildScheduledEventID)~2"
+
+[[entry]]
+id = "dts:class:Client#method:getInvite(inviteID,withCounts,withExpiration,guildScheduledEventID)~2/param:withCounts"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getInvite(inviteID,withCounts,withExpiration,guildScheduledEventID)~2"
+
+[[entry]]
+id = "dts:class:Client#method:getInvite(inviteID,withCounts,withExpiration,guildScheduledEventID)~2/param:withExpiration"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getInvite(inviteID,withCounts,withExpiration,guildScheduledEventID)~2"
+
+[[entry]]
+id = "dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)/param:after"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)/param:before"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)/param:channelID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)/param:messageID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)/param:reaction"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessageReaction(channelID,messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessages(channelID,limit,before,after,around)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessages(channelID,limit,before,after,around)/param:after"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessages(channelID,limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessages(channelID,limit,before,after,around)/param:around"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessages(channelID,limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessages(channelID,limit,before,after,around)/param:before"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessages(channelID,limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessages(channelID,limit,before,after,around)/param:channelID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessages(channelID,limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:Client#method:getMessages(channelID,limit,before,after,around)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getMessages(channelID,limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:Client#method:getNitroStickerPacks()"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:getOpenIDUserInfo()"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:getRESTGuildMembers(guildID,limit,after)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:getRESTGuildMembers(guildID,limit,after)/param:after"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getRESTGuildMembers(guildID,limit,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getRESTGuildMembers(guildID,limit,after)/param:guildID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getRESTGuildMembers(guildID,limit,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getRESTGuildMembers(guildID,limit,after)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getRESTGuildMembers(guildID,limit,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getRESTGuilds(limit,before,after)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:getRESTGuilds(limit,before,after)/param:after"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getRESTGuilds(limit,before,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getRESTGuilds(limit,before,after)/param:before"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getRESTGuilds(limit,before,after)"
+
+[[entry]]
+id = "dts:class:Client#method:getRESTGuilds(limit,before,after)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:Client#method:getRESTGuilds(limit,before,after)"
+
+[[entry]]
+id = "dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)/param:after"
+category = "deprecated"
+reason = "part of dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)/param:before"
+category = "deprecated"
+reason = "part of dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)/param:channelID"
+category = "deprecated"
+reason = "part of dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)/param:filter"
+category = "deprecated"
+reason = "part of dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)/param:reason"
+category = "deprecated"
+reason = "part of dts:class:Client#method:purgeChannel(channelID,limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:Client#prop:privateChannelMap"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:Client#prop:privateChannels"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)/param:after"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)/param:before"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)/param:messageID"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)/param:reaction"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessages(limit,before,after,around)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessages(limit,before,after,around)/param:after"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:getMessages(limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessages(limit,before,after,around)/param:around"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:getMessages(limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessages(limit,before,after,around)/param:before"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:getMessages(limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getMessages(limit,before,after,around)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:getMessages(limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:getPins()"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:removeMessageReaction(messageID,reaction,userID)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:removeMessageReaction(messageID,reaction,userID)/param:messageID"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:removeMessageReaction(messageID,reaction,userID)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:removeMessageReaction(messageID,reaction,userID)/param:reaction"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:removeMessageReaction(messageID,reaction,userID)"
+
+[[entry]]
+id = "dts:class:DMChannel#method:removeMessageReaction(messageID,reaction,userID)/param:userID"
+category = "deprecated"
+reason = "part of dts:class:DMChannel#method:removeMessageReaction(messageID,reaction,userID)"
+
+[[entry]]
+id = "dts:class:Guild#method:banMember(userID,deleteMessageDays,reason)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Guild#method:banMember(userID,deleteMessageDays,reason)/param:deleteMessageDays"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:banMember(userID,deleteMessageDays,reason)"
+
+[[entry]]
+id = "dts:class:Guild#method:banMember(userID,deleteMessageDays,reason)/param:reason"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:banMember(userID,deleteMessageDays,reason)"
+
+[[entry]]
+id = "dts:class:Guild#method:banMember(userID,deleteMessageDays,reason)/param:userID"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:banMember(userID,deleteMessageDays,reason)"
+
+[[entry]]
+id = "dts:class:Guild#method:createChannel(name,type,options)~2"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Guild#method:createChannel(name,type,options)~2/param:name"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:createChannel(name,type,options)~2"
+
+[[entry]]
+id = "dts:class:Guild#method:createChannel(name,type,options)~2/param:options"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:createChannel(name,type,options)~2"
+
+[[entry]]
+id = "dts:class:Guild#method:createChannel(name,type,options)~2/param:type"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:createChannel(name,type,options)~2"
+
+[[entry]]
+id = "dts:class:Guild#method:editNickname(nick)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Guild#method:editNickname(nick)/param:nick"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:editNickname(nick)"
+
+[[entry]]
+id = "dts:class:Guild#method:getAuditLogs(limit,before,actionType,userID)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Guild#method:getAuditLogs(limit,before,actionType,userID)/param:actionType"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:getAuditLogs(limit,before,actionType,userID)"
+
+[[entry]]
+id = "dts:class:Guild#method:getAuditLogs(limit,before,actionType,userID)/param:before"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:getAuditLogs(limit,before,actionType,userID)"
+
+[[entry]]
+id = "dts:class:Guild#method:getAuditLogs(limit,before,actionType,userID)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:getAuditLogs(limit,before,actionType,userID)"
+
+[[entry]]
+id = "dts:class:Guild#method:getAuditLogs(limit,before,actionType,userID)/param:userID"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:getAuditLogs(limit,before,actionType,userID)"
+
+[[entry]]
+id = "dts:class:Guild#method:getEmbed()"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Guild#method:getRESTMembers(limit,after)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Guild#method:getRESTMembers(limit,after)/param:after"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:getRESTMembers(limit,after)"
+
+[[entry]]
+id = "dts:class:Guild#method:getRESTMembers(limit,after)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:Guild#method:getRESTMembers(limit,after)"
+
+[[entry]]
+id = "dts:class:Guild#prop:nsfw"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:GuildScheduledEvent#prop:channelID"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)/param:after"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)/param:before"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)/param:messageID"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)/param:reaction"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:getMessageReaction(messageID,reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessages(limit,before,after,around)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessages(limit,before,after,around)/param:after"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:getMessages(limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessages(limit,before,after,around)/param:around"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:getMessages(limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessages(limit,before,after,around)/param:before"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:getMessages(limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:getMessages(limit,before,after,around)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:getMessages(limit,before,after,around)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)/param:after"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)/param:before"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)/param:filter"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)/param:reason"
+category = "deprecated"
+reason = "part of dts:class:GuildTextableChannel#method:purge(limit,filter,before,after,reason)"
+
+[[entry]]
+id = "dts:class:Invite#prop:stageInstance"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:Member#method:ban(deleteMessageDays,reason)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Member#method:ban(deleteMessageDays,reason)/param:deleteMessageDays"
+category = "deprecated"
+reason = "part of dts:class:Member#method:ban(deleteMessageDays,reason)"
+
+[[entry]]
+id = "dts:class:Member#method:ban(deleteMessageDays,reason)/param:reason"
+category = "deprecated"
+reason = "part of dts:class:Member#method:ban(deleteMessageDays,reason)"
+
+[[entry]]
+id = "dts:class:Member#prop:permission"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:Message#method:getReaction(reaction,limit,before,after)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:Message#method:getReaction(reaction,limit,before,after)/param:after"
+category = "deprecated"
+reason = "part of dts:class:Message#method:getReaction(reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:Message#method:getReaction(reaction,limit,before,after)/param:before"
+category = "deprecated"
+reason = "part of dts:class:Message#method:getReaction(reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:Message#method:getReaction(reaction,limit,before,after)/param:limit"
+category = "deprecated"
+reason = "part of dts:class:Message#method:getReaction(reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:Message#method:getReaction(reaction,limit,before,after)/param:reaction"
+category = "deprecated"
+reason = "part of dts:class:Message#method:getReaction(reaction,limit,before,after)"
+
+[[entry]]
+id = "dts:class:Message#prop:cleanContent"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:Message#prop:interaction"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:Message#prop:stickers"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:class:RequestHandler#method:constructor(client,forceQueueing)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:RequestHandler#method:constructor(client,forceQueueing)/param:client"
+category = "deprecated"
+reason = "part of dts:class:RequestHandler#method:constructor(client,forceQueueing)"
+
+[[entry]]
+id = "dts:class:RequestHandler#method:constructor(client,forceQueueing)/param:forceQueueing"
+category = "deprecated"
+reason = "part of dts:class:RequestHandler#method:constructor(client,forceQueueing)"
+
+[[entry]]
+id = "dts:class:TextChannel#method:createThreadWithoutMessage(options)"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:TextChannel#method:createThreadWithoutMessage(options)/param:options"
+category = "deprecated"
+reason = "part of dts:class:TextChannel#method:createThreadWithoutMessage(options)"
+
+[[entry]]
+id = "dts:class:TextChannel#method:getPins()"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:class:ThreadChannel#method:getPins()"
+category = "deprecated"
+reason = "@deprecated signature in index.d.ts (Rust has one signature per method; the deprecated argument forms are excluded through their registry cases)"
+
+[[entry]]
+id = "dts:const:PrivateChannel"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:constants:ActivityTypes.GAME"
+category = "deprecated"
+reason = "deprecated alias of PLAYING (same value)"
+
+[[entry]]
+id = "dts:constants:AuditLogActions.VOICE_CHANNEL_STATUS_UPDATE"
+category = "deprecated"
+reason = "deprecated alias of VOICE_CHANNEL_STATUS_CREATE (same value)"
+
+[[entry]]
+id = "dts:constants:AutoModerationTriggerTypes.HARMFUL_LINK"
+category = "deprecated"
+reason = "deprecated value with no current name; received values still deserialize (Unknown keeps the raw value)"
+
+[[entry]]
+id = "dts:constants:ChannelTypes.GUILD_STAGE"
+category = "deprecated"
+reason = "deprecated alias of GUILD_STAGE_VOICE (same value)"
+
+[[entry]]
+id = "dts:constants:ComponentTypes.SELECT_MENU"
+category = "deprecated"
+reason = "deprecated alias of STRING_SELECT (same value)"
+
+[[entry]]
+id = "dts:constants:GatewayOPCodes.EVENT"
+category = "deprecated"
+reason = "deprecated alias of DISPATCH (same value)"
+
+[[entry]]
+id = "dts:constants:GatewayOPCodes.GET_GUILD_MEMBERS"
+category = "deprecated"
+reason = "deprecated alias of REQUEST_GUILD_MEMBERS (same value)"
+
+[[entry]]
+id = "dts:constants:GatewayOPCodes.STATUS_UPDATE"
+category = "deprecated"
+reason = "deprecated alias of PRESENCE_UPDATE (same value)"
+
+[[entry]]
+id = "dts:constants:Intents.guildBans"
+category = "deprecated"
+reason = "deprecated alias of guildModeration (same value)"
+
+[[entry]]
+id = "dts:constants:Intents.guildEmojis"
+category = "deprecated"
+reason = "deprecated alias of guildExpressions (same value)"
+
+[[entry]]
+id = "dts:constants:Intents.guildEmojisAndStickers"
+category = "deprecated"
+reason = "deprecated alias of guildExpressions (same value)"
+
+[[entry]]
+id = "dts:constants:InteractionResponseTypes.PREMIUM_REQUIRED"
+category = "deprecated"
+reason = "deprecated value with no current name; received values still deserialize (Unknown keeps the raw value)"
+
+[[entry]]
+id = "dts:constants:MessageActivityTypes.WATCH"
+category = "deprecated"
+reason = "deprecated value with no current name; received values still deserialize (Unknown keeps the raw value)"
+
+[[entry]]
+id = "dts:constants:Permissions.externalEmojis"
+category = "deprecated"
+reason = "deprecated alias of useExternalEmojis (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.manageEmojis"
+category = "deprecated"
+reason = "deprecated alias of manageGuildExpressions (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.manageEmojisAndStickers"
+category = "deprecated"
+reason = "deprecated alias of manageGuildExpressions (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.manageExpressions"
+category = "deprecated"
+reason = "deprecated alias of manageGuildExpressions (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.readMessages"
+category = "deprecated"
+reason = "deprecated alias of viewChannel (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.startEmbeddedActivities"
+category = "deprecated"
+reason = "deprecated alias of useEmbeddedActivities (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.useSlashCommands"
+category = "deprecated"
+reason = "deprecated alias of useApplicationCommands (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.viewAuditLogs"
+category = "deprecated"
+reason = "deprecated alias of viewAuditLog (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.voiceConnect"
+category = "deprecated"
+reason = "deprecated alias of connect (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.voiceDeafenMembers"
+category = "deprecated"
+reason = "deprecated alias of deafenMembers (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.voiceMoveMembers"
+category = "deprecated"
+reason = "deprecated alias of moveMembers (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.voiceMuteMembers"
+category = "deprecated"
+reason = "deprecated alias of muteMembers (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.voicePrioritySpeaker"
+category = "deprecated"
+reason = "deprecated alias of prioritySpeaker (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.voiceRequestToSpeak"
+category = "deprecated"
+reason = "deprecated alias of requestToSpeak (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.voiceSpeak"
+category = "deprecated"
+reason = "deprecated alias of speak (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.voiceStream"
+category = "deprecated"
+reason = "deprecated alias of stream (same value)"
+
+[[entry]]
+id = "dts:constants:Permissions.voiceUseVAD"
+category = "deprecated"
+reason = "deprecated alias of useVAD (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.ACTIVE_BOT_DEVELOPER"
+category = "deprecated"
+reason = "deprecated alias of ACTIVE_DEVELOPER (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.DISCORD_CERTIFIED_MODERATOR"
+category = "deprecated"
+reason = "deprecated alias of CERTIFIED_MODERATOR (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.DISCORD_EMPLOYEE"
+category = "deprecated"
+reason = "deprecated alias of DISCORD_STAFF (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.DISCORD_PARTNER"
+category = "deprecated"
+reason = "deprecated alias of PARTNER (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.EARLY_SUPPORTER"
+category = "deprecated"
+reason = "deprecated alias of PREMIUM_EARLY_SUPPORTER (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.EARLY_VERIFIED_BOT_DEVELOPER"
+category = "deprecated"
+reason = "deprecated alias of VERIFIED_DEVELOPER (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.HYPESQUAD_EVENTS"
+category = "deprecated"
+reason = "deprecated alias of HYPESQUAD (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.HYPESQUAD_ONLINE_HOUSE_1"
+category = "deprecated"
+reason = "deprecated alias of HOUSE_BRAVERY (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.HYPESQUAD_ONLINE_HOUSE_2"
+category = "deprecated"
+reason = "deprecated alias of HOUSE_BRILLIANCE (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.HYPESQUAD_ONLINE_HOUSE_3"
+category = "deprecated"
+reason = "deprecated alias of HOUSE_BALANCE (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.PARTNERED_SERVER_OWNER"
+category = "deprecated"
+reason = "deprecated alias of PARTNER (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.TEAM_USER"
+category = "deprecated"
+reason = "deprecated alias of TEAM_PSEUDO_USER (same value)"
+
+[[entry]]
+id = "dts:constants:UserFlags.VERIFIED_BOT_DEVELOPER"
+category = "deprecated"
+reason = "deprecated alias of VERIFIED_DEVELOPER (same value)"
+
+[[entry]]
+id = "dts:constants:VoiceOPCodes.DISCONNECT"
+category = "deprecated"
+reason = "deprecated alias of CLIENT_DISCONNECT (same value)"
+
+[[entry]]
+id = "dts:interface:AdvancedMessageContent.embed"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:AdvancedMessageContent.messageReferenceID"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:AdvancedMessageContentEdit.embed"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:ApplicationCommandEditOptions.defaultPermission"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:ApplicationCommandEditOptions.dmPermission"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:BanMemberOptions.deleteMessageDays"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:ClientOptions.agent"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:ClientOptions.latencyThreshold"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:ClientOptions.ratelimiterOffset"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:GetMessageReactionOptions.before"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:OldGuild.nsfw"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:Pinnable.getPins()"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:TextInput.label"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:WebhookPayload.embed"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:interface:WebhookPayloadEdit.embed"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:type:CreateAutoModerationRuleOptions"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:type:EditAutoModerationRuleOptions"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "dts:type:SelectMenuOptions"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "emit:js:lib/Client.js#Client.createThreadWithoutMessage!warn#1"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "emit:js:lib/structures/Member.js#Member.get:permission!warn#1"
+category = "deprecated"
+reason = "part of js:lib/structures/Member.js#Member.get:permission"
+
+[[entry]]
+id = "emit:js:lib/util/BrowserWebSocket.js#BrowserWebSocket._onMessage!message#1"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "emit:js:lib/util/BrowserWebSocket.js#BrowserWebSocket._onMessage!message#2"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "emit:js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor/assign:this._ws.onclose#1!close#1"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "emit:js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor/assign:this._ws.onerror#1!error#1"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "emit:js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor/assign:this._ws.onopen#1!open#1"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "endpoint:GUILD_MEMBER_NICK"
+category = "deprecated"
+reason = "only used by excluded js:lib/Client.js#Client.editNickname"
+
+[[entry]]
+id = "endpoint:OAUTH2_USERINFO"
+category = "deprecated"
+reason = "only used by excluded js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "event:Client#guildUpdate@prop:oldGuild.nsfw"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "export:cjs:BrowserWebSocket"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "export:cjs:BrowserWebSocketError"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "export:cjs:PrivateChannel"
+category = "deprecated"
+reason = "marked deprecated"
+
+[[entry]]
+id = "export:esm:BrowserWebSocket"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "export:esm:BrowserWebSocketError"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js-export:lib/util/BrowserWebSocket.js:BrowserWebSocketError"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js-export:lib/util/BrowserWebSocket.js:default"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js-export:lib/util/emitDeprecation.js:default"
+category = "deprecated"
+reason = "part of js:lib/util/emitDeprecation.js#exports (deprecation warnings only)"
+
+[[entry]]
+id = "js:lib/Client.js#Client.banGuildMember@arg:options.deleteMessageDays"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.banGuildMember@arg:reason"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].dmPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands[].defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.constructor@arg:options.agent"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.constructor@arg:options.latencyThreshold"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.constructor@arg:options.ratelimiterOffset"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.constructor@arg:options.rest.decodeReasons"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createCommand@arg:command.defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createCommand@arg:command.dmPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createGuildCommand@arg:command.defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createMessage@arg:content.messageReferenceID"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage"
+category = "deprecated"
+reason = "@deprecated in index.d.ts, CREATE_THREAD_WITHOUT_MESSAGE deprecation; alias of createThread"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage/call:then#1"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage@arg:channelID"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage@arg:options"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage@arg:options.autoArchiveDuration"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage@arg:options.invitable"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage@arg:options.name"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage@arg:options.rateLimitPerUser"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage@arg:options.reason"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage@arg:options.type"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/Client.js#Client.editCommand@arg:command.defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.editCommand@arg:command.dmPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.editGuildCommand@arg:command.defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.editMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.editNickname"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "js:lib/Client.js#Client.editNickname@arg:guildID"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.editNickname"
+
+[[entry]]
+id = "js:lib/Client.js#Client.editNickname@arg:nick"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.editNickname"
+
+[[entry]]
+id = "js:lib/Client.js#Client.editNickname@arg:reason"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.editNickname"
+
+[[entry]]
+id = "js:lib/Client.js#Client.editWebhookMessage@arg:options.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.get:privateChannelMap"
+category = "deprecated"
+reason = "[DEPRECATED] alias of dmChannelMap"
+
+[[entry]]
+id = "js:lib/Client.js#Client.get:privateChannels"
+category = "deprecated"
+reason = "[DEPRECATED] alias of dmChannels"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getGuildAuditLogs"
+category = "deprecated"
+reason = "@deprecated in index.d.ts; alias of getGuildAuditLog"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getGuildAuditLogs@arg:actionType"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getGuildAuditLogs"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getGuildAuditLogs@arg:before"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getGuildAuditLogs"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getGuildAuditLogs@arg:guildID"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getGuildAuditLogs"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getGuildAuditLogs@arg:limit"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getGuildAuditLogs"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getGuildAuditLogs@arg:userID"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getGuildAuditLogs"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getInvite@arg:withExpiration"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getMessageReaction@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getMessageReaction@arg:before"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getMessages@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getMessages@arg:around"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getMessages@arg:before"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getNitroStickerPacks"
+category = "deprecated"
+reason = "@deprecated in index.d.ts, GET_NITRO_STICKER_PACKS deprecation; alias of getStickerPacks"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getOpenIDUserInfo"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getOpenIDUserInfo/call:then#1"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getRESTGuildMembers@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getRESTGuilds@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.getRESTGuilds@arg:before"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.purgeChannel@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.purgeChannel@arg:before"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.purgeChannel@arg:filter"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client.purgeChannel@arg:reason"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client@prop:privateChannelMap"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/Client.js#Client@prop:privateChannels"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.dmPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:dmPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ComponentInteraction.js#ComponentInteraction.createFollowup@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ComponentInteraction.js#ComponentInteraction.createMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ComponentInteraction.js#ComponentInteraction.editMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ComponentInteraction.js#ComponentInteraction.editOriginalMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ComponentInteraction.js#ComponentInteraction.editParent@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/DMChannel.js#DMChannel.createMessage@arg:content.messageReferenceID"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/DMChannel.js#DMChannel.editMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getMessageReaction@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getMessageReaction@arg:before"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getMessages@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getMessages@arg:around"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getMessages@arg:before"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.banMember@arg:options.deleteMessageDays"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.banMember@arg:reason"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands[].defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.createCommand@arg:command.defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.editCommand@arg:command.defaultPermission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.editNickname"
+category = "deprecated"
+reason = "@deprecated in index.d.ts"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.editNickname@arg:nick"
+category = "deprecated"
+reason = "part of js:lib/structures/Guild.js#Guild.editNickname"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.getAuditLogs"
+category = "deprecated"
+reason = "@deprecated in index.d.ts; alias of getAuditLog"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.getAuditLogs@arg:actionType"
+category = "deprecated"
+reason = "part of js:lib/structures/Guild.js#Guild.getAuditLogs"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.getAuditLogs@arg:before"
+category = "deprecated"
+reason = "part of js:lib/structures/Guild.js#Guild.getAuditLogs"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.getAuditLogs@arg:limit"
+category = "deprecated"
+reason = "part of js:lib/structures/Guild.js#Guild.getAuditLogs"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.getAuditLogs@arg:userID"
+category = "deprecated"
+reason = "part of js:lib/structures/Guild.js#Guild.getAuditLogs"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild.getRESTMembers@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Guild.js#Guild@prop:nsfw"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage@arg:content.messageReferenceID"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction@arg:before"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages@arg:around"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages@arg:before"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:before"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:filter"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:reason"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Invite.js#Invite@prop:stageInstance"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Member.js#Member.ban@arg:options.deleteMessageDays"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Member.js#Member.ban@arg:reason"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Member.js#Member.get:permission"
+category = "deprecated"
+reason = "[DEPRECATED], MEMBER_PERMISSION deprecation; use permissions"
+
+[[entry]]
+id = "js:lib/structures/Member.js#Member@prop:permission"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message.edit@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message.editWebhook@arg:options.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message.getReaction@arg:after"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message.getReaction@arg:before"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message@prop:interaction"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/Message.js#Message@prop:stickers"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ModalSubmitInteraction.js#ModalSubmitInteraction.createFollowup@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ModalSubmitInteraction.js#ModalSubmitInteraction.createMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ModalSubmitInteraction.js#ModalSubmitInteraction.editMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ModalSubmitInteraction.js#ModalSubmitInteraction.editOriginalMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/ModalSubmitInteraction.js#ModalSubmitInteraction.editParent@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+category = "deprecated"
+reason = "@deprecated in index.d.ts; alias of createThread"
+
+[[entry]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage@arg:options"
+category = "deprecated"
+reason = "part of js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage@arg:options.autoArchiveDuration"
+category = "deprecated"
+reason = "part of js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage@arg:options.invitable"
+category = "deprecated"
+reason = "part of js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage@arg:options.name"
+category = "deprecated"
+reason = "part of js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage@arg:options.rateLimitPerUser"
+category = "deprecated"
+reason = "part of js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage@arg:options.reason"
+category = "deprecated"
+reason = "part of js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage@arg:options.type"
+category = "deprecated"
+reason = "part of js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+
+[[entry]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.createFollowup@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.createMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.editMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.editOriginalMessage@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/structures/UnknownInteraction.js#UnknownInteraction.editParent@arg:content.embed"
+category = "deprecated"
+reason = "[DEPRECATED] in its JSDoc"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.[util.inspect.custom]"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket._onMessage"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.close"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor/assign:this._ws.onclose#1"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor/assign:this._ws.onerror#1"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor/assign:this._ws.onopen#1"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.get:readyState"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.removeEventListener"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.send"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.static:CLOSED"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.static:CLOSING"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.static:CONNECTING"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.static:OPEN"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket.terminate"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocket@prop:url"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocketError"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/BrowserWebSocket.js#BrowserWebSocketError.constructor"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "js:lib/util/emitDeprecation.js#exports"
+category = "deprecated"
+reason = "only reports deprecated usages (process.emitWarning once per code); its 14 call sites are all in excluded functions or excluded registry cases, so it would never fire"
+
+[[entry]]
+id = "js:lib/voice/VoiceConnection.js#VoiceConnection._sendAudioPacket"
+category = "deprecated"
+reason = "@deprecated JSDoc; former name of _sendAudioFrame"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.createThreadWithoutMessage/options.autoArchiveDuration"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.createThreadWithoutMessage/options.invitable"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.createThreadWithoutMessage/options.name"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.createThreadWithoutMessage/options.type"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.getOpenIDUserInfo/call:then#1/data.email"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.getOpenIDUserInfo/call:then#1/data.email_verified"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.getOpenIDUserInfo/call:then#1/data.locale"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.getOpenIDUserInfo/call:then#1/data.nickname"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.getOpenIDUserInfo/call:then#1/data.picture"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.getOpenIDUserInfo/call:then#1/data.preferred_username"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "param:js:lib/Client.js#Client.getOpenIDUserInfo/call:then#1/data.sub"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "param:js:lib/util/BrowserWebSocket.js#BrowserWebSocket._onMessage/event.data"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "param:js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor/assign:this._ws.onclose#1/event.code"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "param:js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor/assign:this._ws.onclose#1/event.reason"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "require:lib/Client.js:./util/emitDeprecation"
+category = "deprecated"
+reason = "part of js:lib/util/emitDeprecation.js#exports (deprecation warnings only)"
+
+[[entry]]
+id = "require:lib/Client.js:erlpack"
+category = "etf"
+reason = "ETF encoding (erlpack) is excluded; the gateway always uses JSON"
+
+[[entry]]
+id = "require:lib/gateway/Shard.js:../util/BrowserWebSocket"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "require:lib/gateway/Shard.js:erlpack"
+category = "etf"
+reason = "ETF encoding (erlpack) is excluded; the gateway always uses JSON"
+
+[[entry]]
+id = "require:lib/structures/DMChannel.js:../util/emitDeprecation"
+category = "deprecated"
+reason = "part of js:lib/util/emitDeprecation.js#exports (deprecation warnings only)"
+
+[[entry]]
+id = "require:lib/structures/Member.js:../util/emitDeprecation"
+category = "deprecated"
+reason = "part of js:lib/util/emitDeprecation.js#exports (deprecation warnings only)"
+
+[[entry]]
+id = "require:lib/util/BrowserWebSocket.js:../structures/Base"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "require:lib/util/BrowserWebSocket.js:eventemitter3"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "require:lib/util/BrowserWebSocket.js:events"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "require:lib/util/BrowserWebSocket.js:util"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "require:lib/voice/VoiceConnection.js:../util/BrowserWebSocket"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[entry]]
+id = "rest:js:lib/Client.js#Client.createThreadWithoutMessage#1"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.createThreadWithoutMessage"
+
+[[entry]]
+id = "rest:js:lib/Client.js#Client.editNickname#1"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.editNickname"
+
+[[entry]]
+id = "rest:js:lib/Client.js#Client.getOpenIDUserInfo#1"
+category = "deprecated"
+reason = "part of js:lib/Client.js#Client.getOpenIDUserInfo"
+
+[[entry]]
+id = "throw:js:lib/util/BrowserWebSocket.js#BrowserWebSocket.constructor#1"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+[[case]]
+registry = "js:lib/Client.js#Client._formatCommand"
+case = "default-permission-deprecated"
+category = "deprecated"
+reason = "defaultPermission is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client._formatCommand"
+case = "dm-permission"
+category = "deprecated"
+reason = "dmPermission is [DEPRECATED] (use contexts)"
+
+[[case]]
+registry = "js:lib/Client.js#Client.banGuildMember"
+case = "delete-days-deprecated"
+category = "deprecated"
+reason = "options.deleteMessageDays is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.banGuildMember"
+case = "number-options"
+category = "deprecated"
+reason = "a number in place of options is the deprecated deleteMessageDays form"
+
+[[case]]
+registry = "js:lib/Client.js#Client.banGuildMember"
+case = "reason"
+category = "deprecated"
+reason = "the positional reason argument is [DEPRECATED] (options.reason stays)"
+
+[[case]]
+registry = "js:lib/Client.js#Client.constructor"
+case = "agent-to-ws"
+category = "deprecated"
+reason = "the top-level options.agent is [DEPRECATED] (moved under options.rest)"
+
+[[case]]
+registry = "js:lib/Client.js#Client.createChannel"
+case = "string-options-deprecated"
+category = "deprecated"
+reason = "the string options overload is @deprecated in index.d.ts"
+
+[[case]]
+registry = "js:lib/Client.js#Client.createChannel"
+case = "string-reason-deprecated"
+category = "deprecated"
+reason = "the string options overload is @deprecated in index.d.ts"
+
+[[case]]
+registry = "js:lib/Client.js#Client.createInteractionResponse"
+case = "embed-legacy"
+category = "deprecated"
+reason = "content.embed is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.createMessage"
+case = "embed-legacy"
+category = "deprecated"
+reason = "content.embed is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.createMessage"
+case = "message-reference-id-deprecated"
+category = "deprecated"
+reason = "content.messageReferenceID is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.createThread"
+case = "message-embed-legacy"
+category = "deprecated"
+reason = "content.embed is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.createThreadWithoutMessage"
+case = "body"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts, CREATE_THREAD_WITHOUT_MESSAGE deprecation; alias of createThread"
+
+[[case]]
+registry = "js:lib/Client.js#Client.createThreadWithoutMessage"
+case = "deprecated"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts, CREATE_THREAD_WITHOUT_MESSAGE deprecation; alias of createThread"
+
+[[case]]
+registry = "js:lib/Client.js#Client.createThreadWithoutMessage"
+case = "endpoint"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts, CREATE_THREAD_WITHOUT_MESSAGE deprecation; alias of createThread"
+
+[[case]]
+registry = "js:lib/Client.js#Client.createThreadWithoutMessage"
+case = "response"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts, CREATE_THREAD_WITHOUT_MESSAGE deprecation; alias of createThread"
+
+[[case]]
+registry = "js:lib/Client.js#Client.editMessage"
+case = "embed-legacy"
+category = "deprecated"
+reason = "content.embed is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.editNickname"
+case = "body"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts"
+
+[[case]]
+registry = "js:lib/Client.js#Client.editNickname"
+case = "endpoint"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts"
+
+[[case]]
+registry = "js:lib/Client.js#Client.editNickname"
+case = "reason"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts"
+
+[[case]]
+registry = "js:lib/Client.js#Client.editWebhookMessage"
+case = "embed-legacy"
+category = "deprecated"
+reason = "options.embed is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.executeWebhook"
+case = "embed-legacy"
+category = "deprecated"
+reason = "options.embed is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.get:privateChannelMap"
+case = "deprecated"
+category = "deprecated"
+reason = "the whole function is excluded: [DEPRECATED] alias of dmChannelMap"
+
+[[case]]
+registry = "js:lib/Client.js#Client.get:privateChannels"
+case = "deprecated"
+category = "deprecated"
+reason = "the whole function is excluded: [DEPRECATED] alias of dmChannels"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getGuildAuditLog"
+case = "number-options"
+category = "deprecated"
+reason = "a number in place of options is [DEPRECATED] behavior"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getGuildAuditLogs"
+case = "deprecated"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts; alias of getGuildAuditLog"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getInvite"
+case = "with-expiration-deprecated"
+category = "deprecated"
+reason = "the withExpiration argument is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getMessageReaction"
+case = "before-deprecated"
+category = "deprecated"
+reason = "before is [DEPRECATED] (Discord ignores it)"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getMessageReaction"
+case = "number-options"
+category = "deprecated"
+reason = "a number in place of options is [DEPRECATED] behavior"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getMessageReaction"
+case = "positional-args"
+category = "deprecated"
+reason = "the before and after arguments are [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getMessages"
+case = "number-options"
+category = "deprecated"
+reason = "a number in place of options is [DEPRECATED] behavior"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getMessages"
+case = "positional-args"
+category = "deprecated"
+reason = "the before, after and around arguments are [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getNitroStickerPacks"
+case = "deprecated"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts, GET_NITRO_STICKER_PACKS deprecation; alias of getStickerPacks"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getOpenIDUserInfo"
+case = "endpoint"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getOpenIDUserInfo"
+case = "response"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getPins"
+case = "no-options-deprecated"
+category = "deprecated"
+reason = "getPins() without options is @deprecated in index.d.ts (GET_CHANNEL_PINS deprecation)"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getRESTGuildMembers"
+case = "after-arg"
+category = "deprecated"
+reason = "the after argument is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getRESTGuildMembers"
+case = "number-options"
+category = "deprecated"
+reason = "a number in place of options is [DEPRECATED] behavior"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getRESTGuilds"
+case = "number-options"
+category = "deprecated"
+reason = "a number in place of options is [DEPRECATED] behavior"
+
+[[case]]
+registry = "js:lib/Client.js#Client.getRESTGuilds"
+case = "positional-args"
+category = "deprecated"
+reason = "the before and after arguments are [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/Client.js#Client.purgeChannel"
+case = "number-options"
+category = "deprecated"
+reason = "a number in place of options is [DEPRECATED] behavior"
+
+[[case]]
+registry = "js:lib/Client.js#Client.purgeChannel"
+case = "positional-args"
+category = "deprecated"
+reason = "the filter, before, after and reason arguments are [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
+case = "agent-fallback"
+category = "deprecated"
+reason = "the top-level options.agent is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
+case = "boolean-options-deprecated"
+category = "deprecated"
+reason = "the (client, forceQueueing) constructor is @deprecated in index.d.ts"
+
+[[case]]
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
+case = "decode-reasons-default"
+category = "deprecated"
+reason = "options.rest.decodeReasons is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
+case = "latency-threshold-fallback"
+category = "deprecated"
+reason = "the top-level options.latencyThreshold is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
+case = "ratelimiter-offset-fallback"
+category = "deprecated"
+reason = "the top-level options.ratelimiterOffset is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
+case = "request-timeout-fallback"
+category = "deprecated"
+reason = "the effect of the top-level options.requestTimeout on REST is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+case = "audit-reason-decode"
+category = "deprecated"
+reason = "options.rest.decodeReasons is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.request"
+case = "audit-reason-decode-error"
+category = "deprecated"
+reason = "only reachable through the deprecated decodeReasons"
+
+[[case]]
+registry = "js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor"
+case = "default-permission-partial"
+category = "deprecated"
+reason = "ApplicationCommand.defaultPermission is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor"
+case = "dm-permission-partial"
+category = "deprecated"
+reason = "ApplicationCommand.dmPermission is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/DMChannel.js#DMChannel.removeMessageReaction"
+case = "deprecated-user-id"
+category = "deprecated"
+reason = "the userID argument in DMs is @deprecated in index.d.ts"
+
+[[case]]
+registry = "js:lib/structures/Guild.js#Guild.editNickname"
+case = "delegates"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts"
+
+[[case]]
+registry = "js:lib/structures/Guild.js#Guild.getAuditLogs"
+case = "delegates"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts; alias of getAuditLog"
+
+[[case]]
+registry = "js:lib/structures/Guild.js#Guild.update"
+case = "nsfw-partial"
+category = "deprecated"
+reason = "Guild.nsfw is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/Invite.js#Invite.constructor"
+case = "stage-instance"
+category = "deprecated"
+reason = "Invite.stageInstance is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/Member.js#Member.get:permission"
+case = "deprecated"
+category = "deprecated"
+reason = "the whole function is excluded: [DEPRECATED], MEMBER_PERMISSION deprecation; use permissions"
+
+[[case]]
+registry = "js:lib/structures/Message.js#Message.constructor"
+case = "interaction-member-cached"
+category = "deprecated"
+reason = "Message.interaction is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/Message.js#Message.constructor"
+case = "interaction-member-guild"
+category = "deprecated"
+reason = "Message.interaction is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/Message.js#Message.constructor"
+case = "interaction-null"
+category = "deprecated"
+reason = "Message.interaction is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/Message.js#Message.constructor"
+case = "interaction-user"
+category = "deprecated"
+reason = "Message.interaction is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/Message.js#Message.get:cleanContent"
+case = "mention-escaping-deprecated"
+category = "deprecated"
+reason = "the mention escaping is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/Message.js#Message.update"
+case = "stickers-partial"
+category = "deprecated"
+reason = "Message.stickers is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+case = "delegates"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts; alias of createThread"
+
+[[case]]
+registry = "js:lib/structures/TextChannel.js#TextChannel.createThreadWithoutMessage"
+case = "deprecated"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated in index.d.ts; alias of createThread"
+
+[[case]]
+registry = "js:lib/util/emitDeprecation.js#exports"
+case = "known-messages"
+category = "deprecated"
+reason = "the whole function is excluded: only reports deprecated usages (process.emitWarning once per code); its 14 call sites are all in excluded functions or excluded registry cases, so it would never fire"
+
+[[case]]
+registry = "js:lib/util/emitDeprecation.js#exports"
+case = "once-per-code"
+category = "deprecated"
+reason = "the whole function is excluded: only reports deprecated usages (process.emitWarning once per code); its 14 call sites are all in excluded functions or excluded registry cases, so it would never fire"
+
+[[case]]
+registry = "js:lib/util/emitDeprecation.js#exports"
+case = "unknown-code-message"
+category = "deprecated"
+reason = "the whole function is excluded: only reports deprecated usages (process.emitWarning once per code); its 14 call sites are all in excluded functions or excluded registry cases, so it would never fire"
+
+[[case]]
+registry = "js:lib/util/emitDeprecation.js#exports"
+case = "warning-name"
+category = "deprecated"
+reason = "the whole function is excluded: only reports deprecated usages (process.emitWarning once per code); its 14 call sites are all in excluded functions or excluded registry cases, so it would never fire"
+
+[[case]]
+registry = "js:lib/voice/VoiceConnection.js#VoiceConnection._sendAudioPacket"
+case = "alias"
+category = "deprecated"
+reason = "the whole function is excluded: @deprecated JSDoc; former name of _sendAudioFrame"
+
+[[case]]
+registry = "js:lib/voice/VoiceConnection.js#VoiceConnection.constructor"
+case = "browser"
+category = "browser"
+reason = "browser support (BrowserWebSocket) is excluded"
+
+# Flagged deprecated by the extractor, but only a behavior is excluded: the entry itself is ported.
+
+[[kept]]
+id = "js:lib/Client.js#Client.constructor@arg:options.requestTimeout"
+kept = "the option, still the timeout of gateway member and soundboard requests"
+excluded = "its effect on REST (RequestHandler falls back to it)"
+cases = ["js:lib/rest/RequestHandler.js#RequestHandler.constructor:request-timeout-fallback"]
+
+[[kept]]
+id = "js:lib/Client.js#Client.constructor@arg:token"
+kept = "the token argument"
+excluded = "what is deprecated is passing a bot token without the `Bot ` prefix; Eris has no code path of its own for it (bot is false for such a token), so nothing is removed"
+cases = []
+
+[[kept]]
+id = "js:lib/Client.js#Client.getGuildAuditLog@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getGuildAuditLog:number-options"]
+
+[[kept]]
+id = "js:lib/Client.js#Client.getMessageReaction@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getMessageReaction:number-options"]
+
+[[kept]]
+id = "js:lib/Client.js#Client.getMessages@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getMessages:number-options"]
+
+[[kept]]
+id = "js:lib/Client.js#Client.getRESTGuildMembers@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getRESTGuildMembers:number-options"]
+
+[[kept]]
+id = "js:lib/Client.js#Client.getRESTGuilds@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getRESTGuilds:number-options"]
+
+[[kept]]
+id = "js:lib/Client.js#Client.purgeChannel@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.purgeChannel:number-options"]
+
+[[kept]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getMessageReaction@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getMessageReaction:number-options"]
+
+[[kept]]
+id = "js:lib/structures/DMChannel.js#DMChannel.getMessages@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getMessages:number-options"]
+
+[[kept]]
+id = "js:lib/structures/Guild.js#Guild.getAuditLog@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getGuildAuditLog:number-options"]
+
+[[kept]]
+id = "js:lib/structures/Guild.js#Guild.getRESTMembers@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getRESTGuildMembers:number-options"]
+
+[[kept]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getMessageReaction:number-options"]
+
+[[kept]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getMessages:number-options"]
+
+[[kept]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.purgeChannel:number-options"]
+
+[[kept]]
+id = "js:lib/structures/Message.js#Message.getReaction@arg:options"
+kept = "the options object"
+excluded = "a number passed instead of the options object (JSDoc: [DEPRECATED] behavior)"
+cases = ["js:lib/Client.js#Client.getMessageReaction:number-options"]
+
+[[kept]]
+id = "js:lib/structures/Message.js#Message@prop:cleanContent"
+kept = "cleanContent and its mention, role, channel and emoji replacements"
+excluded = "the zero-width space inserted after @ (JSDoc: this escaping is [DEPRECATED])"
+cases = ["js:lib/structures/Message.js#Message.get:cleanContent:mention-escaping-deprecated"]

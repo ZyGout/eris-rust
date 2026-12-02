@@ -1,0 +1,58 @@
+# Behavior registry of lib/structures/GuildAuditLogEntry.js (read in full at 4e7d487)
+source = "lib/structures/GuildAuditLogEntry.js"
+
+[[fn]]
+id = "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.constructor"
+lines = "46-119"
+read = true
+summary = "Audit log entry with before/after changes and the optional info flattened."
+[fn.nested]
+"call:forEach#1" = "copies one change's old and new values into before and after"
+[fn.cases]
+base = "action_type -> actionType, guild is the cached guild or { id }"
+reason-null = "reason null when absent or empty"
+user-cached-only = "user is the cached user of user_id, undefined when not cached (no { id } fallback; Rust: None)"
+no-changes = "before and after are null without changes"
+changes = "each change puts old_value in before[key] and new_value in after[key]"
+changes-null-skipped = "a null or missing old_value/new_value is skipped (loose != undefined check)"
+target-id = "target_id -> targetID only when truthy"
+count = "options.count (string) -> count as a number, only when truthy"
+channel = "options.channel_id -> channel, cached or { id }"
+message = "options.message_id -> message from the channel's message cache when the channel is a guild channel, otherwise { id }"
+message-non-text-channel = "Eris throws a TypeError when the cached guild channel has no message cache (e.g. a category); the Rust port gives { id } (divergence noted in PLAN.md)"
+prune = "options.delete_member_days -> deleteMemberDays and members_removed -> membersRemoved as numbers, only when delete_member_days is truthy"
+overwrite-member = "options.type \"1\" -> member: cached guild member or { id }"
+overwrite-role = "options.type \"0\" -> role: cached guild role or { id, name: role_name }"
+status = "options.status (voice channel status) only when truthy"
+automod = "options.auto_moderation_rule_name -> autoModerationRuleName and auto_moderation_rule_trigger_type -> autoModerationRuleTriggerType as a number (Discord sends a string)"
+
+[[fn]]
+id = "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.get:target"
+lines = "121-168"
+read = true
+summary = "Resolves the target object from the action type range."
+[fn.nested]
+"call:find#1" = "matches a guild emoji by id"
+"call:find#2" = "matches a guild sticker by id"
+[fn.cases]
+guild = "action types below 10 return the guild"
+channel = "below 20, and 192/193 (voice channel status), return the cached channel of targetID or null"
+member-move = "26 (MEMBER_MOVE) and 27 (MEMBER_DISCONNECT) return null"
+member = "other types below 30 return the cached member, null when uncached or the guild is not cached"
+role = "below 40 return the cached role, null when uncached or the guild is not cached"
+invite = "below 50 build an Invite from the changes (before for 42 INVITE_DELETE, after otherwise): code, channel, guild, uses, max_uses, max_age, temporary"
+webhook = "below 60 return null"
+emoji = "below 70 return the guild emoji with id targetID; Eris throws a TypeError when the guild is not cached, the Rust port gives None (divergence noted in PLAN.md)"
+message = "below 80 return the cached user of targetID (the message author)"
+integration = "below 83 return null"
+stage-instance = "below 90 Eris looks up guild.threads (a bug: stage instances are not threads, so it is almost always undefined, and throws when the guild is not cached); the Rust port looks up the guild stage instances (divergence noted in PLAN.md)"
+sticker = "below 100 return the guild sticker with id targetID; Eris throws a TypeError when the guild is not cached, the Rust port gives None"
+unrecognized = "any other type (100 and above except 192/193) throws \"Unrecognized action type: <type>\"; the Rust getter returns that error"
+
+[[fn]]
+id = "js:lib/structures/GuildAuditLogEntry.js#GuildAuditLogEntry.toJSON"
+lines = "170-188"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds actionType, after, autoModerationRuleName, autoModerationRuleTriggerType, before, channel, count, deleteMemberDays, member, membersRemoved, reason, role, targetID, user"

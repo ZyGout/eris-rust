@@ -1,0 +1,19 @@
+[workspace]
+members = [".", "xtask"]
+resolver = "3"
+
+[package]
+name = "eris-rust"
+version = "0.1.0"
+edition = "2024"
+description = "A Discord library for Rust: REST, gateway, cache, interactions, commands and voice in one client. A port of Eris."
+license = "MIT"
+repository = "https://github.com/ZyGout/eris-rust"
+readme = "README.md"
+keywords = ["discord", "bot", "api", "gateway", "voice"]
+categories = ["api-bindings", "asynchronous"]
+# Nothing is published without an explicit go-ahead.
+publish = false
+
+[lib]
+name = "eris_rust"

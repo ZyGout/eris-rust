@@ -1,0 +1,24 @@
+[package]
+name = "voice-probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Standalone: not part of the crate's workspace.
+[workspace]
+
+[dependencies]
+davey = "0.2.0"
+opus-pure = "0.2.6"
+aes-gcm = "0.10"
+chacha20poly1305 = "0.10"
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "process", "time", "io-util"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+webpki-roots = "1"
+flate2 = "1"
+serde_json = "1"
+# Only to play the voice server's external sender in the DAVE test (dev-dependency in the real crate).
+openmls = "0.8.1"
+openmls_basic_credential = "0.5"
+openmls_rust_crypto = "0.5"

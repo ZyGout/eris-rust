@@ -1,0 +1,86 @@
+# Behavior registry of lib/voice/VoiceConnectionManager.js (read in full at 4e7d487)
+source = "lib/voice/VoiceConnectionManager.js"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.constructor"
+lines = "7-10"
+read = true
+summary = "Collection of voice connections by guild id, with the pending joins."
+[fn.cases]
+class = "holds VoiceConnection objects, or the given class"
+pending = "no pending join"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.join"
+lines = "12-52"
+read = true
+summary = "Joins a voice channel, resolving with the connection once ready."
+[fn.nested]
+"new:Promise#1" = "waits for the existing connection to become ready"
+"new:Promise#1/var:disconnectHandler" = "rejects with the disconnect error or \"Disconnected\" and removes the other listeners"
+"new:Promise#1/var:readyHandler" = "resolves with the connection and removes the other listeners"
+"new:Promise#1/var:errorHandler" = "disconnects the connection, rejects with the error and removes the other listeners"
+"new:Promise#2" = "registers the pending join with its timeout"
+"new:Promise#2/setTimeout#1" = "forgets the pending join and rejects with \"Voice connection timeout\""
+[fn.cases]
+existing = "with a connection that has a socket, switches it to the channel"
+existing-ready = "resolves at once when that connection is ready"
+existing-wait = "otherwise resolves on its ready, rejects on disconnect (with its error or \"Disconnected\") or on error (after disconnecting it)"
+pending = "without such connection, the join waits for the voice server (VOICE_SERVER_UPDATE) with the channel id and options"
+timeout = "a pending join not reached by a voice server update within 10 s is rejected with \"Voice connection timeout\""
+second-join = "Eris overwrites a pending join of the same guild, so the first join's timer later deletes the second's entry (the first is rejected after 10 s and the second can only time out); the Rust port makes both joins wait for the same connection (divergence noted in PLAN.md)"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.leave"
+lines = "54-62"
+read = true
+summary = "Leaves the voice connection of a guild."
+[fn.cases]
+none = "does nothing without connection"
+leave = "disconnects the connection, destroys it and removes it from the collection"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.switch"
+lines = "64-70"
+read = true
+summary = "Moves the voice connection of a guild to another channel."
+[fn.cases]
+none = "does nothing without connection"
+switch = "calls switchChannel(channelID)"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate"
+lines = "72-137"
+read = true
+summary = "Connects (or reconnects) a guild's voice connection with a new voice server."
+[fn.nested]
+"var:disconnectHandler" = "rejects the pending join with the disconnect error and removes the other listeners"
+"var:readyHandler" = "resolves the pending join with the connection and removes the other listeners"
+"var:errorHandler" = "disconnects the connection, rejects the pending join and removes the other listeners"
+[fn.cases]
+clear-timeout = "the timeout of a pending join is cleared"
+ignored = "a voice server update without connection and without pending join is ignored"
+create = "without connection, a pending join creates one with the options daveEncryption, decryptionFailureTolerance, opusOnly, shared and the shard"
+connect = "the connection connects with { channel_id (pending join's or connection's), endpoint, token, session_id, user_id }"
+settle-once = "a pending join gets its listeners once (later updates only reconnect)"
+ready = "on ready, the pending join resolves with the connection and is forgotten"
+disconnect = "on disconnect, it is rejected with the error or \"Disconnected\" and forgotten"
+error = "on error, the connection is disconnected and the join rejected with the error and forgotten"
+no-timeout-after = "once the voice server answered, the join has no timeout of its own and relies on the connection's ready, disconnect or error (Eris behavior kept)"
+
+[[fn]]
+id = "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.toString"
+lines = "139-141"
+read = true
+summary = "String form."
+[fn.cases]
+format = "\"[VoiceConnectionManager]\""
+
+[[fn]]
+id = "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.toJSON"
+lines = "143-148"
+read = true
+summary = "JSON form (borrows Base.toJSON)."
+[fn.cases]
+props = "adds pendingGuilds (Rust: guild id -> pending channel id and options) to the given props"

@@ -1,0 +1,119 @@
+# Behavior registry of lib/structures/MediaChannel.js (read in full at 4e7d487)
+source = "lib/structures/MediaChannel.js"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.constructor"
+lines = "26-30"
+read = true
+summary = "Guild media channel (thread-only channel); also the base of forum channels."
+[fn.cases]
+last-message-default = "lastMessageID is last_message_id (most recent thread) or null"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.update"
+lines = "32-70"
+read = true
+summary = "Media/forum fields."
+[fn.nested]
+"call:forEach#1" = "adds each raw overwrite to the new collection"
+[fn.cases]
+topic-partial = "topic updated only when present"
+available-tags-partial = "available_tags -> availableTags (raw tag objects) only when present"
+default-archive-partial = "default_auto_archive_duration -> defaultAutoArchiveDuration only when present"
+default-reaction-partial = "default_reaction_emoji -> defaultReactionEmoji (raw object) only when present"
+default-sort-partial = "default_sort_order -> defaultSortOrder only when present"
+default-tag-setting-partial = "default_tag_setting -> defaultTagSetting only when present"
+default-thread-slowmode-partial = "default_thread_rate_limit_per_user -> defaultThreadRateLimitPerUser only when present"
+nsfw-partial = "nsfw updated only when present"
+overwrites-replaced = "permission_overwrites, when present, replaces the whole overwrite collection"
+position-partial = "position updated only when present"
+slowmode-partial = "rate_limit_per_user -> rateLimitPerUser only when present"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.get:threads"
+lines = "72-74"
+read = true
+summary = "Threads of the guild cache whose parent is this channel."
+[fn.nested]
+"call:filter#1" = "keeps threads whose parentID is this channel"
+[fn.cases]
+computed = "computed from the guild thread cache on each access, as an array"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.createInvite"
+lines = "86-88"
+read = true
+summary = "Delegates to Client.createChannelInvite."
+[fn.cases]
+delegates = "calls Client.createChannelInvite(this.id, options, reason)"
+eris-bug-this-client = "Eris calls it with this = this.client (undefined) instead of this._client, so the method throws in JS; the Rust port performs the documented call (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.createThread"
+lines = "137-139"
+read = true
+summary = "Delegates to Client.createThread."
+[fn.cases]
+delegates = "calls Client.createThread(this.id, options, file)"
+eris-bug-this-client = "Eris calls it with this = this.client (undefined) instead of this._client, so the method throws in JS; the Rust port performs the documented call (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.createWebhook"
+lines = "149-151"
+read = true
+summary = "Delegates to Client.createChannelWebhook."
+[fn.cases]
+delegates = "calls Client.createChannelWebhook(this.id, options, reason)"
+eris-bug-this-client = "Eris calls it with this = this.client (undefined) instead of this._client, so the method throws in JS; the Rust port performs the documented call (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.deletePermission"
+lines = "159-161"
+read = true
+summary = "Delegates to Client.deleteChannelPermission."
+[fn.cases]
+delegates = "calls Client.deleteChannelPermission(this.id, overwriteID, reason)"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.editPermission"
+lines = "172-174"
+read = true
+summary = "Delegates to Client.editChannelPermission."
+[fn.cases]
+delegates = "calls Client.editChannelPermission(this.id, overwriteID, allow, deny, type, reason)"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.getArchivedThreads"
+lines = "183-185"
+read = true
+summary = "Delegates to Client.getArchivedThreads."
+[fn.cases]
+delegates = "calls Client.getArchivedThreads(this.id, \"public\", options)"
+eris-bug-this-client = "Eris calls it with this = this.client (undefined) instead of this._client, so the method throws in JS; the Rust port performs the documented call (divergence noted in PLAN.md)"
+public-only = "always requests the public archived threads (type 'public')"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.getInvites"
+lines = "191-193"
+read = true
+summary = "Delegates to Client.getChannelInvites."
+[fn.cases]
+delegates = "calls Client.getChannelInvites(this.id)"
+eris-bug-this-client = "Eris calls it with this = this.client (undefined) instead of this._client, so the method throws in JS; the Rust port performs the documented call (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.getWebhooks"
+lines = "199-201"
+read = true
+summary = "Delegates to Client.getChannelWebhooks."
+[fn.cases]
+delegates = "calls Client.getChannelWebhooks(this.id)"
+eris-bug-this-client = "Eris calls it with this = this.client (undefined) instead of this._client, so the method throws in JS; the Rust port performs the documented call (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/MediaChannel.js#MediaChannel.toJSON"
+lines = "203-219"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds availableTags, defaultAutoArchiveDuration, defaultReactionEmoji, defaultSortOrder, defaultTagSetting, defaultThreadRateLimitPerUser, lastMessageID, nsfw, permissionOverwrites, position, rateLimitPerUser, topic"

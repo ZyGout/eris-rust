@@ -1,0 +1,26 @@
+# Behavior registry of lib/structures/NewsChannel.js (read in full at 4e7d487)
+source = "lib/structures/NewsChannel.js"
+
+[[fn]]
+id = "js:lib/structures/NewsChannel.js#NewsChannel.update"
+lines = "11-13"
+read = true
+summary = "Same as TextChannel.update."
+[fn.cases]
+same-as-text = "no field of its own; news channels have the text channel fields"
+
+[[fn]]
+id = "js:lib/structures/NewsChannel.js#NewsChannel.crosspostMessage"
+lines = "20-22"
+read = true
+summary = "Delegates to Client.crosspostMessage."
+[fn.cases]
+delegates = "calls Client.crosspostMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/NewsChannel.js#NewsChannel.follow"
+lines = "30-32"
+read = true
+summary = "Delegates to Client.followChannel."
+[fn.cases]
+delegates = "calls Client.followChannel(this.id, webhookChannelID, reason)"

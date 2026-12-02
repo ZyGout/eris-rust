@@ -1,0 +1,34 @@
+# Behavior registry of lib/structures/Subscription.js (read in full at 4e7d487)
+source = "lib/structures/Subscription.js"
+
+[[fn]]
+id = "js:lib/structures/Subscription.js#Subscription.constructor"
+lines = "20-25"
+read = true
+summary = "Application subscription of a user."
+[fn.cases]
+user-id = "user_id -> userID (set once)"
+update-on-create = "the constructor applies update(data)"
+
+[[fn]]
+id = "js:lib/structures/Subscription.js#Subscription.update"
+lines = "27-52"
+read = true
+summary = "Partial update of the subscription fields."
+[fn.cases]
+canceled-at = "canceled_at parsed to a timestamp, null gives null, absent leaves it unchanged"
+country-partial = "country updated only when present"
+period-end = "current_period_end parsed to a timestamp when present"
+period-start = "current_period_start parsed to a timestamp when present"
+entitlements-partial = "entitlement_ids -> entitlementIDs only when present"
+renewal-partial = "renewal_sku_ids -> renewalSKUIDs only when present (null allowed)"
+skus-partial = "sku_ids -> skuIDs only when present"
+status-partial = "status updated only when present"
+
+[[fn]]
+id = "js:lib/structures/Subscription.js#Subscription.toJSON"
+lines = "54-67"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds canceledAt, country, currentPeriodEnd, currentPeriodStart, entitlementIDs, renewalSKUIDs, skuIDs, status, userID"

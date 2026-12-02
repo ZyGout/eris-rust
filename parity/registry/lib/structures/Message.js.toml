@@ -1,0 +1,269 @@
+# Behavior registry of lib/structures/Message.js (read in full at 4e7d487)
+source = "lib/structures/Message.js"
+
+[[fn]]
+id = "js:lib/structures/Message.js#parseInteractionMetadata"
+lines = "11-38"
+read = true
+summary = "Converts message interaction metadata to camelCase, recursively for modal submits."
+[fn.cases]
+owners = "authorizing_integration_owners keyed by integration type becomes { guildInstall: owners[\"0\"], userInstall: owners[\"1\"] } (both undefined when absent; Rust: Option)"
+base = "id and type kept, user merged into the client user cache"
+original-response-partial = "original_response_message_id -> originalResponseMessageID only when present"
+command-target-user = "for APPLICATION_COMMAND (2), target_user, when present, merged into the user cache as targetUser"
+command-target-message = "for APPLICATION_COMMAND (2), target_message_id -> targetMessageID only when present"
+component = "for MESSAGE_COMPONENT (3), interacted_message_id -> interactedMessageID"
+modal-triggering = "for MODAL_SUBMIT (5) with triggering_interaction_metadata, it is parsed recursively as triggeringInteractionMetadata"
+other-types = "other types only get the common fields"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.constructor"
+lines = "130-240"
+read = true
+summary = "Message with author, member, reference, snapshots, referenced message, interaction data, then update(data)."
+[fn.nested]
+"call:map#1" = "rewrites one snapshot's message id and channel id from the reference and builds { guildID, message }"
+[fn.cases]
+type-default = "type defaults to 0 when absent or 0"
+timestamp = "timestamp parsed to a number"
+channel = "channel is the cached channel of channel_id, or { id } when not cached"
+defaults = "content starts \"\" and reactions {}"
+guild-id = "guild_id -> guildID (undefined in DMs), filled from the cached channel's guild when absent"
+webhook-id = "webhook_id -> webhookID"
+reference = "message_reference becomes { type, messageID, channelID, guildID }, null when absent"
+snapshots = "message_snapshots, only with a message_reference, become [{ guildID, message }] where each snapshot message gets the reference's message id and channel id and is built as a Message"
+snapshots-no-reference = "snapshots without a message_reference are ignored"
+flags-default = "flags default to 0"
+author-cached = "author merged into the client user cache, except webhook authors (discriminator \"0000\") which are built as standalone Users"
+author-absent = "without author, author is undefined"
+referenced-cached-channel = "referenced_message whose channel is cached is merged into that channel's message cache"
+referenced-uncached = "referenced_message whose channel is not cached is built as a standalone Message"
+referenced-null = "referenced_message null (deleted) stays null; absent stays undefined (Rust: distinguishes absent and null)"
+interaction-user = "interaction (deprecated by Discord, still read) keeps the raw object with user merged into the user cache"
+interaction-member-guild = "interaction.member gets id = user id and is merged into the guild member cache when the channel has a guild, otherwise kept raw"
+interaction-member-cached = "without interaction.member, the cached guild member of the user, else null"
+interaction-null = "interaction null when absent"
+interaction-metadata = "interaction_metadata parsed with parseInteractionMetadata, null when absent"
+nonce-partial = "nonce kept only when present (string or number)"
+member-guild = "in a cached guild channel, member gets id = author id and user = author and is merged into the guild member cache"
+member-cached = "in a guild channel without member payload, the cached member of the author, else null"
+member-dm = "outside a cached guild channel, member is null"
+update-on-create = "the constructor finishes with update(data, client)"
+member-without-author = "in a cached guild channel, a member payload without author makes Eris throw a TypeError (it reads author.id); the Rust port ignores that member payload, so member is null (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.update"
+lines = "242-409"
+read = true
+summary = "Partial update of the message fields (also used by MESSAGE_UPDATE)."
+[fn.nested]
+"call:map#1" = "adds one mentioned user to the user cache and merges its member data into the guild member cache when present"
+"call:map#2" = "converts one mentioned channel to { guildID, id, name, type }"
+"call:forEach#1" = "stores one reaction under its emoji key"
+"call:map#3" = "merges the user of one sticker item into the user cache"
+"call:forEach#2" = "stores one resolved user"
+"call:forEach#3" = "stores one resolved member, built from a copy of the payload with id and user = { id }"
+"call:forEach#4" = "stores one resolved role"
+"call:forEach#5" = "stores one resolved channel (cached or generic)"
+[fn.cases]
+content-group = "content present (even \"\") sets content (\"\" for null), mentionEveryone (boolean), mentions and roleMentions together"
+mentions-users = "mentions are added to the client user cache; a mention with member data in a guild channel has that member merged into the guild member cache"
+role-mentions = "mention_roles -> roleMentions"
+content-absent = "without content, mentions, roleMentions and mentionEveryone are left unchanged"
+mention-channels = "mention_channels -> mentionChannels as [{ guildID, id, name, type }]"
+actor = "actor merged into the client user cache"
+lobby-member = "lobby_member -> lobbyMember { additionalName }"
+purchase-notification = "purchase_notification -> purchaseNotification { guildProductPurchase: { listingID, productName } or absent, type }"
+poll = "poll kept raw with expiry parsed to a timestamp unless null"
+pinned = "pinned converted to a boolean when present"
+edited-timestamp = "edited_timestamp parsed when present and not null (null leaves the previous value)"
+tts-partial = "tts only when present"
+attachments-partial = "attachments (raw) only when present"
+embeds-partial = "embeds (raw) only when present"
+flags-partial = "flags only when present"
+activity-partial = "activity (raw) only when present"
+application-partial = "application (raw) only when present"
+application-id-partial = "application_id -> applicationID only when present"
+reactions-key = "each reaction is stored under \"name:id\" for custom emojis, \"name\" for unicode emojis, as { burst_colors, count, count_details, me, me_burst }"
+reactions-merge = "reactions are merged into the existing map; keys missing from the payload are not removed"
+stickers-partial = "stickers (raw, deprecated field) only when present"
+sticker-items = "sticker_items -> stickerItems, with a sticker user merged into the user cache"
+components-partial = "components (raw, including V2 components) only when present"
+call = "call -> { endedTimestamp (parsed, null when absent or invalid), participants }"
+position-partial = "position only when present"
+resolved-users = "resolved.users -> resolved.users collection of cached users"
+resolved-members = "resolved.members, only when the guild is known (channel guild or cached guild of guildID), merged into the guild member cache with id and user = { id }"
+resolved-members-no-guild = "resolved.members are dropped when the guild is not known"
+resolved-roles = "resolved.roles -> Roles bound to the guild, or to { id: guildID }"
+resolved-channels = "resolved.channels -> the cached channel of each id, or a generic Channel"
+role-subscription = "role_subscription_data -> roleSubscriptionData { isRenewal, roleSubscriptionListingID, tierName, totalMonthsSubscribed }"
+shared-client-theme = "shared_client_theme -> sharedClientTheme { baseMix, baseTheme, colors, gradientAngle }, null kept"
+thread-cached = "thread whose channel is cached updates that channel and references it"
+thread-uncached = "otherwise the thread is built with Channel.from (not inserted in the cache)"
+content-without-mentions = "content present without a mentions array makes Eris throw a TypeError; the Rust port treats the missing array as no mentions (divergence noted in PLAN.md)"
+poll-null = "poll null makes Eris throw a TypeError (it reads poll.expiry); the Rust port stores no poll (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.get:channelMentions"
+lines = "411-417"
+read = true
+summary = "Channel ids mentioned in the content, computed once."
+[fn.nested]
+"call:map#1" = "strips <# and > from one match"
+[fn.cases]
+parse = "every <#digits> in the content gives its id, in order, duplicates kept"
+empty = "no content or no mention gives []"
+memoized = "the list is computed on first access and never refreshed, even after the content is updated (Eris quirk kept; the Rust port recomputes from the current content, divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.get:cleanContent"
+lines = "419-459"
+read = true
+summary = "Content with custom emojis and user, role and channel mentions replaced by names."
+[fn.nested]
+"call:forEach#1" = "replaces one mentioned user's mentions with nick then username"
+"call:forEach#2" = "replaces the first mention of one cached channel with #name"
+[fn.cases]
+emojis = "custom emojis <:name:id> and <a:name:id> become :name:"
+author-mention = "<@id> and <@!id> of the author become @<member nick or username>"
+user-mentions = "each mentioned user's <@id>/<@!id> becomes @<nick> when the member has a nick in the guild, otherwise @<username>"
+role-mentions = "in a guild channel, each <@&id> of roleMentions becomes @<role name>, or @deleted-role when the role is not cached"
+channel-mentions = "each <#id> of a cached channel with a name becomes #<name>: Eris replaces one occurrence per entry of channelMentions, which lists every occurrence, so all are replaced; uncached or unnamed channels are kept"
+no-content = "no content gives \"\""
+no-author = "Eris throws when the message has no author; the Rust port skips the author replacement"
+mention-escaping-deprecated = "Eris inserts a zero-width space after the @ of every replaced mention and of @everyone and @here; the JSDoc marks this escaping [DEPRECATED], so it is excluded and the Rust port inserts nothing"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.get:jumpLink"
+lines = "461-463"
+read = true
+summary = "Link to the message in the Discord client."
+[fn.cases]
+guild = "https://discord.com/channels/<guildID>/<channelID>/<id>"
+dm = "@me replaces the guild id when there is no guildID"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.addReaction"
+lines = "470-475"
+read = true
+summary = "Adds a reaction."
+[fn.cases]
+ephemeral = "throws \"Ephemeral messages cannot have reactions\" when the EPHEMERAL flag (64) is set, without request"
+delegates = "calls Client.addMessageReaction(channel.id, id, reaction)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.createThreadWithMessage"
+lines = "486-488"
+read = true
+summary = "Delegates to Client.createThreadWithMessage."
+[fn.cases]
+delegates = "calls Client.createThreadWithMessage(channel.id, id, options)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.crosspost"
+lines = "494-499"
+read = true
+summary = "Crossposts the message."
+[fn.cases]
+ephemeral = "throws \"Ephemeral messages cannot be crossposted\" on an ephemeral message"
+delegates = "calls Client.crosspostMessage(channel.id, id)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.delete"
+lines = "506-511"
+read = true
+summary = "Deletes the message."
+[fn.cases]
+ephemeral = "throws \"Ephemeral messages cannot be deleted\" on an ephemeral message"
+delegates = "calls Client.deleteMessage(channel.id, id, reason)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.deleteWebhook"
+lines = "518-526"
+read = true
+summary = "Deletes a webhook message with the webhook token."
+[fn.cases]
+not-webhook = "throws \"Message is not a webhook\" without webhookID (checked first)"
+ephemeral = "throws \"Ephemeral messages cannot be deleted\" on an ephemeral message"
+delegates = "calls Client.deleteWebhookMessage(webhookID, token, id)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.edit"
+lines = "569-574"
+read = true
+summary = "Edits the message."
+[fn.cases]
+ephemeral = "throws \"Ephemeral messages cannot be edited via this method\" on an ephemeral message"
+delegates = "calls Client.editMessage(channel.id, id, content)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.editWebhook"
+lines = "618-623"
+read = true
+summary = "Edits a webhook message with the webhook token."
+[fn.cases]
+not-webhook = "throws \"Message is not a webhook\" without webhookID"
+no-ephemeral-check = "no ephemeral check (ephemeral webhook messages can be edited)"
+delegates = "calls Client.editWebhookMessage(webhookID, token, id, options)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.getReaction"
+lines = "636-641"
+read = true
+summary = "Lists the users of a reaction."
+[fn.cases]
+ephemeral = "throws \"Ephemeral messages cannot have reactions\" on an ephemeral message"
+delegates = "calls Client.getMessageReaction(channel.id, id, reaction, options, before, after)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.pin"
+lines = "647-652"
+read = true
+summary = "Pins the message."
+[fn.cases]
+ephemeral = "throws \"Ephemeral messages cannot be pinned\" on an ephemeral message"
+delegates = "calls Client.pinMessage(channel.id, id)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.removeReaction"
+lines = "660-665"
+read = true
+summary = "Removes a reaction (own or another user's)."
+[fn.cases]
+ephemeral = "throws \"Ephemeral messages cannot have reactions\" on an ephemeral message"
+delegates = "calls Client.removeMessageReaction(channel.id, id, reaction, userID)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.removeReactionEmoji"
+lines = "672-677"
+read = true
+summary = "Removes every reaction of one emoji."
+[fn.cases]
+ephemeral = "throws \"Ephemeral messages cannot have reactions\" on an ephemeral message"
+delegates = "calls Client.removeMessageReactionEmoji(channel.id, id, reaction)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.removeReactions"
+lines = "683-688"
+read = true
+summary = "Removes all reactions."
+[fn.cases]
+ephemeral = "throws \"Ephemeral messages cannot have reactions\" on an ephemeral message"
+delegates = "calls Client.removeMessageReactions(channel.id, id)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.unpin"
+lines = "694-699"
+read = true
+summary = "Unpins the message."
+[fn.cases]
+ephemeral = "throws \"Ephemeral messages cannot be pinned\" on an ephemeral message"
+delegates = "calls Client.unpinMessage(channel.id, id)"
+
+[[fn]]
+id = "js:lib/structures/Message.js#Message.toJSON"
+lines = "701-736"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds activity, application, attachments, author, call, content, editedTimestamp, embeds, flags, guildID, interactionMetadata, member, mentionEveryone, mentions, messageReference, nonce, pinned, poll, position, reactions, referencedMessage, roleMentions, roleSubscriptionData, sharedClientTheme, stickers, stickerItems, thread, timestamp, tts, type, webhookID"

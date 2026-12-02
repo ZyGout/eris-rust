@@ -1,0 +1,141 @@
+# Behavior registry of lib/voice/Piper.js (read in full at 4e7d487)
+source = "lib/voice/Piper.js"
+
+[[fn]]
+id = "js:lib/voice/Piper.js#Piper.constructor"
+lines = "26-46"
+read = true
+summary = "Audio pipeline turning a source into a queue of Opus packets."
+[fn.cases]
+reset = "starts with no stream (reset)"
+queue = "empty packet queue with a high mark of 30 and a low mark of 15"
+state = "not encoding, converter output assumed to support libopus, no Opus instance, volume 1"
+converter = "keeps the converter command and the Opus encoder factory"
+
+[[fn]]
+id = "js:lib/voice/Piper.js#Piper.get:dataPacketCount"
+lines = "48-50"
+read = true
+summary = "Number of queued Opus packets."
+[fn.cases]
+count = "length of the queue"
+
+[[fn]]
+id = "js:lib/voice/Piper.js#Piper.addDataPacket"
+lines = "52-63"
+read = true
+summary = "Queues one Opus packet from the end of the pipeline."
+[fn.nested]
+"nextTick#1" = "releases the held transform step of the end stream if it is still holding one"
+[fn.cases]
+not-encoding = "packets arriving after the pipeline stopped are dropped"
+queue = "the packet is appended"
+pull = "below the high mark, the last transform step is released on the next tick so the pipeline produces more (backpressure)"
+
+[[fn]]
+id = "js:lib/voice/Piper.js#Piper.encode"
+lines = "65-208"
+read = true
+summary = "Builds the pipeline for a source and starts encoding."
+[fn.nested]
+"call:get#1" = "pipes the HTTP response into the source stream"
+"once:error#1" = "stops the pipeline with the HTTP request error"
+"call:get#2" = "pipes the HTTPS response into the source stream"
+"once:error#2" = "stops the pipeline with the HTTPS request error"
+"once:error#3" = "stops the pipeline with the source stream error"
+"once:error#4" = "stops the pipeline with the DCA demuxer error"
+"once:error#5" = "stops the pipeline with the Ogg demuxer error"
+"once:error#6" = "stops the pipeline with the WebM demuxer error"
+"once:error#7" = "stops the pipeline with the PCM converter error (inline volume, path input)"
+"once:error#8" = "stops the pipeline with the PCM converter error (inline volume, stream input)"
+"once:error#9" = "stops the pipeline with the volume transformer error"
+"once:error#10" = "stops the pipeline with the PCM Opus encoder error (inline volume)"
+"once:error#11" = "stops the pipeline with the Ogg converter error (path input)"
+"once:error#12" = "stops the pipeline with the Ogg converter error (stream input)"
+"once:error#13" = "stops the pipeline with the Ogg demuxer error (converter output)"
+"once:error#14" = "stops the pipeline with the PCM converter error (path input)"
+"once:error#15" = "stops the pipeline with the PCM converter error (stream input)"
+"once:error#16" = "stops the pipeline with the PCM Opus encoder error"
+"once:end#1" = "stops the pipeline when its last stream ends, if it is still the current one"
+[fn.cases]
+already-encoding = "while encoding (or with streams left), emits error \"Already encoding\" and returns false"
+url-source = "for formats dca, ogg, webm and pcm, an http:// or https:// string is downloaded and streamed; a request error stops the pipeline with that error (the HTTP status is not checked)"
+file-source = "for those formats, another string is a file path: a missing file emits error \"That file does not exist.\", another access error \"An error occured trying to access that file.\" (Eris spelling), and returns false"
+converter-input = "for the other formats (null), a string source is passed to the converter as its input (path or URL)"
+invalid-source = "a non-string source that is not a readable stream emits error \"Invalid source type\" and returns false"
+source-errors = "an error of any stream of the pipeline stops it with that error"
+opus-packets = "format \"opusPackets\" uses the stream's chunks as Opus packets"
+opus-packets-string = "Eris throws a TypeError for format \"opusPackets\" with a string source; the Rust port emits error \"Invalid source type\" and returns false (divergence noted in PLAN.md)"
+dca = "format \"dca\" goes through the DCA demuxer"
+ogg = "format \"ogg\" goes through the Ogg demuxer"
+webm = "format \"webm\" goes through the WebM demuxer"
+inline-volume-no-converter = "with inlineVolume and no format, a missing converter emits error \"FFmpeg/avconv was not found on this system. Playback of this audio format is impossible\" and returns false"
+inline-volume = "with inlineVolume, the source (converted to PCM by FFmpeg unless format is \"pcm\") goes through the volume transformer (at the current volume) and the PCM Opus encoder with frameSize and pcmSize; the queue marks become 1 and 4 so volume changes apply quickly"
+libopus = "without inlineVolume and with libopus, the converter encodes to Ogg Opus (frameDuration, format pcm adding raw input flags) and the Ogg demuxer splits it"
+no-libopus = "without inlineVolume and without libopus, the converter outputs PCM and the PCM Opus encoder encodes it"
+missing-converter = "Eris throws \"Invalid converter command\" when no converter exists without inlineVolume; the Rust port emits error \"FFmpeg/avconv was not found on this system. Playback of this audio format is impossible\" and returns false (divergence noted in PLAN.md)"
+pcm-no-libopus = "Eris passes raw PCM through FFmpeg without its input format when libopus is missing, which FFmpeg cannot probe; the Rust port encodes the PCM directly (divergence noted in PLAN.md)"
+unrecognized = "any other format emits error \"Unrecognized format\" and returns false"
+input-args = "encoderArgs and inputArgs are passed to the converter"
+end-stream = "the last stream feeds the queue; a transformer there holds its steps (manualCB) for backpressure"
+end = "the end of the last stream stops the pipeline, unless a newer pipeline replaced it"
+start = "emits start, sets encoding and returns true"
+
+[[fn]]
+id = "js:lib/voice/Piper.js#Piper.getDataPacket"
+lines = "210-229"
+read = true
+summary = "Takes the next Opus packet."
+[fn.cases]
+pull = "below the low mark, the held transform step is released so the pipeline produces more"
+shift = "returns the oldest queued packet, or nothing when the queue is empty"
+retransform-dead = "Eris's retransform branch (decode, per-sample gain, re-encode) is unreachable because its gain list is never filled; packets are returned unchanged and the branch is not ported"
+
+[[fn]]
+id = "js:lib/voice/Piper.js#Piper.reset"
+lines = "231-245"
+read = true
+summary = "Tears the pipeline down."
+[fn.cases]
+destroy = "each stream is destroyed (or unpiped when it cannot be destroyed)"
+clear = "no stream, no end stream, no volume transformer"
+
+[[fn]]
+id = "js:lib/voice/Piper.js#Piper.resetPackets"
+lines = "247-256"
+read = true
+summary = "Drops the queued packets and the Opus instance."
+[fn.cases]
+opus = "the Opus instance is freed (delete for WebAssembly encoders) and forgotten"
+queue = "the queue is emptied"
+
+[[fn]]
+id = "js:lib/voice/Piper.js#Piper.setVolume"
+lines = "258-264"
+read = true
+summary = "Sets the inline volume."
+[fn.cases]
+store = "the level is kept for the next pipeline"
+apply = "a running volume transformer gets it at once"
+validation = "Eris only rejects an invalid level when a volume transformer exists (and otherwise throws later, inside encode); the Rust port rejects it at once with \"Invalid volume level: <volume>\" (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/voice/Piper.js#Piper.stop"
+lines = "266-293"
+read = true
+summary = "Stops the pipeline, optionally because of an error."
+[fn.cases]
+stale = "an end event of a stream that is no longer in the pipeline is ignored"
+error = "a given error is emitted as error"
+no-streams = "without streams, nothing else happens"
+stop = "the end stream stops feeding the queue and the pipeline is reset"
+stop-event = "when it was encoding, encoding becomes false and stop is emitted"
+throttle-dead = "Eris also clears a throttle timer that is never set (not ported)"
+
+[[fn]]
+id = "js:lib/voice/Piper.js#Piper.[util.inspect.custom]"
+lines = "295-297"
+read = true
+summary = "Inspection form (borrows Base's)."
+[fn.cases]
+debug = "same output as Base inspection (Rust: Debug implementation)"

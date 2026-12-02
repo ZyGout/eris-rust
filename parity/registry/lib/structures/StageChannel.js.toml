@@ -1,0 +1,50 @@
+# Behavior registry of lib/structures/StageChannel.js (read in full at 4e7d487)
+source = "lib/structures/StageChannel.js"
+
+[[fn]]
+id = "js:lib/structures/StageChannel.js#StageChannel.update"
+lines = "11-13"
+read = true
+summary = "Same as VoiceChannel.update."
+[fn.cases]
+same-as-voice = "no field of its own"
+
+[[fn]]
+id = "js:lib/structures/StageChannel.js#StageChannel.createInstance"
+lines = "23-25"
+read = true
+summary = "Delegates to Client.createStageInstance."
+[fn.cases]
+delegates = "calls Client.createStageInstance(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/StageChannel.js#StageChannel.deleteInstance"
+lines = "31-33"
+read = true
+summary = "Delegates to Client.deleteStageInstance."
+[fn.cases]
+delegates = "calls Client.deleteStageInstance(this.id)"
+
+[[fn]]
+id = "js:lib/structures/StageChannel.js#StageChannel.editInstance"
+lines = "42-44"
+read = true
+summary = "Delegates to Client.editStageInstance."
+[fn.cases]
+delegates = "calls Client.editStageInstance(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/StageChannel.js#StageChannel.getInstance"
+lines = "50-52"
+read = true
+summary = "Delegates to Client.getStageInstance."
+[fn.cases]
+delegates = "calls Client.getStageInstance(this.id)"
+
+[[fn]]
+id = "js:lib/structures/StageChannel.js#StageChannel.toJSON"
+lines = "54-58"
+read = true
+summary = "JSON form."
+[fn.cases]
+same-as-voice = "same properties as VoiceChannel"

@@ -1,0 +1,15 @@
+# Behavior registry of lib/voice/streams/FFmpegPCMTransformer.js (read in full at 4e7d487)
+source = "lib/voice/streams/FFmpegPCMTransformer.js"
+
+[[fn]]
+id = "js:lib/voice/streams/FFmpegPCMTransformer.js#exports"
+lines = "5-26"
+read = true
+summary = "Spawns FFmpeg converting any input to 16-bit stereo PCM."
+[fn.cases]
+no-command = "without options.command, throws \"Invalid converter command\""
+sampling-rate = "samplingRate defaults to 48000"
+input-args = "-analyzeduration 0 -loglevel 24, then options.inputArgs, then -i <options.input or \"-\" for stdin> -vn"
+output-args = "options.encoderArgs, then -f s16le -ar <samplingRate> -ac 2 -"
+spawn = "returns FFmpegDuplex.spawn(command, args)"
+options-default = "options default to {}"

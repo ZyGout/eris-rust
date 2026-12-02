@@ -1,0 +1,152 @@
+# Behavior registry of lib/structures/CommandInteraction.js (read in full at 4e7d487)
+source = "lib/structures/CommandInteraction.js"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.constructor"
+lines = "40-105"
+read = true
+summary = "Application command interaction with resolved users, members, roles, channels and messages."
+[fn.nested]
+"call:forEach#1" = "merges one resolved user into the client user cache and stores it under its id"
+"call:forEach#2" = "sets id and user = { id } on one resolved member (which has no user object), resolves it through the guild member cache and stores it under its id"
+"call:forEach#3" = "builds one resolved Role bound to the resolved guild and stores it under its id"
+"call:forEach#4" = "resolves one partial channel with _resolveChannel and stores it under its id"
+"call:forEach#5" = "builds one resolved Message and stores it under its id"
+[fn.cases]
+channel = "channel is the cached channel of channel_id, or { id } when not cached"
+data-copy = "data is a deep copy of the payload data and the resolved collections replace the raw maps in that copy; Eris still sets id and user on the resolved members of the original payload"
+resolved-users = "data.resolved.users becomes a collection of cached Users keyed by id"
+resolved-members = "data.resolved.members becomes a collection of Members (from the guild member cache, updated with the partial member) keyed by id"
+resolved-roles = "data.resolved.roles becomes a collection of Roles bound to the resolved guild keyed by id"
+resolved-channels = "data.resolved.channels becomes a collection of channels built by _resolveChannel (with permissions and appPermissions) keyed by id"
+resolved-attachments-raw = "data.resolved.attachments stays a raw map keyed by id"
+no-resolved = "without data.resolved nothing is converted"
+guild-id-partial = "guild_id -> guildID only when present"
+member = "member, when present, resolved through _resolveMember (guild member cache)"
+user = "user, when present, merged into the client user cache"
+resolved-messages = "data.resolved.messages becomes a collection of Messages keyed by id"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.acknowledge"
+lines = "113-115"
+read = true
+summary = "Acknowledges with a deferred message response."
+[fn.cases]
+delegates = "calls defer(flags)"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup"
+lines = "160-178"
+read = true
+summary = "Sends a followup message through the interaction webhook."
+[fn.cases]
+not-acknowledged = "throws \"createFollowup cannot be used to acknowledge an interaction, please use acknowledge, createMessage, or defer first.\" when acknowledged is false, without any request"
+content-string = "a non-object content (string, number, ...) becomes { content: String(content) }; null too, giving \"null\" (the Rust API has no null content)"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+content-undefined = "undefined content is left undefined (no body fields)"
+file = "a file argument is set as content.file (content defaults to {})"
+request = "calls Client.executeWebhook(applicationID, token, { wait: true, ...content }) and returns the created Message"
+wait-overridable = "a wait key given in content overrides the default true"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage"
+lines = "223-243"
+read = true
+summary = "Responds with a message (CHANNEL_MESSAGE_WITH_SOURCE), or sends a followup when already acknowledged."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged-followup = "when acknowledged is true, returns createFollowup(content, file) instead"
+content-string = "a non-object content (string, number, ...) becomes { content: String(content) }; null too, giving \"null\" (the Rust API has no null content)"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+content-undefined = "undefined content is left undefined (no body fields)"
+allowed-mentions = "when content, embeds or allowedMentions is set, allowed_mentions is computed with Client._formatAllowedMentions(allowedMentions) (client defaults applied)"
+request = "calls Client.createInteractionResponse(id, token, { type: CHANNEL_MESSAGE_WITH_SOURCE (4), data: content }, file)"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal"
+lines = "273-278"
+read = true
+summary = "Responds with a modal."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+request = "calls Client.createInteractionResponse(id, token, { type: MODAL (9), data: content })"
+no-ack-check = "Eris does not check acknowledged before sending (Discord rejects a second initial response with an error)"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.defer"
+lines = "286-296"
+read = true
+summary = "Acknowledges with a deferred message response (DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE)."
+[fn.nested]
+"call:then#1" = "after the request resolves, calls update() to mark the interaction acknowledged"
+[fn.cases]
+already-acknowledged = "throws \"You have already acknowledged this interaction.\" when acknowledged is true, without any request"
+request = "calls Client.createInteractionResponse(id, token, { type: DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE (5), data: { flags } })"
+flags-default = "flags default to 0 (64 makes the response ephemeral)"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.deleteMessage"
+lines = "303-308"
+read = true
+summary = "Deletes a followup message."
+[fn.cases]
+not-acknowledged = "throws \"deleteMessage cannot be used to acknowledge an interaction, please use acknowledge, createMessage, or defer first.\" when acknowledged is false, without any request"
+request = "calls Client.deleteWebhookMessage(applicationID, token, messageID)"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.deleteOriginalMessage"
+lines = "315-320"
+read = true
+summary = "Deletes the original response."
+[fn.cases]
+not-acknowledged = "throws \"deleteOriginalMessage cannot be used to acknowledge an interaction, please use acknowledge, createMessage, or defer first.\" when acknowledged is false, without any request"
+request = "calls Client.deleteWebhookMessage(applicationID, token, \"@original\")"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage"
+lines = "366-384"
+read = true
+summary = "Edits a followup message."
+[fn.cases]
+not-acknowledged = "throws \"editMessage cannot be used to acknowledge an interaction, please use acknowledge, createMessage, or defer first.\" when acknowledged is false, without any request"
+content-string = "a non-object content (string, number, ...) becomes { content: String(content) }; null too, giving \"null\" (the Rust API has no null content)"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+content-undefined = "undefined content is left undefined (no body fields)"
+file = "a file argument is set as content.file (content defaults to {})"
+request = "calls Client.editWebhookMessage(applicationID, token, messageID, content)"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage"
+lines = "429-447"
+read = true
+summary = "Edits the original response."
+[fn.cases]
+not-acknowledged = "throws \"editOriginalMessage cannot be used to acknowledge an interaction, please use acknowledge, createMessage, or defer first.\" when acknowledged is false, without any request"
+content-string = "a non-object content (string, number, ...) becomes { content: String(content) }; null too, giving \"null\" (the Rust API has no null content)"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+content-undefined = "undefined content is left undefined (no body fields)"
+file = "a file argument is set as content.file (content defaults to {})"
+request = "calls Client.editWebhookMessage(applicationID, token, \"@original\", content)"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.getOriginalMessage"
+lines = "454-459"
+read = true
+summary = "Fetches the original response."
+[fn.cases]
+not-acknowledged = "throws \"getOriginalMessage cannot be used to acknowledge an interaction, please use acknowledge, createMessage, or defer first.\" when acknowledged is false, without any request"
+request = "calls Client.getWebhookMessage(applicationID, token, \"@original\")"
+
+[[fn]]
+id = "js:lib/structures/CommandInteraction.js#CommandInteraction.launchActivity"
+lines = "466-477"
+read = true
+summary = "Responds by launching the app's Activity (LAUNCH_ACTIVITY)."
+[fn.nested]
+"call:then#1" = "marks the interaction acknowledged with update(), then returns the callback response"
+[fn.cases]
+already-acknowledged = "throws \"You have already acknowledged this interaction.\" when acknowledged is true, without any request"
+request = "calls Client.createInteractionResponse(id, token, { type: LAUNCH_ACTIVITY (12), withResponse: true })"
+returns-response = "resolves with the interaction callback response"

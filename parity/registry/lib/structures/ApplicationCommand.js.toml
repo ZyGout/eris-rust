@@ -1,0 +1,50 @@
+# Behavior registry of lib/structures/ApplicationCommand.js (read in full at 4e7d487)
+source = "lib/structures/ApplicationCommand.js"
+
+[[fn]]
+id = "js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor"
+lines = "30-80"
+read = true
+summary = "Global or guild application command."
+[fn.cases]
+fields = "application_id -> applicationID, name, description and version kept"
+default-member-permissions = "default_member_permissions null or absent gives null, otherwise a Permission (string accepted)"
+type-partial = "type kept only when present"
+guild = "guild_id present makes it a guild command bound to the cached guild or { id }; absent means a global command (guild undefined)"
+name-localizations-partial = "name_localizations -> nameLocalizations only when present (null allowed)"
+description-localizations-partial = "description_localizations -> descriptionLocalizations only when present (null allowed)"
+name-localized-partial = "name_localized -> nameLocalized only when present"
+description-localized-partial = "description_localized -> descriptionLocalized only when present"
+options-raw = "options kept as the raw array only when present"
+dm-permission-partial = "dm_permission -> dmPermission only when present (deprecated field still read)"
+default-permission-partial = "default_permission -> defaultPermission only when present (deprecated field still read)"
+nsfw-partial = "nsfw only when present"
+contexts-partial = "contexts only when present (null allowed)"
+handler-partial = "handler (entry point handler type) only when present"
+integration-types-partial = "integration_types -> integrationTypes only when present"
+
+[[fn]]
+id = "js:lib/structures/ApplicationCommand.js#ApplicationCommand.delete"
+lines = "86-88"
+read = true
+summary = "Deletes the command, global or guild."
+[fn.cases]
+global = "without guild, calls Client.deleteCommand(id)"
+guild = "with a guild, calls Client.deleteGuildCommand(guild.id, id)"
+
+[[fn]]
+id = "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit"
+lines = "107-109"
+read = true
+summary = "Edits the command, global or guild."
+[fn.cases]
+global = "without guild, calls Client.editCommand(id, command)"
+guild = "with a guild, calls Client.editGuildCommand(guild.id, id, command)"
+
+[[fn]]
+id = "js:lib/structures/ApplicationCommand.js#ApplicationCommand.toJSON"
+lines = "111-131"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds applicationID, contexts, defaultMemberPermissions, defaultPermission, description, descriptionLocalizations, dmPermission, guild, handler, integrationTypes, name, nameLocalizations, nsfw, options, type, version"

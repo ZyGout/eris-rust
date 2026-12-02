@@ -1,0 +1,37 @@
+# Behavior registry of lib/structures/VoiceState.js (read in full at 4e7d487)
+source = "lib/structures/VoiceState.js"
+
+[[fn]]
+id = "js:lib/structures/VoiceState.js#VoiceState.constructor"
+lines = "21-33"
+read = true
+summary = "Voice state of a member; id is the payload's user_id."
+[fn.cases]
+id-from-user-id = "id is data.user_id"
+defaults = "mute, deaf, selfMute, selfDeaf, selfStream, selfVideo and suppress start false, requestToSpeakTimestamp null"
+
+[[fn]]
+id = "js:lib/structures/VoiceState.js#VoiceState.update"
+lines = "35-66"
+read = true
+summary = "Partial update of voice state fields."
+[fn.cases]
+channel-session = "channel_id present sets channelID, and sessionID to session_id (or null when channel_id is null)"
+channel-initial-null = "without channel_id on a state that never had one, channelID and sessionID become null"
+channel-absent-keeps = "without channel_id on a state that has one, both are kept"
+mute-partial = "mute updated only when present"
+deaf-partial = "deaf updated only when present"
+request-to-speak = "request_to_speak_timestamp parsed to a timestamp when present; Eris turns null into NaN, the Rust port gives None (divergence noted in PLAN.md)"
+self-mute-partial = "self_mute -> selfMute only when present"
+self-deaf-partial = "self_deaf -> selfDeaf only when present"
+self-video-partial = "self_video -> selfVideo only when present"
+self-stream-partial = "self_stream -> selfStream only when present"
+suppress-partial = "suppress updated only when present"
+
+[[fn]]
+id = "js:lib/structures/VoiceState.js#VoiceState.toJSON"
+lines = "68-82"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds channelID, deaf, mute, requestToSpeakTimestamp, selfDeaf, selfMute, selfStream, selfVideo, sessionID, suppress"

@@ -1,0 +1,3417 @@
+# Behavior registry of lib/Client.js (read in full at 4e7d487)
+source = "lib/Client.js"
+
+[[fn]]
+id = "js:lib/Client.js#sleep"
+lines = "58-58"
+read = true
+summary = "Promise that resolves after the given milliseconds (used between gateway retries)."
+[fn.nested]
+"new:Promise#1" = "arms a timer that resolves the promise after ms"
+[fn.cases]
+delay = "resolves after ms milliseconds (tokio sleep in Rust)"
+
+[[fn]]
+id = "js:lib/Client.js#formatCommandOption"
+lines = "70-85"
+read = true
+summary = "Converts one command option (and its choices and sub-options) from camelCase to Discord keys."
+[fn.cases]
+keys = "channelTypes, descriptionLocalizations, fileTypes, maxLength, maxValue, minLength, minValue and nameLocalizations become channel_types, description_localizations, file_types, max_length, max_value, min_length, min_value and name_localizations"
+other-keys = "other keys (name, description, type, required, autocomplete, choices, options, ...) are kept as is"
+choices-recursive = "each choice is formatted the same way (choice nameLocalizations -> name_localizations)"
+options-recursive = "sub-options are formatted recursively"
+copy = "works on a shallow copy, the caller's object is not changed"
+
+[[fn]]
+id = "js:lib/Client.js#Client.constructor"
+lines = "166-279"
+read = true
+summary = "Client with option defaults and validation, REST handler, shard manager and empty caches."
+[fn.nested]
+"prop:reconnectDelay" = "default reconnect delay (attempts + 1)^0.7 * 20000 ms"
+[fn.cases]
+defaults = "allowedMentions { users: true, roles: true }, autoreconnect true, compress false, connectionTimeout 30000, defaultImageFormat \"jpg\", defaultImageSize 128, disableEvents {}, firstShardID 0, getAllUsers false, guildCreateTimeout 2000, intents allNonPrivileged, largeThreshold 250, maxReconnectAttempts Infinity, maxResumeAttempts 10, maxShards 1, messageLimit 100, opusOnly false, requestTimeout 15000, rest {}, restMode false, seedVoiceConnections false, shardConcurrency \"auto\", ws {}"
+reconnect-delay-default = "reconnectDelay defaults to (lastDelay, attempts) => (attempts + 1)^0.7 * 20000 ms"
+allowed-mentions-formatted = "options.allowedMentions is converted once with _formatAllowedMentions"
+last-shard-default = "lastShardID defaults to maxShards - 1 unless maxShards is \"auto\""
+compress-unavailable = "compress is forced to false when no zlib implementation is available (Rust: compress requires the compression cargo feature; without it the option is rejected at compile time)"
+image-format-check = "a defaultImageFormat (case-insensitive) outside ImageFormats throws TypeError \"Invalid default image format: <format>\""
+image-size-check = "a defaultImageSize outside [16, 4096] or not a power of two throws TypeError \"Invalid default image size: <size>\""
+agent-to-ws = "options.agent is copied to options.ws.agent when ws has no agent"
+intents-array = "an intents array is OR-ed into a bitmask: numbers as is, names through Constants.Intents"
+intents-unknown = "an unknown intent name emits warn \"Unknown intent: <name>\" and is ignored"
+get-all-users-intent = "getAllUsers without the guildMembers intent throws \"Cannot request all members without guildMembers intent\""
+token-hidden = "the token is stored as a non-enumerable property (Rust: not printed by Debug)"
+rest-options = "options.rest is passed to the RequestHandler then removed from options"
+shard-concurrency = "a numeric shardConcurrency is passed to the ShardManager as its concurrency (\"auto\" leaves it to Discord)"
+bot-flag = "bot is true when the token starts with \"Bot \""
+state = "ready false, startTime 0, lastConnect 0, empty channelGuildMap, threadGuildMap, dmChannelMap, guildShardMap and empty guilds, dmChannels, unavailableGuilds, users collections"
+presence-default = "presence { activities: null, afk: false, since: null, status: \"offline\" }"
+voice-manager = "voiceConnections is an empty VoiceConnectionManager"
+reconnect-state = "lastReconnectDelay and reconnectAttempts start at 0"
+
+[[fn]]
+id = "js:lib/Client.js#Client.get:privateChannelMap"
+lines = "281-284"
+read = true
+summary = "[DEPRECATED] alias of dmChannelMap."
+[fn.cases]
+deprecated = "emits the PRIVATE_CHANNEL deprecation and returns dmChannelMap; deprecated item, excluded category"
+
+[[fn]]
+id = "js:lib/Client.js#Client.get:privateChannels"
+lines = "286-289"
+read = true
+summary = "[DEPRECATED] alias of dmChannels."
+[fn.cases]
+deprecated = "emits the PRIVATE_CHANNEL deprecation and returns dmChannels; deprecated item, excluded category"
+
+[[fn]]
+id = "js:lib/Client.js#Client.get:uptime"
+lines = "291-293"
+read = true
+summary = "Milliseconds since the client became ready."
+[fn.cases]
+running = "now - startTime when startTime is set"
+not-started = "0 before the first ready"
+
+[[fn]]
+id = "js:lib/Client.js#Client.addGroupRecipient"
+lines = "304-307"
+read = true
+summary = "Adds a user to a group DM with their OAuth2 access token."
+[fn.cases]
+request = "PUT /channels/{groupID}/recipients/{userID} (auth)"
+body = "access_token from options.accessToken and nick from options.nick"
+eris-extra-keys = "Eris sends the whole options object, camelCase accessToken included; the Rust port sends only access_token and nick"
+endpoint = "PUT CHANNEL_RECIPIENT = /channels/{groupID}/recipients/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.addGuildDiscoverySubcategory"
+lines = "316-318"
+read = true
+summary = "Adds a discovery subcategory to a guild."
+[fn.cases]
+request = "POST /guilds/{guildID}/discovery-categories/{categoryID} (auth)"
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "POST GUILD_DISCOVERY_CATEGORY = /guilds/{guildID}/discovery-categories/{categoryID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.addGuildMember"
+lines = "333-342"
+read = true
+summary = "Adds a user to a guild with their OAuth2 access token."
+[fn.cases]
+request = "PUT /guilds/{guildID}/members/{userID} (auth)"
+body = "access_token, nick, roles, mute, deaf, flags from accessToken and options"
+options-default = "options default to {}"
+endpoint = "PUT GUILD_MEMBER = /guilds/{guildID}/members/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.addGuildMemberRole"
+lines = "352-356"
+read = true
+summary = "Adds a role to a guild member."
+[fn.cases]
+request = "PUT /guilds/{guildID}/members/{memberID}/roles/{roleID} (auth)"
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "PUT GUILD_MEMBER_ROLE = /guilds/{guildID}/members/{memberID}/roles/{roleID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.addInviteTargetUser"
+lines = "364-366"
+read = true
+summary = "Adds a target user to an invite."
+[fn.cases]
+request = "PUT /invites/{inviteID}/target-users/{userID} (auth), no body"
+endpoint = "PUT INVITE_TARGET_USER = /invites/{inviteID}/target-users/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.addLobbyMember"
+lines = "378-380"
+read = true
+summary = "Adds or updates a lobby member."
+[fn.nested]
+"call:then#1" = "builds a LobbyMember from the response"
+[fn.cases]
+request = "PUT /lobbies/{lobbyID}/members/{userID} (auth)"
+body = "options formatted with _formatLobbyMember (metadata, flags)"
+options-default = "options default to {}"
+response = "resolves with a LobbyMember bound to the lobby id"
+endpoint = "PUT LOBBY_MEMBER = /lobbies/{lobbyID}/members/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.addMessageReaction"
+lines = "389-394"
+read = true
+summary = "Adds the bot's reaction to a message."
+[fn.cases]
+request = "PUT /channels/{channelID}/messages/{messageID}/reactions/{reaction}/@me (auth)"
+encode = "a reaction that is not already URI-encoded (equal to its decoded form) is URI-component-encoded; an already encoded one is sent as is"
+custom-emoji = "custom emojis are passed as name:id"
+endpoint = "PUT CHANNEL_MESSAGE_REACTION_USER = /channels/{channelID}/messages/{messageID}/reactions/{reaction}/{\"@me\"} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.banGuildMember"
+lines = "407-425"
+read = true
+summary = "Bans a user from a guild."
+[fn.cases]
+request = "PUT /guilds/{guildID}/bans/{userID} (auth)"
+body = "delete_message_seconds from options.deleteMessageSeconds (0 when absent or 0)"
+reason = "the reason argument, when given, overrides options.reason and is sent as X-Audit-Log-Reason"
+number-options = "a non-object options argument is taken as deleteMessageDays (deprecated form)"
+delete-days-deprecated = "deleteMessageDays (deprecated) is converted to deleteMessageSeconds (days * 86400) unless deleteMessageSeconds is set, with the DELETE_MESSAGE_DAYS deprecation and a warn event; deprecated argument, excluded category"
+endpoint = "PUT GUILD_BAN = /guilds/{guildID}/bans/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.bulkAddInviteTargetUsers"
+lines = "433-437"
+read = true
+summary = "Adds several target users to an invite."
+[fn.cases]
+request = "POST /invites/{inviteID}/target-users/bulk-add (auth)"
+body = "user_ids from userIDs"
+endpoint = "POST INVITE_TARGET_USERS_BULK_ADD = /invites/{inviteID}/target-users/bulk-add (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.bulkBanGuildMembers"
+lines = "448-454"
+read = true
+summary = "Bans up to 200 users at once."
+[fn.cases]
+request = "POST /guilds/{guildID}/bulk-ban (auth)"
+body = "user_ids from options.userIDs, delete_message_seconds from options.deleteMessageSeconds (0 when absent)"
+reason = "options.reason sent as X-Audit-Log-Reason"
+endpoint = "POST GUILD_BULK_BAN = /guilds/{guildID}/bulk-ban (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.bulkEditCommands"
+lines = "475-477"
+read = true
+summary = "Overwrites every global command."
+[fn.nested]
+"call:map#1" = "formats one command with _formatCommand"
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one ApplicationCommand per element"
+[fn.cases]
+request = "PUT /applications/{application.id}/commands (auth)"
+body = "the array of commands, each formatted with _formatCommand(command, \"bulkEditCommands\")"
+response = "resolves with an ApplicationCommand per returned command"
+application-required = "uses the cached application id (Rust: returns an error before ready instead of throwing a TypeError)"
+endpoint = "PUT COMMANDS = /applications/{this.application.id}/commands (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.bulkEditGuildCommands"
+lines = "495-497"
+read = true
+summary = "Overwrites every command of a guild."
+[fn.nested]
+"call:map#1" = "formats one command with _formatCommand"
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one ApplicationCommand per element"
+[fn.cases]
+request = "PUT /applications/{application.id}/guilds/{guildID}/commands (auth)"
+body = "the array of commands, each formatted with _formatCommand(command, \"bulkEditGuildCommands\")"
+response = "resolves with an ApplicationCommand per returned command"
+endpoint = "PUT GUILD_COMMANDS = /applications/{this.application.id}/guilds/{guildID}/commands (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.bulkEditLobbyMembers"
+lines = "510-512"
+read = true
+summary = "Adds, updates or removes several lobby members."
+[fn.nested]
+"call:map#1" = "formats one member with _formatLobbyMember"
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one LobbyMember per element"
+[fn.cases]
+request = "POST /lobbies/{lobbyID}/members/bulk (auth)"
+body = "the array of members, each formatted with _formatLobbyMember"
+response = "resolves with a LobbyMember per returned member, bound to the lobby id"
+endpoint = "POST LOBBY_MEMBERS_BULK = /lobbies/{lobbyID}/members/bulk (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.bulkRemoveInviteTargetUsers"
+lines = "520-524"
+read = true
+summary = "Removes several target users from an invite."
+[fn.cases]
+request = "POST /invites/{inviteID}/target-users/bulk-delete (auth)"
+body = "user_ids from userIDs"
+endpoint = "POST INVITE_TARGET_USERS_BULK_DELETE = /invites/{inviteID}/target-users/bulk-delete (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.closeVoiceConnection"
+lines = "530-538"
+read = true
+summary = "Leaves a guild voice channel and closes its voice connection."
+[fn.cases]
+gateway = "sends VOICE_STATE_UPDATE (op 4) { guild_id, channel_id: null, self_mute: false, self_deaf: false } on the shard of the guild (shard 0 when unknown)"
+guild-id-null = "an empty guild id is sent as null"
+leave = "then calls voiceConnections.leave(guildID)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.connect"
+lines = "545-595"
+read = true
+summary = "Fetches the gateway URL (and shard count when automatic), then spawns the shards; retries with the reconnect delay on failure."
+[fn.cases]
+invalid-token = "a non-string token rejects with Error 'Invalid token \"<token>\"'"
+bot-gateway = "uses GET /gateway/bot when maxShards is \"auto\" or (shardConcurrency is \"auto\" and the token is a bot token), otherwise GET /gateway"
+invalid-response = "a response without url, or without shards when maxShards is \"auto\", fails with \"Invalid response from gateway REST call\""
+url-query-stripped = "any query string of the returned url is removed and a trailing slash added"
+gateway-url = "gatewayURL = <url>/?v=<GATEWAY_VERSION>&encoding=json (etf when erlpack is present; ETF is an excluded category so Rust always uses json)"
+compress = "with compress, &compress=zlib-stream is appended"
+auto-shards = "with maxShards \"auto\", maxShards becomes the recommended shard count and lastShardID defaults to shards - 1"
+auto-shards-missing = "with maxShards \"auto\" and no shards in the response, fails with \"Failed to autoshard due to lack of data from Discord.\""
+auto-concurrency = "with shardConcurrency \"auto\", session_start_limit.max_concurrency (when a number) sets the shard manager concurrency"
+spawn = "spawns every shard from firstShardID to lastShardID inclusive"
+retry = "on failure with autoreconnect, emits debug \"Failed to get the gateway, retrying in <delay>ms: <message>\", waits reconnectDelay(lastReconnectDelay, reconnectAttempts), records the delay, increments reconnectAttempts and tries again"
+no-retry-401 = "a 401 response (refused token) is rethrown without retry"
+no-retry-autoreconnect = "without autoreconnect the error is rethrown"
+
+[[fn]]
+id = "js:lib/Client.js#Client.consumeEntitlement"
+lines = "602-604"
+read = true
+summary = "Marks a one-time purchase entitlement as consumed."
+[fn.cases]
+request = "POST /applications/{application.id}/entitlements/{entitlementID}/consume (auth), no body"
+endpoint = "POST ENTITLEMENT_CONSUME = /applications/{this.application.id}/entitlements/{entitlementID}/consume (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createAutoModerationRule"
+lines = "621-623"
+read = true
+summary = "Creates an auto moderation rule."
+[fn.nested]
+"call:then#1" = "builds a AutoModerationRule from the response"
+[fn.cases]
+request = "POST /guilds/{guildID}/auto-moderation/rules (auth)"
+body = "options formatted with _formatAutoModerationRule"
+response = "resolves with an AutoModerationRule"
+endpoint = "POST AUTO_MODERATION_RULES = /guilds/{guildID}/auto-moderation/rules (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createChannel"
+lines = "651-690"
+read = true
+summary = "Creates a guild channel."
+[fn.nested]
+"call:then#1" = "passes the response to Channel.from"
+[fn.cases]
+request = "POST /guilds/{guildID}/channels (auth)"
+body = "name, type, available_tags, bitrate, default_auto_archive_duration, default_forum_layout, default_reaction_emoji, default_sort_order, default_tag_setting, default_thread_rate_limit_per_user, nsfw, parent_id, permission_overwrites, position, rate_limit_per_user, rtc_region, topic, user_limit, video_quality_mode from the camelCase options"
+reason = "options.reason sent as X-Audit-Log-Reason"
+options-in-reason-slot = "an object passed in the reason position is used as options"
+string-options-deprecated = "a string options argument is the old parentID (CREATE_CHANNEL_OPTIONS deprecation and warn event); deprecated argument, excluded category"
+string-reason-deprecated = "a string reason argument is folded into options.reason (CREATE_CHANNEL_OPTIONS deprecation and warn event); deprecated argument, excluded category"
+response = "resolves with the typed channel built by Channel.from"
+endpoint = "POST GUILD_CHANNELS = /guilds/{guildID}/channels (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createChannelInvite"
+lines = "709-729"
+read = true
+summary = "Creates a channel invite, optionally with a CSV file of target users."
+[fn.nested]
+"call:then#1" = "builds a Invite from the response"
+"call:then#2" = "builds a Invite from the response"
+[fn.cases]
+request = "POST /channels/{channelID}/invites (auth)"
+body = "max_age, max_uses, role_ids, target_application_id, target_type, target_user_id, target_user_ids, temporary, unique from the camelCase options"
+reason = "reason sent as X-Audit-Log-Reason"
+target-users-file = "with options.targetUsersFile, the request is multipart: payload_json holds the body and the file is formatted with _formatTargetUsersFile"
+options-default = "options default to {}"
+response = "resolves with an Invite"
+endpoint-1 = "POST CHANNEL_INVITES = /channels/{channelID}/invites (auth)"
+endpoint-2 = "POST CHANNEL_INVITES = /channels/{channelID}/invites (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createChannelWebhook"
+lines = "740-743"
+read = true
+summary = "Creates a channel webhook."
+[fn.cases]
+request = "POST /channels/{channelID}/webhooks (auth)"
+body = "options sent as given (name, avatar)"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with the raw webhook object"
+endpoint = "POST CHANNEL_WEBHOOKS = /channels/{channelID}/webhooks (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createChildApplicationToken"
+lines = "753-759"
+read = true
+summary = "Creates a child application token (Social SDK partner endpoint, no bot auth)."
+[fn.nested]
+"call:then#1" = "passes the response to this._formatAccessToken"
+[fn.cases]
+request = "POST /partner-sdk/child-token without authorization"
+body = "child_application_id, parent_access_token, parent_client_secret from the camelCase options"
+response = "resolves with the token formatted by _formatAccessToken"
+endpoint = "POST PARTNER_SDK_CHILD_TOKEN = /partner-sdk/child-token (no auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createCommand"
+lines = "779-781"
+read = true
+summary = "Creates a global command."
+[fn.nested]
+"call:then#1" = "builds a ApplicationCommand from the response"
+[fn.cases]
+request = "POST /applications/{application.id}/commands (auth)"
+body = "the command formatted with _formatCommand(command, \"createCommand\")"
+response = "resolves with an ApplicationCommand"
+endpoint = "POST COMMANDS = /applications/{this.application.id}/commands (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createEmoji"
+lines = "790-792"
+read = true
+summary = "Creates an application emoji."
+[fn.cases]
+request = "POST /applications/{application.id}/emojis (auth)"
+body = "options sent as given (name, image)"
+response = "resolves with the raw emoji object"
+endpoint = "POST APPLICATION_EMOJIS = /applications/{this.application.id}/emojis (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createGroupChannel"
+lines = "801-806"
+read = true
+summary = "Creates a group DM from OAuth2 access tokens."
+[fn.nested]
+"call:then#1" = "builds a GroupChannel from the response"
+[fn.cases]
+request = "POST /users/@me/channels (auth)"
+body = "access_tokens and nicks from accessTokens and nicks"
+response = "resolves with a GroupChannel"
+endpoint = "POST USER_CHANNELS = /users/{\"@me\"}/channels (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createGuildCommand"
+lines = "823-825"
+read = true
+summary = "Creates a guild command."
+[fn.nested]
+"call:then#1" = "builds a ApplicationCommand from the response"
+[fn.cases]
+request = "POST /applications/{application.id}/guilds/{guildID}/commands (auth)"
+body = "the command formatted with _formatCommand(command, \"createGuildCommand\")"
+response = "resolves with an ApplicationCommand"
+endpoint = "POST GUILD_COMMANDS = /applications/{this.application.id}/guilds/{guildID}/commands (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createGuildEmoji"
+lines = "837-840"
+read = true
+summary = "Creates a guild emoji."
+[fn.cases]
+request = "POST /guilds/{guildID}/emojis (auth)"
+body = "options sent as given (name, image, roles)"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with the raw emoji object"
+endpoint = "POST GUILD_EMOJIS = /guilds/{guildID}/emojis (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createGuildScheduledEvent"
+lines = "860-874"
+read = true
+summary = "Creates a guild scheduled event."
+[fn.nested]
+"call:then#1" = "builds a GuildScheduledEvent from the response"
+[fn.cases]
+request = "POST /guilds/{guildID}/scheduled-events (auth)"
+body = "channel_id, description, entity_metadata, entity_type, image, name, privacy_level, scheduled_end_time, scheduled_start_time from the camelCase event"
+recurrence = "recurrence_rule formatted with _formatScheduledEventRecurrence"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with a GuildScheduledEvent"
+endpoint = "POST GUILD_SCHEDULED_EVENTS = /guilds/{guildID}/scheduled-events (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createGuildScheduledEventException"
+lines = "887-894"
+read = true
+summary = "Creates an exception (cancellation or reschedule) for one occurrence of a recurring event."
+[fn.nested]
+"call:then#1" = "passes the response to this._formatGuildScheduledEventException"
+[fn.cases]
+request = "POST /guilds/{guildID}/scheduled-events/{eventID}/exceptions (auth)"
+body = "is_canceled, original_scheduled_start_time, scheduled_end_time, scheduled_start_time from the camelCase options"
+response = "resolves with the exception formatted by _formatGuildScheduledEventException"
+endpoint = "POST GUILD_SCHEDULED_EVENT_EXCEPTIONS = /guilds/{guildID}/scheduled-events/{eventID}/exceptions (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createGuildSoundboardSound"
+lines = "908-913"
+read = true
+summary = "Creates a guild soundboard sound."
+[fn.nested]
+"call:then#1" = "builds a SoundboardSound from the response"
+[fn.cases]
+request = "POST /guilds/{guildID}/soundboard-sounds (auth)"
+body = "emoji_id and emoji_name from emojiID and emojiName, plus name, sound and volume as given"
+reason = "reason sent as X-Audit-Log-Reason"
+eris-extra-keys = "Eris mutates and sends the caller's object (camelCase keys included); the Rust port sends only the Discord keys"
+response = "resolves with a SoundboardSound"
+endpoint = "POST SOUNDBOARD_SOUNDS_GUILD = /guilds/{guildID}/soundboard-sounds (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createGuildSticker"
+lines = "928-935"
+read = true
+summary = "Creates a guild sticker from a file."
+[fn.cases]
+request = "POST /guilds/{guildID}/stickers (auth), multipart with the file attached as 'file'"
+body = "description (\"\" when absent), name, tags"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with the raw sticker object"
+endpoint = "POST GUILD_STICKERS = /guilds/{guildID}/stickers (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createGuildTemplate"
+lines = "944-949"
+read = true
+summary = "Creates a guild template."
+[fn.nested]
+"call:then#1" = "builds a GuildTemplate from the response"
+[fn.cases]
+request = "POST /guilds/{guildID}/templates (auth)"
+body = "name and description"
+response = "resolves with a GuildTemplate"
+endpoint = "POST GUILD_TEMPLATES = /guilds/{guildID}/templates (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createInteractionResponse"
+lines = "965-1007"
+read = true
+summary = "Sends the initial response to an interaction, optionally returning the callback response."
+[fn.nested]
+"call:then#1" = "converts the callback response to camelCase, building the resource message as a Message"
+[fn.cases]
+request = "POST /interactions/{id}/{token}/callback (auth), rate-limit route /interactions/:id/:token/callback"
+with-response = "withResponse adds ?with_response=true and is removed from the body"
+copy = "works on a shallow copy of options"
+embed-legacy = "data.embed is appended to data.embeds (created when missing)"
+allowed-mentions = "data.allowedMentions is converted to data.allowed_mentions with _formatAllowedMentions"
+components-v2 = "for CHANNEL_MESSAGE_WITH_SOURCE (4) and UPDATE_MESSAGE (7), _addComponentsV2Flag(data) sets the IS_COMPONENTS_V2 flag when V2 components are present"
+file = "with a file, the body becomes { payload_json: options } and the request is multipart"
+no-response = "without withResponse (or an empty response), resolves with undefined"
+callback-response = "with withResponse, resolves with { interaction: { activityInstanceID, channelID, guildID, id, responseMessageEphemeral, responseMessageID, responseMessageLoading, type }, resource: { activityInstance, message (built as Message), type } or absent }"
+endpoint = "POST url (auth)"
+body = "{ type, data } with data sent as given after the conversions above; with_response=true is the only query parameter"
+eris-extra-keys = "Eris leaves data.embed and data.allowedMentions in the body; the Rust port sends only the Discord keys"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createLobby"
+lines = "1024-1026"
+read = true
+summary = "Creates a lobby."
+[fn.nested]
+"call:then#1" = "builds a Lobby from the response"
+[fn.cases]
+body = "options formatted with _formatLobby"
+options-default = "options default to {}"
+response = "resolves with a Lobby"
+endpoint = "POST LOBBIES = /lobbies (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createLobbyChannelInvite"
+lines = "1034-1036"
+read = true
+summary = "Creates an invite to the channel linked to a lobby, for one member."
+[fn.cases]
+no-body = "no body"
+response = "resolves with the raw invite object ({ code })"
+endpoint = "POST LOBBY_MEMBER_INVITES = /lobbies/{lobbyID}/members/{userID}/invites (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createLobbyMessage"
+lines = "1047-1058"
+read = true
+summary = "Sends a message to a lobby."
+[fn.nested]
+"call:then#1" = "passes the response to this._formatLobbyMessage"
+[fn.cases]
+content-string = "a non-object content becomes { content: String(content) }"
+body = "content, flags and metadata only"
+response = "resolves with the message formatted by _formatLobbyMessage"
+endpoint = "POST LOBBY_MESSAGES = /lobbies/{lobbyID}/messages (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createMessage"
+lines = "1122-1174"
+read = true
+summary = "Sends a message to a channel."
+[fn.nested]
+"call:then#1" = "builds a Message from the response"
+[fn.cases]
+content-string = "a non-object content (string, number, ...) becomes { content: String(content) }"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+embed-legacy = "content.embed is appended to content.embeds (created when missing)"
+allowed-mentions = "allowed_mentions is always computed with _formatAllowedMentions(content.allowedMentions) (client defaults applied when absent)"
+enforce-nonce = "enforceNonce -> enforce_nonce"
+sticker-ids = "stickerIDs -> sticker_ids"
+shared-client-theme = "sharedClientTheme, when set, -> shared_client_theme formatted with _formatSharedClientTheme"
+message-reference = "messageReference -> message_reference with messageID -> message_id, channelID -> channel_id, guildID -> guild_id, failIfNotExists -> fail_if_not_exists (other keys such as type kept)"
+message-reference-id-deprecated = "messageReferenceID (deprecated, only without messageReference) -> message_reference { message_id } with the MESSAGE_REFERENCE deprecation and a warn event; deprecated argument, excluded category"
+components-v2 = "_addComponentsV2Flag(content) sets the IS_COMPONENTS_V2 flag when V2 components are present"
+other-keys = "other keys (tts, nonce, flags, components, poll, attachments, embeds) are sent as given"
+file = "with a file, the body becomes { payload_json: content } and the request is multipart"
+no-content = "undefined content sends no body (only the file, when given)"
+response = "resolves with a Message"
+endpoint = "POST CHANNEL_MESSAGES = /channels/{channelID}/messages (auth)"
+eris-extra-keys = "Eris leaves embed, allowedMentions, enforceNonce, stickerIDs, sharedClientTheme, messageReference and messageReferenceID in the body; the Rust port sends only the Discord keys"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createOrJoinLobby"
+lines = "1187-1196"
+read = true
+summary = "Creates a lobby or joins the existing one with the same secret."
+[fn.nested]
+"call:then#1" = "builds a Lobby from the response"
+[fn.cases]
+body = "flags, idle_timeout_seconds, lobby_metadata, member_metadata, name, secret from the camelCase options"
+response = "resolves with a Lobby"
+endpoint = "PUT LOBBIES = /lobbies (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createProvisionalAccountToken"
+lines = "1206-1212"
+read = true
+summary = "Creates a provisional account token for an external user (Social SDK)."
+[fn.nested]
+"call:then#1" = "passes the response to this._formatAccessToken"
+[fn.cases]
+body = "external_user_id, preferred_global_name, provisional_user_id from the camelCase options"
+response = "resolves with the token formatted by _formatAccessToken"
+endpoint = "POST PARTNER_SDK_TOKEN_BOT = /partner-sdk/token/bot (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createRole"
+lines = "1232-1258"
+read = true
+summary = "Creates a guild role."
+[fn.nested]
+"call:then#1" = "adds the created role to the cached guild, or builds a standalone Role"
+[fn.cases]
+permissions = "options.permissions is sent as a string: a Permission gives String(allow), a number or bigint its string form"
+body = "name, permissions, color, hoist, icon, mentionable, unicode_emoji from the camelCase options"
+colors = "colors -> { primary_color, secondary_color, tertiary_color } from primaryColor, secondaryColor, tertiaryColor"
+reason = "reason sent as X-Audit-Log-Reason"
+response-cached-guild = "with the guild cached, the role is added to its role cache (the already cached role is returned when GUILD_ROLE_CREATE arrived first)"
+response-uncached = "otherwise resolves with a Role without guild"
+endpoint = "POST GUILD_ROLES = /guilds/{guildID}/roles (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createStageInstance"
+lines = "1270-1278"
+read = true
+summary = "Starts a stage instance."
+[fn.nested]
+"call:then#1" = "builds a StageInstance from the response"
+[fn.cases]
+body = "channel_id, guild_scheduled_event_id, privacy_level, send_start_notification, topic from the camelCase options"
+response = "resolves with a StageInstance"
+endpoint = "POST STAGE_INSTANCES = /stage-instances (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createTestEntitlement"
+lines = "1288-1294"
+read = true
+summary = "Creates a test entitlement for a user or guild."
+[fn.nested]
+"call:then#1" = "builds a Entitlement from the response"
+[fn.cases]
+body = "owner_id, owner_type, sku_id from ownerID, ownerType, skuID"
+response = "resolves with an Entitlement"
+endpoint = "POST ENTITLEMENTS = /applications/{this.application.id}/entitlements (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createThread"
+lines = "1347-1373"
+read = true
+summary = "Creates a thread without a starter message, or a forum/media post with its first message."
+[fn.nested]
+"call:then#1" = "passes the response to Channel.from"
+[fn.cases]
+message-embed-legacy = "options.message.embed is appended to options.message.embeds"
+message-allowed-mentions = "options.message.allowed_mentions computed with _formatAllowedMentions(options.message.allowedMentions)"
+message-sticker-ids = "options.message.stickerIDs -> sticker_ids"
+message-components-v2 = "_addComponentsV2Flag(options.message)"
+body = "applied_tags, auto_archive_duration, invitable, message, name, rate_limit_per_user, type from the camelCase options"
+reason = "options.reason sent as X-Audit-Log-Reason"
+file = "with a file, the body becomes { payload_json: payload } and the request is multipart"
+response = "resolves with the typed channel built by Channel.from"
+endpoint = "POST THREAD_WITHOUT_MESSAGE = /channels/{channelID}/threads (auth)"
+eris-extra-keys = "Eris leaves embed, allowedMentions and stickerIDs in the starter message; the Rust port sends only the Discord keys"
+reason-with-file = "with a file, reason stays inside payload_json, so Eris sends no X-Audit-Log-Reason header and the reason is lost; the Rust port sends the header in both cases (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createThreadWithMessage"
+lines = "1386-1393"
+read = true
+summary = "Creates a thread from an existing message."
+[fn.nested]
+"call:then#1" = "passes the response to Channel.from"
+[fn.cases]
+body = "auto_archive_duration, name, rate_limit_per_user from the camelCase options"
+reason = "options.reason sent as X-Audit-Log-Reason"
+response = "resolves with the typed channel built by Channel.from"
+endpoint = "POST THREAD_WITH_MESSAGE = /channels/{channelID}/messages/{messageID}/threads (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.createThreadWithoutMessage"
+lines = "1407-1416"
+read = true
+summary = "[DEPRECATED] creates a thread without message; use createThread."
+[fn.nested]
+"call:then#1" = "passes the response to Channel.from"
+[fn.cases]
+deprecated = "emits the CREATE_THREAD_WITHOUT_MESSAGE deprecation and a warn event; deprecated item, excluded category"
+body = "auto_archive_duration, invitable, name, type from the camelCase options"
+response = "resolves with the typed channel built by Channel.from"
+endpoint = "POST THREAD_WITHOUT_MESSAGE = /channels/{channelID}/threads (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.crosspostMessage"
+lines = "1424-1426"
+read = true
+summary = "Crossposts an announcement channel message."
+[fn.nested]
+"call:then#1" = "builds a Message from the response"
+[fn.cases]
+no-body = "no body"
+response = "resolves with a Message"
+endpoint = "POST CHANNEL_CROSSPOST = /channels/{channelID}/messages/{messageID}/crosspost (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteApplicationIdentity"
+lines = "1436-1440"
+read = true
+summary = "Deletes an application identity of a user (Social SDK)."
+[fn.cases]
+encode = "providerType and providerIssuedUserID are URI-component-encoded in the path"
+route = "rate-limit route /users/:id/application-identities/:id/:type/:id/delete"
+body = "provider_id from providerID"
+endpoint = "POST USER_APPLICATION_IDENTITY_DELETE = /users/{userID}/application-identities/{this.application.id}/{encodeURIComponent(providerType)}/{encodeURIComponent(providerIssuedUserID)}/delete (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteAutoModerationRule"
+lines = "1449-1453"
+read = true
+summary = "Deletes an auto moderation rule."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE AUTO_MODERATION_RULE = /guilds/{guildID}/auto-moderation/rules/{ruleID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteChannel"
+lines = "1461-1465"
+read = true
+summary = "Deletes a channel or closes a DM."
+[fn.nested]
+"call:then#1" = "passes the response to Channel.from"
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with the typed deleted channel built by Channel.from"
+endpoint = "DELETE CHANNEL = /channels/{channelID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteChannelPermission"
+lines = "1474-1478"
+read = true
+summary = "Deletes a channel permission overwrite."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE CHANNEL_PERMISSION = /channels/{channelID}/permissions/{overwriteID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteCommand"
+lines = "1485-1490"
+read = true
+summary = "Deletes a global command."
+[fn.cases]
+missing-id = "a missing command id throws \"You must provide an id of the command to delete.\" without request"
+endpoint = "DELETE COMMAND = /applications/{this.application.id}/commands/{commandID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteEmoji"
+lines = "1497-1499"
+read = true
+summary = "Deletes an application emoji."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE APPLICATION_EMOJI = /applications/{this.application.id}/emojis/{emojiID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteGuildCommand"
+lines = "1507-1515"
+read = true
+summary = "Deletes a guild command."
+[fn.cases]
+missing-guild = "a missing guild id throws \"You must provide an id of the guild which the command is in.\" without request"
+missing-id = "a missing command id throws \"You must provide an id of the command to delete.\" without request"
+endpoint = "DELETE GUILD_COMMAND = /applications/{this.application.id}/guilds/{guildID}/commands/{commandID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteGuildDiscoverySubcategory"
+lines = "1524-1526"
+read = true
+summary = "Removes a discovery subcategory from a guild."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE GUILD_DISCOVERY_CATEGORY = /guilds/{guildID}/discovery-categories/{categoryID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteGuildEmoji"
+lines = "1535-1539"
+read = true
+summary = "Deletes a guild emoji."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE GUILD_EMOJI = /guilds/{guildID}/emojis/{emojiID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteGuildIntegration"
+lines = "1547-1549"
+read = true
+summary = "Deletes a guild integration."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE GUILD_INTEGRATION = /guilds/{guildID}/integrations/{integrationID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteGuildScheduledEvent"
+lines = "1557-1559"
+read = true
+summary = "Deletes a guild scheduled event."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE GUILD_SCHEDULED_EVENT = /guilds/{guildID}/scheduled-events/{eventID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteGuildScheduledEventException"
+lines = "1568-1570"
+read = true
+summary = "Deletes a scheduled event exception."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE GUILD_SCHEDULED_EVENT_EXCEPTION = /guilds/{guildID}/scheduled-events/{eventID}/exceptions/{exceptionID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteGuildSoundboardSound"
+lines = "1579-1581"
+read = true
+summary = "Deletes a guild soundboard sound."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE SOUNDBOARD_SOUND_GUILD = /guilds/{guildID}/soundboard-sounds/{soundID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteGuildSticker"
+lines = "1590-1594"
+read = true
+summary = "Deletes a guild sticker."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE GUILD_STICKER = /guilds/{guildID}/stickers/{stickerID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteGuildTemplate"
+lines = "1602-1604"
+read = true
+summary = "Deletes a guild template."
+[fn.nested]
+"call:then#1" = "builds a GuildTemplate from the response"
+[fn.cases]
+response = "resolves with the deleted GuildTemplate"
+endpoint = "DELETE GUILD_TEMPLATE_GUILD = /guilds/{guildID}/templates/{code} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteInvite"
+lines = "1612-1616"
+read = true
+summary = "Deletes an invite."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE INVITE = /invites/{inviteID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteLobby"
+lines = "1623-1625"
+read = true
+summary = "Deletes a lobby."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE LOBBY = /lobbies/{lobbyID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteMessage"
+lines = "1634-1638"
+read = true
+summary = "Deletes a message."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE CHANNEL_MESSAGE = /channels/{channelID}/messages/{messageID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteMessages"
+lines = "1647-1671"
+read = true
+summary = "Bulk deletes messages, splitting by 100, rejecting messages older than two weeks."
+[fn.nested]
+"call:find#1" = "finds the first id older than two weeks"
+"call:then#1" = "deletes the remaining ids after a batch of 100"
+[fn.cases]
+empty = "an empty list resolves immediately without request"
+single = "a single id is deleted with deleteMessage (bulk delete needs at least 2)"
+too-old = "an id older than two weeks (snowflake below (now - 1421280000000) << 22) rejects with \"Message <id> is more than 2 weeks old.\" before any request"
+batches = "more than 100 ids are sent 100 at a time, the rest deleted after each batch resolves (recursively, a remaining single id going through deleteMessage)"
+body = "messages (the ids) and reason sent as X-Audit-Log-Reason"
+caller-array = "Eris consumes the caller's array with splice; the Rust port takes the ids by value"
+endpoint-1 = "POST CHANNEL_BULK_DELETE = /channels/{channelID}/messages/bulk-delete (auth)"
+endpoint-2 = "POST CHANNEL_BULK_DELETE = /channels/{channelID}/messages/bulk-delete (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteRole"
+lines = "1680-1684"
+read = true
+summary = "Deletes a guild role."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE GUILD_ROLE = /guilds/{guildID}/roles/{roleID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteSelfRoleConnection"
+lines = "1691-1693"
+read = true
+summary = "Deletes the current user's role connection for an application."
+[fn.cases]
+no-body = "no body (user @me)"
+endpoint = "DELETE USER_APPLICATION_ROLE_CONNECTION = /users/{\"@me\"}/applications/{applicationID}/role-connection (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteStageInstance"
+lines = "1700-1702"
+read = true
+summary = "Ends a stage instance."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE STAGE_INSTANCE = /stage-instances/{channelID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteTestEntitlement"
+lines = "1709-1711"
+read = true
+summary = "Deletes a test entitlement."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE ENTITLEMENT = /applications/{this.application.id}/entitlements/{entitlementID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteWebhook"
+lines = "1720-1724"
+read = true
+summary = "Deletes a webhook, with its token (no bot auth) or with the bot token."
+[fn.cases]
+with-token = "with a token, uses the webhook token route without authorization"
+without-token = "without token, uses the webhook route with the bot authorization"
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE WEBHOOK_TOKEN = /webhooks/{webhookID}/{token} (auth=!token)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.deleteWebhookMessage"
+lines = "1734-1738"
+read = true
+summary = "Deletes a webhook message."
+[fn.cases]
+no-auth = "no bot authorization (the webhook token authenticates)"
+thread-query = "threadID, when given, is sent as the thread_id query parameter"
+endpoint = "DELETE WEBHOOK_MESSAGE = /webhooks/{webhookID}/{token}/messages/{messageID} (no auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.disconnect"
+lines = "1745-1751"
+read = true
+summary = "Disconnects every shard."
+[fn.nested]
+"call:forEach#1" = "disconnects one shard with the given options"
+[fn.cases]
+not-ready = "sets ready to false"
+shards = "calls disconnect(options) on every shard (options.reconnect \"auto\" or true lets them reconnect)"
+queue-cleared = "empties the shard connect queue"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editAFK"
+lines = "1757-1763"
+read = true
+summary = "Sets the AFK flag of the presence on every shard."
+[fn.nested]
+"call:forEach#1" = "forwards the AFK flag to one shard"
+[fn.cases]
+presence = "presence.afk becomes !!afk"
+shards = "calls editAFK(afk) on every shard"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editApplicationIdentityProfile"
+lines = "1774-1779"
+read = true
+summary = "Edits the profile of an application identity (Social SDK)."
+[fn.cases]
+encode = "providerIssuedUserID is URI-component-encoded in the path"
+route = "rate-limit route /applications/:id/users/:id/identities/:id/profile"
+body = "data and username"
+endpoint = "PATCH APPLICATION_IDENTITY_PROFILE = /applications/{this.application.id}/users/{userID}/identities/{encodeURIComponent(providerIssuedUserID)}/profile (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editAutoModerationRule"
+lines = "1797-1799"
+read = true
+summary = "Edits an auto moderation rule."
+[fn.nested]
+"call:then#1" = "builds a AutoModerationRule from the response"
+[fn.cases]
+body = "options formatted with _formatAutoModerationRule"
+response = "resolves with an AutoModerationRule"
+endpoint = "PATCH AUTO_MODERATION_RULE = /guilds/{guildID}/auto-moderation/rules/{ruleID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editChannel"
+lines = "1833-1862"
+read = true
+summary = "Edits a channel or thread."
+[fn.nested]
+"call:then#1" = "passes the response to Channel.from"
+[fn.cases]
+body = "applied_tags, archived, auto_archive_duration, available_tags, bitrate, default_auto_archive_duration, default_forum_layout, default_reaction_emoji, default_sort_order, default_tag_setting, default_thread_rate_limit_per_user, flags, icon, invitable, locked, name, nsfw, parent_id, position, rate_limit_per_user, rtc_region, topic, user_limit, video_quality_mode, permission_overwrites from the camelCase options"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with the typed channel built by Channel.from"
+endpoint = "PATCH CHANNEL = /channels/{channelID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editChannelPermission"
+lines = "1874-1884"
+read = true
+summary = "Creates or replaces a channel permission overwrite."
+[fn.cases]
+body = "allow, deny and type"
+type-string = "a string type is converted for backward compatibility: \"member\" gives 1, anything else 0"
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "PUT CHANNEL_PERMISSION = /channels/{channelID}/permissions/{overwriteID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editChannelPosition"
+lines = "1895-1923"
+read = true
+summary = "Moves one cached channel to a position, shifting the siblings of the same type in between."
+[fn.nested]
+"call:filter#1" = "keeps the siblings of the same type between the two positions, excluding the moved channel"
+"call:sort#1" = "sorts the siblings by position"
+"call:map#1" = "builds the position entry of one channel"
+[fn.cases]
+channel-not-found = "a channel missing from its cached guild rejects with \"Channel <id> not found\""
+guild-not-cached = "Eris throws a TypeError when the channel's guild is not cached; the Rust port returns an error (divergence noted in PLAN.md)"
+same-position = "a channel already at the position resolves without request"
+siblings = "takes the cached channels of the same type whose position is between the old and the new position (bounds included), excluding the moved channel, sorted by position"
+move-down = "moving to a higher position appends the channel after the siblings; moving up prepends it"
+positions = "sends [{ id, position: index + min, lock_permissions, parent_id }] for the reordered list, lock_permissions and parent_id from options"
+options-default = "options default to {}"
+endpoint = "PATCH GUILD_CHANNELS = /guilds/{this.channelGuildMap[channelID]}/channels (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editChannelPositions"
+lines = "1935-1944"
+read = true
+summary = "Edits the positions of several channels."
+[fn.nested]
+"call:map#1" = "converts one channel position entry"
+[fn.cases]
+body = "an array of { id, position, lock_permissions, parent_id } from id, position, lockPermissions, parentID"
+endpoint = "PATCH GUILD_CHANNELS = /guilds/{guildID}/channels (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editCommand"
+lines = "1964-1969"
+read = true
+summary = "Edits a global command."
+[fn.nested]
+"call:then#1" = "builds a ApplicationCommand from the response"
+[fn.cases]
+missing-id = "a missing command id throws \"You must provide an id of the command to edit.\" without request"
+body = "the command formatted with _formatCommand(command, \"editCommand\")"
+response = "resolves with an ApplicationCommand"
+endpoint = "PATCH COMMAND = /applications/{this.application.id}/commands/{commandID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editCommandPermissions"
+lines = "1980-1988"
+read = true
+summary = "Edits the permissions of a guild command (needs a Bearer token on Discord's side)."
+[fn.cases]
+missing-guild = "a missing guild id throws \"You must provide an id of the guild whose permissions you want to edit.\" without request"
+missing-command = "a missing command id throws \"You must provide an id of the command whose permissions you want to edit.\" without request"
+body = "permissions as given"
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "PUT COMMAND_PERMISSIONS = /applications/{this.application.id}/guilds/{guildID}/commands/{commandID}/permissions (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editCurrentApplication"
+lines = "2013-2032"
+read = true
+summary = "Edits the current application."
+[fn.cases]
+body = "cover_image, custom_install_url, description, event_webhooks_status, event_webhooks_types, event_webhooks_url, explicit_content_filter, flags, icon, install_params, integration_types_config, interactions_endpoint_url, max_participants, role_connections_verification_url, tags, team_id from the camelCase options"
+response = "resolves with the raw application object"
+endpoint = "PATCH APPLICATION = /applications/{\"@me\"} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editDMMessageModerationMetadata"
+lines = "2042-2046"
+read = true
+summary = "Sets the moderation metadata of a DM message (Social SDK)."
+[fn.cases]
+raw-body = "the metadata object is the whole body, sent with rawBody (a reason key stays in the body, no audit log header)"
+endpoint = "PUT PARTNER_SDK_DM_MESSAGE_MODERATION_METADATA = /partner-sdk/dms/{userID1}/{userID2}/messages/{messageID}/moderation-metadata (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editEmoji"
+lines = "2055-2057"
+read = true
+summary = "Edits an application emoji."
+[fn.cases]
+body = "options sent as given (name)"
+response = "resolves with the raw emoji object"
+endpoint = "PATCH APPLICATION_EMOJI = /applications/{this.application.id}/emojis/{emojiID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuild"
+lines = "2086-2110"
+read = true
+summary = "Edits a guild."
+[fn.nested]
+"call:then#1" = "builds a Guild from the response"
+[fn.cases]
+body = "name, icon, verification_level, default_message_notifications (from defaultNotifications), explicit_content_filter, system_channel_id, system_channel_flags, rules_channel_id, public_updates_channel_id, preferred_locale, afk_channel_id, afk_timeout, splash, banner, description, discovery_splash, features, home_header, premium_progress_bar_enabled, safety_alerts_channel_id"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with a new Guild (not inserted in the cache)"
+endpoint = "PATCH GUILD = /guilds/{guildID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildCommand"
+lines = "2127-2132"
+read = true
+summary = "Edits a guild command."
+[fn.nested]
+"call:then#1" = "builds a ApplicationCommand from the response"
+[fn.cases]
+missing-id = "a missing command id throws \"You must provide an id of the command to edit.\" without request"
+body = "the command formatted with _formatCommand(command, \"editGuildCommand\")"
+response = "resolves with an ApplicationCommand"
+endpoint = "PATCH GUILD_COMMAND = /applications/{this.application.id}/guilds/{guildID}/commands/{commandID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildDiscovery"
+lines = "2144-2151"
+read = true
+summary = "Edits the discovery metadata of a guild."
+[fn.cases]
+body = "primary_category_id, keywords, emoji_discoverability_enabled from the camelCase options"
+reason = "options.reason sent as X-Audit-Log-Reason"
+options-default = "options default to {}"
+endpoint = "PATCH GUILD_DISCOVERY = /guilds/{guildID}/discovery-metadata (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildEmoji"
+lines = "2163-2166"
+read = true
+summary = "Edits a guild emoji."
+[fn.cases]
+body = "options sent as given (name, roles)"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with the raw emoji object"
+endpoint = "PATCH GUILD_EMOJI = /guilds/{guildID}/emojis/{emojiID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildIncidentActions"
+lines = "2176-2188"
+read = true
+summary = "Edits the incident actions (DM and invite pauses) of a guild."
+[fn.nested]
+"call:then#1" = "converts the incident actions to camelCase timestamps"
+[fn.cases]
+body = "dms_disabled_until and invites_disabled_until from dmsDisabledUntil and invitesDisabledUntil (null clears)"
+response = "resolves with { dmsDisabledUntil, dmSpamDetectedAt, invitesDisabledUntil, raidDetectedAt }, each parsed to a timestamp, null kept"
+endpoint = "PUT GUILD_INCIDENT_ACTIONS = /guilds/{guildID}/incident-actions (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildJoinRequest"
+lines = "2199-2204"
+read = true
+summary = "Approves or rejects a guild join request."
+[fn.nested]
+"call:then#1" = "passes the response to this._formatGuildJoinRequest"
+[fn.cases]
+body = "action and rejection_reason from rejectionReason"
+response = "resolves with the request formatted by _formatGuildJoinRequest"
+endpoint = "PATCH GUILD_JOIN_REQUEST = /guilds/{guildID}/requests/{requestID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildMember"
+lines = "2224-2238"
+read = true
+summary = "Edits a guild member."
+[fn.nested]
+"call:filter#1" = "keeps the first occurrence of each role id"
+"call:then#1" = "builds a Member from the response"
+[fn.cases]
+body = "roles, avatar, banner, bio, nick, mute, deaf, channel_id, communication_disabled_until, flags from the camelCase options"
+roles-dedup = "duplicate role ids are removed, keeping the first occurrence"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with a Member bound to the cached guild (or without guild when it is not cached)"
+endpoint = "PATCH GUILD_MEMBER = /guilds/{guildID}/members/{memberID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildOnboarding"
+lines = "2251-2255"
+read = true
+summary = "Edits the onboarding of a guild."
+[fn.cases]
+body = "default_channel_ids from defaultChannelIDs, plus enabled, mode and prompts as given"
+reason = "reason sent as X-Audit-Log-Reason"
+eris-extra-keys = "Eris mutates and sends the caller's object (camelCase keys included); the Rust port sends only the Discord keys"
+response = "resolves with the raw onboarding object"
+endpoint = "PUT GUILD_ONBOARDING = /guilds/{guildID}/onboarding (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildScheduledEvent"
+lines = "2277-2292"
+read = true
+summary = "Edits a guild scheduled event."
+[fn.nested]
+"call:then#1" = "builds a GuildScheduledEvent from the response"
+[fn.cases]
+body = "channel_id, description, entity_metadata, entity_type, image, name, privacy_level, scheduled_end_time, scheduled_start_time, status from the camelCase event"
+recurrence = "recurrence_rule formatted with _formatScheduledEventRecurrence"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with a GuildScheduledEvent"
+endpoint = "PATCH GUILD_SCHEDULED_EVENT = /guilds/{guildID}/scheduled-events/{eventID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildScheduledEventException"
+lines = "2305-2311"
+read = true
+summary = "Edits a scheduled event exception."
+[fn.nested]
+"call:then#1" = "passes the response to this._formatGuildScheduledEventException"
+[fn.cases]
+body = "is_canceled, scheduled_end_time, scheduled_start_time from the camelCase options"
+response = "resolves with the exception formatted by _formatGuildScheduledEventException"
+endpoint = "PATCH GUILD_SCHEDULED_EVENT_EXCEPTION = /guilds/{guildID}/scheduled-events/{eventID}/exceptions/{exceptionID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildSoundboardSound"
+lines = "2325-2329"
+read = true
+summary = "Edits a guild soundboard sound."
+[fn.nested]
+"call:then#1" = "builds a SoundboardSound from the response"
+[fn.cases]
+body = "emoji_id and emoji_name from emojiID and emojiName, plus name and volume as given"
+eris-extra-keys = "Eris mutates and sends the caller's object (camelCase keys included); the Rust port sends only the Discord keys"
+reason = "a reason key in options is sent as X-Audit-Log-Reason"
+response = "resolves with a SoundboardSound"
+endpoint = "PATCH SOUNDBOARD_SOUND_GUILD = /guilds/{guildID}/soundboard-sounds/{soundID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildSticker"
+lines = "2342-2345"
+read = true
+summary = "Edits a guild sticker."
+[fn.cases]
+body = "options sent as given (name, description, tags)"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with the raw sticker object"
+endpoint = "PATCH GUILD_STICKER = /guilds/{guildID}/stickers/{stickerID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildTemplate"
+lines = "2356-2358"
+read = true
+summary = "Edits a guild template."
+[fn.nested]
+"call:then#1" = "builds a GuildTemplate from the response"
+[fn.cases]
+body = "options sent as given (name, description)"
+response = "resolves with a GuildTemplate"
+endpoint = "PATCH GUILD_TEMPLATE_GUILD = /guilds/{guildID}/templates/{code} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildVanity"
+lines = "2366-2370"
+read = true
+summary = "Edits the vanity URL code of a guild."
+[fn.cases]
+body = "code"
+response = "resolves with the raw vanity object"
+endpoint = "PATCH GUILD_VANITY_URL = /guilds/{guildID}/vanity-url (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildVoiceState"
+lines = "2382-2388"
+read = true
+summary = "Edits a voice state in a stage channel (own or another member's)."
+[fn.cases]
+user-default = "userID defaults to \"@me\""
+body = "channel_id, request_to_speak_timestamp, suppress from the camelCase options"
+endpoint = "PATCH GUILD_VOICE_STATE = /guilds/{guildID}/voice-states/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildWelcomeScreen"
+lines = "2403-2416"
+read = true
+summary = "Edits the welcome screen of a guild."
+[fn.nested]
+"call:map#1" = "converts one welcome channel to Discord keys"
+[fn.cases]
+body = "description and enabled"
+welcome-channels = "welcome_channels as [{ channel_id, description, emoji_id, emoji_name }] from channelID, description, emojiID, emojiName"
+welcome-channels-absent = "Eris throws a TypeError when welcomeChannels is absent; the Rust port omits welcome_channels (divergence noted in PLAN.md)"
+response = "resolves with the raw welcome screen object"
+endpoint = "PATCH GUILD_WELCOME_SCREEN = /guilds/{guildID}/welcome-screen (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editGuildWidget"
+lines = "2427-2432"
+read = true
+summary = "Edits the widget settings of a guild."
+[fn.cases]
+body = "channel_id from channelID, enabled as given"
+eris-extra-keys = "Eris sends the caller's object (camelCase channelID included); the Rust port sends only the Discord keys"
+response = "resolves with the raw widget settings"
+endpoint = "PATCH GUILD_WIDGET_SETTINGS = /guilds/{guildID}/widget (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editInviteTargetUsers"
+lines = "2440-2442"
+read = true
+summary = "Replaces the target users of an invite with a CSV file."
+[fn.cases]
+multipart = "no JSON body, the file formatted with _formatTargetUsersFile is sent as multipart"
+endpoint = "PUT INVITE_TARGET_USERS = /invites/{inviteID}/target-users (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editLobby"
+lines = "2460-2462"
+read = true
+summary = "Edits a lobby."
+[fn.nested]
+"call:then#1" = "builds a Lobby from the response"
+[fn.cases]
+body = "options formatted with _formatLobby"
+response = "resolves with a Lobby"
+endpoint = "PATCH LOBBY = /lobbies/{lobbyID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editLobbyLinkedChannel"
+lines = "2470-2474"
+read = true
+summary = "Links a lobby to a channel, or unlinks it."
+[fn.nested]
+"call:then#1" = "builds a Lobby from the response"
+[fn.cases]
+body = "channel_id (omitted to unlink)"
+response = "resolves with a Lobby"
+endpoint = "PATCH LOBBY_CHANNEL_LINKING = /lobbies/{lobbyID}/channel-linking (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editLobbyMessageModerationMetadata"
+lines = "2483-2487"
+read = true
+summary = "Sets the moderation metadata of a lobby message."
+[fn.cases]
+raw-body = "the metadata object is the whole body, sent with rawBody (no audit log header)"
+endpoint = "PUT LOBBY_MESSAGE_MODERATION_METADATA = /lobbies/{lobbyID}/messages/{messageID}/moderation-metadata (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editMessage"
+lines = "2534-2564"
+read = true
+summary = "Edits a message."
+[fn.nested]
+"call:then#1" = "builds a Message from the response"
+[fn.cases]
+content-string = "a non-object content becomes { content: String(content) }"
+content-coerced = "an object whose content is set, not null and not a string gets content converted to a string"
+embed-legacy = "content.embed is appended to content.embeds"
+allowed-mentions = "allowed_mentions computed with _formatAllowedMentions only when content, embeds or allowedMentions is set"
+sticker-ids = "stickerIDs -> sticker_ids when set"
+components-v2 = "_addComponentsV2Flag(content)"
+file = "content.file is taken out of the body; with a file, the body becomes { payload_json: content } and the request is multipart"
+other-keys = "other keys (flags, components, attachments, embeds) are sent as given"
+response = "resolves with a Message"
+endpoint = "PATCH CHANNEL_MESSAGE = /channels/{channelID}/messages/{messageID} (auth)"
+eris-extra-keys = "Eris leaves embed, allowedMentions and stickerIDs in the body; the Rust port sends only the Discord keys"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editNickname"
+lines = "2573-2578"
+read = true
+summary = "Edits the bot's nickname in a guild."
+[fn.cases]
+body = "nick"
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "PATCH GUILD_MEMBER_NICK = /guilds/{guildID}/members/{\"@me\"}/nick (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editRole"
+lines = "2599-2613"
+read = true
+summary = "Edits a guild role."
+[fn.nested]
+"call:then#1" = "builds a Role from the response"
+[fn.cases]
+unicode-emoji = "unicodeEmoji -> unicode_emoji"
+permissions = "permissions sent as a string (a Permission gives String(allow))"
+colors = "colors -> { primary_color, secondary_color, tertiary_color }"
+other-keys = "name, color, hoist, icon, mentionable sent as given"
+reason = "reason sent as X-Audit-Log-Reason"
+eris-extra-keys = "Eris mutates and sends the caller's object (camelCase unicodeEmoji included); the Rust port sends only the Discord keys"
+response = "resolves with a Role bound to the cached guild (not inserted in the cache)"
+endpoint = "PATCH GUILD_ROLE = /guilds/{guildID}/roles/{roleID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editRoleConnectionMetadataRecords"
+lines = "2620-2629"
+read = true
+summary = "Replaces the role connection metadata records of the application."
+[fn.cases]
+key-check = "a record key that is not 1 to 50 characters of a-z, 0-9 or _ throws \"Role connection keys can only contain lowercase characters (a-z), numbers (0-9) or underscores (_)\" before any request"
+key-absent = "records without key are not checked"
+body = "the records array as given"
+endpoint = "PUT ROLE_CONNECTION_METADATA_RECORDS = /applications/{this.application.id}/role-connections/metadata (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editRolePosition"
+lines = "2638-2662"
+read = true
+summary = "Moves one cached role to a position, shifting the roles in between."
+[fn.nested]
+"call:filter#1" = "keeps the roles between the two positions, excluding the moved role"
+"call:sort#1" = "sorts the roles by position"
+"call:map#1" = "builds the position entry of one role"
+[fn.cases]
+default-role = "the @everyone role (role id = guild id) rejects with \"Cannot move default role\""
+role-not-found = "a role missing from the cached guild rejects with \"Role <id> not found\""
+guild-not-cached = "Eris throws a TypeError when the guild is not cached; the Rust port returns an error (divergence noted in PLAN.md)"
+same-position = "a role already at the position resolves without request"
+siblings = "takes the cached roles whose position is between the old and the new position (bounds included), excluding the moved role, sorted by position"
+move-direction = "moving to a higher position appends the role, moving lower prepends it"
+positions = "sends [{ id, position: index + min }]"
+endpoint = "PATCH GUILD_ROLES = /guilds/{guildID}/roles (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editSelf"
+lines = "2672-2674"
+read = true
+summary = "Edits the bot's user."
+[fn.nested]
+"call:then#1" = "builds a ExtendedUser from the response"
+[fn.cases]
+body = "options sent as given (username, avatar, banner)"
+response = "resolves with an ExtendedUser"
+endpoint = "PATCH USER = /users/{\"@me\"} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editSelfRoleConnection"
+lines = "2685-2691"
+read = true
+summary = "Edits the current user's role connection for an application."
+[fn.nested]
+"call:then#1" = "passes the response to this._formatRoleConnection"
+[fn.cases]
+body = "metadata, platform_name, platform_username from the camelCase options"
+response = "resolves with the connection formatted by _formatRoleConnection"
+endpoint = "PUT USER_APPLICATION_ROLE_CONNECTION = /users/{\"@me\"}/applications/{applicationID}/role-connection (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editStageInstance"
+lines = "2701-2703"
+read = true
+summary = "Edits a stage instance."
+[fn.nested]
+"call:then#1" = "builds a StageInstance from the response"
+[fn.cases]
+body = "options sent as given (topic, privacy_level)"
+response = "resolves with a StageInstance"
+endpoint = "PATCH STAGE_INSTANCE = /stage-instances/{channelID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editStatus"
+lines = "2714-2734"
+read = true
+summary = "Updates the presence status and activities on every shard."
+[fn.nested]
+"call:forEach#1" = "forwards the status and activities to one shard"
+[fn.cases]
+activities-only = "an object as the only argument is taken as activities"
+status = "a truthy status is stored in presence.status"
+activities-null = "null activities becomes []"
+activities-single = "a single activity object is wrapped in an array"
+activities-stored = "defined activities are stored in presence.activities"
+shards = "calls editStatus(status, activities) on every shard"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editWebhook"
+lines = "2747-2754"
+read = true
+summary = "Edits a webhook, with its token (no bot auth) or with the bot token."
+[fn.cases]
+with-token = "with a token, uses the webhook token route without authorization (channel_id cannot be changed that way on Discord's side)"
+without-token = "without token, uses the webhook route with the bot authorization"
+body = "name, avatar, channel_id from the camelCase options"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with the raw webhook object"
+endpoint = "PATCH WEBHOOK_TOKEN = /webhooks/{webhookID}/{token} (auth=!token)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.editWebhookMessage"
+lines = "2805-2830"
+read = true
+summary = "Edits a webhook message."
+[fn.nested]
+"call:then#1" = "builds a Message from the response"
+[fn.cases]
+no-auth = "no bot authorization (the webhook token authenticates)"
+allowed-mentions = "allowedMentions, when set, -> allowed_mentions with _formatAllowedMentions"
+file = "options.file is taken out of the body; with a file, the body becomes { payload_json: options } and the request is multipart"
+thread-query = "threadID adds thread_id=<id> to the query string and is removed from the body"
+with-components-query = "withComponents adds with_components=true to the query string and is removed from the body"
+query-format = "the query string starts with ? followed by the parameters joined with &"
+embed-legacy = "options.embed is appended to options.embeds"
+components-v2 = "_addComponentsV2Flag(options)"
+response = "resolves with a Message"
+endpoint = "PATCH WEBHOOK_MESSAGE = /webhooks/{webhookID}/{token}/messages/{messageID} (no auth)"
+body = "content, embeds, components, attachments, flags, poll and allowed_mentions are sent as given; thread_id and with_components go to the query string"
+eris-extra-keys = "Eris leaves embed and allowedMentions in the body; the Rust port sends only the Discord keys"
+
+[[fn]]
+id = "js:lib/Client.js#Client.endPoll"
+lines = "2838-2840"
+read = true
+summary = "Ends a poll immediately."
+[fn.nested]
+"call:then#1" = "builds a Message from the response"
+[fn.cases]
+no-body = "no body"
+response = "resolves with a Message"
+endpoint = "POST POLL_END = /channels/{channelID}/polls/{messageID}/expire (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.exchangeProvisionalAccountToken"
+lines = "2851-2858"
+read = true
+summary = "Exchanges an external auth token for a provisional account token (Social SDK, no bot auth)."
+[fn.nested]
+"call:then#1" = "passes the response to this._formatAccessToken"
+[fn.cases]
+body = "client_id, client_secret, external_auth_token, external_auth_type from the camelCase options"
+response = "resolves with the token formatted by _formatAccessToken"
+endpoint = "POST PARTNER_SDK_TOKEN = /partner-sdk/token (no auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.executeGitHubWebhook"
+lines = "2872-2884"
+read = true
+summary = "Executes a GitHub-compatible webhook with a raw GitHub payload."
+[fn.cases]
+wait-query = "options.wait, when defined, adds wait=true or wait=false"
+thread-query = "options.threadID adds thread_id=<id>"
+query-format = "the query string starts with ? followed by the parameters joined with &"
+auth = "bot authorization only when options.auth is truthy"
+header = "the X-GitHub-Event header is set to the event name"
+raw-body = "the payload is sent as is with rawBody (no audit log header)"
+options-default = "options default to {}"
+endpoint = "POST WEBHOOK_TOKEN_GITHUB = /webhooks/{webhookID}/{token}/github (auth=!!options.auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.executeSlackWebhook"
+lines = "2896-2911"
+read = true
+summary = "Executes a Slack-compatible webhook."
+[fn.cases]
+wait-query = "options.wait adds wait=true"
+thread-query = "options.threadID adds thread_id=<id>"
+query-format = "Eris appends \"?\" + \"&wait=true...\" (a leading & after ?); the Rust port builds ?wait=true&thread_id=<id> (equivalent query, divergence noted in PLAN.md)"
+auth = "bot authorization only when options.auth is truthy"
+body = "the Slack payload without wait, auth and threadID"
+endpoint = "POST WEBHOOK_TOKEN_SLACK = /webhooks/{webhookID}/{token}/slack (auth=auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.executeWebhook"
+lines = "2967-2999"
+read = true
+summary = "Executes a webhook."
+[fn.nested]
+"call:then#1" = "builds a Message from the response when wait is set, undefined otherwise"
+[fn.cases]
+wait-query = "options.wait adds wait=true"
+thread-query = "options.threadID adds thread_id=<id>"
+with-components-query = "options.withComponents adds with_components=true"
+query-format = "Eris appends \"?\" + \"&wait=true...\" (a leading & after ?); the Rust port builds the same parameters without the empty one (divergence noted in PLAN.md)"
+auth = "bot authorization only when options.auth is truthy"
+thread-name = "threadName -> thread_name when defined"
+applied-tags = "appliedTags -> applied_tags when defined"
+allowed-mentions = "allowedMentions, when set, -> allowed_mentions with _formatAllowedMentions"
+file = "options.file is taken out of the body; with a file, the body becomes { payload_json: options } and the request is multipart"
+embed-legacy = "options.embed is appended to options.embeds"
+avatar-url = "avatarURL -> avatar_url"
+components-v2 = "_addComponentsV2Flag(options)"
+eris-extra-keys = "Eris leaves wait, threadID, withComponents and auth in the JSON body; the Rust port sends only the Discord keys"
+response-wait = "with wait, resolves with a Message"
+response-no-wait = "without wait, resolves with undefined"
+endpoint = "POST WEBHOOK_TOKEN = /webhooks/{webhookID}/{token} (auth=!!options.auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.followChannel"
+lines = "3008-3010"
+read = true
+summary = "Follows an announcement channel into another channel."
+[fn.cases]
+body = "webhook_channel_id from webhookChannelID"
+reason = "reason sent as X-Audit-Log-Reason"
+response = "resolves with the raw followed channel object ({ channel_id, webhook_id })"
+endpoint = "POST CHANNEL_FOLLOW = /channels/{channelID}/followers (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getActiveGuildThreads"
+lines = "3017-3025"
+read = true
+summary = "Lists the active threads of a guild."
+[fn.nested]
+"call:then#1" = "converts the response lists"
+"call:then#1/call:map#1" = "builds one Message per first message"
+"call:then#1/call:map#2" = "builds one ThreadMember per member"
+"call:then#1/call:map#3" = "builds one typed thread channel per thread"
+[fn.cases]
+response = "resolves with { firstMessages (Messages, when present), members (ThreadMembers), threads (typed channels) }"
+endpoint = "GET THREADS_GUILD_ACTIVE = /guilds/{guildID}/threads/active (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getApplicationActivityInstance"
+lines = "3032-3045"
+read = true
+summary = "Fetches an Activity instance of the application."
+[fn.nested]
+"call:then#1" = "converts the activity instance to camelCase"
+[fn.cases]
+response = "resolves with { applicationID, instanceID, launchID, location: { channelID, guildID, id, kind } or absent, users }"
+endpoint = "GET APPLICATION_ACTIVITY_INSTANCE = /applications/{this.application.id}/activity-instances/{instanceID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getApplicationIdentityProfile"
+lines = "3053-3055"
+read = true
+summary = "Fetches the profile of an application identity (Social SDK)."
+[fn.cases]
+encode = "providerIssuedUserID is URI-component-encoded in the path"
+route = "rate-limit route /applications/:id/users/:id/identities/:id/profile"
+response = "resolves with the raw profile"
+endpoint = "GET APPLICATION_IDENTITY_PROFILE = /applications/{this.application.id}/users/{userID}/identities/{encodeURIComponent(providerIssuedUserID)}/profile (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getArchivedThreads"
+lines = "3066-3075"
+read = true
+summary = "Lists the archived public or private threads of a channel."
+[fn.nested]
+"call:then#1" = "converts the response lists"
+"call:then#1/call:map#1" = "builds one Message per first message"
+"call:then#1/call:map#2" = "builds one ThreadMember per member"
+"call:then#1/call:map#3" = "builds one typed thread channel per thread"
+[fn.cases]
+type-path = "type (\"public\" or \"private\") is a path segment"
+query = "options sent as the query string as given (before, limit)"
+options-default = "options default to {}"
+response = "resolves with { firstMessages (Messages, when present), hasMore, members (ThreadMembers), threads (typed channels) }"
+endpoint = "GET THREADS_ARCHIVED = /channels/{channelID}/threads/archived/{type} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getAutoModerationRule"
+lines = "3083-3085"
+read = true
+summary = "Fetches an auto moderation rule."
+[fn.nested]
+"call:then#1" = "builds a AutoModerationRule from the response"
+[fn.cases]
+response = "resolves with an AutoModerationRule"
+endpoint = "GET AUTO_MODERATION_RULE = /guilds/{guildID}/auto-moderation/rules/{ruleID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getAutoModerationRules"
+lines = "3092-3094"
+read = true
+summary = "Lists the auto moderation rules of a guild."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one AutoModerationRule per element"
+[fn.cases]
+response = "resolves with an AutoModerationRule per rule"
+endpoint = "GET AUTO_MODERATION_RULES = /guilds/{guildID}/auto-moderation/rules (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getBotGateway"
+lines = "3100-3105"
+read = true
+summary = "Fetches the bot gateway URL, recommended shard count and session start limits."
+[fn.cases]
+bot-prefix = "a token without the \"Bot \" prefix gets it permanently before the request"
+response = "resolves with the raw { url, shards, session_start_limit }"
+endpoint = "GET GATEWAY_BOT = /gateway/bot (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getChannel"
+lines = "3112-3124"
+read = true
+summary = "Looks up a cached channel (guild channel, thread or DM) by id."
+[fn.cases]
+invalid-id = "a falsy id throws \"Invalid channel ID: <id>\""
+guild-channel = "a channel mapped in channelGuildMap whose guild is cached comes from that guild's channels"
+thread = "otherwise a thread mapped in threadGuildMap whose guild is cached comes from that guild's threads"
+dm = "otherwise the DM channel cache"
+missing = "undefined when not cached anywhere (Rust: None)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getChannelInvites"
+lines = "3131-3133"
+read = true
+summary = "Lists the invites of a channel."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one Invite per element"
+[fn.cases]
+response = "resolves with an Invite per invite"
+endpoint = "GET CHANNEL_INVITES = /channels/{channelID}/invites (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getChannelMemberPermissions"
+lines = "3142-3146"
+read = true
+summary = "Fetches the computed permissions of a member in a channel."
+[fn.nested]
+"call:then#1" = "builds a Permission from response.permissions"
+[fn.cases]
+query = "implicit sent as a query parameter when given"
+response = "resolves with a Permission built from response.permissions"
+endpoint = "GET CHANNEL_PERMISSIONS_MEMBER = /channels/{channelID}/permissions/member/{memberID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getChannelRolePermissions"
+lines = "3155-3159"
+read = true
+summary = "Fetches the computed permissions of a role in a channel."
+[fn.nested]
+"call:then#1" = "builds a Permission from response.permissions"
+[fn.cases]
+query = "implicit sent as a query parameter when given"
+response = "resolves with a Permission built from response.permissions"
+endpoint = "GET CHANNEL_PERMISSIONS_ROLE = /channels/{channelID}/permissions/role/{roleID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getChannelWebhooks"
+lines = "3166-3168"
+read = true
+summary = "Lists the webhooks of a channel."
+[fn.cases]
+response = "resolves with the raw webhook objects"
+endpoint = "GET CHANNEL_WEBHOOKS = /channels/{channelID}/webhooks (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getCommand"
+lines = "3175-3180"
+read = true
+summary = "Fetches a global command."
+[fn.nested]
+"call:then#1" = "builds a ApplicationCommand from the response"
+[fn.cases]
+missing-id = "a missing command id throws \"You must provide an id of the command to get.\" without request"
+response = "resolves with an ApplicationCommand"
+endpoint = "GET COMMAND = /applications/{this.application.id}/commands/{commandID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getCommandPermissions"
+lines = "3188-3196"
+read = true
+summary = "Fetches the permissions of a guild command."
+[fn.cases]
+missing-guild = "a missing guild id throws \"You must provide an id of the guild whose permissions you want to get.\" without request"
+missing-command = "a missing command id throws \"You must provide an id of the command whose permissions you want to get.\" without request"
+response = "resolves with the raw permissions object"
+endpoint = "GET COMMAND_PERMISSIONS = /applications/{this.application.id}/guilds/{guildID}/commands/{commandID}/permissions (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getCommands"
+lines = "3203-3207"
+read = true
+summary = "Lists the global commands."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one ApplicationCommand per element"
+[fn.cases]
+query = "with_localizations from withLocalizations"
+response = "resolves with an ApplicationCommand per command"
+endpoint = "GET COMMANDS = /applications/{this.application.id}/commands (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getCurrentApplication"
+lines = "3213-3215"
+read = true
+summary = "Fetches the current application."
+[fn.cases]
+response = "resolves with the raw application object"
+endpoint = "GET APPLICATION = /applications/{\"@me\"} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getDiscoveryCategories"
+lines = "3221-3223"
+read = true
+summary = "Lists the discovery categories."
+[fn.cases]
+response = "resolves with the raw categories"
+endpoint = "GET DISCOVERY_CATEGORIES = /discovery/categories (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getDMChannel"
+lines = "3230-3237"
+read = true
+summary = "Gets the DM channel with a user, from the cache or by opening it."
+[fn.nested]
+"call:then#1" = "builds a DMChannel from the response"
+[fn.cases]
+cached = "a DM already mapped in dmChannelMap resolves with the cached channel without request"
+open = "otherwise POST with recipient_id and resolves with a DMChannel (not inserted in the cache; CHANNEL_CREATE does that)"
+endpoint = "POST USER_CHANNELS = /users/{\"@me\"}/channels (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getEmoji"
+lines = "3244-3252"
+read = true
+summary = "Fetches an application emoji."
+[fn.nested]
+"call:then#1" = "merges the emoji user into the user cache and returns the emoji"
+[fn.cases]
+user-cached = "the emoji's user, when present, is merged into the user cache"
+response = "resolves with the raw emoji object"
+endpoint = "GET APPLICATION_EMOJI = /applications/{this.application.id}/emojis/{emojiID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getEmojiGuild"
+lines = "3259-3261"
+read = true
+summary = "Fetches the guild that owns a custom emoji."
+[fn.nested]
+"call:then#1" = "builds a Guild from the response"
+[fn.cases]
+response = "resolves with a new Guild (not inserted in the cache)"
+endpoint = "GET CUSTOM_EMOJI_GUILD = /emojis/{emojiID}/guild (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getEmojis"
+lines = "3267-3279"
+read = true
+summary = "Lists the application emojis."
+[fn.nested]
+"call:then#1" = "merges the users of the listed emojis into the user cache"
+"call:then#1/call:map#1" = "merges one emoji user into the user cache"
+[fn.cases]
+user-cached = "each emoji's user, when present, is merged into the user cache"
+response = "resolves with { items }"
+endpoint = "GET APPLICATION_EMOJIS = /applications/{this.application.id}/emojis (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getEntitlement"
+lines = "3286-3288"
+read = true
+summary = "Fetches an entitlement."
+[fn.nested]
+"call:then#1" = "builds a Entitlement from the response"
+[fn.cases]
+response = "resolves with an Entitlement"
+endpoint = "GET ENTITLEMENT = /applications/{this.application.id}/entitlements/{entitlementID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getEntitlements"
+lines = "3304-3316"
+read = true
+summary = "Lists the entitlements of the application."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one Entitlement per element"
+[fn.cases]
+query = "after, before, exclude_deleted, exclude_ended, guild_id, limit, only_active, user_id from the camelCase options"
+sku-ids = "skuIDs joined with commas into sku_ids"
+options-default = "options default to {}"
+response = "resolves with an Entitlement per entitlement"
+endpoint = "GET ENTITLEMENTS = /applications/{this.application.id}/entitlements (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getExternalApplicationIdentities"
+lines = "3325-3329"
+read = true
+summary = "Lists the application identities of an external user (Social SDK)."
+[fn.nested]
+"call:then#1" = "maps the identities of the response"
+"call:then#1/call:map#1" = "formats one identity with _formatApplicationIdentity"
+[fn.cases]
+encode = "providerType and providerIssuedUserID are URI-component-encoded in the path"
+route = "rate-limit route /applications/:id/application-identities/:type/:id"
+query = "provider_id from providerID"
+response = "resolves with response.identities formatted by _formatApplicationIdentity"
+endpoint = "GET APPLICATION_IDENTITIES = /applications/{this.application.id}/application-identities/{encodeURIComponent(providerType)}/{encodeURIComponent(providerIssuedUserID)} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGateway"
+lines = "3335-3337"
+read = true
+summary = "Fetches the gateway URL (no authorization)."
+[fn.cases]
+response = "resolves with the raw { url }"
+endpoint = "GET GATEWAY = /gateway (auth=None)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildAuditLog"
+lines = "3351-3393"
+read = true
+summary = "Fetches the audit log of a guild with users, threads, integrations, webhooks, scheduled events, rules and commands."
+[fn.nested]
+"call:then#1" = "builds the audit log result"
+"call:then#1/call:map#1" = "adds one user to the user cache"
+"call:then#1/call:map#2" = "merges one thread into the guild thread collection"
+"call:then#1/call:map#3" = "builds one ApplicationCommand"
+"call:then#1/call:map#4" = "builds one AutoModerationRule"
+"call:then#1/call:map#5" = "builds one GuildAuditLogEntry"
+"call:then#1/call:map#6" = "builds one GuildScheduledEvent"
+"call:then#1/call:map#7" = "builds one GuildIntegration bound to the cached guild"
+[fn.cases]
+number-options = "a non-object options argument is the limit (legacy form)"
+limit-default = "limit defaults to 50 (legacy behavior)"
+positional-args = "before, actionType and userID arguments, when given, override the options"
+query = "action_type, user_id, target_id from actionType, userID, targetID; limit, before and after as given"
+eris-extra-keys = "Eris sends the whole options object as the query string, camelCase keys included (actionType, userID, targetID); the Rust port sends only the Discord keys"
+users = "users are added to the user cache"
+threads = "threads are merged into the cached guild's thread collection; Eris throws a TypeError when the guild is not cached, the Rust port builds them with Channel.from instead (divergence noted in PLAN.md)"
+response = "resolves with { applicationCommands, autoModerationRules, entries (GuildAuditLogEntry), guildScheduledEvents, integrations (GuildIntegration bound to the cached guild), threads, users, webhooks (raw) }"
+optional-lists = "application_commands, auto_moderation_rules and guild_scheduled_events default to empty lists when absent"
+integrations-uncached-guild = "Eris throws a TypeError for an integration with a user when the guild is not cached; the Rust port binds the integration to the guild id (divergence noted in PLAN.md)"
+endpoint = "GET GUILD_AUDIT_LOGS = /guilds/{guildID}/audit-logs (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildAuditLogs"
+lines = "3404-3406"
+read = true
+summary = "[DEPRECATED] alias of getGuildAuditLog."
+[fn.cases]
+deprecated = "calls getGuildAuditLog(guildID, limit, before, actionType, userID); deprecated item, excluded category"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildBan"
+lines = "3414-3419"
+read = true
+summary = "Fetches a ban."
+[fn.nested]
+"call:then#1" = "wraps the ban user in a User"
+[fn.cases]
+user = "ban.user becomes a User (not inserted in the cache)"
+response = "resolves with { reason, user }"
+endpoint = "GET GUILD_BAN = /guilds/{guildID}/bans/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildBans"
+lines = "3430-3456"
+read = true
+summary = "Lists the bans of a guild, paging past 1000."
+[fn.cases]
+query = "after, before, limit (capped at 1000 per request)"
+users-cached = "each ban user is merged into the user cache"
+paging-after = "with a limit above 1000 and a full page, fetches the next page after the last user id with the remaining limit and appends it"
+paging-before = "with options.before, pages backwards before the first user id and prepends the result"
+options-default = "options default to {}"
+endpoint = "GET GUILD_BANS = /guilds/{guildID}/bans (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildCommand"
+lines = "3464-3469"
+read = true
+summary = "Fetches a guild command."
+[fn.nested]
+"call:then#1" = "builds a ApplicationCommand from the response"
+[fn.cases]
+missing-id = "a missing command id throws \"You must provide an id of the command to get.\" without request"
+response = "resolves with an ApplicationCommand"
+endpoint = "GET GUILD_COMMAND = /applications/{this.application.id}/guilds/{guildID}/commands/{commandID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildCommandPermissions"
+lines = "3476-3481"
+read = true
+summary = "Fetches the permissions of every command in a guild."
+[fn.cases]
+missing-guild = "a missing guild id throws \"You must provide an id of the guild whose permissions you want to get.\" without request"
+response = "resolves with the raw permissions objects"
+endpoint = "GET GUILD_COMMAND_PERMISSIONS = /applications/{this.application.id}/guilds/{guildID}/commands/permissions (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildCommands"
+lines = "3489-3493"
+read = true
+summary = "Lists the commands of a guild."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one ApplicationCommand per element"
+[fn.cases]
+query = "with_localizations from withLocalizations"
+response = "resolves with an ApplicationCommand per command"
+endpoint = "GET GUILD_COMMANDS = /applications/{this.application.id}/guilds/{guildID}/commands (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildDiscovery"
+lines = "3500-3502"
+read = true
+summary = "Fetches the discovery metadata of a guild."
+[fn.cases]
+response = "resolves with the raw discovery metadata"
+endpoint = "GET GUILD_DISCOVERY = /guilds/{guildID}/discovery-metadata (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildIntegrations"
+lines = "3509-3512"
+read = true
+summary = "Lists the integrations of a guild."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one GuildIntegration per element"
+[fn.cases]
+response = "resolves with a GuildIntegration per integration, bound to the cached guild"
+uncached-guild = "Eris throws a TypeError for an integration with a user when the guild is not cached; the Rust port binds it to the guild id (divergence noted in PLAN.md)"
+endpoint = "GET GUILD_INTEGRATIONS = /guilds/{guildID}/integrations (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildInvites"
+lines = "3519-3521"
+read = true
+summary = "Lists the invites of a guild."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one Invite per element"
+[fn.cases]
+response = "resolves with an Invite per invite"
+endpoint = "GET GUILD_INVITES = /guilds/{guildID}/invites (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildJoinRequests"
+lines = "3533-3543"
+read = true
+summary = "Lists the join requests of a guild."
+[fn.nested]
+"call:then#1" = "converts the join request list"
+"call:then#1/call:map#1" = "formats one join request"
+[fn.cases]
+query = "after, before, limit, status"
+options-default = "options default to {}"
+response = "resolves with { guildJoinRequests (formatted by _formatGuildJoinRequest, [] when absent), total }"
+endpoint = "GET GUILD_JOIN_REQUESTS = /guilds/{guildID}/requests (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildMemberPermissions"
+lines = "3551-3553"
+read = true
+summary = "Fetches the computed guild permissions of a member."
+[fn.nested]
+"call:then#1" = "builds a Permission from response.permissions"
+[fn.cases]
+response = "resolves with a Permission built from response.permissions"
+endpoint = "GET GUILD_PERMISSIONS_MEMBER = /guilds/{guildID}/permissions/member/{memberID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildNewMemberWelcome"
+lines = "3560-3591"
+read = true
+summary = "Fetches the new member welcome settings of a guild."
+[fn.nested]
+"call:then#1" = "converts the settings to camelCase"
+"call:then#1/call:map#1" = "converts one new member action"
+"call:then#1/call:map#2" = "converts one resource channel"
+[fn.cases]
+null = "an empty response resolves with null"
+response = "resolves with { enabled, guildID, newMemberActions: [{ actionType, channelID, description, emoji, icon, title }], resourceChannels: [{ channelID, description, emoji, icon, title }], welcomeMessage: { authorIDs, message } or null }"
+lists-default = "new_member_actions and resource_channels default to empty lists"
+endpoint = "GET GUILD_NEW_MEMBER_WELCOME = /guilds/{guildID}/new-member-welcome (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildOnboarding"
+lines = "3598-3600"
+read = true
+summary = "Fetches the onboarding of a guild."
+[fn.cases]
+response = "resolves with the raw onboarding object"
+endpoint = "GET GUILD_ONBOARDING = /guilds/{guildID}/onboarding (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildPreview"
+lines = "3607-3609"
+read = true
+summary = "Fetches the preview of a guild."
+[fn.nested]
+"call:then#1" = "builds a GuildPreview from the response"
+[fn.cases]
+response = "resolves with a GuildPreview"
+endpoint = "GET GUILD_PREVIEW = /guilds/{guildID}/preview (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildRoleMemberCounts"
+lines = "3616-3618"
+read = true
+summary = "Fetches the member count of every role."
+[fn.cases]
+response = "resolves with the raw map of role id to count"
+endpoint = "GET GUILD_ROLE_MEMBER_COUNTS = /guilds/{guildID}/roles/member-counts (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildRolePermissions"
+lines = "3626-3628"
+read = true
+summary = "Fetches the computed permissions of a role."
+[fn.nested]
+"call:then#1" = "builds a Permission from response.permissions"
+[fn.cases]
+response = "resolves with a Permission built from response.permissions"
+endpoint = "GET GUILD_PERMISSIONS_ROLE = /guilds/{guildID}/permissions/role/{roleID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildScheduledEvents"
+lines = "3637-3640"
+read = true
+summary = "Lists the scheduled events of a guild."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one GuildScheduledEvent per element"
+[fn.cases]
+query = "with_user_count from withUserCount"
+eris-extra-keys = "Eris sends the whole options object as the query string (camelCase withUserCount included); the Rust port sends only the Discord keys"
+options-default = "options default to {}"
+response = "resolves with a GuildScheduledEvent per event"
+endpoint = "GET GUILD_SCHEDULED_EVENTS = /guilds/{guildID}/scheduled-events (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildScheduledEventUserCounts"
+lines = "3649-3656"
+read = true
+summary = "Fetches the user counts of an event and of its exceptions."
+[fn.nested]
+"call:then#1" = "converts the counts to camelCase"
+[fn.cases]
+query = "guild_scheduled_event_exception_ids from exceptionIDs (repeated key per id)"
+response = "resolves with { exceptionCounts (map, {} when absent), userCount }"
+endpoint = "GET GUILD_SCHEDULED_EVENT_USER_COUNTS = /guilds/{guildID}/scheduled-events/{eventID}/users/counts (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildScheduledEventUsers"
+lines = "3670-3692"
+read = true
+summary = "Lists the users interested in an event or in one of its occurrences."
+[fn.nested]
+"call:then#1" = "maps the event users"
+"call:then#1/call:map#1" = "converts one event user with its member and cached user"
+[fn.cases]
+exception-endpoint = "options.exceptionID switches to the exception users endpoint"
+query = "after, before, limit, with_member from withMember"
+options-default = "options default to {}"
+member = "an entry member gets id = user id and is merged into the cached guild's members, or built as a standalone Member when the guild is not cached"
+response = "resolves with [{ guildScheduledEventExceptionID (null when absent), guildScheduledEventID, member, response, user (cached) }]"
+endpoint = "GET endpoint (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildSoundboardSound"
+lines = "3700-3702"
+read = true
+summary = "Fetches a guild soundboard sound."
+[fn.nested]
+"call:then#1" = "builds a SoundboardSound from the response"
+[fn.cases]
+response = "resolves with a SoundboardSound"
+endpoint = "GET SOUNDBOARD_SOUND_GUILD = /guilds/{guildID}/soundboard-sounds/{soundID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildSoundboardSounds"
+lines = "3709-3711"
+read = true
+summary = "Lists the soundboard sounds of a guild."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one SoundboardSound per element"
+[fn.cases]
+response = "resolves with a SoundboardSound per sound (Discord wraps them in { items }; Eris maps the response directly, the Rust port reads items, divergence noted in PLAN.md)"
+endpoint = "GET SOUNDBOARD_SOUNDS_GUILD = /guilds/{guildID}/soundboard-sounds (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildTemplate"
+lines = "3718-3720"
+read = true
+summary = "Fetches a guild template by code."
+[fn.nested]
+"call:then#1" = "builds a GuildTemplate from the response"
+[fn.cases]
+response = "resolves with a GuildTemplate"
+endpoint = "GET GUILD_TEMPLATE = /guilds/templates/{code} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildTemplates"
+lines = "3727-3729"
+read = true
+summary = "Lists the templates of a guild."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one GuildTemplate per element"
+[fn.cases]
+response = "resolves with a GuildTemplate per template"
+endpoint = "GET GUILD_TEMPLATES = /guilds/{guildID}/templates (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildVanity"
+lines = "3736-3738"
+read = true
+summary = "Fetches the vanity URL of a guild."
+[fn.cases]
+response = "resolves with the raw { code, uses }"
+endpoint = "GET GUILD_VANITY_URL = /guilds/{guildID}/vanity-url (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildVoiceState"
+lines = "3746-3748"
+read = true
+summary = "Fetches a voice state (own or another member's)."
+[fn.nested]
+"call:then#1" = "builds a VoiceState from the response"
+[fn.cases]
+user-default = "userID defaults to \"@me\""
+response = "resolves with a VoiceState (not inserted in the cache)"
+endpoint = "GET GUILD_VOICE_STATE = /guilds/{guildID}/voice-states/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildWebhooks"
+lines = "3755-3757"
+read = true
+summary = "Lists the webhooks of a guild."
+[fn.cases]
+response = "resolves with the raw webhook objects"
+endpoint = "GET GUILD_WEBHOOKS = /guilds/{guildID}/webhooks (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildWelcomeScreen"
+lines = "3764-3766"
+read = true
+summary = "Fetches the welcome screen of a guild."
+[fn.cases]
+response = "resolves with the raw welcome screen"
+endpoint = "GET GUILD_WELCOME_SCREEN = /guilds/{guildID}/welcome-screen (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildWidget"
+lines = "3773-3775"
+read = true
+summary = "Fetches the public widget of a guild."
+[fn.cases]
+response = "resolves with the raw widget"
+endpoint = "GET GUILD_WIDGET = /guilds/{guildID}/widget.json (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildWidgetImageURL"
+lines = "3783-3785"
+read = true
+summary = "Builds the URL of a guild widget image (no request)."
+[fn.cases]
+url = "https://discord.com/api/v10/guilds/<id>/widget.png"
+style = "a defined style adds ?style=<style>"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getGuildWidgetSettings"
+lines = "3792-3794"
+read = true
+summary = "Fetches the widget settings of a guild."
+[fn.cases]
+response = "resolves with the raw settings"
+endpoint = "GET GUILD_WIDGET_SETTINGS = /guilds/{guildID}/widget (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getInvite"
+lines = "3808-3829"
+read = true
+summary = "Fetches an invite by code."
+[fn.nested]
+"call:then#1" = "builds a Invite from the response"
+[fn.cases]
+options-object = "an object as second argument is the options"
+legacy-args = "otherwise (withCounts, _withExpiration, guildScheduledEventID); a string third argument is the guildScheduledEventID"
+with-expiration-deprecated = "a boolean third argument (withExpiration) emits the GET_INVITE_WITH_EXPIRATION deprecation and is ignored; deprecated argument, excluded category"
+query = "guild_scheduled_event_id, target_channel_id, target_message_id, with_counts from the camelCase options"
+response = "resolves with an Invite"
+endpoint = "GET INVITE = /invites/{inviteID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getInviteTargetUsers"
+lines = "3836-3843"
+read = true
+summary = "Fetches the target users of an invite (CSV) as a list of ids."
+[fn.nested]
+"call:then#1" = "parses the CSV body into user ids"
+"call:then#1/call:map#1" = "trims one line"
+"call:then#1/call:filter#1" = "drops empty lines and the user_id header"
+[fn.cases]
+parse = "the CSV body is split into lines (\\n or \\r\\n), each trimmed; empty lines and the user_id header are dropped"
+non-string = "a response that is not a string resolves with []"
+endpoint = "GET INVITE_TARGET_USERS = /invites/{inviteID}/target-users (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getInviteTargetUsersJobStatus"
+lines = "3850-3859"
+read = true
+summary = "Fetches the status of the invite target users job."
+[fn.nested]
+"call:then#1" = "converts the job status to camelCase"
+[fn.cases]
+response = "resolves with { completedAt, createdAt (parsed, null when absent), errorMessage, processedUsers, status, totalUsers }"
+endpoint = "GET INVITE_TARGET_USERS_JOB_STATUS = /invites/{inviteID}/target-users/job-status (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getJoinedPrivateArchivedThreads"
+lines = "3869-3878"
+read = true
+summary = "Lists the archived private threads the bot has joined."
+[fn.nested]
+"call:then#1" = "converts the response lists"
+"call:then#1/call:map#1" = "builds one Message per first message"
+"call:then#1/call:map#2" = "builds one ThreadMember per member"
+"call:then#1/call:map#3" = "builds one typed thread channel per thread"
+[fn.cases]
+query = "options sent as the query string as given (before, limit)"
+options-default = "options default to {}"
+response = "resolves with { firstMessages (when present), hasMore, members, threads }"
+endpoint = "GET THREADS_ARCHIVED_JOINED = /channels/{channelID}/users/@me/threads/archived/private (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getLobby"
+lines = "3885-3887"
+read = true
+summary = "Fetches a lobby."
+[fn.nested]
+"call:then#1" = "builds a Lobby from the response"
+[fn.cases]
+response = "resolves with a Lobby"
+endpoint = "GET LOBBY = /lobbies/{lobbyID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getLobbyMessages"
+lines = "3896-3900"
+read = true
+summary = "Lists the messages of a lobby."
+[fn.nested]
+"call:then#1" = "maps the lobby messages"
+"call:then#1/call:map#1" = "formats one lobby message"
+[fn.cases]
+query = "limit"
+options-default = "options default to {}"
+response = "resolves with the messages formatted by _formatLobbyMessage ([] for an empty response)"
+endpoint = "GET LOBBY_MESSAGES = /lobbies/{lobbyID}/messages (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getMessage"
+lines = "3908-3910"
+read = true
+summary = "Fetches a message."
+[fn.nested]
+"call:then#1" = "builds a Message from the response"
+[fn.cases]
+response = "resolves with a Message"
+endpoint = "GET CHANNEL_MESSAGE = /channels/{channelID}/messages/{messageID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getMessageReaction"
+lines = "3925-3948"
+read = true
+summary = "Lists the users who reacted with an emoji."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one User per element"
+[fn.cases]
+encode = "a reaction that is not already URI-encoded is URI-component-encoded"
+number-options = "a non-object options argument is the limit (legacy form)"
+limit-default = "limit defaults to 100 (legacy behavior)"
+positional-args = "before and after arguments, when given, override the options"
+before-deprecated = "a before value emits the GET_REACTION_BEFORE deprecation and a warn event (Discord ignores it); deprecated argument, excluded category"
+query = "limit, after, type as given"
+options-default = "options default to {}"
+response = "resolves with a User per user (not inserted in the cache)"
+endpoint = "GET CHANNEL_MESSAGE_REACTION = /channels/{channelID}/messages/{messageID}/reactions/{reaction} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getMessages"
+lines = "3963-4012"
+read = true
+summary = "Fetches channel messages, paging past 100."
+[fn.nested]
+"var:get" = "fetches one page of 100 and recurses until the limit is reached or a short page ends the history"
+"var:get/call:map#1" = "builds one Message (after paging, last page)"
+"var:get/call:map#2" = "builds one Message (before paging, last page)"
+"var:get/call:map#3" = "builds one Message (after paging, full page)"
+"var:get/call:map#4" = "builds one Message (before paging, full page)"
+"call:map#1" = "builds one Message, null when it fails"
+[fn.cases]
+number-options = "a non-object options argument is the limit (legacy form)"
+limit-default = "limit defaults to 50 (legacy behavior)"
+positional-args = "before, after and around arguments, when given, override the options"
+single-request = "a limit up to 100 makes one request with the options as the query string"
+message-error = "a message that fails to build emits error \"Error creating message from channel messages\\n<stack>\\n<messages JSON>\" and becomes null in the result"
+paging-before = "above 100 without after, pages of 100 go backwards from before, each next page before the last id, appended in order"
+paging-after = "with after, pages go forward from after, each next page after the first id of the previous page, prepended so the result stays newest first"
+paging-trim = "the last page is cut to the remaining limit (the newest for after, the first ones otherwise)"
+paging-end = "a page with fewer than 100 messages ends the paging"
+paging-debug = "each extra page emits debug \"Getting <remaining> more messages during getMessages for <channel>: <before> <after>\" with shard id -1"
+paging-around = "around is ignored when the limit is above 100"
+options-default = "options default to {}"
+endpoint-1 = "GET CHANNEL_MESSAGES = /channels/{channelID}/messages (auth)"
+endpoint-2 = "GET CHANNEL_MESSAGES = /channels/{channelID}/messages (auth)"
+query = "limit, before, after and around are the query parameters (single request); each paged request sends limit 100 with the current before and/or after"
+paging-both = "above 100 with both before and after, every page sends both (before moves to the last id of the previous page, after to its first id) and pages are prepended as with after"
+paging-no-catch = "in paged mode a message that fails to build rejects the whole call (only the single request catches per message)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getNitroStickerPacks"
+lines = "4018-4021"
+read = true
+summary = "[DEPRECATED] alias of getStickerPacks."
+[fn.cases]
+deprecated = "emits the GET_NITRO_STICKER_PACKS deprecation and calls getStickerPacks(); deprecated item, excluded category"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getOAuth2Authorization"
+lines = "4027-4034"
+read = true
+summary = "Fetches the current OAuth2 authorization."
+[fn.nested]
+"call:then#1" = "converts the authorization info"
+[fn.cases]
+response = "resolves with { application (raw), expires (parsed), scopes, user (cached, undefined when absent) }"
+endpoint = "GET OAUTH2_AUTHORIZATION = /oauth2/@me (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getOAuth2Keys"
+lines = "4040-4042"
+read = true
+summary = "Fetches the public OAuth2 keys (no authorization)."
+[fn.nested]
+"call:then#1" = "returns the keys list of the response"
+[fn.cases]
+response = "resolves with data.keys"
+endpoint = "GET OAUTH2_KEYS = /oauth2/keys (auth=None)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getOAuthApplication"
+lines = "4048-4050"
+read = true
+summary = "Fetches the OAuth2 application of the bot."
+[fn.cases]
+response = "resolves with the raw application object"
+endpoint = "GET OAUTH2_APPLICATION = /oauth2/applications/@me (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getOpenIDUserInfo"
+lines = "4056-4066"
+read = true
+summary = "Fetches the OpenID Connect user info."
+[fn.nested]
+"call:then#1" = "converts the user info to camelCase"
+[fn.cases]
+response = "resolves with { email, emailVerified, locale, nickname, picture, preferredUsername, sub }"
+endpoint = "GET OAUTH2_USERINFO = /oauth2/userinfo (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getPins"
+lines = "4076-4092"
+read = true
+summary = "Lists the pinned messages of a channel."
+[fn.nested]
+"call:then#1" = "converts the pins to the paged or plain form"
+"call:then#1/call:map#1" = "builds one Message per pin (plain form)"
+"call:then#1/call:map#2" = "converts one pin to { pinnedAt, message }"
+[fn.cases]
+query = "options (before, limit) sent as the query string"
+paged = "with options, resolves with { hasMore, items: [{ pinnedAt (parsed), message (Message) }] }"
+no-options-deprecated = "without options, emits the GET_CHANNEL_PINS deprecation and resolves with the plain list of Messages; deprecated form, excluded category (the Rust method always returns the paged form)"
+endpoint = "GET CHANNEL_PINS = /channels/{channelID}/messages/pins (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getPollAnswerVoters"
+lines = "4104-4109"
+read = true
+summary = "Lists the users who voted for a poll answer."
+[fn.nested]
+"call:then#1" = "maps the voters list of the response"
+"call:then#1/call:map#1" = "builds one User per voter"
+[fn.cases]
+query = "after and limit"
+options-default = "options default to {}"
+response = "resolves with a User per voter (not inserted in the cache)"
+endpoint = "GET POLL_ANSWER_VOTERS = /channels/{channelID}/polls/{messageID}/answers/{answerID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getPruneCount"
+lines = "4119-4124"
+read = true
+summary = "Counts the members a prune would remove."
+[fn.nested]
+"call:then#1" = "returns the pruned count of the response"
+[fn.cases]
+query = "days and include_roles from days and includeRoles"
+include-roles-format = "Eris passes includeRoles as an array, which the query builder repeats per id; Discord documents a comma-delimited list, which the Rust port sends (divergence noted in PLAN.md)"
+options-default = "options default to {}"
+response = "resolves with data.pruned"
+endpoint = "GET GUILD_PRUNE = /guilds/{guildID}/prune (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTChannel"
+lines = "4131-4137"
+read = true
+summary = "Fetches a channel over REST (REST mode only)."
+[fn.nested]
+"call:then#1" = "passes the response to Channel.from"
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with the typed channel built by Channel.from"
+endpoint = "GET CHANNEL = /channels/{channelID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuild"
+lines = "4145-4152"
+read = true
+summary = "Fetches a guild over REST (REST mode only)."
+[fn.nested]
+"call:then#1" = "builds a Guild from the response"
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+query = "with_counts from withCounts (default false)"
+response = "resolves with a new Guild (not inserted in the cache)"
+endpoint = "GET GUILD = /guilds/{guildID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuildChannels"
+lines = "4159-4165"
+read = true
+summary = "Lists the channels of a guild over REST (REST mode only)."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "passes each element to Channel.from"
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with a typed channel per channel"
+endpoint = "GET GUILD_CHANNELS = /guilds/{guildID}/channels (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuildEmoji"
+lines = "4173-4178"
+read = true
+summary = "Fetches a guild emoji over REST (REST mode only)."
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with the raw emoji object"
+endpoint = "GET GUILD_EMOJI = /guilds/{guildID}/emojis/{emojiID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuildEmojis"
+lines = "4185-4190"
+read = true
+summary = "Lists the emojis of a guild over REST (REST mode only)."
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with the raw emoji objects"
+endpoint = "GET GUILD_EMOJIS = /guilds/{guildID}/emojis (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuildMember"
+lines = "4198-4203"
+read = true
+summary = "Fetches a guild member over REST (REST mode only)."
+[fn.nested]
+"call:then#1" = "builds a Member from the response"
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with a Member bound to the cached guild (or without guild)"
+endpoint = "GET GUILD_MEMBER = /guilds/{guildID}/members/{memberID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuildMembers"
+lines = "4214-4227"
+read = true
+summary = "Lists guild members over REST (REST mode only)."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one Member per element"
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+number-options = "a non-object options argument is the limit (legacy form)"
+after-arg = "an after argument, when given, overrides options.after"
+query = "options (limit, after) sent as the query string"
+options-default = "options default to {}"
+response = "resolves with a Member per member, bound to the cached guild (or without guild)"
+endpoint = "GET GUILD_MEMBERS = /guilds/{guildID}/members (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuildRole"
+lines = "4235-4240"
+read = true
+summary = "Fetches a guild role over REST (REST mode only)."
+[fn.nested]
+"call:then#1" = "builds a Role from the response"
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with a Role bound to a placeholder guild that only knows the client (guild id unknown)"
+rust-guild-id = "the Rust Role keeps the requested guild id (divergence noted in PLAN.md)"
+endpoint = "GET GUILD_ROLE = /guilds/{guildID}/roles/{roleID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuildRoles"
+lines = "4247-4252"
+read = true
+summary = "Lists the roles of a guild over REST (REST mode only)."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one Role per element"
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with a Role per role, built without guild (Eris roles then throw on iconURL; the Rust roles keep the guild id and the client, divergence noted in PLAN.md)"
+endpoint = "GET GUILD_ROLES = /guilds/{guildID}/roles (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuilds"
+lines = "4266-4284"
+read = true
+summary = "Lists the guilds of the current user over REST (REST mode only)."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one Guild per element"
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+number-options = "a non-object options argument is the limit (legacy form)"
+positional-args = "before and after arguments, when given, override the options"
+query = "limit, before, after and with_counts from withCounts"
+eris-extra-keys = "Eris sends the whole options object as the query string (camelCase withCounts included); the Rust port sends only the Discord keys"
+options-default = "options default to {}"
+response = "resolves with a new Guild per partial guild (not inserted in the cache)"
+endpoint = "GET USER_GUILDS = /users/{\"@me\"}/guilds (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuildScheduledEvent"
+lines = "4294-4301"
+read = true
+summary = "Fetches a guild scheduled event over REST (REST mode only)."
+[fn.nested]
+"call:then#1" = "builds a GuildScheduledEvent from the response"
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+query = "with_user_count from withUserCount"
+eris-extra-keys = "Eris sends the whole options object as the query string (camelCase withUserCount included); the Rust port sends only the Discord keys"
+options-default = "options default to {}"
+response = "resolves with a GuildScheduledEvent"
+endpoint = "GET GUILD_SCHEDULED_EVENT = /guilds/{guildID}/scheduled-events/{eventID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuildSticker"
+lines = "4309-4314"
+read = true
+summary = "Fetches a guild sticker over REST (REST mode only)."
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with the raw sticker object"
+endpoint = "GET GUILD_STICKER = /guilds/{guildID}/stickers/{stickerID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTGuildStickers"
+lines = "4321-4326"
+read = true
+summary = "Lists the stickers of a guild over REST (REST mode only)."
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with the raw sticker objects"
+endpoint = "GET GUILD_STICKERS = /guilds/{guildID}/stickers (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTSticker"
+lines = "4333-4338"
+read = true
+summary = "Fetches a sticker over REST (REST mode only)."
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with the raw sticker object"
+endpoint = "GET STICKER = /stickers/{stickerID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRESTUser"
+lines = "4345-4350"
+read = true
+summary = "Fetches a user over REST (REST mode only)."
+[fn.nested]
+"call:then#1" = "builds a User from the response"
+[fn.cases]
+rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
+response = "resolves with a User (not inserted in the cache)"
+endpoint = "GET USER = /users/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getRoleConnectionMetadataRecords"
+lines = "4356-4358"
+read = true
+summary = "Lists the role connection metadata records of the application."
+[fn.cases]
+response = "resolves with the raw records"
+endpoint = "GET ROLE_CONNECTION_METADATA_RECORDS = /applications/{this.application.id}/role-connections/metadata (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getSelf"
+lines = "4364-4366"
+read = true
+summary = "Fetches the bot's user."
+[fn.nested]
+"call:then#1" = "builds a ExtendedUser from the response"
+[fn.cases]
+response = "resolves with an ExtendedUser"
+endpoint = "GET USER = /users/{\"@me\"} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getSelfConnections"
+lines = "4372-4385"
+read = true
+summary = "Lists the connections of the current user."
+[fn.nested]
+"call:then#1" = "maps the connections"
+"call:then#1/call:map#1" = "converts one connection to camelCase"
+[fn.cases]
+response = "resolves with [{ friendSync, id, integrations, name, revoked, showActivity, twoWayLink, type, verified, visibility }] ([] for an empty response)"
+endpoint = "GET USER_CONNECTIONS = /users/{\"@me\"}/connections (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getSelfEntitlements"
+lines = "4395-4400"
+read = true
+summary = "Lists the current user's entitlements for an application."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one Entitlement per element"
+[fn.cases]
+query = "exclude_consumed from excludeConsumed, sku_ids from skuIDs joined with commas"
+options-default = "options default to {}"
+response = "resolves with an Entitlement per entitlement"
+endpoint = "GET USER_APPLICATION_ENTITLEMENTS = /users/{\"@me\"}/applications/{applicationID}/entitlements (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getSelfGuildMember"
+lines = "4407-4409"
+read = true
+summary = "Fetches the current user's member object in a guild."
+[fn.nested]
+"call:then#1" = "builds a Member from the response"
+[fn.cases]
+response = "resolves with a Member bound to the cached guild (or without guild)"
+endpoint = "GET USER_GUILD_MEMBER = /users/{\"@me\"}/guilds/{guildID}/member (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getSelfRoleConnection"
+lines = "4416-4418"
+read = true
+summary = "Fetches the current user's role connection for an application."
+[fn.nested]
+"call:then#1" = "passes the response to this._formatRoleConnection"
+[fn.cases]
+response = "resolves with the connection formatted by _formatRoleConnection"
+endpoint = "GET USER_APPLICATION_ROLE_CONNECTION = /users/{\"@me\"}/applications/{applicationID}/role-connection (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getSKUs"
+lines = "4424-4426"
+read = true
+summary = "Lists the SKUs of the application."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one SKU per element"
+[fn.cases]
+response = "resolves with a SKU per SKU"
+endpoint = "GET APPLICATION_SKUS = /applications/{this.application.id}/skus (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getSKUSubscription"
+lines = "4435-4439"
+read = true
+summary = "Fetches a subscription of a SKU."
+[fn.nested]
+"call:then#1" = "builds a Subscription from the response"
+[fn.cases]
+query = "user_id from userID"
+response = "resolves with a Subscription"
+endpoint = "GET SKU_SUBSCRIPTION = /skus/{skuID}/subscriptions/{subscriptionID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getSKUSubscriptions"
+lines = "4451-4458"
+read = true
+summary = "Lists the subscriptions of a SKU."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one Subscription per element"
+[fn.cases]
+query = "after, before, limit, user_id from the camelCase options"
+options-default = "options default to {}"
+response = "resolves with a Subscription per subscription"
+endpoint = "GET SKU_SUBSCRIPTIONS = /skus/{skuID}/subscriptions (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getSoundboardSounds"
+lines = "4464-4466"
+read = true
+summary = "Lists Discord's default soundboard sounds."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one SoundboardSound per element"
+[fn.cases]
+response = "resolves with a SoundboardSound per sound (without guild)"
+endpoint = "GET SOUNDBOARD_SOUNDS_DEFAULT = /soundboard-default-sounds (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getStageInstance"
+lines = "4473-4475"
+read = true
+summary = "Fetches the stage instance of a stage channel."
+[fn.nested]
+"call:then#1" = "builds a StageInstance from the response"
+[fn.cases]
+response = "resolves with a StageInstance"
+endpoint = "GET STAGE_INSTANCE = /stage-instances/{channelID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getStickerPack"
+lines = "4482-4484"
+read = true
+summary = "Fetches a sticker pack."
+[fn.cases]
+response = "resolves with the raw sticker pack"
+endpoint = "GET STICKER_PACK = /sticker-packs/{packID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getStickerPacks"
+lines = "4490-4492"
+read = true
+summary = "Lists the sticker packs."
+[fn.cases]
+response = "resolves with the raw { sticker_packs }"
+endpoint = "GET STICKER_PACKS = /sticker-packs (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getThreadMember"
+lines = "4501-4505"
+read = true
+summary = "Fetches a thread member."
+[fn.nested]
+"call:then#1" = "builds a ThreadMember from the response"
+[fn.cases]
+query = "with_member from withMember"
+response = "resolves with a ThreadMember"
+endpoint = "GET THREAD_MEMBER = /channels/{channelID}/thread-members/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getThreadMembers"
+lines = "4516-4522"
+read = true
+summary = "Lists the members of a thread."
+[fn.nested]
+"call:then#1" = "maps every element of the response array (see the nested map)"
+"call:then#1/call:map#1" = "builds one ThreadMember per element"
+[fn.cases]
+query = "after, limit, with_member from the camelCase options"
+options-default = "options default to {}"
+response = "resolves with a ThreadMember per member"
+endpoint = "GET THREAD_MEMBERS = /channels/{channelID}/thread-members (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getUserApplicationIdentities"
+lines = "4529-4531"
+read = true
+summary = "Lists the application identities of a user (Social SDK)."
+[fn.nested]
+"call:then#1" = "maps the identities of the response"
+"call:then#1/call:map#1" = "formats one identity"
+[fn.cases]
+response = "resolves with response.identities formatted by _formatApplicationIdentity"
+endpoint = "GET USER_APPLICATION_IDENTITIES = /users/{userID}/application-identities/{this.application.id} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getVoiceRegions"
+lines = "4538-4540"
+read = true
+summary = "Lists the voice regions, globally or for a guild."
+[fn.cases]
+guild = "with a guild id, lists that guild's voice regions"
+global = "without guild id, lists every voice region"
+response = "resolves with the raw region objects"
+endpoint-1 = "GET GUILD_VOICE_REGIONS = /guilds/{guildID}/regions (auth)"
+endpoint-2 = "GET VOICE_REGIONS = /voice/regions (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getWebhook"
+lines = "4548-4550"
+read = true
+summary = "Fetches a webhook, with its token (no bot auth) or with the bot token."
+[fn.cases]
+with-token = "with a token, uses the webhook token route without authorization"
+without-token = "without token, uses the webhook route with the bot authorization"
+response = "resolves with the raw webhook object"
+endpoint = "GET WEBHOOK_TOKEN = /webhooks/{webhookID}/{token} (auth=!token)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.getWebhookMessage"
+lines = "4560-4564"
+read = true
+summary = "Fetches a webhook message."
+[fn.nested]
+"call:then#1" = "builds a Message from the response"
+[fn.cases]
+no-auth = "no bot authorization (the webhook token authenticates)"
+thread-query = "thread_id from threadID when given"
+response = "resolves with a Message"
+endpoint = "GET WEBHOOK_MESSAGE = /webhooks/{webhookID}/{token}/messages/{messageID} (no auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.joinThread"
+lines = "4572-4574"
+read = true
+summary = "Joins a thread, or adds a member to it."
+[fn.cases]
+user-default = "userID defaults to \"@me\""
+no-body = "no body"
+endpoint = "PUT THREAD_MEMBER = /channels/{channelID}/thread-members/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.joinVoiceChannel"
+lines = "4588-4606"
+read = true
+summary = "Joins a voice channel and resolves with its voice connection."
+[fn.cases]
+invalid-id = "a falsy channel id throws \"Invalid channel ID: <id>\" (from getChannel)"
+not-cached = "a channel that is not cached rejects with \"Channel not found\""
+permission = "when the bot member is cached and lacks voiceConnect in the channel, rejects with \"Insufficient permission to connect to voice channel\""
+gateway = "sends VOICE_STATE_UPDATE (op 4) { guild_id (null when unknown), channel_id, self_mute, self_deaf } on the guild's shard (shard 0 when unknown)"
+mute-deaf-default = "selfMute and selfDeaf default to false"
+opus-only-default = "options.opusOnly defaults to the client option opusOnly"
+join = "resolves with voiceConnections.join(guild id, channel id, options)"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/Client.js#Client.kickGuildMember"
+lines = "4615-4619"
+read = true
+summary = "Kicks a guild member."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE GUILD_MEMBER = /guilds/{guildID}/members/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.leaveGuild"
+lines = "4626-4628"
+read = true
+summary = "Leaves a guild."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE USER_GUILD = /users/{\"@me\"}/guilds/{guildID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.leaveLobby"
+lines = "4635-4637"
+read = true
+summary = "Leaves a lobby."
+[fn.cases]
+no-body = "no body (member @me)"
+endpoint = "DELETE LOBBY_MEMBER = /lobbies/{lobbyID}/members/{\"@me\"} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.leaveThread"
+lines = "4645-4647"
+read = true
+summary = "Leaves a thread, or removes a member from it."
+[fn.cases]
+user-default = "userID defaults to \"@me\""
+no-body = "no body"
+endpoint = "DELETE THREAD_MEMBER = /channels/{channelID}/thread-members/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.leaveVoiceChannel"
+lines = "4653-4658"
+read = true
+summary = "Leaves the voice channel of the guild that owns a channel."
+[fn.cases]
+unknown-channel = "a falsy channel id or one without a known guild does nothing"
+close = "calls closeVoiceConnection(guild id of the channel)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.pinMessage"
+lines = "4666-4668"
+read = true
+summary = "Pins a message."
+[fn.cases]
+no-body = "no body"
+endpoint = "PUT CHANNEL_PIN = /channels/{channelID}/messages/pins/{messageID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.pruneMembers"
+lines = "4680-4687"
+read = true
+summary = "Prunes inactive members."
+[fn.nested]
+"call:then#1" = "returns the pruned count of the response"
+[fn.cases]
+body = "days, compute_prune_count, include_roles from the camelCase options"
+reason = "options.reason sent as X-Audit-Log-Reason"
+options-default = "options default to {}"
+response = "resolves with data.pruned (null when compute_prune_count is false)"
+endpoint = "POST GUILD_PRUNE = /guilds/{guildID}/prune (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.purgeChannel"
+lines = "4704-4786"
+read = true
+summary = "Deletes up to limit recent messages (under two weeks old) matching an optional filter; resolves with the number deleted."
+[fn.nested]
+"assign:options.filter#1" = "tests whether a message content contains the string filter"
+"var:checkToDelete" = "deletes the collected ids (all of them once the scan is done) and resolves with the deleted count; while scanning it would wait 250 ms between checks and 1 s after a batch"
+"var:del" = "fetches one page, collects the matching ids, and recurses on the next page until a stop condition"
+[fn.cases]
+number-options = "a non-object options argument is the limit (legacy form)"
+positional-args = "filter, before, after and reason arguments, when given, override the options"
+string-filter = "a string filter keeps messages whose content contains it"
+invalid-limit = "a limit that is not a number rejects with TypeError \"Invalid limit: <limit>\""
+zero-limit = "a limit of 0 or below (other than -1) resolves with 0 without request"
+unlimited = "a limit of -1 scans until the history ends or a message older than two weeks"
+scan = "pages of 100 messages are fetched with getMessages from before (backwards) or after (forwards)"
+limit-counts-scanned = "the limit counts every scanned message, including those the filter rejects"
+two-weeks-stop = "the first message older than 14 days (1209600000 ms) stops the scan"
+filter = "a function filter keeps the messages for which it returns true; without filter every message is kept"
+short-page-stop = "a page with fewer than 100 messages ends the scan"
+delete = "once the scan ends, every kept id is deleted with deleteMessages (batches of 100, a single id through deleteMessage), with options.reason as audit log reason"
+result = "resolves with the number of ids passed to deletion"
+
+[[fn]]
+id = "js:lib/Client.js#Client.removeGroupRecipient"
+lines = "4794-4796"
+read = true
+summary = "Removes a user from a group DM."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE CHANNEL_RECIPIENT = /channels/{groupID}/recipients/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.removeGuildMemberRole"
+lines = "4806-4810"
+read = true
+summary = "Removes a role from a guild member."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE GUILD_MEMBER_ROLE = /guilds/{guildID}/members/{memberID}/roles/{roleID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.removeInviteTargetUser"
+lines = "4818-4820"
+read = true
+summary = "Removes a target user from an invite."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE INVITE_TARGET_USER = /invites/{inviteID}/target-users/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.removeLobbyMember"
+lines = "4828-4830"
+read = true
+summary = "Removes a member from a lobby."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE LOBBY_MEMBER = /lobbies/{lobbyID}/members/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.removeMessageReaction"
+lines = "4840-4845"
+read = true
+summary = "Removes a reaction of the bot or of another user."
+[fn.cases]
+encode = "a reaction that is not already URI-encoded is URI-component-encoded"
+user-default = "userID defaults to \"@me\""
+endpoint = "DELETE CHANNEL_MESSAGE_REACTION_USER = /channels/{channelID}/messages/{messageID}/reactions/{reaction}/{userID || \"@me\"} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.removeMessageReactionEmoji"
+lines = "4854-4859"
+read = true
+summary = "Removes every reaction of one emoji."
+[fn.cases]
+encode = "a reaction that is not already URI-encoded is URI-component-encoded"
+endpoint = "DELETE CHANNEL_MESSAGE_REACTION = /channels/{channelID}/messages/{messageID}/reactions/{reaction} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.removeMessageReactions"
+lines = "4867-4869"
+read = true
+summary = "Removes every reaction of a message."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE CHANNEL_MESSAGE_REACTIONS = /channels/{channelID}/messages/{messageID}/reactions (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.searchGuildMembers"
+lines = "4878-4886"
+read = true
+summary = "Searches guild members by username or nickname prefix."
+[fn.nested]
+"call:then#1" = "maps the members with the cached guild"
+"call:then#1/call:map#1" = "builds one Member"
+[fn.cases]
+query = "query and limit"
+response = "resolves with a Member per member, bound to the cached guild (or without guild)"
+endpoint = "GET GUILD_MEMBERS_SEARCH = /guilds/{guildID}/members/search (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.searchGuildMessages"
+lines = "4919-4955"
+read = true
+summary = "Searches the messages of a guild."
+[fn.nested]
+"call:then#1" = "converts the search response"
+"call:then#1/call:map#1" = "builds one ThreadMember"
+"call:then#1/call:reduce#1" = "flattens the message groups into one list"
+"call:then#1/call:map#2" = "builds one Message"
+"call:then#1/call:map#3" = "builds one typed thread channel"
+[fn.cases]
+query = "attachment_extension, attachment_filename, author_id, author_type, channel_id, content, embed_provider, embed_type, has, include_nsfw, limit, link_hostname, max_id, mention_everyone, mentions, mentions_role_id, min_id, offset, pinned, replied_to_message_id, replied_to_user_id, slop, sort_by, sort_order from the camelCase options (arrays repeat the key)"
+options-default = "options default to {}"
+indexing = "an index still being built (retry_after present) gives indexed false and retryAfter"
+response = "resolves with { doingDeepHistoricalIndex (boolean), documentsIndexed, indexed, members (ThreadMembers), messages (the message groups flattened, as Messages), retryAfter, threads (typed channels), totalResults (0 when absent) }"
+endpoint = "GET GUILD_MESSAGES_SEARCH = /guilds/{guildID}/messages/search (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.searchThreads"
+lines = "4975-4998"
+read = true
+summary = "Searches the threads of a forum or media channel."
+[fn.nested]
+"call:then#1" = "converts the search response"
+"call:then#1/call:map#1" = "builds one Message per first message"
+"call:then#1/call:map#2" = "builds one ThreadMember"
+"call:then#1/call:map#3" = "builds one typed thread channel"
+[fn.cases]
+query = "archived, limit, max_id, min_id, name, offset, slop, sort_by, sort_order, tag (from tagIDs), tag_setting from the camelCase options"
+options-default = "options default to {}"
+response = "resolves with { documentsIndexed, firstMessages (Messages), hasMore (boolean), indexed (no retry_after), members (ThreadMembers), retryAfter, threads (typed channels), totalResults (0 when absent) }"
+endpoint = "GET THREADS_SEARCH = /channels/{channelID}/threads/search (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.sendChannelTyping"
+lines = "5005-5007"
+read = true
+summary = "Shows the typing indicator in a channel."
+[fn.cases]
+no-body = "no body"
+endpoint = "POST CHANNEL_TYPING = /channels/{channelID}/typing (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.sendSoundboardSound"
+lines = "5017-5021"
+read = true
+summary = "Plays a soundboard sound in the voice channel the bot is in."
+[fn.cases]
+body = "sound_id and source_guild_id from soundID and sourceGuildID"
+eris-extra-keys = "Eris mutates and sends the caller's object (camelCase keys included); the Rust port sends only the Discord keys"
+endpoint = "POST SOUNDBOARD_SOUNDS_SEND = /channels/{channelID}/send-soundboard-sound (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.setVoiceChannelStatus"
+lines = "5030-5035"
+read = true
+summary = "Sets the status of a voice channel."
+[fn.cases]
+body = "status"
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "PUT CHANNEL_VOICE_STATUS = /channels/{channelID}/voice-status (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.syncGuildIntegration"
+lines = "5043-5045"
+read = true
+summary = "Syncs a guild integration."
+[fn.cases]
+no-body = "no body"
+endpoint = "POST GUILD_INTEGRATION_SYNC = /guilds/{guildID}/integrations/{integrationID}/sync (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.syncGuildTemplate"
+lines = "5053-5055"
+read = true
+summary = "Syncs a guild template with the current state of its guild."
+[fn.nested]
+"call:then#1" = "builds a GuildTemplate from the response"
+[fn.cases]
+response = "resolves with a GuildTemplate"
+endpoint = "PUT GUILD_TEMPLATE_GUILD = /guilds/{guildID}/templates/{code} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.unbanGuildMember"
+lines = "5064-5068"
+read = true
+summary = "Removes a ban."
+[fn.cases]
+reason = "reason sent as X-Audit-Log-Reason"
+endpoint = "DELETE GUILD_BAN = /guilds/{guildID}/bans/{userID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.unmergeProvisionalAccount"
+lines = "5075-5079"
+read = true
+summary = "Unmerges a provisional account with the bot token (Social SDK)."
+[fn.cases]
+body = "external_user_id from externalUserID"
+endpoint = "POST PARTNER_SDK_UNMERGE_BOT = /partner-sdk/provisional-accounts/unmerge/bot (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.unmergeProvisionalAccountWithExternalAuth"
+lines = "5090-5097"
+read = true
+summary = "Unmerges a provisional account with an external auth token (Social SDK, no bot auth)."
+[fn.cases]
+body = "client_id, client_secret, external_auth_token, external_auth_type from the camelCase options"
+endpoint = "POST PARTNER_SDK_UNMERGE = /partner-sdk/provisional-accounts/unmerge (no auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.unpinMessage"
+lines = "5105-5107"
+read = true
+summary = "Unpins a message."
+[fn.cases]
+no-body = "no body"
+endpoint = "DELETE CHANNEL_PIN = /channels/{channelID}/messages/pins/{messageID} (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.uploadApplicationAttachment"
+lines = "5117-5123"
+read = true
+summary = "Uploads an attachment for the application (e.g. Activity assets)."
+[fn.nested]
+"call:then#1" = "returns the attachment of the response"
+[fn.cases]
+application-default = "applicationID defaults to the cached application id"
+multipart = "the file is sent as the 'file' form field with its name, without JSON body"
+response = "resolves with response.attachment"
+endpoint = "POST APPLICATION_ATTACHMENT = /applications/{applicationID}/attachment (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client.validateDiscoverySearchTerm"
+lines = "5130-5132"
+read = true
+summary = "Checks whether a discovery search term is allowed."
+[fn.cases]
+query = "?term=<term> appended with encodeURI (not component encoding)"
+response = "resolves with the raw { valid }"
+endpoint = "GET DISCOVERY_VALIDATION = /discovery/valid-term (auth)"
+
+[[fn]]
+id = "js:lib/Client.js#Client._addComponentsV2Flag"
+lines = "5141-5146"
+read = true
+summary = "Sets the IS_COMPONENTS_V2 message flag when the payload has a top-level component other than an action row."
+[fn.nested]
+"call:some#1" = "tests whether one component is not an action row"
+[fn.cases]
+v2 = "a components array containing a component whose type is not ACTION_ROW (1) sets flags |= IS_COMPONENTS_V2 (1 << 15), keeping existing flags"
+action-rows-only = "only action rows leaves flags unchanged"
+null-components = "null entries are ignored; a missing or non-array components does nothing"
+returns = "returns the same payload"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatAccessToken"
+lines = "5148-5159"
+read = true
+summary = "Converts an access token response to camelCase."
+[fn.cases]
+fields = "{ accessToken, expiresAt, expiresIn, idToken, refreshToken, scope, scopes, tokenType }"
+expires-at = "expires_at_s (seconds) becomes milliseconds, null when absent"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatAllowedMentions"
+lines = "5161-5191"
+read = true
+summary = "Converts allowedMentions options to Discord's allowed_mentions."
+[fn.cases]
+default = "no argument returns the client's (already formatted) default"
+everyone = "everyone true adds \"everyone\" to parse"
+roles-true = "roles true adds \"roles\" to parse"
+roles-list = "a roles array becomes roles; more than 100 throws \"Allowed role mentions cannot exceed 100.\""
+users-true = "users true adds \"users\" to parse"
+users-list = "a users array becomes users; more than 100 throws \"Allowed user mentions cannot exceed 100.\""
+replied-user = "a defined repliedUser becomes replied_user"
+parse-always = "parse is always present (empty list disables every mention)"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatApplicationIdentity"
+lines = "5193-5200"
+read = true
+summary = "Converts an application identity to camelCase."
+[fn.cases]
+fields = "{ providerID (null when absent), providerIssuedUserID, providerType, userID }"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatAutoModerationRule"
+lines = "5208-5245"
+read = true
+summary = "Converts auto moderation rule options to Discord keys."
+[fn.nested]
+"var:snakeCase" = "copies an object renaming the given camelCase keys to snake_case"
+"call:map#1" = "copies one action with its metadata converted"
+[fn.cases]
+fields = "enabled, event_type, exempt_channels, exempt_roles, name, trigger_type from the camelCase options"
+reason = "reason kept for the audit log header"
+actions = "each action is copied with metadata keys channelID, customMessage, durationSeconds converted to channel_id, custom_message, duration_seconds"
+trigger-metadata = "trigger metadata keys allowList, keywordFilter, mentionRaidProtectionEnabled, mentionTotalLimit, regexPatterns converted to snake_case, other keys kept"
+missing-objects = "missing actions, metadata or trigger metadata stay missing"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatCommand"
+lines = "5254-5282"
+read = true
+summary = "Converts a command to Discord keys and validates chat input names."
+[fn.cases]
+options = "the command and its options and choices go through formatCommandOption"
+name-lowercase = "a chat input command name (type absent or CHAT_INPUT) is lowercased"
+name-check = "a chat input name must be 1 to 32 characters among -, _, letters, numbers, Devanagari and Thai, otherwise throws 'Slash Command names must match the regular expression \"^[-_\\p{L}\\p{N}\\p{sc=Deva}\\p{sc=Thai}]{1,32}$\"'"
+other-types-name = "user and message command names are not lowercased or checked"
+default-member-permissions = "defaultMemberPermissions -> default_member_permissions as a string (Permission allow, number or bigint), null kept"
+default-permission-deprecated = "defaultPermission (deprecated) -> default_permission with the DEFAULT_PERMISSION deprecation and warn \"[DEPRECATED] <method>() was called with a `defaultPermission` parameter. This has been replaced with `defaultMemberPermissions`\"; deprecated argument, excluded category"
+dm-permission = "dmPermission -> dm_permission"
+integration-types = "integrationTypes -> integration_types"
+other-keys = "other keys (type, description, contexts, nsfw, handler, ...) kept as given"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatGuildJoinRequest"
+lines = "5284-5308"
+read = true
+summary = "Converts a guild join request to camelCase."
+[fn.nested]
+"call:map#1" = "converts one form response"
+[fn.cases]
+fields = "{ actionedByUser (cached, null when absent), applicationStatus, createdAt (parsed), formResponses, guildID, id, rejectionReason, reviewedAt (parsed, null when absent), user (cached, null when absent), userID }"
+form-responses = "form_responses become [{ choices, description, fieldType, label, placeholder, required, response, values }], null when absent"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatGuildScheduledEventException"
+lines = "5310-5318"
+read = true
+summary = "Converts a scheduled event exception to camelCase."
+[fn.cases]
+fields = "{ eventExceptionID, eventID, isCanceled, scheduledEndTime, scheduledStartTime }"
+times = "the times are parsed, null when absent"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatImage"
+lines = "5320-5328"
+read = true
+summary = "Builds a CDN image URL with a format and size, falling back to the client defaults."
+[fn.cases]
+format-fallback = "a missing format or one outside ImageFormats (case-insensitive) becomes gif for animated hashes (/a_ in the path) or defaultImageFormat"
+format-case-kept = "an accepted format keeps its case in the URL"
+size-fallback = "a missing size, one outside [16, 4096] or not a power of two becomes defaultImageSize"
+url = "https://cdn.discordapp.com<path>.<format>?size=<size>"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatLobby"
+lines = "5330-5339"
+read = true
+summary = "Converts lobby options to Discord keys."
+[fn.nested]
+"call:map#1" = "formats one lobby member"
+[fn.cases]
+fields = "flags, idle_timeout_seconds, metadata, name, override_event_webhooks_url from the camelCase options"
+members = "members formatted with _formatLobbyMember"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatLobbyMember"
+lines = "5341-5349"
+read = true
+summary = "Converts lobby member options to Discord keys."
+[fn.cases]
+fields = "additional_name, flags, id, metadata, remove_member from additionalName, flags, id, metadata, removeMember"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatLobbyMessage"
+lines = "5351-5369"
+read = true
+summary = "Converts a lobby message to camelCase."
+[fn.cases]
+fields = "{ applicationID, author (cached), channelID, content, flags, id, lobbyID, lobbyMember: { additionalName } or null, metadata, moderationMetadata, type }"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatRoleConnection"
+lines = "5371-5377"
+read = true
+summary = "Converts a role connection to camelCase."
+[fn.cases]
+fields = "{ metadata, platformName, platformUsername }"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatScheduledEventRecurrence"
+lines = "5379-5404"
+read = true
+summary = "Converts a recurrence rule to Discord keys."
+[fn.cases]
+falsy = "a missing rule (or null) is returned as is"
+keys = "byMonth, byMonthDay, byNWeekday, byWeekday, byYearDay become by_month, by_month_day, by_n_weekday, by_weekday, by_year_day; start, end, frequency, interval, count kept"
+mutates = "Eris renames the keys on the caller's object; the Rust port builds a new value"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatSharedClientTheme"
+lines = "5406-5413"
+read = true
+summary = "Converts a shared client theme to Discord keys."
+[fn.cases]
+fields = "{ base_mix, base_theme, colors, gradient_angle }"
+falsy = "a missing theme (or null) is returned as is"
+
+[[fn]]
+id = "js:lib/Client.js#Client._formatTargetUsersFile"
+lines = "5415-5421"
+read = true
+summary = "Builds the CSV file of invite target users."
+[fn.cases]
+buffer = "a buffer is sent as is"
+list = "a list of ids becomes \"user_id\\n\" followed by the ids joined with newlines"
+field = "the form field is target_users_file and the file name target_users.csv"
+
+[[fn]]
+id = "js:lib/Client.js#Client.toString"
+lines = "5423-5425"
+read = true
+summary = "String form."
+[fn.cases]
+format = "formats as [Client <user id>]"
+before-ready = "Eris throws before the bot user is known; the Rust port prints [Client] without id"
+
+[[fn]]
+id = "js:lib/Client.js#Client.toJSON"
+lines = "5427-5455"
+read = true
+summary = "JSON form (borrows Base.toJSON)."
+[fn.cases]
+props = "lists application, bot, channelGuildMap, gatewayURL, guilds, guildShardMap, lastConnect, lastReconnectDelay, options, presence, dmChannelMap, dmChannels, ready, reconnectAttempts, requestHandler, shards, startTime, unavailableGuilds, users, voiceConnections"
+never-set = "groupChannels, notes, userGuildSettings and userSettings are listed but never set, so never serialized"
+token-hidden = "the token is never serialized"

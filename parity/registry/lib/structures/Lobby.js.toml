@@ -1,0 +1,111 @@
+# Behavior registry of lib/structures/Lobby.js (read in full at 4e7d487)
+source = "lib/structures/Lobby.js"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.constructor"
+lines = "19-33"
+read = true
+summary = "Lobby with its members and optional linked channel."
+[fn.cases]
+application-id = "application_id -> applicationID"
+linked-channel = "linked_channel becomes the cached channel of its id, or a channel built with Channel.from; null when absent"
+members = "members becomes a collection of LobbyMember bound to this lobby id, empty when absent"
+metadata = "metadata kept, null when absent"
+flags-default = "flags default to 0"
+webhooks-url = "override_event_webhooks_url -> overrideEventWebhooksURL, null when absent or empty"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.addMember"
+lines = "41-43"
+read = true
+summary = "Delegates to Client.addLobbyMember."
+[fn.cases]
+delegates = "calls Client.addLobbyMember(this.id, userID, options)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.bulkEditMembers"
+lines = "50-52"
+read = true
+summary = "Delegates to Client.bulkEditLobbyMembers."
+[fn.cases]
+delegates = "calls Client.bulkEditLobbyMembers(this.id, members)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.createChannelInvite"
+lines = "59-61"
+read = true
+summary = "Delegates to Client.createLobbyChannelInvite."
+[fn.cases]
+delegates = "calls Client.createLobbyChannelInvite(this.id, userID)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.createMessage"
+lines = "68-70"
+read = true
+summary = "Delegates to Client.createLobbyMessage."
+[fn.cases]
+delegates = "calls Client.createLobbyMessage(this.id, content)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.delete"
+lines = "76-78"
+read = true
+summary = "Delegates to Client.deleteLobby."
+[fn.cases]
+delegates = "calls Client.deleteLobby(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.edit"
+lines = "85-87"
+read = true
+summary = "Delegates to Client.editLobby."
+[fn.cases]
+delegates = "calls Client.editLobby(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.editLinkedChannel"
+lines = "94-96"
+read = true
+summary = "Delegates to Client.editLobbyLinkedChannel."
+[fn.cases]
+delegates = "calls Client.editLobbyLinkedChannel(this.id, channelID)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.editMessageModerationMetadata"
+lines = "104-106"
+read = true
+summary = "Delegates to Client.editLobbyMessageModerationMetadata."
+[fn.cases]
+delegates = "calls Client.editLobbyMessageModerationMetadata(this.id, messageID, metadata)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.getMessages"
+lines = "113-115"
+read = true
+summary = "Delegates to Client.getLobbyMessages."
+[fn.cases]
+delegates = "calls Client.getLobbyMessages(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.leave"
+lines = "121-123"
+read = true
+summary = "Delegates to Client.leaveLobby."
+[fn.cases]
+delegates = "calls Client.leaveLobby(this.id)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.removeMember"
+lines = "130-132"
+read = true
+summary = "Delegates to Client.removeLobbyMember."
+[fn.cases]
+delegates = "calls Client.removeLobbyMember(this.id, userID)"
+
+[[fn]]
+id = "js:lib/structures/Lobby.js#Lobby.toJSON"
+lines = "134-144"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds applicationID, flags, linkedChannel, members, metadata, overrideEventWebhooksURL"

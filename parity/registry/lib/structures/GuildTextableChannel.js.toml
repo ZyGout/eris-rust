@@ -1,0 +1,156 @@
+# Behavior registry of lib/structures/GuildTextableChannel.js (read in full at 4e7d487)
+source = "lib/structures/GuildTextableChannel.js"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.constructor"
+lines = "15-20"
+read = true
+summary = "Textable guild channel with its own message cache."
+[fn.cases]
+message-cache-limit = "the message cache limit is the messageLimit argument, or client.options.messageLimit when it is null/undefined"
+last-message-default = "lastMessageID is last_message_id or null"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.update"
+lines = "22-27"
+read = true
+summary = "Guild channel update plus the slowmode."
+[fn.cases]
+rate-limit-partial = "rate_limit_per_user -> rateLimitPerUser only when present"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.addMessageReaction"
+lines = "35-37"
+read = true
+summary = "Delegates to Client.addMessageReaction."
+[fn.cases]
+delegates = "calls Client.addMessageReaction(this.id, messageID, reaction)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.createMessage"
+lines = "73-75"
+read = true
+summary = "Delegates to Client.createMessage."
+[fn.cases]
+delegates = "calls Client.createMessage(this.id, content, file)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.deleteMessage"
+lines = "83-85"
+read = true
+summary = "Delegates to Client.deleteMessage."
+[fn.cases]
+delegates = "calls Client.deleteMessage(this.id, messageID, reason)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.deleteMessages"
+lines = "93-95"
+read = true
+summary = "Delegates to Client.deleteMessages."
+[fn.cases]
+delegates = "calls Client.deleteMessages(this.id, messageIDs, reason)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.editMessage"
+lines = "119-121"
+read = true
+summary = "Delegates to Client.editMessage."
+[fn.cases]
+delegates = "calls Client.editMessage(this.id, messageID, content)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.endPoll"
+lines = "128-130"
+read = true
+summary = "Delegates to Client.endPoll."
+[fn.cases]
+delegates = "calls Client.endPoll(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessage"
+lines = "137-139"
+read = true
+summary = "Delegates to Client.getMessage."
+[fn.cases]
+delegates = "calls Client.getMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessageReaction"
+lines = "153-155"
+read = true
+summary = "Delegates to Client.getMessageReaction."
+[fn.cases]
+delegates = "calls Client.getMessageReaction(this.id, messageID, reaction, options, before, after)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getMessages"
+lines = "169-171"
+read = true
+summary = "Delegates to Client.getMessages."
+[fn.cases]
+delegates = "calls Client.getMessages(this.id, options, before, after, around)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.getPollAnswerVoters"
+lines = "182-184"
+read = true
+summary = "Delegates to Client.getPollAnswerVoters."
+[fn.cases]
+delegates = "calls Client.getPollAnswerVoters(this.id, messageID, answerID, options)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.purge"
+lines = "200-202"
+read = true
+summary = "Delegates to Client.purgeChannel."
+[fn.cases]
+delegates = "calls Client.purgeChannel(this.id, limit, filter, before, after, reason)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReaction"
+lines = "211-213"
+read = true
+summary = "Delegates to Client.removeMessageReaction."
+[fn.cases]
+delegates = "calls Client.removeMessageReaction(this.id, messageID, reaction, userID)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReactionEmoji"
+lines = "221-223"
+read = true
+summary = "Delegates to Client.removeMessageReactionEmoji."
+[fn.cases]
+delegates = "calls Client.removeMessageReactionEmoji(this.id, messageID, reaction)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.removeMessageReactions"
+lines = "230-232"
+read = true
+summary = "Delegates to Client.removeMessageReactions."
+[fn.cases]
+delegates = "calls Client.removeMessageReactions(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.sendTyping"
+lines = "238-240"
+read = true
+summary = "Delegates to Client.sendChannelTyping."
+[fn.cases]
+delegates = "calls Client.sendChannelTyping(this.id)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.unsendMessage"
+lines = "247-249"
+read = true
+summary = "Delegates to Client.deleteMessage."
+[fn.cases]
+delegates = "calls Client.deleteMessage(this.id, messageID)"
+eris-bug-this-client = "Eris calls deleteMessage with this = this.client (undefined) instead of this._client, so unsendMessage throws in JS; the Rust port deletes the message as documented (divergence noted in PLAN.md)"
+
+[[fn]]
+id = "js:lib/structures/GuildTextableChannel.js#GuildTextableChannel.toJSON"
+lines = "251-258"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds lastMessageID, lastPinTimestamp, rateLimitPerUser"

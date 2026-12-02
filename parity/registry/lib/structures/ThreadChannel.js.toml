@@ -1,0 +1,89 @@
+# Behavior registry of lib/structures/ThreadChannel.js (read in full at 4e7d487)
+source = "lib/structures/ThreadChannel.js"
+
+[[fn]]
+id = "js:lib/structures/ThreadChannel.js#ThreadChannel.constructor"
+lines = "26-31"
+read = true
+summary = "Thread channel with its member cache and owner."
+[fn.cases]
+members-cache = "starts with an empty thread member collection"
+owner = "ownerID from owner_id"
+
+[[fn]]
+id = "js:lib/structures/ThreadChannel.js#ThreadChannel.update"
+lines = "33-59"
+read = true
+summary = "Thread fields: counts, metadata, member, last pin timestamp."
+[fn.cases]
+message-count-partial = "message_count -> messageCount only when present"
+member-count-partial = "member_count -> memberCount only when present"
+metadata-replaced = "thread_metadata, when present, replaces threadMetadata with archived, archiveTimestamp (parsed ms), autoArchiveDuration, locked"
+metadata-create-timestamp = "create_timestamp, when present, becomes createTimestamp in ms, or null when null/unparsable"
+total-sent-partial = "total_message_sent -> totalMessageSent only when present"
+member-partial = "member, when present, becomes a ThreadMember for the current user"
+last-pin-always = "lastPinTimestamp always recomputed (ms or null)"
+
+[[fn]]
+id = "js:lib/structures/ThreadChannel.js#ThreadChannel.getMember"
+lines = "67-69"
+read = true
+summary = "Delegates to Client.getThreadMember."
+[fn.cases]
+delegates = "calls Client.getThreadMember(this.id, userID, withMember)"
+
+[[fn]]
+id = "js:lib/structures/ThreadChannel.js#ThreadChannel.getMembers"
+lines = "79-81"
+read = true
+summary = "Delegates to Client.getThreadMembers."
+[fn.cases]
+delegates = "calls Client.getThreadMembers(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/ThreadChannel.js#ThreadChannel.getPins"
+lines = "90-92"
+read = true
+summary = "Delegates to Client.getPins."
+[fn.cases]
+delegates = "calls Client.getPins(this.id, options)"
+
+[[fn]]
+id = "js:lib/structures/ThreadChannel.js#ThreadChannel.join"
+lines = "99-101"
+read = true
+summary = "Delegates to Client.joinThread."
+[fn.cases]
+delegates = "calls Client.joinThread(this.id, userID)"
+
+[[fn]]
+id = "js:lib/structures/ThreadChannel.js#ThreadChannel.leave"
+lines = "108-110"
+read = true
+summary = "Delegates to Client.leaveThread."
+[fn.cases]
+delegates = "calls Client.leaveThread(this.id, userID)"
+
+[[fn]]
+id = "js:lib/structures/ThreadChannel.js#ThreadChannel.pinMessage"
+lines = "117-119"
+read = true
+summary = "Delegates to Client.pinMessage."
+[fn.cases]
+delegates = "calls Client.pinMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/ThreadChannel.js#ThreadChannel.unpinMessage"
+lines = "126-128"
+read = true
+summary = "Delegates to Client.unpinMessage."
+[fn.cases]
+delegates = "calls Client.unpinMessage(this.id, messageID)"
+
+[[fn]]
+id = "js:lib/structures/ThreadChannel.js#ThreadChannel.toJSON"
+lines = "130-141"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds member, memberCount, members, messageCount, ownerID, threadMetadata, totalMessageSent"

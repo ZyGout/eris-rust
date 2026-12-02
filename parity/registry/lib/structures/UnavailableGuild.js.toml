@@ -1,0 +1,19 @@
+# Behavior registry of lib/structures/UnavailableGuild.js (read in full at 4e7d487)
+source = "lib/structures/UnavailableGuild.js"
+
+[[fn]]
+id = "js:lib/structures/UnavailableGuild.js#UnavailableGuild.constructor"
+lines = "13-17"
+read = true
+summary = "Guild known only by id while unavailable, bound to its shard."
+[fn.cases]
+shard = "shard is the client shard mapped to the guild id (guildShardMap)"
+unavailable-bool = "unavailable is a boolean, false when absent"
+
+[[fn]]
+id = "js:lib/structures/UnavailableGuild.js#UnavailableGuild.toJSON"
+lines = "19-24"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds unavailable"

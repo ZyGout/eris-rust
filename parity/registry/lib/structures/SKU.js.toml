@@ -1,0 +1,51 @@
+# Behavior registry of lib/structures/SKU.js (read in full at 4e7d487)
+source = "lib/structures/SKU.js"
+
+[[fn]]
+id = "js:lib/structures/SKU.js#SKU.constructor"
+lines = "16-24"
+read = true
+summary = "Application SKU."
+[fn.cases]
+fields = "application_id -> applicationID, flags, name, slug and type kept"
+
+[[fn]]
+id = "js:lib/structures/SKU.js#SKU.createTestEntitlement"
+lines = "32-38"
+read = true
+summary = "Creates a test entitlement for this SKU."
+[fn.cases]
+delegates = "calls Client.createTestEntitlement({ ownerID, ownerType, skuID: id })"
+
+[[fn]]
+id = "js:lib/structures/SKU.js#SKU.getEntitlements"
+lines = "45-49"
+read = true
+summary = "Entitlements of this SKU."
+[fn.cases]
+delegates = "calls Client.getEntitlements(options + { skuIDs: [id] }), the SKU overriding any skuIDs option"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/structures/SKU.js#SKU.getSKUSubscription"
+lines = "56-58"
+read = true
+summary = "Delegates to Client.getSKUSubscription."
+[fn.cases]
+delegates = "calls Client.getSKUSubscription(id, subscriptionID)"
+
+[[fn]]
+id = "js:lib/structures/SKU.js#SKU.getSKUSubscriptions"
+lines = "65-67"
+read = true
+summary = "Delegates to Client.getSKUSubscriptions."
+[fn.cases]
+delegates = "calls Client.getSKUSubscriptions(id, options)"
+
+[[fn]]
+id = "js:lib/structures/SKU.js#SKU.toJSON"
+lines = "69-78"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds applicationID, flags, name, slug, type"

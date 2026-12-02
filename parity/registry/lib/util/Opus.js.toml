@@ -1,0 +1,13 @@
+# Behavior registry of lib/util/Opus.js (read in full at 4e7d487)
+source = "lib/util/Opus.js"
+
+[[fn]]
+id = "js:lib/util/Opus.js#exports.createOpus"
+lines = "6-33"
+read = true
+summary = "Creates an Opus encoder from @discordjs/opus, falling back to opusscript, and sets its bitrate."
+[fn.cases]
+lazy-load = "the encoder libraries are loaded on first use only"
+native-first = "@discordjs/opus is preferred; opusscript (Application.AUDIO) is the fallback"
+no-encoder-throws = "throws Error('No opus encoder found, playing non-opus audio will not work.') when no encoder is available"
+bitrate-set = "sets the bitrate with setBitrate, or encoderCTL(4002 = OPUS_SET_BITRATE, bitrate)"

@@ -1,0 +1,42 @@
+# Behavior registry of lib/errors/DiscordHTTPError.js (read in full at 4e7d487)
+source = "lib/errors/DiscordHTTPError.js"
+
+[[fn]]
+id = "js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.constructor"
+lines = "16-51"
+read = true
+summary = "Error for an HTTP failure without a JSON error code (e.g. 502), carrying the request, response and parsed body."
+[fn.cases]
+code-is-status = "code is the HTTP status code of the response"
+message-format = "message is '<status> <statusMessage> on <METHOD> <path>'"
+message-field-errors = "each array field of the parsed body (except message and code) adds a line '  <field>: <value>' to the message"
+non-enumerable = "req, res, response, code and message are non-enumerable (not serialized)"
+stack-chaining = "when a captured stack is given, the error stack is '<name>: <message>' followed by the original call-site stack"
+
+[[fn]]
+id = "js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.get:headers"
+lines = "53-55"
+read = true
+summary = "Headers getter."
+[fn.cases]
+headers-from-body = "returns response.headers, i.e. a `headers` field of the parsed body (usually undefined), although the JSDoc says 'the headers of the response' (divergence noted in PLAN.md: the Rust error exposes the real response headers)"
+
+[[fn]]
+id = "js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.get:name"
+lines = "57-59"
+read = true
+summary = "Error name."
+[fn.cases]
+name-is-class = "name is 'DiscordHTTPError' without the code, although the JSDoc says 'DiscordHTTPError [code]'"
+
+[[fn]]
+id = "js:lib/errors/DiscordHTTPError.js#DiscordHTTPError.flattenErrors"
+lines = "61-72"
+read = true
+summary = "Flattens array fields of the body into 'field: value' lines."
+[fn.nested]
+"call:map#1" = "formats one array element as '<prefix><field>: <value>'"
+[fn.cases]
+skip-message-code = "skips the message and code keys and inherited keys"
+arrays-only = "only array-valued fields produce lines; nested objects are ignored"
+prefix = "keys are prefixed with keyPrefix (empty by default)"

@@ -1,0 +1,208 @@
+# Behavior registry of lib/structures/User.js (read in full at 4e7d487)
+source = "lib/structures/User.js"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.constructor"
+lines = "39-48"
+read = true
+summary = "User with booleans bot/system and the updatable profile fields."
+[fn.cases]
+bot-system-bool = "bot and system are booleans, false when absent"
+missing-client = "built without a client, Eris records an error that every URL getter needing the client throws later; in Rust the client is an explicit argument of the URL helpers, so this cannot happen (checked by a compile_fail doc test)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.update"
+lines = "50-88"
+read = true
+summary = "Partial update of the profile fields."
+[fn.cases]
+avatar-partial = "avatar updated only when present (null clears)"
+username-partial = "username updated only when present"
+global-name-partial = "global_name -> globalName only when present"
+discriminator-partial = "discriminator updated only when present"
+public-flags-partial = "public_flags -> publicFlags only when present"
+banner-partial = "banner updated only when present"
+accent-color-partial = "accent_color -> accentColor only when present"
+decoration-partial = "avatar_decoration_data -> avatarDecorationData (raw object) only when present"
+collectibles-partial = "collectibles (raw object) updated only when present"
+primary-guild = "primary_guild, when present, becomes { badge, identityEnabled, identityGuildID, tag } or null"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.get:animatedNameplateURL"
+lines = "90-95"
+read = true
+summary = "Animated nameplate URL (WEBM)."
+[fn.cases]
+null-without-nameplate = "null without collectibles.nameplate"
+url = "<CDN>/assets/collectibles/<asset>asset.webm (no slash added between asset and file name)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.get:avatarDecorationURL"
+lines = "97-105"
+read = true
+summary = "Avatar decoration URL (PNG)."
+[fn.cases]
+null-without-decoration = "null without avatarDecorationData"
+url = "/avatar-decoration-presets/<asset> formatted as png with the default size"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.get:avatarURL"
+lines = "107-112"
+read = true
+summary = "Avatar URL in the default format and size, or the default avatar URL."
+[fn.cases]
+custom-avatar = "/avatars/<id>/<avatar> formatted with the default format (animated hashes give gif)"
+default-avatar = "without avatar, returns defaultAvatarURL"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.get:bannerURL"
+lines = "114-122"
+read = true
+summary = "Banner URL in the default format and size."
+[fn.cases]
+null-without-banner = "null without banner"
+url = "/banners/<id>/<banner> formatted with the default format and size"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.get:defaultAvatar"
+lines = "124-126"
+read = true
+summary = "Index of the default avatar."
+[fn.cases]
+new-username = "with discriminator '0', (id >> 22) % 6"
+legacy = "otherwise discriminator % 5"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.get:defaultAvatarURL"
+lines = "128-130"
+read = true
+summary = "Default avatar URL."
+[fn.cases]
+url = "<CDN>/embed/avatars/<defaultAvatar>.png (always PNG, no size)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.get:guildTagBadgeURL"
+lines = "132-140"
+read = true
+summary = "Guild tag badge URL (PNG)."
+[fn.cases]
+null-without-badge = "null without primaryGuild, its badge or its identityGuildID"
+url = "/guild-tag-badges/<identityGuildID>/<badge> formatted as png with the default size"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.get:mention"
+lines = "142-144"
+read = true
+summary = "Mention string."
+[fn.cases]
+format = "returns <@id>"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.get:staticAvatarURL"
+lines = "146-151"
+read = true
+summary = "Avatar URL forced to JPG."
+[fn.cases]
+jpg = "custom avatar formatted as jpg (never gif)"
+default-avatar = "without avatar, returns defaultAvatarURL"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.get:staticNameplateURL"
+lines = "153-158"
+read = true
+summary = "Static nameplate URL (PNG)."
+[fn.cases]
+null-without-nameplate = "null without collectibles.nameplate"
+url = "<CDN>/assets/collectibles/<asset>static.png"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.createTestEntitlement"
+lines = "165-171"
+read = true
+summary = "Creates a test entitlement owned by this user."
+[fn.cases]
+delegates = "calls Client.createTestEntitlement({ ownerID: id, ownerType: 2 (user), skuID })"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.deleteApplicationIdentity"
+lines = "180-182"
+read = true
+summary = "Delegates to Client.deleteApplicationIdentity."
+[fn.cases]
+delegates = "calls Client.deleteApplicationIdentity(this.id, providerType, providerIssuedUserID, providerID)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.dynamicAvatarURL"
+lines = "190-198"
+read = true
+summary = "Avatar URL with a chosen format and size."
+[fn.cases]
+default-avatar = "without avatar, returns defaultAvatarURL (format and size ignored)"
+formatted = "otherwise formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.dynamicBannerURL"
+lines = "206-214"
+read = true
+summary = "Banner URL with a chosen format and size."
+[fn.cases]
+null-without-banner = "null without banner"
+formatted = "otherwise formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.dynamicGuildTagBadgeURL"
+lines = "222-230"
+read = true
+summary = "Guild tag badge URL with a chosen format and size."
+[fn.cases]
+null-without-badge = "null without primaryGuild, badge or identityGuildID"
+formatted = "otherwise formatted with _formatImage(url, format, size)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.editApplicationIdentityProfile"
+lines = "238-240"
+read = true
+summary = "Delegates to Client.editApplicationIdentityProfile."
+[fn.cases]
+delegates = "calls Client.editApplicationIdentityProfile(this.id, providerIssuedUserID, options)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.getApplicationIdentities"
+lines = "246-248"
+read = true
+summary = "Delegates to Client.getUserApplicationIdentities."
+[fn.cases]
+delegates = "calls Client.getUserApplicationIdentities(this.id)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.getApplicationIdentityProfile"
+lines = "255-257"
+read = true
+summary = "Delegates to Client.getApplicationIdentityProfile."
+[fn.cases]
+delegates = "calls Client.getApplicationIdentityProfile(this.id, providerIssuedUserID)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.getDMChannel"
+lines = "263-265"
+read = true
+summary = "Delegates to Client.getDMChannel."
+[fn.cases]
+delegates = "calls Client.getDMChannel(this.id)"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.getEntitlements"
+lines = "272-276"
+read = true
+summary = "Entitlements of this user."
+[fn.cases]
+delegates = "calls Client.getEntitlements(options + { userID: id }), the user id overriding any userID option"
+options-default = "options default to {}"
+
+[[fn]]
+id = "js:lib/structures/User.js#User.toJSON"
+lines = "278-294"
+read = true
+summary = "JSON form."
+[fn.cases]
+props = "adds accentColor, avatar, avatarDecorationData, banner, bot, collectibles, discriminator, globalName, primaryGuild, publicFlags, system, username"
