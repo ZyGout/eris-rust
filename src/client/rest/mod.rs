@@ -16,12 +16,14 @@ pub mod channels;
 pub mod invites;
 pub mod lobbies;
 pub mod members;
+pub mod message_history;
 pub mod messages;
 
 pub use channels::*;
 pub use invites::*;
 pub use lobbies::*;
 pub use members::*;
+pub use message_history::*;
 pub use messages::*;
 
 /// A REST call being prepared (authorized by default).

@@ -386,10 +386,10 @@ pub(crate) fn routefy(url: &str, method: &str, latency: i64, now: i64) -> String
     {
         route = "/guilds/:id/channels".to_string();
     }
-    if method == "PUT" || method == "DELETE" {
-        if let Some(index) = route.find("/reactions") {
-            route = format!("MODIFY{}", &route[..index + 10]);
-        }
+    if (method == "PUT" || method == "DELETE")
+        && let Some(index) = route.find("/reactions")
+    {
+        route = format!("MODIFY{}", &route[..index + 10]);
     }
     route
 }

@@ -1747,6 +1747,11 @@ category = "deprecated"
 reason = "[DEPRECATED] in its JSDoc"
 
 [[entry]]
+id = "js:lib/rest/RequestHandler.js#RequestHandler.constructor/once:shardPreReady#1"
+category = "deprecated"
+reason = "only reachable through forceQueueing, which only the deprecated (client, forceQueueing) constructor sets (RequestHandlerOptions has no forceQueueing)"
+
+[[entry]]
 id = "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.defaultPermission"
 category = "deprecated"
 reason = "[DEPRECATED] in its JSDoc"
@@ -2760,6 +2765,12 @@ registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
 case = "decode-reasons-default"
 category = "deprecated"
 reason = "options.rest.decodeReasons is [DEPRECATED]"
+
+[[case]]
+registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"
+case = "force-queueing"
+category = "deprecated"
+reason = "forceQueueing is only set by the deprecated (client, forceQueueing) constructor (RequestHandlerOptions has no forceQueueing)"
 
 [[case]]
 registry = "js:lib/rest/RequestHandler.js#RequestHandler.constructor"

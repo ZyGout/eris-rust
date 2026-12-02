@@ -186,7 +186,7 @@ mod tests {
         Box::new(move || log.lock().unwrap().push(n))
     }
 
-    // parity: Bucket.constructor:latency-ref-default, Bucket.constructor:reserved-default, Bucket.constructor:counters-start-at-zero
+    // parity: Bucket.constructor:latency-ref-default, Bucket.constructor:reserved-default, Bucket.constructor:counters-start-at-zero, Bucket.[util.inspect.custom]:inspect-like-base
     #[tokio::test]
     async fn starts_empty() {
         let b = Bucket::new(5, 1000, BucketOptions::default());
