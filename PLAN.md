@@ -221,7 +221,7 @@ Eris's own error messages are kept word for word wherever the registry records t
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
 - **Appendix A: 115 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
-- **Appendix B: 49 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
+- **Appendix B: 51 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
 ### 8.10 Porting conventions (as built)
@@ -467,7 +467,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix B. Other Rust-side notes in the registry
 
-49 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
+51 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -477,6 +477,8 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.bulkEditCommands` | `application-required` | uses the cached application id (Rust: returns an error before ready instead of throwing a TypeError) |
 | `Client.js` | `Client.createRole` | `response-uncached` | otherwise resolves with a Role without guild (Rust: the Role keeps the guild id, as the other REST roles) |
 | `Client.js` | `Client.deleteMessages` | `caller-array` | Eris consumes the caller's array with splice; the Rust port takes the ids by value |
+| `Client.js` | `Client.editRoleConnectionMetadataRecords` | `key-absent` | records without key are not checked (Rust: key is a required field of ApplicationRoleConnectionMetadata, so every record is checked) |
+| `Client.js` | `Client.getBotGateway` | `bot-prefix` | a token without the "Bot " prefix gets it permanently before the request (Rust: the client keeps its token behind a lock, so the prefixed token is used by every later request) |
 | `Client.js` | `Client.getChannel` | `missing` | undefined when not cached anywhere (Rust: None) |
 | `Client.js` | `Client.getEmoji` | `user-cached` | the emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users()) |
 | `Client.js` | `Client.getEmojis` | `user-cached` | each emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users()) |

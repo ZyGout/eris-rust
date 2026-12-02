@@ -1390,7 +1390,7 @@ read = true
 summary = "Replaces the role connection metadata records of the application."
 [fn.cases]
 key-check = "a record key that is not 1 to 50 characters of a-z, 0-9 or _ throws \"Role connection keys can only contain lowercase characters (a-z), numbers (0-9) or underscores (_)\" before any request"
-key-absent = "records without key are not checked"
+key-absent = "records without key are not checked (Rust: key is a required field of ApplicationRoleConnectionMetadata, so every record is checked)"
 body = "the records array as given"
 endpoint = "PUT ROLE_CONNECTION_METADATA_RECORDS = /applications/{this.application.id}/role-connections/metadata (auth)"
 
@@ -1668,7 +1668,7 @@ lines = "3100-3105"
 read = true
 summary = "Fetches the bot gateway URL, recommended shard count and session start limits."
 [fn.cases]
-bot-prefix = "a token without the \"Bot \" prefix gets it permanently before the request"
+bot-prefix = "a token without the \"Bot \" prefix gets it permanently before the request (Rust: the client keeps its token behind a lock, so the prefixed token is used by every later request)"
 response = "resolves with the raw { url, shards, session_start_limit }"
 endpoint = "GET GATEWAY_BOT = /gateway/bot (auth)"
 

@@ -26,6 +26,7 @@ pub mod roles;
 pub mod scheduled_events;
 pub mod soundboard;
 pub mod threads;
+pub mod users;
 pub mod webhooks;
 
 pub use auto_moderation::*;
@@ -42,6 +43,7 @@ pub use roles::*;
 pub use scheduled_events::*;
 pub use soundboard::*;
 pub use threads::*;
+pub use users::*;
 pub use webhooks::*;
 
 /// A REST call being prepared (authorized by default).

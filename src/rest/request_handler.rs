@@ -557,12 +557,7 @@ impl Call {
             headers.push((k.clone(), v.clone()));
         }
         if auth {
-            let token = handler
-                .inner
-                .client
-                .get()
-                .map(|c| c.inner.token.clone())
-                .unwrap_or_default();
+            let token = handler.inner.client.get().map(|c| c.token()).unwrap_or_default();
             headers.retain(|(h, _)| !h.eq_ignore_ascii_case("Authorization"));
             headers.push(("Authorization".to_string(), token));
         }

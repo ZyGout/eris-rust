@@ -95,7 +95,8 @@ impl<K: Eq + Hash + Copy, V: Copy> IdMap<K, V> {
 }
 
 pub(crate) struct ClientInner {
-    pub(crate) token: String,
+    /// The token sent as the `Authorization` header (`Bot ` is prepended by `get_bot_gateway`).
+    pub(crate) token: RwLock<String>,
     pub(crate) request_handler: RequestHandler,
     /// The id of the bot's application, known once ready.
     pub(crate) application_id: RwLock<Option<ApplicationId>>,
@@ -171,7 +172,7 @@ impl Client {
         let rest = options.rest.clone();
         Ok(Self {
             inner: Arc::new_cyclic(|weak| ClientInner {
-                token: token.into(),
+                token: RwLock::new(token.into()),
                 request_handler: RequestHandler::new(ClientRef(weak.clone()), rest),
                 application_id: RwLock::new(None),
                 options,
@@ -188,6 +189,11 @@ impl Client {
                 subscribers: RwLock::new(Vec::new()),
             }),
         })
+    }
+
+    /// The token sent as the `Authorization` header.
+    pub(crate) fn token(&self) -> String {
+        self.inner.token.read().unwrap_or_else(PoisonError::into_inner).clone()
     }
 
     /// The REST request handler (Eris's `requestHandler`).
