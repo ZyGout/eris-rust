@@ -1,0 +1,21 @@
+# Status of the models milestone entries of lib/structures/StageChannel.js.
+
+[[done]]
+ids = ["js-export:lib/structures/StageChannel.js:default", "js:lib/structures/StageChannel.js#StageChannel"]
+rust = ["structures::stage_channel::StageChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/StageChannel.js#StageChannel.toJSON"]
+rust = ["structures::stage_channel::StageChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/StageChannel.js#StageChannel.update"]
+rust = ["structures::stage_channel::StageChannel::update"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/StageChannel.js:./VoiceChannel"]
+rust = ["structures::voice_channel::VoiceChannel"]
+tests = []

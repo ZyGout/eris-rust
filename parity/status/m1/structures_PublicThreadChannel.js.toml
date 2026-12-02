@@ -1,0 +1,31 @@
+# Status of the models milestone entries of lib/structures/PublicThreadChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/PublicThreadChannel.js#PublicThreadChannel.update/this.appliedTags", "js:lib/structures/PublicThreadChannel.js#PublicThreadChannel@prop:appliedTags"]
+rust = ["structures::public_thread_channel::PublicThreadChannel::applied_tags"]
+tests = ["eris_rust::structures::channel_tests::public_and_private_threads"]
+
+[[done]]
+ids = ["js-export:lib/structures/PublicThreadChannel.js:default", "js:lib/structures/PublicThreadChannel.js#PublicThreadChannel"]
+rust = ["structures::public_thread_channel::PublicThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/PublicThreadChannel.js#PublicThreadChannel.toJSON"]
+rust = ["structures::public_thread_channel::PublicThreadChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/PublicThreadChannel.js#PublicThreadChannel.update"]
+rust = ["structures::public_thread_channel::PublicThreadChannel::update"]
+tests = []
+
+[[done]]
+ids = ["param:js:lib/structures/PublicThreadChannel.js#PublicThreadChannel.update/data.applied_tags"]
+rust = ["structures::public_thread_channel::PublicThreadChannel::update"]
+tests = ["eris_rust::structures::channel_tests::public_and_private_threads"]
+
+[[done]]
+ids = ["require:lib/structures/PublicThreadChannel.js:./ThreadChannel"]
+rust = ["structures::thread_channel::ThreadChannel"]
+tests = []

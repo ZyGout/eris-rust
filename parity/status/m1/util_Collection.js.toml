@@ -1,0 +1,131 @@
+# Status of the models milestone entries of lib/util/Collection.js.
+
+[[done]]
+ids = ["js-export:lib/util/Collection.js:default", "js:lib/util/Collection.js#Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.add"]
+rust = ["util::collection::Collection::add"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.add@arg:extra", "js:lib/util/Collection.js#Collection.add@arg:obj", "js:lib/util/Collection.js#Collection.add@arg:obj.id", "js:lib/util/Collection.js#Collection.add@arg:replace", "param:js:lib/util/Collection.js#Collection.add/obj.constructor.name", "param:js:lib/util/Collection.js#Collection.add/obj.id", "throw:js:lib/util/Collection.js#Collection.add#1"]
+rust = ["util::collection::Collection::add"]
+tests = ["eris_rust::util::collection::tests::add_keeps_existing_items_unless_replace", "eris_rust::util::collection::tests::add_raw_requires_an_id_except_with_limit_zero", "eris_rust::util::collection::tests::eviction_follows_insertion_order"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.constructor"]
+rust = ["util::collection::Collection::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.constructor@arg:baseObject", "js:lib/util/Collection.js#Collection.constructor@arg:limit"]
+rust = ["util::collection::Collection::new"]
+tests = ["eris_rust::util::collection::tests::limit_is_optional_and_zero_stores_nothing"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.every"]
+rust = ["util::collection::Collection::every"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.every@arg:func"]
+rust = ["util::collection::Collection::every"]
+tests = ["eris_rust::util::collection::tests::every_and_some"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.filter"]
+rust = ["util::collection::Collection::filter"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.filter@arg:func"]
+rust = ["util::collection::Collection::filter"]
+tests = ["eris_rust::util::collection::tests::filter_map_and_find"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.find"]
+rust = ["util::collection::Collection::find"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.find@arg:func"]
+rust = ["util::collection::Collection::find"]
+tests = ["eris_rust::util::collection::tests::filter_map_and_find"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.map"]
+rust = ["util::collection::Collection::map"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.map@arg:func"]
+rust = ["util::collection::Collection::map"]
+tests = ["eris_rust::util::collection::tests::filter_map_and_find"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.random"]
+rust = ["util::collection::Collection::random"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.reduce"]
+rust = ["util::collection::Collection::reduce"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.reduce@arg:func", "js:lib/util/Collection.js#Collection.reduce@arg:initialValue"]
+rust = ["util::collection::Collection::reduce"]
+tests = ["eris_rust::util::collection::tests::reduce_and_fold"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.remove"]
+rust = ["util::collection::Collection::remove"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.remove@arg:obj", "js:lib/util/Collection.js#Collection.remove@arg:obj.id", "param:js:lib/util/Collection.js#Collection.remove/obj.id"]
+rust = ["util::collection::Collection::remove"]
+tests = ["eris_rust::util::collection::tests::remove_returns_the_item"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.some"]
+rust = ["util::collection::Collection::some"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.some@arg:func"]
+rust = ["util::collection::Collection::some"]
+tests = ["eris_rust::util::collection::tests::every_and_some"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.toJSON"]
+rust = ["util::collection::Collection::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.toString"]
+rust = ["util::collection::Collection::fmt"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.update"]
+rust = ["util::collection::Collection::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection.update@arg:extra", "js:lib/util/Collection.js#Collection.update@arg:obj", "js:lib/util/Collection.js#Collection.update@arg:obj.id", "js:lib/util/Collection.js#Collection.update@arg:replace", "param:js:lib/util/Collection.js#Collection.update/obj.id", "throw:js:lib/util/Collection.js#Collection.update#1"]
+rust = ["util::collection::Collection::update"]
+tests = ["eris_rust::util::collection::tests::update_changes_in_place_or_adds"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection@prop:baseObject"]
+rust = ["util::collection::FromPayload"]
+tests = ["eris_rust::util::collection::tests::add_keeps_existing_items_unless_replace", "eris_rust::util::collection::tests::add_raw_requires_an_id_except_with_limit_zero", "eris_rust::util::collection::tests::eviction_follows_insertion_order"]
+
+[[done]]
+ids = ["js:lib/util/Collection.js#Collection@prop:limit"]
+rust = ["util::collection::Collection::limit"]
+tests = ["eris_rust::util::collection::tests::limit_is_optional_and_zero_stores_nothing", "eris_rust::util::collection::tests::update_changes_in_place_or_adds"]

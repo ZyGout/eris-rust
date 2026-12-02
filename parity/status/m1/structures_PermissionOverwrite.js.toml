@@ -1,0 +1,46 @@
+# Status of the models milestone entries of lib/structures/PermissionOverwrite.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.constructor/this.id"]
+rust = ["structures::permission_overwrite::PermissionOverwrite::id"]
+tests = ["eris_rust::structures::permission_overwrite::tests::reads_fields_and_serializes_type"]
+
+[[done]]
+ids = ["assign:js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.constructor/this.type", "js:lib/structures/PermissionOverwrite.js#PermissionOverwrite@prop:type"]
+rust = ["structures::permission_overwrite::PermissionOverwrite::kind"]
+tests = ["eris_rust::structures::permission_overwrite::tests::reads_fields_and_serializes_type"]
+
+[[done]]
+ids = ["js-export:lib/structures/PermissionOverwrite.js:default", "js:lib/structures/PermissionOverwrite.js#PermissionOverwrite"]
+rust = ["structures::permission_overwrite::PermissionOverwrite"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.constructor"]
+rust = ["structures::permission_overwrite::PermissionOverwrite::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.toJSON"]
+rust = ["structures::permission_overwrite::PermissionOverwrite::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.update"]
+rust = ["structures::permission_overwrite::PermissionOverwrite::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/PermissionOverwrite.js#PermissionOverwrite@prop:id"]
+rust = ["structures::permission_overwrite::PermissionOverwrite::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at", "eris_rust::structures::permission_overwrite::tests::reads_fields_and_serializes_type"]
+
+[[done]]
+ids = ["param:js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.constructor/data.allow", "param:js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.constructor/data.deny", "param:js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.constructor/data.id", "param:js:lib/structures/PermissionOverwrite.js#PermissionOverwrite.constructor/data.type"]
+rust = ["structures::permission_overwrite::PermissionOverwrite::new"]
+tests = ["eris_rust::structures::permission_overwrite::tests::reads_fields_and_serializes_type"]
+
+[[done]]
+ids = ["require:lib/structures/PermissionOverwrite.js:./Permission"]
+rust = ["structures::permission::Permission"]
+tests = []

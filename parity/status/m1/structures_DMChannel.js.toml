@@ -1,0 +1,71 @@
+# Status of the models milestone entries of lib/structures/DMChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/DMChannel.js#DMChannel.constructor/this.lastMessageID", "js:lib/structures/DMChannel.js#DMChannel@prop:lastMessageID"]
+rust = ["structures::dm_channel::DmChannel::last_message_id"]
+tests = ["eris_rust::structures::channel_tests::dm_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/DMChannel.js#DMChannel.constructor/this.messages", "js:lib/structures/DMChannel.js#DMChannel@prop:messages"]
+rust = ["structures::dm_channel::DmChannel::messages"]
+tests = ["eris_rust::structures::channel_tests::dm_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/DMChannel.js#DMChannel.constructor/this.recipients", "js:lib/structures/DMChannel.js#DMChannel@prop:recipients"]
+rust = ["structures::dm_channel::DmChannel::recipients"]
+tests = ["eris_rust::structures::channel_tests::dm_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/DMChannel.js#DMChannel.update/this.lastPinTimestamp", "js:lib/structures/DMChannel.js#DMChannel@prop:lastPinTimestamp"]
+rust = ["structures::dm_channel::DmChannel::last_pin_timestamp"]
+tests = ["eris_rust::structures::channel_tests::dm_channel_fields"]
+
+[[done]]
+ids = ["js-export:lib/structures/DMChannel.js:default", "js:lib/structures/DMChannel.js#DMChannel"]
+rust = ["structures::dm_channel::DmChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.constructor", "js:lib/structures/DMChannel.js#DMChannel.constructor/call:forEach#1"]
+rust = ["structures::dm_channel::DmChannel::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.toJSON"]
+rust = ["structures::dm_channel::DmChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/DMChannel.js#DMChannel.update"]
+rust = ["structures::dm_channel::DmChannel::update"]
+tests = []
+
+[[done]]
+ids = ["param:js:lib/structures/DMChannel.js#DMChannel.constructor/client.options.messageLimit", "param:js:lib/structures/DMChannel.js#DMChannel.constructor/client.users", "param:js:lib/structures/DMChannel.js#DMChannel.constructor/data.last_message_id", "param:js:lib/structures/DMChannel.js#DMChannel.constructor/data.recipients"]
+rust = ["structures::dm_channel::DmChannel::new"]
+tests = ["eris_rust::structures::channel_tests::dm_channel_fields"]
+
+[[done]]
+ids = ["param:js:lib/structures/DMChannel.js#DMChannel.update/data.last_pin_timestamp"]
+rust = ["structures::dm_channel::DmChannel::update"]
+tests = ["eris_rust::structures::channel_tests::dm_channel_fields"]
+
+[[done]]
+ids = ["require:lib/structures/DMChannel.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/DMChannel.js:./Channel"]
+rust = ["structures::channel::Channel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/DMChannel.js:./Message"]
+rust = ["structures::message::Message"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/DMChannel.js:./User"]
+rust = ["structures::user::User"]
+tests = []

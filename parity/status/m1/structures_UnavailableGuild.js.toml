@@ -1,0 +1,41 @@
+# Status of the models milestone entries of lib/structures/UnavailableGuild.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/UnavailableGuild.js#UnavailableGuild.constructor/this.shard", "js:lib/structures/UnavailableGuild.js#UnavailableGuild@prop:shard"]
+rust = ["structures::unavailable_guild::UnavailableGuild::shard_id"]
+tests = ["eris_rust::structures::unavailable_guild::tests::reads_the_shard_and_the_flag"]
+
+[[done]]
+ids = ["assign:js:lib/structures/UnavailableGuild.js#UnavailableGuild.constructor/this.unavailable", "js:lib/structures/UnavailableGuild.js#UnavailableGuild@prop:unavailable"]
+rust = ["structures::unavailable_guild::UnavailableGuild::unavailable"]
+tests = ["eris_rust::structures::unavailable_guild::tests::reads_the_shard_and_the_flag"]
+
+[[done]]
+ids = ["js-export:lib/structures/UnavailableGuild.js:default", "js:lib/structures/UnavailableGuild.js#UnavailableGuild"]
+rust = ["structures::unavailable_guild::UnavailableGuild"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/UnavailableGuild.js#UnavailableGuild.constructor"]
+rust = ["structures::unavailable_guild::UnavailableGuild::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/UnavailableGuild.js#UnavailableGuild.toJSON"]
+rust = ["structures::unavailable_guild::UnavailableGuild::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/UnavailableGuild.js#UnavailableGuild@prop:id"]
+rust = ["structures::unavailable_guild::UnavailableGuild::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/UnavailableGuild.js#UnavailableGuild.constructor/client.guildShardMap.[]", "param:js:lib/structures/UnavailableGuild.js#UnavailableGuild.constructor/client.shards", "param:js:lib/structures/UnavailableGuild.js#UnavailableGuild.constructor/data.id", "param:js:lib/structures/UnavailableGuild.js#UnavailableGuild.constructor/data.unavailable"]
+rust = ["structures::unavailable_guild::UnavailableGuild::new"]
+tests = ["eris_rust::structures::unavailable_guild::tests::reads_the_shard_and_the_flag"]
+
+[[done]]
+ids = ["require:lib/structures/UnavailableGuild.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

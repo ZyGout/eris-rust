@@ -1,0 +1,61 @@
+# Status of the models milestone entries of lib/structures/PrivateThreadChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel.update/this.threadMetadata.invitable"]
+rust = ["structures::thread_channel::ThreadChannel::thread_metadata"]
+tests = ["eris_rust::structures::channel_tests::public_and_private_threads"]
+
+[[done]]
+ids = ["js-export:lib/structures/PrivateThreadChannel.js:default", "js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel"]
+rust = ["structures::private_thread_channel::PrivateThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel.update"]
+rust = ["structures::private_thread_channel::PrivateThreadChannel::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel@prop:threadMetadata"]
+rust = ["structures::thread_channel::ThreadChannel::thread_metadata"]
+tests = ["eris_rust::structures::channel_tests::thread_channel_fields"]
+
+[[done]]
+ids = ["js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel@prop:threadMetadata.archiveTimestamp"]
+rust = ["types::channel::ThreadMetadata::archive_timestamp"]
+tests = ["eris_rust::structures::channel_tests::thread_channel_fields"]
+
+[[done]]
+ids = ["js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel@prop:threadMetadata.archived"]
+rust = ["types::channel::ThreadMetadata::archived"]
+tests = ["eris_rust::structures::channel_tests::thread_channel_fields"]
+
+[[done]]
+ids = ["js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel@prop:threadMetadata.autoArchiveDuration"]
+rust = ["types::channel::ThreadMetadata::auto_archive_duration"]
+tests = ["eris_rust::structures::channel_tests::thread_channel_fields"]
+
+[[done]]
+ids = ["js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel@prop:threadMetadata.createTimestamp"]
+rust = ["types::channel::ThreadMetadata::create_timestamp"]
+tests = ["eris_rust::structures::channel_tests::thread_channel_fields"]
+
+[[done]]
+ids = ["js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel@prop:threadMetadata.invitable"]
+rust = ["types::channel::ThreadMetadata::invitable"]
+tests = ["eris_rust::structures::channel_tests::thread_channel_fields"]
+
+[[done]]
+ids = ["js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel@prop:threadMetadata.locked"]
+rust = ["types::channel::ThreadMetadata::locked"]
+tests = ["eris_rust::structures::channel_tests::thread_channel_fields"]
+
+[[done]]
+ids = ["param:js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel.update/data.thread_metadata", "param:js:lib/structures/PrivateThreadChannel.js#PrivateThreadChannel.update/data.thread_metadata.invitable"]
+rust = ["structures::private_thread_channel::PrivateThreadChannel::update"]
+tests = ["eris_rust::structures::channel_tests::public_and_private_threads"]
+
+[[done]]
+ids = ["require:lib/structures/PrivateThreadChannel.js:./ThreadChannel"]
+rust = ["structures::thread_channel::ThreadChannel"]
+tests = []

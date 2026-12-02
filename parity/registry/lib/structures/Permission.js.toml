@@ -29,7 +29,7 @@ allowed-true = "a permission in allow maps to true"
 denied-false = "a permission in deny but not allow maps to false"
 unset-absent = "a permission in neither is absent"
 skip-aggregates = "aggregate names starting with 'all' (all, allGuild, allText, allVoice) are skipped"
-cached = "the map is computed once; later changes to allow/deny are not reflected"
+cached = "Eris computes the map once and caches it, so later changes to allow/deny are not reflected; the Rust port recomputes it from the current bits on every call (divergence noted in PLAN.md)"
 
 [[fn]]
 id = "js:lib/structures/Permission.js#Permission.has"

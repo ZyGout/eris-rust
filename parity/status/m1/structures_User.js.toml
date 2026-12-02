@@ -1,0 +1,271 @@
+# Status of the models milestone entries of lib/structures/User.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.constructor/this._client"]
+rust = ["structures::user::User::client"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones", "eris_rust::structures::user::tests::url_getters_need_the_client"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.constructor/this._missingClientError"]
+rust = ["error::Error::ClientDropped"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones", "eris_rust::structures::user::tests::url_getters_need_the_client"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.constructor/this.bot", "js:lib/structures/User.js#User@prop:bot"]
+rust = ["structures::user::User::bot"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones", "eris_rust::structures::user::tests::url_getters_need_the_client"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.constructor/this.system", "js:lib/structures/User.js#User@prop:system"]
+rust = ["structures::user::User::system"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones", "eris_rust::structures::user::tests::url_getters_need_the_client"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.update/this.accentColor", "js:lib/structures/User.js#User@prop:accentColor"]
+rust = ["structures::user::User::accent_color"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.update/this.avatar", "js:lib/structures/User.js#User@prop:avatar"]
+rust = ["structures::user::User::avatar"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.update/this.avatarDecorationData", "js:lib/structures/User.js#User@prop:avatarDecorationData"]
+rust = ["structures::user::User::avatar_decoration_data"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.update/this.banner", "js:lib/structures/User.js#User@prop:banner"]
+rust = ["structures::user::User::banner"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.update/this.collectibles", "js:lib/structures/User.js#User@prop:collectibles"]
+rust = ["structures::user::User::collectibles"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.update/this.discriminator", "js:lib/structures/User.js#User@prop:discriminator"]
+rust = ["structures::user::User::discriminator"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.update/this.globalName", "js:lib/structures/User.js#User@prop:globalName"]
+rust = ["structures::user::User::global_name"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.update/this.primaryGuild", "js:lib/structures/User.js#User@prop:primaryGuild"]
+rust = ["structures::user::User::primary_guild"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.update/this.publicFlags", "js:lib/structures/User.js#User@prop:publicFlags"]
+rust = ["structures::user::User::public_flags"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/User.js#User.update/this.username", "js:lib/structures/User.js#User@prop:username"]
+rust = ["structures::user::User::username"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js-export:lib/structures/User.js:default", "js:lib/structures/User.js#User"]
+rust = ["structures::user::User"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.constructor"]
+rust = ["structures::user::User::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.dynamicAvatarURL"]
+rust = ["structures::user::User::dynamic_avatar_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.dynamicAvatarURL@arg:format", "js:lib/structures/User.js#User.dynamicAvatarURL@arg:size", "throw:js:lib/structures/User.js#User.dynamicAvatarURL#1"]
+rust = ["structures::user::User::dynamic_avatar_url"]
+tests = ["eris_rust::structures::user::tests::dynamic_urls"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.dynamicBannerURL"]
+rust = ["structures::user::User::dynamic_banner_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.dynamicBannerURL@arg:format", "js:lib/structures/User.js#User.dynamicBannerURL@arg:size", "throw:js:lib/structures/User.js#User.dynamicBannerURL#1"]
+rust = ["structures::user::User::dynamic_banner_url"]
+tests = ["eris_rust::structures::user::tests::dynamic_urls"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.dynamicGuildTagBadgeURL"]
+rust = ["structures::user::User::dynamic_guild_tag_badge_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.dynamicGuildTagBadgeURL@arg:format", "js:lib/structures/User.js#User.dynamicGuildTagBadgeURL@arg:size", "throw:js:lib/structures/User.js#User.dynamicGuildTagBadgeURL#1"]
+rust = ["structures::user::User::dynamic_guild_tag_badge_url"]
+tests = ["eris_rust::structures::user::tests::guild_tag_badge_urls"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.get:animatedNameplateURL"]
+rust = ["structures::user::User::animated_nameplate_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.get:avatarDecorationURL"]
+rust = ["structures::user::User::avatar_decoration_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.get:avatarURL"]
+rust = ["structures::user::User::avatar_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.get:bannerURL"]
+rust = ["structures::user::User::banner_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.get:defaultAvatar"]
+rust = ["structures::user::User::default_avatar"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.get:defaultAvatarURL"]
+rust = ["structures::user::User::default_avatar_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.get:guildTagBadgeURL"]
+rust = ["structures::user::User::guild_tag_badge_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.get:mention"]
+rust = ["structures::user::User::mention"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.get:staticAvatarURL"]
+rust = ["structures::user::User::static_avatar_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.get:staticNameplateURL"]
+rust = ["structures::user::User::static_nameplate_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.toJSON"]
+rust = ["structures::user::User::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User.update"]
+rust = ["structures::user::User::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:animatedNameplateURL"]
+rust = ["structures::user::User::animated_nameplate_url"]
+tests = ["eris_rust::structures::user::tests::nameplate_urls"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:avatarDecorationURL", "throw:js:lib/structures/User.js#User.get:avatarDecorationURL#1"]
+rust = ["structures::user::User::avatar_decoration_url"]
+tests = ["eris_rust::structures::user::tests::avatar_banner_and_decoration_urls"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:avatarURL", "throw:js:lib/structures/User.js#User.get:avatarURL#1"]
+rust = ["structures::user::User::avatar_url"]
+tests = ["eris_rust::structures::user::tests::avatar_banner_and_decoration_urls"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:bannerURL", "throw:js:lib/structures/User.js#User.get:bannerURL#1"]
+rust = ["structures::user::User::banner_url"]
+tests = ["eris_rust::structures::user::tests::avatar_banner_and_decoration_urls"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:createdAt"]
+rust = ["id::UserId::created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch", "eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones", "eris_rust::structures::user::tests::url_getters_need_the_client"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:defaultAvatar"]
+rust = ["structures::user::User::default_avatar"]
+tests = ["eris_rust::structures::user::tests::default_avatar"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:defaultAvatarURL"]
+rust = ["structures::user::User::default_avatar_url"]
+tests = ["eris_rust::structures::user::tests::default_avatar"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:guildTagBadgeURL", "throw:js:lib/structures/User.js#User.get:guildTagBadgeURL#1"]
+rust = ["structures::user::User::guild_tag_badge_url"]
+tests = ["eris_rust::structures::user::tests::guild_tag_badge_urls"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:id"]
+rust = ["structures::user::User::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:mention"]
+rust = ["structures::user::User::mention"]
+tests = ["eris_rust::structures::user::tests::mention"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:primaryGuild.badge"]
+rust = ["types::user::PrimaryGuild::badge"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:primaryGuild.identityEnabled"]
+rust = ["types::user::PrimaryGuild::identity_enabled"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:primaryGuild.identityGuildID"]
+rust = ["types::user::PrimaryGuild::identity_guild_id"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:primaryGuild.tag"]
+rust = ["types::user::PrimaryGuild::tag"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:staticAvatarURL", "throw:js:lib/structures/User.js#User.get:staticAvatarURL#1"]
+rust = ["structures::user::User::static_avatar_url"]
+tests = ["eris_rust::structures::user::tests::avatar_banner_and_decoration_urls"]
+
+[[done]]
+ids = ["js:lib/structures/User.js#User@prop:staticNameplateURL"]
+rust = ["structures::user::User::static_nameplate_url"]
+tests = ["eris_rust::structures::user::tests::nameplate_urls"]
+
+[[done]]
+ids = ["param:js:lib/structures/User.js#User.constructor/data.bot", "param:js:lib/structures/User.js#User.constructor/data.id", "param:js:lib/structures/User.js#User.constructor/data.system"]
+rust = ["structures::user::User::new"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones", "eris_rust::structures::user::tests::url_getters_need_the_client"]
+
+[[done]]
+ids = ["param:js:lib/structures/User.js#User.update/data.accent_color", "param:js:lib/structures/User.js#User.update/data.avatar", "param:js:lib/structures/User.js#User.update/data.avatar_decoration_data", "param:js:lib/structures/User.js#User.update/data.banner", "param:js:lib/structures/User.js#User.update/data.collectibles", "param:js:lib/structures/User.js#User.update/data.discriminator", "param:js:lib/structures/User.js#User.update/data.global_name", "param:js:lib/structures/User.js#User.update/data.primary_guild", "param:js:lib/structures/User.js#User.update/data.primary_guild.badge", "param:js:lib/structures/User.js#User.update/data.primary_guild.identity_enabled", "param:js:lib/structures/User.js#User.update/data.primary_guild.identity_guild_id", "param:js:lib/structures/User.js#User.update/data.primary_guild.tag", "param:js:lib/structures/User.js#User.update/data.public_flags", "param:js:lib/structures/User.js#User.update/data.username"]
+rust = ["structures::user::User::update"]
+tests = ["eris_rust::structures::user::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["require:lib/structures/User.js:../rest/Endpoints"]
+rust = ["rest::endpoints"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/User.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

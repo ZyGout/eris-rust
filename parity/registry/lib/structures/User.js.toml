@@ -8,7 +8,7 @@ read = true
 summary = "User with booleans bot/system and the updatable profile fields."
 [fn.cases]
 bot-system-bool = "bot and system are booleans, false when absent"
-missing-client = "built without a client, Eris records an error that every URL getter needing the client throws later; in Rust the client is an explicit argument of the URL helpers, so this cannot happen (checked by a compile_fail doc test)"
+missing-client = "built without a client, Eris records an error that every URL getter needing the client throws later; the Rust port keeps a weak client handle, and those getters return Error::ClientDropped when the structure has no client or the client was dropped"
 
 [[fn]]
 id = "js:lib/structures/User.js#User.update"

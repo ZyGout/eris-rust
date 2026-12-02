@@ -1,0 +1,71 @@
+# Status of the models milestone entries of lib/structures/TextChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/TextChannel.js#TextChannel.update/this.defaultAutoArchiveDuration", "js:lib/structures/TextChannel.js#TextChannel@prop:defaultAutoArchiveDuration"]
+rust = ["structures::text_channel::TextChannel::default_auto_archive_duration"]
+tests = ["eris_rust::structures::channel_tests::text_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/TextChannel.js#TextChannel.update/this.lastPinTimestamp", "js:lib/structures/TextChannel.js#TextChannel@prop:lastPinTimestamp"]
+rust = ["structures::text_channel::TextChannel::last_pin_timestamp"]
+tests = ["eris_rust::structures::channel_tests::text_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/TextChannel.js#TextChannel.update/this.nsfw", "js:lib/structures/TextChannel.js#TextChannel@prop:nsfw"]
+rust = ["structures::text_channel::TextChannel::nsfw"]
+tests = ["eris_rust::structures::channel_tests::text_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/TextChannel.js#TextChannel.update/this.permissionOverwrites", "js:lib/structures/TextChannel.js#TextChannel@prop:permissionOverwrites"]
+rust = ["structures::text_channel::TextChannel::permission_overwrites"]
+tests = ["eris_rust::structures::channel_tests::text_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/TextChannel.js#TextChannel.update/this.position", "js:lib/structures/TextChannel.js#TextChannel@prop:position"]
+rust = ["structures::text_channel::TextChannel::position"]
+tests = ["eris_rust::structures::channel_tests::text_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/TextChannel.js#TextChannel.update/this.topic", "js:lib/structures/TextChannel.js#TextChannel@prop:topic"]
+rust = ["structures::text_channel::TextChannel::topic"]
+tests = ["eris_rust::structures::channel_tests::text_channel_fields"]
+
+[[done]]
+ids = ["js-export:lib/structures/TextChannel.js:default", "js:lib/structures/TextChannel.js#TextChannel"]
+rust = ["structures::text_channel::TextChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.constructor"]
+rust = ["structures::text_channel::TextChannel::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.toJSON"]
+rust = ["structures::text_channel::TextChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/TextChannel.js#TextChannel.update", "js:lib/structures/TextChannel.js#TextChannel.update/call:forEach#1"]
+rust = ["structures::text_channel::TextChannel::update"]
+tests = []
+
+[[done]]
+ids = ["param:js:lib/structures/TextChannel.js#TextChannel.update/data.default_auto_archive_duration", "param:js:lib/structures/TextChannel.js#TextChannel.update/data.last_pin_timestamp", "param:js:lib/structures/TextChannel.js#TextChannel.update/data.nsfw", "param:js:lib/structures/TextChannel.js#TextChannel.update/data.permission_overwrites", "param:js:lib/structures/TextChannel.js#TextChannel.update/data.position", "param:js:lib/structures/TextChannel.js#TextChannel.update/data.topic"]
+rust = ["structures::text_channel::TextChannel::update"]
+tests = ["eris_rust::structures::channel_tests::text_channel_fields"]
+
+[[done]]
+ids = ["require:lib/structures/TextChannel.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/TextChannel.js:./GuildTextableChannel"]
+rust = ["structures::guild_textable_channel::GuildTextableChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/TextChannel.js:./PermissionOverwrite"]
+rust = ["structures::permission_overwrite::PermissionOverwrite"]
+tests = []

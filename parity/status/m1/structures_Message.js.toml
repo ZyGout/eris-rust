@@ -1,0 +1,506 @@
+# Status of the models milestone entries of lib/structures/Message.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this._client"]
+rust = ["structures::message::Message::client"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.author", "assign:js:lib/structures/Message.js#Message.constructor/this.author~2", "js:lib/structures/Message.js#Message@prop:author"]
+rust = ["structures::message::Message::author"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.channel", "js:lib/structures/Message.js#Message@prop:channel"]
+rust = ["structures::message::Message::channel"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.content"]
+rust = ["structures::message::Message::content"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.flags"]
+rust = ["structures::message::Message::flags"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.guildID", "assign:js:lib/structures/Message.js#Message.constructor/this.guildID~2", "js:lib/structures/Message.js#Message@prop:guildID"]
+rust = ["structures::message::Message::guild_id"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.interactionMetadata", "assign:js:lib/structures/Message.js#Message.constructor/this.interactionMetadata~2", "js:lib/structures/Message.js#Message@prop:interactionMetadata"]
+rust = ["structures::message::Message::interaction_metadata"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.member", "assign:js:lib/structures/Message.js#Message.constructor/this.member~2", "assign:js:lib/structures/Message.js#Message.constructor/this.member~3", "assign:js:lib/structures/Message.js#Message.constructor/this.member~4", "js:lib/structures/Message.js#Message@prop:member"]
+rust = ["structures::message::Message::member"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.messageReference", "assign:js:lib/structures/Message.js#Message.constructor/this.messageReference~2", "js:lib/structures/Message.js#Message@prop:messageReference"]
+rust = ["structures::message::Message::message_reference"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.messageSnapshots", "js:lib/structures/Message.js#Message@prop:messageSnapshots"]
+rust = ["structures::message::Message::message_snapshots"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.nonce", "js:lib/structures/Message.js#Message@prop:nonce"]
+rust = ["structures::message::Message::nonce"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.reactions", "js:lib/structures/Message.js#Message@prop:reactions"]
+rust = ["structures::message::Message::reactions"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.referencedMessage", "assign:js:lib/structures/Message.js#Message.constructor/this.referencedMessage~2", "assign:js:lib/structures/Message.js#Message.constructor/this.referencedMessage~3", "js:lib/structures/Message.js#Message@prop:referencedMessage"]
+rust = ["structures::message::Message::referenced_message"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.timestamp", "js:lib/structures/Message.js#Message@prop:timestamp"]
+rust = ["structures::message::Message::timestamp"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.type", "js:lib/structures/Message.js#Message@prop:type"]
+rust = ["structures::message::Message::kind"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.constructor/this.webhookID", "js:lib/structures/Message.js#Message@prop:webhookID"]
+rust = ["structures::message::Message::webhook_id"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.get:channelMentions/this._channelMentions", "js:lib/structures/Message.js#Message@prop:channelMentions", "param:js:lib/structures/Message.js#Message.get:channelMentions/call:map#1/mention.length"]
+rust = ["structures::message::Message::channel_mentions"]
+tests = ["eris_rust::structures::message_tests::channel_mentions"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/call:forEach#1/this.reactions.[]"]
+rust = ["structures::message::Message::reactions"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.activity", "js:lib/structures/Message.js#Message@prop:activity"]
+rust = ["structures::message::Message::activity"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.actor", "js:lib/structures/Message.js#Message@prop:actor"]
+rust = ["structures::message::Message::actor"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.application", "js:lib/structures/Message.js#Message@prop:application"]
+rust = ["structures::message::Message::application"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.applicationID", "js:lib/structures/Message.js#Message@prop:applicationID"]
+rust = ["structures::message::Message::application_id"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.attachments", "js:lib/structures/Message.js#Message@prop:attachments"]
+rust = ["structures::message::Message::attachments"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.call", "js:lib/structures/Message.js#Message@prop:call"]
+rust = ["structures::message::Message::call"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.components", "js:lib/structures/Message.js#Message@prop:components"]
+rust = ["structures::message::Message::components"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.content"]
+rust = ["structures::message::Message::content"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.editedTimestamp", "js:lib/structures/Message.js#Message@prop:editedTimestamp"]
+rust = ["structures::message::Message::edited_timestamp"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.embeds", "js:lib/structures/Message.js#Message@prop:embeds"]
+rust = ["structures::message::Message::embeds"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.flags"]
+rust = ["structures::message::Message::flags"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.lobbyMember", "js:lib/structures/Message.js#Message@prop:lobbyMember"]
+rust = ["structures::message::Message::lobby_member"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.mentionChannels", "js:lib/structures/Message.js#Message@prop:mentionChannels"]
+rust = ["structures::message::Message::mention_channels"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.mentionEveryone", "js:lib/structures/Message.js#Message@prop:mentionEveryone"]
+rust = ["structures::message::Message::mention_everyone"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.mentions", "js:lib/structures/Message.js#Message@prop:mentions"]
+rust = ["structures::message::Message::mentions"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.pinned", "js:lib/structures/Message.js#Message@prop:pinned"]
+rust = ["structures::message::Message::pinned"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.poll", "assign:js:lib/structures/Message.js#Message.update/this.poll.expiry", "js:lib/structures/Message.js#Message@prop:poll"]
+rust = ["structures::message::Message::poll"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.position", "js:lib/structures/Message.js#Message@prop:position"]
+rust = ["structures::message::Message::position"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.purchaseNotification", "js:lib/structures/Message.js#Message@prop:purchaseNotification"]
+rust = ["structures::message::Message::purchase_notification"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.resolved", "assign:js:lib/structures/Message.js#Message.update/this.resolved.channels", "assign:js:lib/structures/Message.js#Message.update/this.resolved.members", "assign:js:lib/structures/Message.js#Message.update/this.resolved.roles", "assign:js:lib/structures/Message.js#Message.update/this.resolved.users", "js:lib/structures/Message.js#Message@prop:resolved"]
+rust = ["structures::message::Message::resolved"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.roleMentions", "js:lib/structures/Message.js#Message@prop:roleMentions"]
+rust = ["structures::message::Message::role_mentions"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.roleSubscriptionData", "js:lib/structures/Message.js#Message@prop:roleSubscriptionData"]
+rust = ["structures::message::Message::role_subscription_data"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.sharedClientTheme", "js:lib/structures/Message.js#Message@prop:sharedClientTheme"]
+rust = ["structures::message::Message::shared_client_theme"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.stickerItems", "js:lib/structures/Message.js#Message@prop:stickerItems"]
+rust = ["structures::message::Message::sticker_items"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.thread", "assign:js:lib/structures/Message.js#Message.update/this.thread~2", "js:lib/structures/Message.js#Message@prop:thread"]
+rust = ["structures::message::Message::thread"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Message.js#Message.update/this.tts", "js:lib/structures/Message.js#Message@prop:tts"]
+rust = ["structures::message::Message::tts"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["defaults:js:lib/structures/Message.js#Message.update/call:forEach#3", "param:js:lib/structures/Message.js#Message.update/call:forEach#1/reaction.burst_colors", "param:js:lib/structures/Message.js#Message.update/call:forEach#1/reaction.count", "param:js:lib/structures/Message.js#Message.update/call:forEach#1/reaction.count_details", "param:js:lib/structures/Message.js#Message.update/call:forEach#1/reaction.emoji.id", "param:js:lib/structures/Message.js#Message.update/call:forEach#1/reaction.emoji.name", "param:js:lib/structures/Message.js#Message.update/call:forEach#1/reaction.me", "param:js:lib/structures/Message.js#Message.update/call:forEach#1/reaction.me_burst", "param:js:lib/structures/Message.js#Message.update/call:map#1/mention.id", "param:js:lib/structures/Message.js#Message.update/call:map#1/mention.member", "param:js:lib/structures/Message.js#Message.update/call:map#1/mention.member.id", "param:js:lib/structures/Message.js#Message.update/call:map#2/channel.guild_id", "param:js:lib/structures/Message.js#Message.update/call:map#2/channel.id", "param:js:lib/structures/Message.js#Message.update/call:map#2/channel.name", "param:js:lib/structures/Message.js#Message.update/call:map#2/channel.type", "param:js:lib/structures/Message.js#Message.update/call:map#3/sticker.user", "param:js:lib/structures/Message.js#Message.update/data.activity", "param:js:lib/structures/Message.js#Message.update/data.actor", "param:js:lib/structures/Message.js#Message.update/data.application", "param:js:lib/structures/Message.js#Message.update/data.application_id", "param:js:lib/structures/Message.js#Message.update/data.attachments", "param:js:lib/structures/Message.js#Message.update/data.call", "param:js:lib/structures/Message.js#Message.update/data.call.ended_timestamp", "param:js:lib/structures/Message.js#Message.update/data.call.participants", "param:js:lib/structures/Message.js#Message.update/data.components", "param:js:lib/structures/Message.js#Message.update/data.content", "param:js:lib/structures/Message.js#Message.update/data.edited_timestamp", "param:js:lib/structures/Message.js#Message.update/data.embeds", "param:js:lib/structures/Message.js#Message.update/data.flags", "param:js:lib/structures/Message.js#Message.update/data.lobby_member", "param:js:lib/structures/Message.js#Message.update/data.lobby_member.additional_name", "param:js:lib/structures/Message.js#Message.update/data.mention_channels", "param:js:lib/structures/Message.js#Message.update/data.mention_everyone", "param:js:lib/structures/Message.js#Message.update/data.mention_roles", "param:js:lib/structures/Message.js#Message.update/data.mentions", "param:js:lib/structures/Message.js#Message.update/data.pinned", "param:js:lib/structures/Message.js#Message.update/data.poll", "param:js:lib/structures/Message.js#Message.update/data.poll.expiry", "param:js:lib/structures/Message.js#Message.update/data.position", "param:js:lib/structures/Message.js#Message.update/data.purchase_notification", "param:js:lib/structures/Message.js#Message.update/data.purchase_notification.guild_product_purchase", "param:js:lib/structures/Message.js#Message.update/data.purchase_notification.guild_product_purchase.listing_id", "param:js:lib/structures/Message.js#Message.update/data.purchase_notification.guild_product_purchase.product_name", "param:js:lib/structures/Message.js#Message.update/data.purchase_notification.type", "param:js:lib/structures/Message.js#Message.update/data.reactions", "param:js:lib/structures/Message.js#Message.update/data.resolved", "param:js:lib/structures/Message.js#Message.update/data.resolved.channels", "param:js:lib/structures/Message.js#Message.update/data.resolved.members", "param:js:lib/structures/Message.js#Message.update/data.resolved.roles", "param:js:lib/structures/Message.js#Message.update/data.resolved.users", "param:js:lib/structures/Message.js#Message.update/data.role_subscription_data", "param:js:lib/structures/Message.js#Message.update/data.role_subscription_data.is_renewal", "param:js:lib/structures/Message.js#Message.update/data.role_subscription_data.role_subscription_listing_id", "param:js:lib/structures/Message.js#Message.update/data.role_subscription_data.tier_name", "param:js:lib/structures/Message.js#Message.update/data.role_subscription_data.total_months_subscribed", "param:js:lib/structures/Message.js#Message.update/data.shared_client_theme", "param:js:lib/structures/Message.js#Message.update/data.shared_client_theme.base_mix", "param:js:lib/structures/Message.js#Message.update/data.shared_client_theme.base_theme", "param:js:lib/structures/Message.js#Message.update/data.shared_client_theme.colors", "param:js:lib/structures/Message.js#Message.update/data.shared_client_theme.gradient_angle", "param:js:lib/structures/Message.js#Message.update/data.sticker_items", "param:js:lib/structures/Message.js#Message.update/data.thread", "param:js:lib/structures/Message.js#Message.update/data.thread.id", "param:js:lib/structures/Message.js#Message.update/data.tts"]
+rust = ["structures::message::Message::update"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js-export:lib/structures/Message.js:default", "js:lib/structures/Message.js#Message"]
+rust = ["structures::message::Message"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.constructor", "js:lib/structures/Message.js#Message.constructor/call:map#1"]
+rust = ["structures::message::Message::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.get:channelMentions", "js:lib/structures/Message.js#Message.get:channelMentions/call:map#1"]
+rust = ["structures::message::Message::channel_mentions"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.get:cleanContent", "js:lib/structures/Message.js#Message.get:cleanContent/call:forEach#1", "js:lib/structures/Message.js#Message.get:cleanContent/call:forEach#2"]
+rust = ["structures::message::Message::clean_content"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.get:jumpLink"]
+rust = ["structures::message::Message::jump_link"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.toJSON"]
+rust = ["structures::message::Message::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message.update", "js:lib/structures/Message.js#Message.update/call:forEach#1", "js:lib/structures/Message.js#Message.update/call:forEach#2", "js:lib/structures/Message.js#Message.update/call:forEach#3", "js:lib/structures/Message.js#Message.update/call:forEach#4", "js:lib/structures/Message.js#Message.update/call:forEach#5", "js:lib/structures/Message.js#Message.update/call:map#1", "js:lib/structures/Message.js#Message.update/call:map#2", "js:lib/structures/Message.js#Message.update/call:map#3"]
+rust = ["structures::message::Message::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:call.endedTimestamp"]
+rust = ["types::message::MessageCall::ended_timestamp"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:call.participants"]
+rust = ["types::message::MessageCall::participants"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:cleanContent", "param:js:lib/structures/Message.js#Message.get:cleanContent/call:forEach#1/mention.id", "param:js:lib/structures/Message.js#Message.get:cleanContent/call:forEach#1/mention.username"]
+rust = ["structures::message::Message::clean_content"]
+tests = ["eris_rust::structures::message_tests::clean_content"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:content"]
+rust = ["structures::message::Message::content"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots", "eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:createdAt"]
+rust = ["id::MessageId::created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch", "eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots", "eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:flags"]
+rust = ["structures::message::Message::flags"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots", "eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:id"]
+rust = ["structures::message::Message::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:interactionMetadata.authorizingIntegrationOwners"]
+rust = ["structures::message::MessageInteractionMetadata::authorizing_integration_owners"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:interactionMetadata.id"]
+rust = ["structures::message::MessageInteractionMetadata::id"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:interactionMetadata.interactedMessageID"]
+rust = ["structures::message::MessageInteractionMetadata::interacted_message_id"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:interactionMetadata.originalResponseMessageID"]
+rust = ["structures::message::MessageInteractionMetadata::original_response_message_id"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:interactionMetadata.targetMessageID"]
+rust = ["structures::message::MessageInteractionMetadata::target_message_id"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:interactionMetadata.targetUser"]
+rust = ["structures::message::MessageInteractionMetadata::target_user"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:interactionMetadata.triggeringInteractionMetadata"]
+rust = ["structures::message::MessageInteractionMetadata::triggering_interaction_metadata"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:interactionMetadata.type"]
+rust = ["structures::message::MessageInteractionMetadata::kind"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:interactionMetadata.user"]
+rust = ["structures::message::MessageInteractionMetadata::user"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:jumpLink"]
+rust = ["structures::message::Message::jump_link"]
+tests = ["eris_rust::structures::message_tests::jump_links"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:lobbyMember.additionalName"]
+rust = ["structures::message::MessageLobbyMember::additional_name"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:messageReference.channelID"]
+rust = ["types::message::MessageReference::channel_id"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:messageReference.guildID"]
+rust = ["types::message::MessageReference::guild_id"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:messageReference.messageID"]
+rust = ["types::message::MessageReference::message_id"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:messageReference.type"]
+rust = ["types::message::MessageReference::kind"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:messageSnapshots.guildID"]
+rust = ["structures::message::MessageSnapshot::guild_id"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:messageSnapshots.message"]
+rust = ["structures::message::MessageSnapshot::message"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:purchaseNotification.guildProductPurchase"]
+rust = ["types::message::MessagePurchaseNotification::guild_product_purchase"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:purchaseNotification.type"]
+rust = ["types::message::MessagePurchaseNotification::kind"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:resolved.channels"]
+rust = ["structures::message::MessageResolved::channels"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:resolved.members"]
+rust = ["structures::message::MessageResolved::members"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:resolved.roles"]
+rust = ["structures::message::MessageResolved::roles"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:resolved.users"]
+rust = ["structures::message::MessageResolved::users"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:roleSubscriptionData.isRenewal"]
+rust = ["types::message::RoleSubscriptionData::is_renewal"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:roleSubscriptionData.roleSubscriptionListingID"]
+rust = ["types::message::RoleSubscriptionData::role_subscription_listing_id"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:roleSubscriptionData.tierName"]
+rust = ["types::message::RoleSubscriptionData::tier_name"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:roleSubscriptionData.totalMonthsSubscribed"]
+rust = ["types::message::RoleSubscriptionData::total_months_subscribed"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:sharedClientTheme.baseMix"]
+rust = ["types::message::SharedClientTheme::base_mix"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:sharedClientTheme.baseTheme"]
+rust = ["types::message::SharedClientTheme::base_theme"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:sharedClientTheme.colors"]
+rust = ["types::message::SharedClientTheme::colors"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:sharedClientTheme.gradientAngle"]
+rust = ["types::message::SharedClientTheme::gradient_angle"]
+tests = ["eris_rust::structures::message_tests::update_content_and_mentions", "eris_rust::structures::message_tests::update_partial_fields", "eris_rust::structures::message_tests::update_reactions", "eris_rust::structures::message_tests::update_resolved", "eris_rust::structures::message_tests::update_structured_fields", "eris_rust::structures::message_tests::update_thread"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#parseInteractionMetadata"]
+rust = ["structures::message::parse_interaction_metadata"]
+tests = []
+
+[[done]]
+ids = ["param:js:lib/structures/Message.js#Message.constructor/call:map#1/snapshot.message", "param:js:lib/structures/Message.js#Message.constructor/call:map#1/snapshot.message.channel_id", "param:js:lib/structures/Message.js#Message.constructor/call:map#1/snapshot.message.id", "param:js:lib/structures/Message.js#Message.constructor/data.author", "param:js:lib/structures/Message.js#Message.constructor/data.author.discriminator", "param:js:lib/structures/Message.js#Message.constructor/data.channel_id", "param:js:lib/structures/Message.js#Message.constructor/data.flags", "param:js:lib/structures/Message.js#Message.constructor/data.guild_id", "param:js:lib/structures/Message.js#Message.constructor/data.id", "param:js:lib/structures/Message.js#Message.constructor/data.interaction_metadata", "param:js:lib/structures/Message.js#Message.constructor/data.member", "param:js:lib/structures/Message.js#Message.constructor/data.member.id", "param:js:lib/structures/Message.js#Message.constructor/data.member.user", "param:js:lib/structures/Message.js#Message.constructor/data.message_reference", "param:js:lib/structures/Message.js#Message.constructor/data.message_reference.channel_id", "param:js:lib/structures/Message.js#Message.constructor/data.message_reference.guild_id", "param:js:lib/structures/Message.js#Message.constructor/data.message_reference.message_id", "param:js:lib/structures/Message.js#Message.constructor/data.message_reference.type", "param:js:lib/structures/Message.js#Message.constructor/data.message_snapshots", "param:js:lib/structures/Message.js#Message.constructor/data.nonce", "param:js:lib/structures/Message.js#Message.constructor/data.referenced_message", "param:js:lib/structures/Message.js#Message.constructor/data.referenced_message.channel_id", "param:js:lib/structures/Message.js#Message.constructor/data.timestamp", "param:js:lib/structures/Message.js#Message.constructor/data.type", "param:js:lib/structures/Message.js#Message.constructor/data.webhook_id"]
+rust = ["structures::message::Message::new"]
+tests = ["eris_rust::structures::message_tests::constructor_author", "eris_rust::structures::message_tests::constructor_fields", "eris_rust::structures::message_tests::constructor_member", "eris_rust::structures::message_tests::constructor_references", "eris_rust::structures::message_tests::constructor_snapshots"]
+
+[[done]]
+ids = ["param:js:lib/structures/Message.js#parseInteractionMetadata/client.users", "param:js:lib/structures/Message.js#parseInteractionMetadata/data.authorizing_integration_owners", "param:js:lib/structures/Message.js#parseInteractionMetadata/data.id", "param:js:lib/structures/Message.js#parseInteractionMetadata/data.interacted_message_id", "param:js:lib/structures/Message.js#parseInteractionMetadata/data.original_response_message_id", "param:js:lib/structures/Message.js#parseInteractionMetadata/data.target_message_id", "param:js:lib/structures/Message.js#parseInteractionMetadata/data.target_user", "param:js:lib/structures/Message.js#parseInteractionMetadata/data.triggering_interaction_metadata", "param:js:lib/structures/Message.js#parseInteractionMetadata/data.type", "param:js:lib/structures/Message.js#parseInteractionMetadata/data.user"]
+rust = ["structures::message::parse_interaction_metadata"]
+tests = ["eris_rust::structures::message_tests::interaction_metadata"]
+
+[[done]]
+ids = ["require:lib/structures/Message.js:../Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Message.js:../rest/Endpoints"]
+rust = ["rest::endpoints"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Message.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Message.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Message.js:./Channel"]
+rust = ["structures::channel::Channel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Message.js:./Member"]
+rust = ["structures::member::Member"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Message.js:./Role"]
+rust = ["structures::role::Role"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Message.js:./User"]
+rust = ["structures::user::User"]
+tests = []

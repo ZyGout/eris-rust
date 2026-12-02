@@ -1,0 +1,81 @@
+# Status of the models milestone entries of lib/structures/Lobby.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Lobby.js#Lobby.constructor/this._client"]
+rust = ["structures::lobby::Lobby::client"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Lobby.js#Lobby.constructor/this.applicationID", "js:lib/structures/Lobby.js#Lobby@prop:applicationID"]
+rust = ["structures::lobby::Lobby::application_id"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Lobby.js#Lobby.constructor/this.flags", "js:lib/structures/Lobby.js#Lobby@prop:flags"]
+rust = ["structures::lobby::Lobby::flags"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Lobby.js#Lobby.constructor/this.linkedChannel", "js:lib/structures/Lobby.js#Lobby@prop:linkedChannel"]
+rust = ["structures::lobby::Lobby::linked_channel"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Lobby.js#Lobby.constructor/this.members", "js:lib/structures/Lobby.js#Lobby@prop:members"]
+rust = ["structures::lobby::Lobby::members"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Lobby.js#Lobby.constructor/this.metadata", "js:lib/structures/Lobby.js#Lobby@prop:metadata"]
+rust = ["structures::lobby::Lobby::metadata"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Lobby.js#Lobby.constructor/this.overrideEventWebhooksURL", "js:lib/structures/Lobby.js#Lobby@prop:overrideEventWebhooksURL"]
+rust = ["structures::lobby::Lobby::override_event_webhooks_url"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["js-export:lib/structures/Lobby.js:default", "js:lib/structures/Lobby.js#Lobby"]
+rust = ["structures::lobby::Lobby"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.constructor"]
+rust = ["structures::lobby::Lobby::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby.toJSON"]
+rust = ["structures::lobby::Lobby::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Lobby.js#Lobby@prop:id"]
+rust = ["structures::lobby::Lobby::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/Lobby.js#Lobby.constructor/data.application_id", "param:js:lib/structures/Lobby.js#Lobby.constructor/data.flags", "param:js:lib/structures/Lobby.js#Lobby.constructor/data.id", "param:js:lib/structures/Lobby.js#Lobby.constructor/data.linked_channel", "param:js:lib/structures/Lobby.js#Lobby.constructor/data.linked_channel.id", "param:js:lib/structures/Lobby.js#Lobby.constructor/data.members", "param:js:lib/structures/Lobby.js#Lobby.constructor/data.metadata", "param:js:lib/structures/Lobby.js#Lobby.constructor/data.override_event_webhooks_url"]
+rust = ["structures::lobby::Lobby::new"]
+tests = ["eris_rust::structures::guild_parts_tests::lobby_and_members"]
+
+[[done]]
+ids = ["require:lib/structures/Lobby.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Lobby.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Lobby.js:./Channel"]
+rust = ["structures::channel::Channel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Lobby.js:./LobbyMember"]
+rust = ["structures::lobby_member::LobbyMember"]
+tests = []

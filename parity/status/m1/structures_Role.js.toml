@@ -1,0 +1,196 @@
+# Status of the models milestone entries of lib/structures/Role.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.constructor/this.guild", "js:lib/structures/Role.js#Role@prop:guild"]
+rust = ["structures::role::Role::guild_id"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.color", "js:lib/structures/Role.js#Role@prop:color"]
+rust = ["structures::role::Role::color"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.colors", "js:lib/structures/Role.js#Role@prop:colors"]
+rust = ["structures::role::Role::colors"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.flags", "js:lib/structures/Role.js#Role@prop:flags"]
+rust = ["structures::role::Role::flags"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.hoist", "js:lib/structures/Role.js#Role@prop:hoist"]
+rust = ["structures::role::Role::hoist"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.icon", "js:lib/structures/Role.js#Role@prop:icon"]
+rust = ["structures::role::Role::icon"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.managed", "js:lib/structures/Role.js#Role@prop:managed"]
+rust = ["structures::role::Role::managed"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.mentionable", "js:lib/structures/Role.js#Role@prop:mentionable"]
+rust = ["structures::role::Role::mentionable"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.name", "js:lib/structures/Role.js#Role@prop:name"]
+rust = ["structures::role::Role::name"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.permissions", "js:lib/structures/Role.js#Role@prop:permissions"]
+rust = ["structures::role::Role::permissions"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.position", "js:lib/structures/Role.js#Role@prop:position"]
+rust = ["structures::role::Role::position"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.tags", "assign:js:lib/structures/Role.js#Role.update/this.tags.available_for_purchase", "assign:js:lib/structures/Role.js#Role.update/this.tags.guild_connections", "assign:js:lib/structures/Role.js#Role.update/this.tags.premium_subscriber", "js:lib/structures/Role.js#Role@prop:tags"]
+rust = ["structures::role::Role::tags"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Role.js#Role.update/this.unicodeEmoji", "js:lib/structures/Role.js#Role@prop:unicodeEmoji"]
+rust = ["structures::role::Role::unicode_emoji"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js-export:lib/structures/Role.js:default", "js:lib/structures/Role.js#Role"]
+rust = ["structures::role::Role"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role.constructor"]
+rust = ["structures::role::Role::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role.get:iconURL"]
+rust = ["structures::role::Role::icon_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role.get:json"]
+rust = ["structures::role::Role::json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role.get:mention"]
+rust = ["structures::role::Role::mention"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role.toJSON"]
+rust = ["structures::role::Role::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role.update"]
+rust = ["structures::role::Role::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:colors.primaryColor"]
+rust = ["types::role::RoleColors::primary_color"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:colors.secondaryColor"]
+rust = ["types::role::RoleColors::secondary_color"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:colors.tertiaryColor"]
+rust = ["types::role::RoleColors::tertiary_color"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:createdAt"]
+rust = ["id::RoleId::created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch", "eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:iconURL"]
+rust = ["structures::role::Role::icon_url"]
+tests = ["eris_rust::structures::role::tests::icon_url_and_mention"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:id"]
+rust = ["structures::role::Role::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:json"]
+rust = ["structures::role::Role::json"]
+tests = ["eris_rust::structures::role::tests::json_is_the_permission_map"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:mention"]
+rust = ["structures::role::Role::mention"]
+tests = ["eris_rust::structures::role::tests::icon_url_and_mention"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:tags.available_for_purchase"]
+rust = ["types::role::RoleTags::available_for_purchase"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:tags.bot_id"]
+rust = ["types::role::RoleTags::bot_id"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:tags.guild_connections"]
+rust = ["types::role::RoleTags::guild_connections"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:tags.integration_id"]
+rust = ["types::role::RoleTags::integration_id"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:tags.premium_subscriber"]
+rust = ["types::role::RoleTags::premium_subscriber"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["js:lib/structures/Role.js#Role@prop:tags.subscription_listing_id"]
+rust = ["types::role::RoleTags::subscription_listing_id"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["param:js:lib/structures/Role.js#Role.constructor/data.id"]
+rust = ["structures::role::Role::new"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["param:js:lib/structures/Role.js#Role.update/data.color", "param:js:lib/structures/Role.js#Role.update/data.colors", "param:js:lib/structures/Role.js#Role.update/data.colors.primary_color", "param:js:lib/structures/Role.js#Role.update/data.colors.secondary_color", "param:js:lib/structures/Role.js#Role.update/data.colors.tertiary_color", "param:js:lib/structures/Role.js#Role.update/data.flags", "param:js:lib/structures/Role.js#Role.update/data.hoist", "param:js:lib/structures/Role.js#Role.update/data.icon", "param:js:lib/structures/Role.js#Role.update/data.managed", "param:js:lib/structures/Role.js#Role.update/data.mentionable", "param:js:lib/structures/Role.js#Role.update/data.name", "param:js:lib/structures/Role.js#Role.update/data.permissions", "param:js:lib/structures/Role.js#Role.update/data.position", "param:js:lib/structures/Role.js#Role.update/data.tags", "param:js:lib/structures/Role.js#Role.update/data.unicode_emoji"]
+rust = ["structures::role::Role::update"]
+tests = ["eris_rust::structures::role::tests::reads_every_field_and_updates_only_present_ones"]
+
+[[done]]
+ids = ["require:lib/structures/Role.js:../rest/Endpoints"]
+rust = ["rest::endpoints"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Role.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Role.js:./Permission"]
+rust = ["structures::permission::Permission"]
+tests = []

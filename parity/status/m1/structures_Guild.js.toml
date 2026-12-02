@@ -1,0 +1,536 @@
+# Status of the models milestone entries of lib/structures/Guild.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this._client"]
+rust = ["structures::guild::Guild::client"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.applicationID", "js:lib/structures/Guild.js#Guild@prop:applicationID"]
+rust = ["structures::guild::Guild::application_id"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.approximateMemberCount", "js:lib/structures/Guild.js#Guild@prop:approximateMemberCount"]
+rust = ["structures::guild::Guild::approximate_member_count"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.approximatePresenceCount", "js:lib/structures/Guild.js#Guild@prop:approximatePresenceCount"]
+rust = ["structures::guild::Guild::approximate_presence_count"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.autoModerationRules", "js:lib/structures/Guild.js#Guild@prop:autoModerationRules"]
+rust = ["structures::guild::Guild::auto_moderation_rules"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.autoRemoved", "js:lib/structures/Guild.js#Guild@prop:autoRemoved"]
+rust = ["structures::guild::Guild::auto_removed"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.categories", "js:lib/structures/Guild.js#Guild@prop:categories"]
+rust = ["structures::guild::Guild::categories"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.channels", "js:lib/structures/Guild.js#Guild@prop:channels"]
+rust = ["structures::guild::Guild::channels"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.emojiCount", "js:lib/structures/Guild.js#Guild@prop:emojiCount"]
+rust = ["structures::guild::Guild::emoji_count"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.events", "js:lib/structures/Guild.js#Guild@prop:events"]
+rust = ["structures::guild::Guild::events"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.joinedAt", "js:lib/structures/Guild.js#Guild@prop:joinedAt"]
+rust = ["structures::guild::Guild::joined_at"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.keywords", "js:lib/structures/Guild.js#Guild@prop:keywords"]
+rust = ["structures::guild::Guild::keywords"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.memberCount", "js:lib/structures/Guild.js#Guild@prop:memberCount"]
+rust = ["structures::guild::Guild::member_count"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.members", "js:lib/structures/Guild.js#Guild@prop:members"]
+rust = ["structures::guild::Guild::members"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.primaryCategory", "js:lib/structures/Guild.js#Guild@prop:primaryCategory"]
+rust = ["structures::guild::Guild::primary_category"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.primaryCategoryID", "js:lib/structures/Guild.js#Guild@prop:primaryCategoryID"]
+rust = ["structures::guild::Guild::primary_category_id"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.roles", "js:lib/structures/Guild.js#Guild@prop:roles"]
+rust = ["structures::guild::Guild::roles"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.shard", "js:lib/structures/Guild.js#Guild@prop:shard"]
+rust = ["structures::guild::Guild::shard_id"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.soundboardSounds", "js:lib/structures/Guild.js#Guild@prop:soundboardSounds"]
+rust = ["structures::guild::Guild::soundboard_sounds"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.stageInstances", "js:lib/structures/Guild.js#Guild@prop:stageInstances"]
+rust = ["structures::guild::Guild::stage_instances"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.threads", "js:lib/structures/Guild.js#Guild@prop:threads"]
+rust = ["structures::guild::Guild::threads"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.unavailable", "js:lib/structures/Guild.js#Guild@prop:unavailable"]
+rust = ["structures::guild::Guild::unavailable"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.voiceStates", "js:lib/structures/Guild.js#Guild@prop:voiceStates"]
+rust = ["structures::guild::Guild::voice_states"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.widgetChannelID", "js:lib/structures/Guild.js#Guild@prop:widgetChannelID"]
+rust = ["structures::guild::Guild::widget_channel_id"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.constructor/this.widgetEnabled", "js:lib/structures/Guild.js#Guild@prop:widgetEnabled"]
+rust = ["structures::guild::Guild::widget_enabled"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.afkChannelID", "js:lib/structures/Guild.js#Guild@prop:afkChannelID"]
+rust = ["structures::guild::Guild::afk_channel_id"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.afkTimeout", "js:lib/structures/Guild.js#Guild@prop:afkTimeout"]
+rust = ["structures::guild::Guild::afk_timeout"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.banner", "js:lib/structures/Guild.js#Guild@prop:banner"]
+rust = ["structures::guild::Guild::banner"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.defaultNotifications", "js:lib/structures/Guild.js#Guild@prop:defaultNotifications"]
+rust = ["structures::guild::Guild::default_notifications"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.description", "js:lib/structures/Guild.js#Guild@prop:description"]
+rust = ["structures::guild::Guild::description"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.discoverySplash", "js:lib/structures/Guild.js#Guild@prop:discoverySplash"]
+rust = ["structures::guild::Guild::discovery_splash"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.emojis", "js:lib/structures/Guild.js#Guild@prop:emojis"]
+rust = ["structures::guild::Guild::emojis"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.explicitContentFilter", "js:lib/structures/Guild.js#Guild@prop:explicitContentFilter"]
+rust = ["structures::guild::Guild::explicit_content_filter"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.features", "js:lib/structures/Guild.js#Guild@prop:features"]
+rust = ["structures::guild::Guild::features"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.homeHeader", "js:lib/structures/Guild.js#Guild@prop:homeHeader"]
+rust = ["structures::guild::Guild::home_header"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.icon", "assign:js:lib/structures/Guild.js#Guild.update/this.icon~2", "js:lib/structures/Guild.js#Guild@prop:icon"]
+rust = ["structures::guild::Guild::icon"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.incidentsData", "js:lib/structures/Guild.js#Guild@prop:incidentsData"]
+rust = ["structures::guild::Guild::incidents_data"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.large", "js:lib/structures/Guild.js#Guild@prop:large"]
+rust = ["structures::guild::Guild::large"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.maxMembers", "js:lib/structures/Guild.js#Guild@prop:maxMembers"]
+rust = ["structures::guild::Guild::max_members"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.maxPresences", "js:lib/structures/Guild.js#Guild@prop:maxPresences"]
+rust = ["structures::guild::Guild::max_presences"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.maxStageVideoChannelUsers", "js:lib/structures/Guild.js#Guild@prop:maxStageVideoChannelUsers"]
+rust = ["structures::guild::Guild::max_stage_video_channel_users"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.maxVideoChannelUsers", "js:lib/structures/Guild.js#Guild@prop:maxVideoChannelUsers"]
+rust = ["structures::guild::Guild::max_video_channel_users"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.mfaLevel", "js:lib/structures/Guild.js#Guild@prop:mfaLevel"]
+rust = ["structures::guild::Guild::mfa_level"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.name", "js:lib/structures/Guild.js#Guild@prop:name"]
+rust = ["structures::guild::Guild::name"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.nsfwLevel", "js:lib/structures/Guild.js#Guild@prop:nsfwLevel"]
+rust = ["structures::guild::Guild::nsfw_level"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.ownerID", "js:lib/structures/Guild.js#Guild@prop:ownerID"]
+rust = ["structures::guild::Guild::owner_id"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.preferredLocale", "js:lib/structures/Guild.js#Guild@prop:preferredLocale"]
+rust = ["structures::guild::Guild::preferred_locale"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.premiumProgressBarEnabled", "js:lib/structures/Guild.js#Guild@prop:premiumProgressBarEnabled"]
+rust = ["structures::guild::Guild::premium_progress_bar_enabled"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.premiumSubscriptionCount", "js:lib/structures/Guild.js#Guild@prop:premiumSubscriptionCount"]
+rust = ["structures::guild::Guild::premium_subscription_count"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.premiumTier", "js:lib/structures/Guild.js#Guild@prop:premiumTier"]
+rust = ["structures::guild::Guild::premium_tier"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.publicUpdatesChannelID", "js:lib/structures/Guild.js#Guild@prop:publicUpdatesChannelID"]
+rust = ["structures::guild::Guild::public_updates_channel_id"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.rulesChannelID", "js:lib/structures/Guild.js#Guild@prop:rulesChannelID"]
+rust = ["structures::guild::Guild::rules_channel_id"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.safetyAlertsChannelID", "js:lib/structures/Guild.js#Guild@prop:safetyAlertsChannelID"]
+rust = ["structures::guild::Guild::safety_alerts_channel_id"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.splash", "js:lib/structures/Guild.js#Guild@prop:splash"]
+rust = ["structures::guild::Guild::splash"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.stickers", "js:lib/structures/Guild.js#Guild@prop:stickers"]
+rust = ["structures::guild::Guild::stickers"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.systemChannelFlags", "js:lib/structures/Guild.js#Guild@prop:systemChannelFlags"]
+rust = ["structures::guild::Guild::system_channel_flags"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.systemChannelID", "js:lib/structures/Guild.js#Guild@prop:systemChannelID"]
+rust = ["structures::guild::Guild::system_channel_id"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.vanityURL", "js:lib/structures/Guild.js#Guild@prop:vanityURL"]
+rust = ["structures::guild::Guild::vanity_url"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.verificationLevel", "js:lib/structures/Guild.js#Guild@prop:verificationLevel"]
+rust = ["structures::guild::Guild::verification_level"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Guild.js#Guild.update/this.welcomeScreen", "js:lib/structures/Guild.js#Guild@prop:welcomeScreen"]
+rust = ["structures::guild::Guild::welcome_screen"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["emit:js:lib/structures/Guild.js#Guild.constructor!debug#1", "emit:js:lib/structures/Guild.js#Guild.constructor!error#1", "param:js:lib/structures/Guild.js#Guild.constructor/client.channelGuildMap.[]", "param:js:lib/structures/Guild.js#Guild.constructor/client.guildShardMap.[]", "param:js:lib/structures/Guild.js#Guild.constructor/client.options.maxShards", "param:js:lib/structures/Guild.js#Guild.constructor/client.options.seedVoiceConnections", "param:js:lib/structures/Guild.js#Guild.constructor/client.shards", "param:js:lib/structures/Guild.js#Guild.constructor/client.threadGuildMap.[]", "param:js:lib/structures/Guild.js#Guild.constructor/client.user.id", "param:js:lib/structures/Guild.js#Guild.constructor/client.users", "param:js:lib/structures/Guild.js#Guild.constructor/client.voiceConnections", "param:js:lib/structures/Guild.js#Guild.constructor/data.application_id", "param:js:lib/structures/Guild.js#Guild.constructor/data.approximate_member_count", "param:js:lib/structures/Guild.js#Guild.constructor/data.approximate_presence_count", "param:js:lib/structures/Guild.js#Guild.constructor/data.auto_removed", "param:js:lib/structures/Guild.js#Guild.constructor/data.categories", "param:js:lib/structures/Guild.js#Guild.constructor/data.channels", "param:js:lib/structures/Guild.js#Guild.constructor/data.emoji_count", "param:js:lib/structures/Guild.js#Guild.constructor/data.guild_scheduled_events", "param:js:lib/structures/Guild.js#Guild.constructor/data.id", "param:js:lib/structures/Guild.js#Guild.constructor/data.joined_at", "param:js:lib/structures/Guild.js#Guild.constructor/data.keywords", "param:js:lib/structures/Guild.js#Guild.constructor/data.member_count", "param:js:lib/structures/Guild.js#Guild.constructor/data.members", "param:js:lib/structures/Guild.js#Guild.constructor/data.presences", "param:js:lib/structures/Guild.js#Guild.constructor/data.primary_category", "param:js:lib/structures/Guild.js#Guild.constructor/data.primary_category_id", "param:js:lib/structures/Guild.js#Guild.constructor/data.roles", "param:js:lib/structures/Guild.js#Guild.constructor/data.soundboard_sounds", "param:js:lib/structures/Guild.js#Guild.constructor/data.stage_instances", "param:js:lib/structures/Guild.js#Guild.constructor/data.threads", "param:js:lib/structures/Guild.js#Guild.constructor/data.unavailable", "param:js:lib/structures/Guild.js#Guild.constructor/data.voice_states", "param:js:lib/structures/Guild.js#Guild.constructor/data.widget_channel_id", "param:js:lib/structures/Guild.js#Guild.constructor/data.widget_enabled"]
+rust = ["structures::guild::Guild::new"]
+tests = ["eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild"]
+
+[[done]]
+ids = ["js-export:lib/structures/Guild.js:default", "js:lib/structures/Guild.js#Guild"]
+rust = ["structures::guild::Guild"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.constructor", "js:lib/structures/Guild.js#Guild.constructor/nextTick#1"]
+rust = ["structures::guild::Guild::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.dynamicBannerURL"]
+rust = ["structures::guild::Guild::dynamic_banner_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.dynamicBannerURL@arg:format", "js:lib/structures/Guild.js#Guild.dynamicBannerURL@arg:size"]
+rust = ["structures::guild::Guild::dynamic_banner_url"]
+tests = ["eris_rust::structures::guild_tests::image_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.dynamicDiscoverySplashURL"]
+rust = ["structures::guild::Guild::dynamic_discovery_splash_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.dynamicDiscoverySplashURL@arg:format", "js:lib/structures/Guild.js#Guild.dynamicDiscoverySplashURL@arg:size"]
+rust = ["structures::guild::Guild::dynamic_discovery_splash_url"]
+tests = ["eris_rust::structures::guild_tests::image_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.dynamicIconURL"]
+rust = ["structures::guild::Guild::dynamic_icon_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.dynamicIconURL@arg:format", "js:lib/structures/Guild.js#Guild.dynamicIconURL@arg:size"]
+rust = ["structures::guild::Guild::dynamic_icon_url"]
+tests = ["eris_rust::structures::guild_tests::image_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.dynamicSplashURL"]
+rust = ["structures::guild::Guild::dynamic_splash_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.dynamicSplashURL@arg:format", "js:lib/structures/Guild.js#Guild.dynamicSplashURL@arg:size"]
+rust = ["structures::guild::Guild::dynamic_splash_url"]
+tests = ["eris_rust::structures::guild_tests::image_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.get:bannerURL"]
+rust = ["structures::guild::Guild::banner_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.get:discoverySplashURL"]
+rust = ["structures::guild::Guild::discovery_splash_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.get:iconURL"]
+rust = ["structures::guild::Guild::icon_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.get:splashURL"]
+rust = ["structures::guild::Guild::splash_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.permissionsOf"]
+rust = ["structures::guild::Guild::permissions_of"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.permissionsOf@arg:memberID"]
+rust = ["structures::guild::Guild::permissions_of"]
+tests = ["eris_rust::structures::guild_tests::permissions_of_members"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.toJSON"]
+rust = ["structures::guild::Guild::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.update", "js:lib/structures/Guild.js#Guild.update/call:map#1"]
+rust = ["structures::guild::Guild::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:bannerURL"]
+rust = ["structures::guild::Guild::banner_url"]
+tests = ["eris_rust::structures::guild_tests::image_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:createdAt"]
+rust = ["id::GuildId::created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch", "eris_rust::structures::guild_tests::constructor_applies_presences_and_voice_states", "eris_rust::structures::guild_tests::constructor_fills_the_collections", "eris_rust::structures::guild_tests::constructor_scalar_fields", "eris_rust::structures::guild_tests::presence_without_member_is_skipped_with_a_debug_event", "eris_rust::structures::guild_tests::shard_of_a_guild", "eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:discoverySplashURL"]
+rust = ["structures::guild::Guild::discovery_splash_url"]
+tests = ["eris_rust::structures::guild_tests::image_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:iconURL"]
+rust = ["structures::guild::Guild::icon_url"]
+tests = ["eris_rust::structures::guild_tests::image_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:id"]
+rust = ["structures::guild::Guild::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:incidentsData.dmSpamDetectedAt"]
+rust = ["types::guild::GuildIncidentData::dm_spam_detected_at"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:incidentsData.dmsDisabledUntil"]
+rust = ["types::guild::GuildIncidentData::dms_disabled_until"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:incidentsData.invitesDisabledUntil"]
+rust = ["types::guild::GuildIncidentData::invites_disabled_until"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:incidentsData.raidDetectedAt"]
+rust = ["types::guild::GuildIncidentData::raid_detected_at"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:splashURL"]
+rust = ["structures::guild::Guild::splash_url"]
+tests = ["eris_rust::structures::guild_tests::image_urls"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:welcomeScreen.description"]
+rust = ["types::guild::WelcomeScreen::description"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild@prop:welcomeScreen.welcomeChannels"]
+rust = ["types::guild::WelcomeScreen::welcome_channels"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["param:js:lib/structures/Guild.js#Guild.update/call:map#1/c.channel", "param:js:lib/structures/Guild.js#Guild.update/call:map#1/c.description", "param:js:lib/structures/Guild.js#Guild.update/call:map#1/c.emoji_id", "param:js:lib/structures/Guild.js#Guild.update/call:map#1/c.emoji_name", "param:js:lib/structures/Guild.js#Guild.update/data.afk_channel_id", "param:js:lib/structures/Guild.js#Guild.update/data.afk_timeout", "param:js:lib/structures/Guild.js#Guild.update/data.banner", "param:js:lib/structures/Guild.js#Guild.update/data.default_message_notifications", "param:js:lib/structures/Guild.js#Guild.update/data.description", "param:js:lib/structures/Guild.js#Guild.update/data.discovery_splash", "param:js:lib/structures/Guild.js#Guild.update/data.emojis", "param:js:lib/structures/Guild.js#Guild.update/data.explicit_content_filter", "param:js:lib/structures/Guild.js#Guild.update/data.features", "param:js:lib/structures/Guild.js#Guild.update/data.home_header", "param:js:lib/structures/Guild.js#Guild.update/data.icon", "param:js:lib/structures/Guild.js#Guild.update/data.icon_hash", "param:js:lib/structures/Guild.js#Guild.update/data.incidents_data", "param:js:lib/structures/Guild.js#Guild.update/data.incidents_data.dm_spam_detected_at", "param:js:lib/structures/Guild.js#Guild.update/data.incidents_data.dms_disabled_until", "param:js:lib/structures/Guild.js#Guild.update/data.incidents_data.invites_disabled_until", "param:js:lib/structures/Guild.js#Guild.update/data.incidents_data.raid_detected_at", "param:js:lib/structures/Guild.js#Guild.update/data.large", "param:js:lib/structures/Guild.js#Guild.update/data.max_members", "param:js:lib/structures/Guild.js#Guild.update/data.max_presences", "param:js:lib/structures/Guild.js#Guild.update/data.max_stage_video_channel_users", "param:js:lib/structures/Guild.js#Guild.update/data.max_video_channel_users", "param:js:lib/structures/Guild.js#Guild.update/data.mfa_level", "param:js:lib/structures/Guild.js#Guild.update/data.name", "param:js:lib/structures/Guild.js#Guild.update/data.nsfw_level", "param:js:lib/structures/Guild.js#Guild.update/data.owner_id", "param:js:lib/structures/Guild.js#Guild.update/data.preferred_locale", "param:js:lib/structures/Guild.js#Guild.update/data.premium_progress_bar_enabled", "param:js:lib/structures/Guild.js#Guild.update/data.premium_subscription_count", "param:js:lib/structures/Guild.js#Guild.update/data.premium_tier", "param:js:lib/structures/Guild.js#Guild.update/data.public_updates_channel_id", "param:js:lib/structures/Guild.js#Guild.update/data.rules_channel_id", "param:js:lib/structures/Guild.js#Guild.update/data.safety_alerts_channel_id", "param:js:lib/structures/Guild.js#Guild.update/data.splash", "param:js:lib/structures/Guild.js#Guild.update/data.stickers", "param:js:lib/structures/Guild.js#Guild.update/data.system_channel_flags", "param:js:lib/structures/Guild.js#Guild.update/data.system_channel_id", "param:js:lib/structures/Guild.js#Guild.update/data.vanity_url_code", "param:js:lib/structures/Guild.js#Guild.update/data.verification_level", "param:js:lib/structures/Guild.js#Guild.update/data.welcome_screen", "param:js:lib/structures/Guild.js#Guild.update/data.welcome_screen.description", "param:js:lib/structures/Guild.js#Guild.update/data.welcome_screen.welcome_channels"]
+rust = ["structures::guild::Guild::update"]
+tests = ["eris_rust::structures::guild_tests::update_applies_only_present_fields", "eris_rust::structures::guild_tests::update_welcome_screen_and_incidents"]
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:../Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:../rest/Endpoints"]
+rust = ["rest::endpoints"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./AutoModerationRule"]
+rust = ["structures::auto_moderation_rule::AutoModerationRule"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./Channel"]
+rust = ["structures::channel::Channel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./GuildChannel"]
+rust = ["structures::guild_channel::GuildChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./GuildScheduledEvent"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./Member"]
+rust = ["structures::member::Member"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./Permission"]
+rust = ["structures::permission::Permission"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./Role"]
+rust = ["structures::role::Role"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./SoundboardSound"]
+rust = ["structures::soundboard_sound::SoundboardSound"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./StageInstance"]
+rust = ["structures::stage_instance::StageInstance"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./ThreadChannel"]
+rust = ["structures::thread_channel::ThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Guild.js:./VoiceState"]
+rust = ["structures::voice_state::VoiceState"]
+tests = []

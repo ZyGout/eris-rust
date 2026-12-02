@@ -1,0 +1,91 @@
+# Status of the models milestone entries of lib/structures/Subscription.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Subscription.js#Subscription.constructor/this._client"]
+rust = ["structures::subscription::Subscription::client"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Subscription.js#Subscription.constructor/this.userID", "js:lib/structures/Subscription.js#Subscription@prop:userID"]
+rust = ["structures::subscription::Subscription::user_id"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Subscription.js#Subscription.update/this.canceledAt", "js:lib/structures/Subscription.js#Subscription@prop:canceledAt"]
+rust = ["structures::subscription::Subscription::canceled_at"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Subscription.js#Subscription.update/this.country", "js:lib/structures/Subscription.js#Subscription@prop:country"]
+rust = ["structures::subscription::Subscription::country"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Subscription.js#Subscription.update/this.currentPeriodEnd", "js:lib/structures/Subscription.js#Subscription@prop:currentPeriodEnd"]
+rust = ["structures::subscription::Subscription::current_period_end"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Subscription.js#Subscription.update/this.currentPeriodStart", "js:lib/structures/Subscription.js#Subscription@prop:currentPeriodStart"]
+rust = ["structures::subscription::Subscription::current_period_start"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Subscription.js#Subscription.update/this.entitlementIDs", "js:lib/structures/Subscription.js#Subscription@prop:entitlementIDs"]
+rust = ["structures::subscription::Subscription::entitlement_ids"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Subscription.js#Subscription.update/this.renewalSKUIDs", "js:lib/structures/Subscription.js#Subscription@prop:renewalSKUIDs"]
+rust = ["structures::subscription::Subscription::renewal_sku_ids"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Subscription.js#Subscription.update/this.skuIDs", "js:lib/structures/Subscription.js#Subscription@prop:skuIDs"]
+rust = ["structures::subscription::Subscription::sku_ids"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Subscription.js#Subscription.update/this.status", "js:lib/structures/Subscription.js#Subscription@prop:status"]
+rust = ["structures::subscription::Subscription::status"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["js-export:lib/structures/Subscription.js:default", "js:lib/structures/Subscription.js#Subscription"]
+rust = ["structures::subscription::Subscription"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Subscription.js#Subscription.constructor"]
+rust = ["structures::subscription::Subscription::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Subscription.js#Subscription.toJSON"]
+rust = ["structures::subscription::Subscription::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Subscription.js#Subscription.update"]
+rust = ["structures::subscription::Subscription::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Subscription.js#Subscription@prop:id"]
+rust = ["structures::subscription::Subscription::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["param:js:lib/structures/Subscription.js#Subscription.constructor/data.id", "param:js:lib/structures/Subscription.js#Subscription.constructor/data.user_id"]
+rust = ["structures::subscription::Subscription::new"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["param:js:lib/structures/Subscription.js#Subscription.update/data.canceled_at", "param:js:lib/structures/Subscription.js#Subscription.update/data.country", "param:js:lib/structures/Subscription.js#Subscription.update/data.current_period_end", "param:js:lib/structures/Subscription.js#Subscription.update/data.current_period_start", "param:js:lib/structures/Subscription.js#Subscription.update/data.entitlement_ids", "param:js:lib/structures/Subscription.js#Subscription.update/data.renewal_sku_ids", "param:js:lib/structures/Subscription.js#Subscription.update/data.sku_ids", "param:js:lib/structures/Subscription.js#Subscription.update/data.status"]
+rust = ["structures::subscription::Subscription::update"]
+tests = ["eris_rust::structures::guild_parts_tests::subscription"]
+
+[[done]]
+ids = ["require:lib/structures/Subscription.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

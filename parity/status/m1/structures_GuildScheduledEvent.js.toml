@@ -1,0 +1,151 @@
+# Status of the models milestone entries of lib/structures/GuildScheduledEvent.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor/this._client"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::client"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor/this.creator", "assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor/this.creator~2", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:creator"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::creator"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor/this.guild", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:guild"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::guild_id"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor/this.scheduledEndTime", "assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.scheduledEndTime", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:scheduledEndTime"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::scheduled_end_time"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.channel", "assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.channel~2", "assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.channel~3", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:channel"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::channel_id"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.description", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:description"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::description"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.entityID", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:entityID"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::entity_id"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.entityMetadata", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:entityMetadata"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::entity_metadata"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.entityType", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:entityType"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::entity_type"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.exceptions", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:exceptions"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::exceptions"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.image", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:image"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::image"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.name", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:name"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::name"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.privacyLevel", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:privacyLevel"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::privacy_level"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.recurrenceRule", "assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.recurrenceRule~2", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:recurrenceRule"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::recurrence_rule"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.scheduledStartTime", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:scheduledStartTime"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::scheduled_start_time"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.status", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:status"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::status"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.userCount", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:userCount"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::user_count"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["assign:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/this.userRSVP", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:userRSVP"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::user_rsvp"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["js-export:lib/structures/GuildScheduledEvent.js:default", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.get:imageURL"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::image_url"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.toJSON"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update", "js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/call:map#1"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:entityMetadata.location"]
+rust = ["types::guild_scheduled_event::GuildScheduledEventMetadata::location"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:id"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::id"]
+tests = ["eris_rust::structures::base::tests::json_form_starts_with_id_and_created_at"]
+
+[[done]]
+ids = ["js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent@prop:imageURL"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::image_url"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor/client.guilds", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor/client.users", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor/data.creator", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor/data.guild_id", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.constructor/data.id"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::new"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.channel_id", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.description", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.entity_id", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.entity_metadata", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.entity_type", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.guild_id", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.guild_scheduled_event_exceptions", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.image", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.name", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.privacy_level", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule.by_month", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule.by_month_day", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule.by_n_weekday", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule.by_weekday", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule.by_year_day", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule.count", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule.end", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule.frequency", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule.interval", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.recurrence_rule.start", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.scheduled_end_time", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.scheduled_start_time", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.status", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.user_count", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.user_rsvp", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.user_rsvp.guild_scheduled_event_exception_id", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.user_rsvp.response", "param:js:lib/structures/GuildScheduledEvent.js#GuildScheduledEvent.update/data.user_rsvp.user_id"]
+rust = ["structures::guild_scheduled_event::GuildScheduledEvent::update"]
+tests = ["eris_rust::structures::guild_parts_tests::guild_scheduled_event"]
+
+[[done]]
+ids = ["require:lib/structures/GuildScheduledEvent.js:../rest/Endpoints"]
+rust = ["rest::endpoints"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/GuildScheduledEvent.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []

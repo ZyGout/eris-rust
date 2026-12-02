@@ -1,0 +1,116 @@
+# Status of the models milestone entries of lib/structures/MediaChannel.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.constructor/this.lastMessageID", "js:lib/structures/MediaChannel.js#MediaChannel@prop:lastMessageID"]
+rust = ["structures::media_channel::MediaChannel::last_message_id"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.availableTags", "js:lib/structures/MediaChannel.js#MediaChannel@prop:availableTags"]
+rust = ["structures::media_channel::MediaChannel::available_tags"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.defaultAutoArchiveDuration", "js:lib/structures/MediaChannel.js#MediaChannel@prop:defaultAutoArchiveDuration"]
+rust = ["structures::media_channel::MediaChannel::default_auto_archive_duration"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.defaultReactionEmoji", "js:lib/structures/MediaChannel.js#MediaChannel@prop:defaultReactionEmoji"]
+rust = ["structures::media_channel::MediaChannel::default_reaction_emoji"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.defaultSortOrder", "js:lib/structures/MediaChannel.js#MediaChannel@prop:defaultSortOrder"]
+rust = ["structures::media_channel::MediaChannel::default_sort_order"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.defaultTagSetting", "js:lib/structures/MediaChannel.js#MediaChannel@prop:defaultTagSetting"]
+rust = ["structures::media_channel::MediaChannel::default_tag_setting"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.defaultThreadRateLimitPerUser", "js:lib/structures/MediaChannel.js#MediaChannel@prop:defaultThreadRateLimitPerUser"]
+rust = ["structures::media_channel::MediaChannel::default_thread_rate_limit_per_user"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.nsfw", "js:lib/structures/MediaChannel.js#MediaChannel@prop:nsfw"]
+rust = ["structures::media_channel::MediaChannel::nsfw"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.permissionOverwrites", "js:lib/structures/MediaChannel.js#MediaChannel@prop:permissionOverwrites"]
+rust = ["structures::media_channel::MediaChannel::permission_overwrites"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.position", "js:lib/structures/MediaChannel.js#MediaChannel@prop:position"]
+rust = ["structures::media_channel::MediaChannel::position"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.rateLimitPerUser", "js:lib/structures/MediaChannel.js#MediaChannel@prop:rateLimitPerUser"]
+rust = ["structures::media_channel::MediaChannel::rate_limit_per_user"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/MediaChannel.js#MediaChannel.update/this.topic", "js:lib/structures/MediaChannel.js#MediaChannel@prop:topic"]
+rust = ["structures::media_channel::MediaChannel::topic"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["js-export:lib/structures/MediaChannel.js:default", "js:lib/structures/MediaChannel.js#MediaChannel"]
+rust = ["structures::media_channel::MediaChannel"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.constructor"]
+rust = ["structures::media_channel::MediaChannel::new"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.get:threads", "js:lib/structures/MediaChannel.js#MediaChannel.get:threads/call:filter#1"]
+rust = ["structures::media_channel::MediaChannel::threads"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.toJSON"]
+rust = ["structures::media_channel::MediaChannel::to_json"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel.update", "js:lib/structures/MediaChannel.js#MediaChannel.update/call:forEach#1"]
+rust = ["structures::media_channel::MediaChannel::update"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/MediaChannel.js#MediaChannel@prop:threads", "param:js:lib/structures/MediaChannel.js#MediaChannel.get:threads/call:filter#1/thread.parentID"]
+rust = ["structures::media_channel::MediaChannel::threads"]
+tests = ["eris_rust::structures::channel_tests::forum_channel_threads_and_layout"]
+
+[[done]]
+ids = ["param:js:lib/structures/MediaChannel.js#MediaChannel.constructor/data.last_message_id"]
+rust = ["structures::media_channel::MediaChannel::new"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.available_tags", "param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.default_auto_archive_duration", "param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.default_reaction_emoji", "param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.default_sort_order", "param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.default_tag_setting", "param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.default_thread_rate_limit_per_user", "param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.nsfw", "param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.permission_overwrites", "param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.position", "param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.rate_limit_per_user", "param:js:lib/structures/MediaChannel.js#MediaChannel.update/data.topic"]
+rust = ["structures::media_channel::MediaChannel::update"]
+tests = ["eris_rust::structures::channel_tests::media_channel_fields"]
+
+[[done]]
+ids = ["require:lib/structures/MediaChannel.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/MediaChannel.js:./GuildChannel"]
+rust = ["structures::guild_channel::GuildChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/MediaChannel.js:./PermissionOverwrite"]
+rust = ["structures::permission_overwrite::PermissionOverwrite"]
+tests = []
