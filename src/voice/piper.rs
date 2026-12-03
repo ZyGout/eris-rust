@@ -745,4 +745,4 @@ async fn http_reader(url: &str) -> Result<Box<dyn AsyncRead + Send + Unpin>> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

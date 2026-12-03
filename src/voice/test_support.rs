@@ -117,9 +117,19 @@ impl VoiceServer {
     ) -> (Value, SocketAddr) {
         let identify = socket.recv_op(0).await;
         socket.send(json!({ "op": 8, "d": { "heartbeat_interval": 45000.0 } }));
+        // AES-256-GCM is preferred when offered; XChaCha20 is offered alone to be chosen.
+        let modes = match mode {
+            EncryptionMode::Aes256GcmRtpsize => {
+                json!([
+                    "aead_xchacha20_poly1305_rtpsize",
+                    "aead_aes256_gcm_rtpsize",
+                    "xsalsa20_poly1305"
+                ])
+            }
+            EncryptionMode::XChaCha20Poly1305Rtpsize => json!(["aead_xchacha20_poly1305_rtpsize", "xsalsa20_poly1305"]),
+        };
         socket.send(json!({ "op": 2, "d": {
-            "ssrc": SSRC, "ip": "127.0.0.1", "port": self.udp_port(),
-            "modes": ["aead_xchacha20_poly1305_rtpsize", "aead_aes256_gcm_rtpsize", "xsalsa20_poly1305"],
+            "ssrc": SSRC, "ip": "127.0.0.1", "port": self.udp_port(), "modes": modes,
         }}));
         let client = self.answer_discovery().await;
         let select = socket.recv_op(1).await;
