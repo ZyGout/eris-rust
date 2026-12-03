@@ -261,8 +261,9 @@ impl Core<'_> {
     }
 
     pub(super) fn voice_state_update(&mut self, d: &mut Value) -> Result<()> {
-        // The bot's own voice state drives its voice connections, which land with the voice
-        // milestone.
+        // The bot's own voice state drives its voice connection.
+        #[cfg(feature = "voice")]
+        self.own_voice_state(d);
         if !json::has(d, "self_stream") {
             *d = with(d, "self_stream", Value::Bool(false));
         }

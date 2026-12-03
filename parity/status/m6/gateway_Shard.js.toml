@@ -1,0 +1,6 @@
+# Status of the m6 entries of lib/gateway/Shard.js.
+
+[[done]]
+ids = ["dispatch:VOICE_SERVER_UPDATE"]
+rust = ["gateway::shard::Core::voice_server_update", "voice::voice_connection_manager::VoiceConnectionManager::voice_server_update"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_through_the_shard", "eris_rust::gateway::dispatch::tests::voice::voice_server_update_without_join"]

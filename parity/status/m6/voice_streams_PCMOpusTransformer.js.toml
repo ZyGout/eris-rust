@@ -1,0 +1,31 @@
+# Status of the m6 entries of lib/voice/streams/PCMOpusTransformer.js.
+
+[[done]]
+ids = ["js-export:lib/voice/streams/PCMOpusTransformer.js:default", "js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer"]
+rust = ["voice::streams::pcm_opus::PcmOpusTransformer"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer._destroy"]
+rust = ["voice::streams::pcm_opus::PcmOpusTransformer"]
+tests = ["eris_rust::voice::streams::pcm_opus::tests::dropping_frees_the_encoder"]
+
+[[done]]
+ids = ["js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer._flush"]
+rust = ["voice::streams::pcm_opus::PcmOpusTransformer::finish"]
+tests = ["eris_rust::voice::streams::pcm_opus::tests::encodes_frames"]
+
+[[done]]
+ids = ["js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer._transform", "param:js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer._transform/chunk._index", "param:js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer._transform/chunk.length"]
+rust = ["voice::streams::pcm_opus::PcmOpusTransformer::transform"]
+tests = ["eris_rust::voice::streams::pcm_opus::tests::encodes_frames"]
+
+[[done]]
+ids = ["js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer.constructor", "param:js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer.constructor/options.frameSize", "param:js:lib/voice/streams/PCMOpusTransformer.js#PCMOpusTransformer.constructor/options.pcmSize"]
+rust = ["voice::streams::pcm_opus::PcmOpusTransformer::new"]
+tests = ["eris_rust::voice::streams::pcm_opus::tests::defaults"]
+
+[[done]]
+ids = ["require:lib/voice/streams/PCMOpusTransformer.js:./BaseTransformer"]
+rust = ["voice::streams::base_transformer::BaseTransformer"]
+tests = []

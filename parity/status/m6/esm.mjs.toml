@@ -1,0 +1,26 @@
+# Status of the m6 entries of esm.mjs.
+
+[[done]]
+ids = ["export:esm:Piper"]
+rust = ["voice::piper::Piper"]
+tests = []
+
+[[done]]
+ids = ["export:esm:SharedStream"]
+rust = ["voice::shared_stream::SharedStream"]
+tests = []
+
+[[done]]
+ids = ["export:esm:VoiceConnection"]
+rust = ["voice::voice_connection::VoiceConnection"]
+tests = []
+
+[[done]]
+ids = ["export:esm:VoiceConnectionManager"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager"]
+tests = []
+
+[[done]]
+ids = ["export:esm:VoiceDataStream"]
+rust = ["voice::voice_data_stream::VoiceDataStream"]
+tests = []

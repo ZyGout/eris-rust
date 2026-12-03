@@ -556,6 +556,19 @@ impl ThreadChannel {
     }
 }
 
+#[cfg(feature = "voice")]
+impl VoiceChannel {
+    /// Joins the channel (Eris's `join`, through [`Client::join_voice_channel`](crate::Client::join_voice_channel)).
+    pub async fn join(&self, options: crate::voice::JoinVoiceChannelOptions) -> Result<crate::voice::VoiceConnection> {
+        self.client.require()?.join_voice_channel(self.id, options).await
+    }
+
+    /// Leaves the channel (Eris's `leave`, through [`Client::leave_voice_channel`](crate::Client::leave_voice_channel)).
+    pub fn leave(&self) -> Result<()> {
+        self.client.require()?.leave_voice_channel(self.id)
+    }
+}
+
 impl VoiceChannel {
     /// Plays a soundboard sound in the channel (Eris's `sendSoundboardSound`).
     pub async fn send_soundboard_sound(&self, options: GuildSoundboardSoundSend) -> Result<()> {

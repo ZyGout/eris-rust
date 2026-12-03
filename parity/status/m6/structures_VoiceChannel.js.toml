@@ -1,0 +1,11 @@
+# Status of the m6 entries of lib/structures/VoiceChannel.js.
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.join", "js:lib/structures/VoiceChannel.js#VoiceChannel.join@arg:options", "js:lib/structures/VoiceChannel.js#VoiceChannel.join@arg:options.opusOnly", "js:lib/structures/VoiceChannel.js#VoiceChannel.join@arg:options.selfDeaf", "js:lib/structures/VoiceChannel.js#VoiceChannel.join@arg:options.selfMute", "js:lib/structures/VoiceChannel.js#VoiceChannel.join@arg:options.shared"]
+rust = ["structures::voice_channel::VoiceChannel::join"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_through_the_shard"]
+
+[[done]]
+ids = ["js:lib/structures/VoiceChannel.js#VoiceChannel.leave"]
+rust = ["structures::voice_channel::VoiceChannel::leave"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave"]

@@ -1,0 +1,16 @@
+# Status of the m6 entries of lib/util/Opus.js.
+
+[[done]]
+ids = ["js-export:lib/util/Opus.js:createOpus"]
+rust = ["util::opus::create_opus"]
+tests = []
+
+[[done]]
+ids = ["js:lib/util/Opus.js#exports.createOpus", "throw:js:lib/util/Opus.js#exports.createOpus#1"]
+rust = ["util::opus::create_opus"]
+tests = ["eris_rust::util::opus::tests::encodes_and_decodes"]
+
+[[done]]
+ids = ["require:lib/util/Opus.js:@discordjs/opus", "require:lib/util/Opus.js:opusscript"]
+rust = ["util::opus::Opus"]
+tests = []

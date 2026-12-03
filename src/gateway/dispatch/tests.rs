@@ -8,4 +8,6 @@ mod members;
 mod messages;
 mod misc;
 mod threads;
+#[cfg(feature = "voice")]
+mod voice;
 mod world;

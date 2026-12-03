@@ -6,6 +6,8 @@ pub mod collection;
 pub(crate) mod json;
 pub mod latency;
 pub mod multipart_data;
+#[cfg(feature = "voice")]
+pub mod opus;
 pub mod sequential_bucket;
 pub(crate) mod serde;
 pub(crate) mod time;

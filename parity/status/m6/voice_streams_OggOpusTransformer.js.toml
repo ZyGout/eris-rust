@@ -1,0 +1,31 @@
+# Status of the m6 entries of lib/voice/streams/OggOpusTransformer.js.
+
+[[done]]
+ids = ["emit:js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer._final!error#1", "js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer._final"]
+rust = ["voice::streams::ogg_opus::OggOpusTransformer::finish"]
+tests = ["eris_rust::voice::streams::ogg_opus::tests::final_check"]
+
+[[done]]
+ids = ["emit:js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer._transform!error#1", "js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer._transform", "param:js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer._transform/chunk._index", "param:js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer._transform/chunk.length"]
+rust = ["voice::streams::ogg_opus::OggOpusTransformer::transform"]
+tests = ["eris_rust::voice::streams::ogg_opus::tests::demuxes_opus_packets", "eris_rust::voice::streams::ogg_opus::tests::errors", "eris_rust::voice::streams::ogg_opus::tests::waits_for_whole_pages"]
+
+[[done]]
+ids = ["emit:js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer.process!debug#1", "emit:js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer.process!debug#2", "emit:js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer.process!debug#3", "js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer.process", "param:js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer.process/buffer._index", "param:js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer.process/buffer.length"]
+rust = ["voice::streams::ogg_opus::OggOpusTransformer::process"]
+tests = ["eris_rust::voice::streams::ogg_opus::tests::demuxes_opus_packets", "eris_rust::voice::streams::ogg_opus::tests::errors", "eris_rust::voice::streams::ogg_opus::tests::joins_packets_spanning_pages", "eris_rust::voice::streams::ogg_opus::tests::waits_for_whole_pages"]
+
+[[done]]
+ids = ["js-export:lib/voice/streams/OggOpusTransformer.js:default", "js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer"]
+rust = ["voice::streams::ogg_opus::OggOpusTransformer"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer.constructor"]
+rust = ["voice::streams::ogg_opus::OggOpusTransformer::new"]
+tests = ["eris_rust::voice::streams::ogg_opus::tests::demuxes_opus_packets"]
+
+[[done]]
+ids = ["require:lib/voice/streams/OggOpusTransformer.js:./BaseTransformer"]
+rust = ["voice::streams::base_transformer::BaseTransformer"]
+tests = []

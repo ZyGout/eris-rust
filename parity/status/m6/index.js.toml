@@ -1,0 +1,26 @@
+# Status of the m6 entries of index.js.
+
+[[done]]
+ids = ["export:cjs:Piper"]
+rust = ["voice::piper::Piper"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:SharedStream"]
+rust = ["voice::shared_stream::SharedStream"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:VoiceConnection"]
+rust = ["voice::voice_connection::VoiceConnection"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:VoiceConnectionManager"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:VoiceDataStream"]
+rust = ["voice::voice_data_stream::VoiceDataStream"]
+tests = []

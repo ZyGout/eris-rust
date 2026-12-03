@@ -1,0 +1,1036 @@
+# Status of the m6 entries of index.d.ts.
+
+[[done]]
+ids = ["dts:class:Client#method:closeVoiceConnection(guildID)", "dts:class:Client#method:closeVoiceConnection(guildID)/param:guildID"]
+rust = ["client::Client::close_voice_connection"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave"]
+
+[[done]]
+ids = ["dts:class:Client#method:joinVoiceChannel(channelID,options)", "dts:class:Client#method:joinVoiceChannel(channelID,options)/param:channelID", "dts:class:Client#method:joinVoiceChannel(channelID,options)/param:options"]
+rust = ["client::Client::join_voice_channel"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_outside_a_guild", "eris_rust::gateway::dispatch::tests::voice::join_refusals", "eris_rust::gateway::dispatch::tests::voice::join_through_the_shard"]
+
+[[done]]
+ids = ["dts:class:Client#method:leaveVoiceChannel(channelID)", "dts:class:Client#method:leaveVoiceChannel(channelID)/param:channelID"]
+rust = ["client::Client::leave_voice_channel"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave"]
+
+[[done]]
+ids = ["dts:class:Client#prop:voiceConnections"]
+rust = ["client::Client::voice_connections"]
+tests = ["eris_rust::client::gateway::tests::an_invalid_gateway_answer_fails", "eris_rust::client::gateway::tests::client_forms", "eris_rust::client::gateway::tests::connect_fetches_the_bot_gateway_and_spawns_the_shards", "eris_rust::client::gateway::tests::connect_retries_except_for_a_refused_token", "eris_rust::client::gateway::tests::connect_with_automatic_sharding", "eris_rust::client::gateway::tests::constructor_checks_and_state", "eris_rust::client::gateway::tests::constructor_defaults", "eris_rust::client::gateway::tests::disconnect_every_shard", "eris_rust::client::gateway::tests::get_channel", "eris_rust::client::gateway::tests::intent_lists", "eris_rust::client::gateway::tests::presence_on_every_shard", "eris_rust::client::gateway::tests::the_token_is_always_a_string", "eris_rust::client::gateway::tests::uptime", "eris_rust::client::rest::applications::tests::activity_instance", "eris_rust::client::rest::applications::tests::child_token", "eris_rust::client::rest::applications::tests::current_application", "eris_rust::client::rest::applications::tests::delete_identity", "eris_rust::client::rest::applications::tests::identities", "eris_rust::client::rest::applications::tests::identity_profiles", "eris_rust::client::rest::applications::tests::oauth2", "eris_rust::client::rest::applications::tests::provisional_tokens", "eris_rust::client::rest::applications::tests::unmerge", "eris_rust::client::rest::applications::tests::upload_attachment", "eris_rust::client::rest::auto_moderation::tests::create_rule", "eris_rust::client::rest::auto_moderation::tests::edit_fetch_and_delete_rules", "eris_rust::client::rest::channels::tests::channel_positions", "eris_rust::client::rest::channels::tests::computed_permissions", "eris_rust::client::rest::channels::tests::create_channel", "eris_rust::client::rest::channels::tests::dm_channels", "eris_rust::client::rest::channels::tests::edit_and_delete_channel", "eris_rust::client::rest::channels::tests::follow_typing_and_status", "eris_rust::client::rest::channels::tests::group_channels", "eris_rust::client::rest::channels::tests::permission_overwrites", "eris_rust::client::rest::channels::tests::rest_mode_channels", "eris_rust::client::rest::commands::tests::bulk_edit_commands", "eris_rust::client::rest::commands::tests::command_permissions", "eris_rust::client::rest::commands::tests::create_commands", "eris_rust::client::rest::commands::tests::delete_commands", "eris_rust::client::rest::commands::tests::edit_commands", "eris_rust::client::rest::commands::tests::format_commands", "eris_rust::client::rest::commands::tests::get_commands", "eris_rust::client::rest::community::tests::discovery_categories_and_terms", "eris_rust::client::rest::community::tests::discovery_metadata", "eris_rust::client::rest::community::tests::discovery_subcategories", "eris_rust::client::rest::community::tests::edit_join_request", "eris_rust::client::rest::community::tests::incident_actions", "eris_rust::client::rest::community::tests::join_requests", "eris_rust::client::rest::community::tests::new_member_welcome", "eris_rust::client::rest::community::tests::voice_regions", "eris_rust::client::rest::emojis::tests::application_emojis", "eris_rust::client::rest::emojis::tests::create_sticker", "eris_rust::client::rest::emojis::tests::edit_and_delete_sticker", "eris_rust::client::rest::emojis::tests::emoji_guild", "eris_rust::client::rest::emojis::tests::fetch_application_emojis", "eris_rust::client::rest::emojis::tests::guild_emojis", "eris_rust::client::rest::emojis::tests::rest_emojis_and_stickers", "eris_rust::client::rest::emojis::tests::sticker_packs", "eris_rust::client::rest::guilds::tests::audit_log_cached_guild", "eris_rust::client::rest::guilds::tests::audit_log_uncached_guild", "eris_rust::client::rest::guilds::tests::edit_guild", "eris_rust::client::rest::guilds::tests::guild_preview", "eris_rust::client::rest::guilds::tests::integrations", "eris_rust::client::rest::guilds::tests::onboarding", "eris_rust::client::rest::guilds::tests::rest_guilds", "eris_rust::client::rest::guilds::tests::vanity", "eris_rust::client::rest::guilds::tests::welcome_screen", "eris_rust::client::rest::guilds::tests::widget", "eris_rust::client::rest::guilds::tests::widget_settings", "eris_rust::client::rest::interactions::tests::create_interaction_response", "eris_rust::client::rest::interactions::tests::interaction_response_with_callback_and_files", "eris_rust::client::rest::invites::tests::create_channel_invite", "eris_rust::client::rest::invites::tests::get_and_delete_invite", "eris_rust::client::rest::invites::tests::list_invites", "eris_rust::client::rest::invites::tests::target_users", "eris_rust::client::rest::invites::tests::target_users_files", "eris_rust::client::rest::invites::tests::target_users_reads", "eris_rust::client::rest::lobbies::tests::bulk_edit_members", "eris_rust::client::rest::lobbies::tests::create_lobbies", "eris_rust::client::rest::lobbies::tests::formatting", "eris_rust::client::rest::lobbies::tests::linked_channel", "eris_rust::client::rest::lobbies::tests::lobby_channel_invite", "eris_rust::client::rest::lobbies::tests::lobby_crud", "eris_rust::client::rest::lobbies::tests::lobby_members", "eris_rust::client::rest::lobbies::tests::lobby_messages", "eris_rust::client::rest::lobbies::tests::moderation_metadata", "eris_rust::client::rest::members::tests::add_guild_member", "eris_rust::client::rest::members::tests::bans_and_kicks", "eris_rust::client::rest::members::tests::bulk_ban", "eris_rust::client::rest::members::tests::edit_guild_member", "eris_rust::client::rest::members::tests::get_guild_ban", "eris_rust::client::rest::members::tests::get_guild_bans_pages", "eris_rust::client::rest::members::tests::member_permissions", "eris_rust::client::rest::members::tests::member_roles", "eris_rust::client::rest::members::tests::prunes", "eris_rust::client::rest::members::tests::rest_mode_members", "eris_rust::client::rest::members::tests::self_member_and_search", "eris_rust::client::rest::members::tests::voice_states", "eris_rust::client::rest::message_history::tests::crosspost_poll_and_pins", "eris_rust::client::rest::message_history::tests::delete_messages", "eris_rust::client::rest::message_history::tests::dm_moderation_metadata", "eris_rust::client::rest::message_history::tests::edit_message", "eris_rust::client::rest::message_history::tests::edit_message_with_files", "eris_rust::client::rest::message_history::tests::get_and_delete_message", "eris_rust::client::rest::message_history::tests::get_messages_pages_backwards", "eris_rust::client::rest::message_history::tests::get_messages_pages_forwards", "eris_rust::client::rest::message_history::tests::get_messages_single_page", "eris_rust::client::rest::message_history::tests::pins_page", "eris_rust::client::rest::message_history::tests::poll_voters", "eris_rust::client::rest::message_history::tests::purge_channel", "eris_rust::client::rest::message_history::tests::purge_stops_at_two_weeks", "eris_rust::client::rest::message_history::tests::reaction_lists", "eris_rust::client::rest::message_history::tests::remove_reactions", "eris_rust::client::rest::message_history::tests::search_messages", "eris_rust::client::rest::messages::tests::add_message_reaction", "eris_rust::client::rest::messages::tests::allowed_mentions_formatting", "eris_rust::client::rest::messages::tests::components_v2_flag", "eris_rust::client::rest::messages::tests::create_message_from_text", "eris_rust::client::rest::messages::tests::create_message_with_every_option", "eris_rust::client::rest::messages::tests::create_message_with_files", "eris_rust::client::rest::messages::tests::shared_client_theme_formatting", "eris_rust::client::rest::monetization::tests::entitlements", "eris_rust::client::rest::monetization::tests::list_entitlements", "eris_rust::client::rest::monetization::tests::self_entitlements", "eris_rust::client::rest::monetization::tests::skus", "eris_rust::client::rest::monetization::tests::subscriptions", "eris_rust::client::rest::roles::tests::create_role_cached_guild", "eris_rust::client::rest::roles::tests::create_role_uncached", "eris_rust::client::rest::roles::tests::edit_and_delete_role", "eris_rust::client::rest::roles::tests::edit_role_position", "eris_rust::client::rest::roles::tests::rest_roles", "eris_rust::client::rest::roles::tests::role_counts_and_permissions", "eris_rust::client::rest::scheduled_events::tests::create_event", "eris_rust::client::rest::scheduled_events::tests::edit_and_delete_event", "eris_rust::client::rest::scheduled_events::tests::event_exceptions", "eris_rust::client::rest::scheduled_events::tests::event_user_counts", "eris_rust::client::rest::scheduled_events::tests::event_users", "eris_rust::client::rest::scheduled_events::tests::event_users_merge_into_the_cached_guild", "eris_rust::client::rest::scheduled_events::tests::list_and_fetch_events", "eris_rust::client::rest::scheduled_events::tests::recurrence_keys", "eris_rust::client::rest::soundboard::tests::create_and_fetch_templates", "eris_rust::client::rest::soundboard::tests::create_sound", "eris_rust::client::rest::soundboard::tests::edit_get_and_delete_sound", "eris_rust::client::rest::soundboard::tests::edit_sync_and_delete_templates", "eris_rust::client::rest::soundboard::tests::list_sounds", "eris_rust::client::rest::soundboard::tests::send_sound", "eris_rust::client::rest::soundboard::tests::stage_instances", "eris_rust::client::rest::threads::tests::active_guild_threads", "eris_rust::client::rest::threads::tests::archived_threads", "eris_rust::client::rest::threads::tests::create_forum_post", "eris_rust::client::rest::threads::tests::create_forum_post_with_files", "eris_rust::client::rest::threads::tests::create_thread_from_message", "eris_rust::client::rest::threads::tests::create_thread_without_message", "eris_rust::client::rest::threads::tests::join_and_leave", "eris_rust::client::rest::threads::tests::joined_private_archived_threads", "eris_rust::client::rest::threads::tests::search_threads", "eris_rust::client::rest::threads::tests::thread_members", "eris_rust::client::rest::users::tests::connections", "eris_rust::client::rest::users::tests::gateway", "eris_rust::client::rest::users::tests::leave_guild", "eris_rust::client::rest::users::tests::rest_user", "eris_rust::client::rest::users::tests::role_connection_metadata", "eris_rust::client::rest::users::tests::role_connections", "eris_rust::client::rest::users::tests::self_user", "eris_rust::client::rest::webhooks::tests::create_and_list_webhooks", "eris_rust::client::rest::webhooks::tests::edit_webhook_message", "eris_rust::client::rest::webhooks::tests::edit_webhook_message_with_files", "eris_rust::client::rest::webhooks::tests::execute_github_webhook", "eris_rust::client::rest::webhooks::tests::execute_slack_webhook", "eris_rust::client::rest::webhooks::tests::execute_webhook", "eris_rust::client::rest::webhooks::tests::execute_webhook_with_files", "eris_rust::client::rest::webhooks::tests::get_and_delete_webhook_messages", "eris_rust::client::rest::webhooks::tests::webhook_with_and_without_token", "eris_rust::client::tests::format_image", "eris_rust::gateway::dispatch::tests::voice::close_and_leave", "eris_rust::gateway::dispatch::tests::voice::join_outside_a_guild", "eris_rust::gateway::dispatch::tests::voice::join_refusals", "eris_rust::gateway::dispatch::tests::voice::join_through_the_shard"]
+
+[[done]]
+ids = ["dts:class:Guild#method:leaveVoiceChannel()"]
+rust = ["structures::guild::Guild::leave_voice_channel"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave"]
+
+[[done]]
+ids = ["dts:class:Piper"]
+rust = ["voice::piper::Piper"]
+tests = []
+
+[[done]]
+ids = ["dts:class:Piper#method:addDataPacket(packet)", "dts:class:Piper#method:addDataPacket(packet)/param:packet"]
+rust = ["voice::piper::Piper::add_data_packet"]
+tests = ["eris_rust::voice::piper::tests::backpressure", "eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::stop_and_reset"]
+
+[[done]]
+ids = ["dts:class:Piper#method:constructor(converterCommand,opusFactory)", "dts:class:Piper#method:constructor(converterCommand,opusFactory)/param:converterCommand", "dts:class:Piper#method:constructor(converterCommand,opusFactory)/param:opusFactory"]
+rust = ["voice::piper::Piper::new"]
+tests = ["eris_rust::voice::piper::tests::constructor"]
+
+[[done]]
+ids = ["dts:class:Piper#method:encode(source,options)", "dts:class:Piper#method:encode(source,options)/param:options", "dts:class:Piper#method:encode(source,options)/param:source"]
+rust = ["voice::piper::Piper::encode"]
+tests = ["eris_rust::voice::piper::tests::converter_to_ogg", "eris_rust::voice::piper::tests::converter_to_pcm", "eris_rust::voice::piper::tests::inline_volume", "eris_rust::voice::piper::tests::plays_dca_webm_and_packets", "eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::refused_sources", "eris_rust::voice::piper::tests::stream_errors_stop_the_pipeline", "eris_rust::voice::piper::tests::url_sources"]
+
+[[done]]
+ids = ["dts:class:Piper#method:getDataPacket()"]
+rust = ["voice::piper::Piper::get_data_packet"]
+tests = ["eris_rust::voice::piper::tests::backpressure", "eris_rust::voice::piper::tests::plays_ogg"]
+
+[[done]]
+ids = ["dts:class:Piper#method:reset()"]
+rust = ["voice::piper::Piper::reset"]
+tests = ["eris_rust::voice::piper::tests::stop_and_reset"]
+
+[[done]]
+ids = ["dts:class:Piper#method:resetPackets()"]
+rust = ["voice::piper::Piper::reset_packets"]
+tests = ["eris_rust::voice::piper::tests::stop_and_reset"]
+
+[[done]]
+ids = ["dts:class:Piper#method:setVolume(volume)", "dts:class:Piper#method:setVolume(volume)/param:volume"]
+rust = ["voice::piper::Piper::set_volume"]
+tests = ["eris_rust::voice::piper::tests::inline_volume"]
+
+[[done]]
+ids = ["dts:class:Piper#method:stop(e,source)", "dts:class:Piper#method:stop(e,source)/param:e", "dts:class:Piper#method:stop(e,source)/param:source"]
+rust = ["voice::piper::Piper::stop"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::stop_and_reset", "eris_rust::voice::piper::tests::stream_errors_stop_the_pipeline"]
+
+[[done]]
+ids = ["dts:class:Piper#prop:converterCommand"]
+rust = ["voice::piper::Piper::converter_command"]
+tests = ["eris_rust::voice::piper::tests::backpressure", "eris_rust::voice::piper::tests::constructor", "eris_rust::voice::piper::tests::converter_to_ogg", "eris_rust::voice::piper::tests::converter_to_pcm", "eris_rust::voice::piper::tests::inline_volume", "eris_rust::voice::piper::tests::plays_dca_webm_and_packets", "eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::refused_sources", "eris_rust::voice::piper::tests::stop_and_reset", "eris_rust::voice::piper::tests::stream_errors_stop_the_pipeline", "eris_rust::voice::piper::tests::url_sources"]
+
+[[done]]
+ids = ["dts:class:Piper#prop:dataPacketCount"]
+rust = ["voice::piper::Piper::data_packet_count"]
+tests = ["eris_rust::voice::piper::tests::backpressure", "eris_rust::voice::piper::tests::constructor", "eris_rust::voice::piper::tests::converter_to_ogg", "eris_rust::voice::piper::tests::converter_to_pcm", "eris_rust::voice::piper::tests::inline_volume", "eris_rust::voice::piper::tests::plays_dca_webm_and_packets", "eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::refused_sources", "eris_rust::voice::piper::tests::stop_and_reset", "eris_rust::voice::piper::tests::stream_errors_stop_the_pipeline", "eris_rust::voice::piper::tests::url_sources"]
+
+[[done]]
+ids = ["dts:class:Piper#prop:encoding"]
+rust = ["voice::piper::Piper::encoding"]
+tests = ["eris_rust::voice::piper::tests::backpressure", "eris_rust::voice::piper::tests::constructor", "eris_rust::voice::piper::tests::converter_to_ogg", "eris_rust::voice::piper::tests::converter_to_pcm", "eris_rust::voice::piper::tests::inline_volume", "eris_rust::voice::piper::tests::plays_dca_webm_and_packets", "eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::refused_sources", "eris_rust::voice::piper::tests::stop_and_reset", "eris_rust::voice::piper::tests::stream_errors_stop_the_pipeline", "eris_rust::voice::piper::tests::url_sources"]
+
+[[done]]
+ids = ["dts:class:Piper#prop:libopus"]
+rust = ["voice::piper::Piper::libopus"]
+tests = ["eris_rust::voice::piper::tests::backpressure", "eris_rust::voice::piper::tests::constructor", "eris_rust::voice::piper::tests::converter_to_ogg", "eris_rust::voice::piper::tests::converter_to_pcm", "eris_rust::voice::piper::tests::inline_volume", "eris_rust::voice::piper::tests::plays_dca_webm_and_packets", "eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::refused_sources", "eris_rust::voice::piper::tests::stop_and_reset", "eris_rust::voice::piper::tests::stream_errors_stop_the_pipeline", "eris_rust::voice::piper::tests::url_sources"]
+
+[[done]]
+ids = ["dts:class:Piper#prop:opus"]
+rust = ["voice::piper::Piper::opus_factory"]
+tests = ["eris_rust::voice::piper::tests::constructor"]
+
+[[done]]
+ids = ["dts:class:Piper#prop:opusFactory"]
+rust = ["voice::piper::Piper::opus_factory"]
+tests = ["eris_rust::voice::piper::tests::backpressure", "eris_rust::voice::piper::tests::constructor", "eris_rust::voice::piper::tests::converter_to_ogg", "eris_rust::voice::piper::tests::converter_to_pcm", "eris_rust::voice::piper::tests::inline_volume", "eris_rust::voice::piper::tests::plays_dca_webm_and_packets", "eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::refused_sources", "eris_rust::voice::piper::tests::stop_and_reset", "eris_rust::voice::piper::tests::stream_errors_stop_the_pipeline", "eris_rust::voice::piper::tests::url_sources"]
+
+[[done]]
+ids = ["dts:class:Piper#prop:volumeLevel"]
+rust = ["voice::piper::Piper::volume_level"]
+tests = ["eris_rust::voice::piper::tests::backpressure", "eris_rust::voice::piper::tests::constructor", "eris_rust::voice::piper::tests::converter_to_ogg", "eris_rust::voice::piper::tests::converter_to_pcm", "eris_rust::voice::piper::tests::inline_volume", "eris_rust::voice::piper::tests::plays_dca_webm_and_packets", "eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::refused_sources", "eris_rust::voice::piper::tests::stop_and_reset", "eris_rust::voice::piper::tests::stream_errors_stop_the_pipeline", "eris_rust::voice::piper::tests::url_sources"]
+
+[[done]]
+ids = ["dts:class:SharedStream"]
+rust = ["voice::shared_stream::SharedStream"]
+tests = []
+
+[[done]]
+ids = ["dts:class:SharedStream#method:add(connection)", "dts:class:SharedStream#method:add(connection)/param:connection"]
+rust = ["voice::shared_stream::SharedStream::add"]
+tests = ["eris_rust::voice::shared_stream::tests::connections_and_speaking"]
+
+[[done]]
+ids = ["dts:class:SharedStream#method:emit(event,args)", "dts:class:SharedStream#method:emit(event,args)/param:args", "dts:class:SharedStream#method:emit(event,args)/param:event", "dts:class:SharedStream#method:emit(event,args)~2", "dts:class:SharedStream#method:emit(event,args)~2/param:args", "dts:class:SharedStream#method:emit(event,args)~2/param:event"]
+rust = ["voice::emitter::Emitter::emit", "voice::shared_stream::SharedStream::events"]
+tests = ["eris_rust::voice::emitter::tests::hooks_and_subscribers"]
+
+[[done]]
+ids = ["dts:class:SharedStream#method:off(event,listener)", "dts:class:SharedStream#method:off(event,listener)/param:event", "dts:class:SharedStream#method:off(event,listener)/param:listener", "dts:class:SharedStream#method:off(event,listener)~2", "dts:class:SharedStream#method:off(event,listener)~2/param:event", "dts:class:SharedStream#method:off(event,listener)~2/param:listener"]
+rust = ["voice::emitter::Emitter::off", "voice::shared_stream::SharedStream::events"]
+tests = ["eris_rust::voice::emitter::tests::hooks_and_subscribers"]
+
+[[done]]
+ids = ["dts:class:SharedStream#method:on(event,listener)", "dts:class:SharedStream#method:on(event,listener)/param:event", "dts:class:SharedStream#method:on(event,listener)/param:listener", "dts:class:SharedStream#method:on(event,listener)~2", "dts:class:SharedStream#method:on(event,listener)~2/param:event", "dts:class:SharedStream#method:on(event,listener)~2/param:listener"]
+rust = ["voice::emitter::Emitter::on", "voice::emitter::Emitter::subscribe", "voice::shared_stream::SharedStream::events"]
+tests = ["eris_rust::voice::emitter::tests::hooks_and_subscribers"]
+
+[[done]]
+ids = ["dts:class:SharedStream#method:once(event,listener)", "dts:class:SharedStream#method:once(event,listener)/param:event", "dts:class:SharedStream#method:once(event,listener)/param:listener", "dts:class:SharedStream#method:once(event,listener)~2", "dts:class:SharedStream#method:once(event,listener)~2/param:event", "dts:class:SharedStream#method:once(event,listener)~2/param:listener"]
+rust = ["voice::emitter::Emitter::once", "voice::shared_stream::SharedStream::events"]
+tests = ["eris_rust::voice::emitter::tests::hooks_and_subscribers"]
+
+[[done]]
+ids = ["dts:class:SharedStream#method:play(resource,options)", "dts:class:SharedStream#method:play(resource,options)/param:options", "dts:class:SharedStream#method:play(resource,options)/param:resource"]
+rust = ["voice::shared_stream::SharedStream::play"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#method:remove(connection)", "dts:class:SharedStream#method:remove(connection)/param:connection"]
+rust = ["voice::shared_stream::SharedStream::remove"]
+tests = ["eris_rust::voice::shared_stream::tests::connections_and_speaking"]
+
+[[done]]
+ids = ["dts:class:SharedStream#method:setSpeaking(value)", "dts:class:SharedStream#method:setSpeaking(value)/param:value"]
+rust = ["voice::shared_stream::SharedStream::set_speaking"]
+tests = ["eris_rust::voice::shared_stream::tests::connections_and_speaking"]
+
+[[done]]
+ids = ["dts:class:SharedStream#method:setVolume(volume)", "dts:class:SharedStream#method:setVolume(volume)/param:volume"]
+rust = ["voice::shared_stream::SharedStream::set_volume"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor"]
+
+[[done]]
+ids = ["dts:class:SharedStream#method:stopPlaying()"]
+rust = ["voice::shared_stream::SharedStream::stop_playing"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:bitrate"]
+rust = ["voice::shared_stream::SharedStream::bitrate"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:channels"]
+rust = ["voice::shared_stream::SharedStream::channels"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:current"]
+rust = ["voice::shared_stream::SharedStream::current"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:ended"]
+rust = ["voice::shared_stream::SharedStream::ended"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:frameDuration"]
+rust = ["voice::shared_stream::SharedStream::frame_duration"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:piper"]
+rust = ["voice::shared_stream::SharedStream::piper"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:playing"]
+rust = ["voice::shared_stream::SharedStream::playing"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:samplingRate"]
+rust = ["voice::shared_stream::SharedStream::sampling_rate"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:speaking"]
+rust = ["voice::shared_stream::SharedStream::speaking"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:voiceConnections"]
+rust = ["voice::shared_stream::SharedStream::voice_connections"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:SharedStream#prop:volume"]
+rust = ["voice::shared_stream::SharedStream::volume"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:class:VoiceChannel#method:join(options)", "dts:class:VoiceChannel#method:join(options)/param:options"]
+rust = ["structures::voice_channel::VoiceChannel::join"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_through_the_shard"]
+
+[[done]]
+ids = ["dts:class:VoiceChannel#method:leave()"]
+rust = ["structures::voice_channel::VoiceChannel::leave"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection"]
+rust = ["voice::voice_connection::VoiceConnection"]
+tests = []
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:connect(data)", "dts:class:VoiceConnection#method:connect(data)/param:data"]
+rust = ["voice::voice_connection::VoiceConnection::connect"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:constructor(id,options)", "dts:class:VoiceConnection#method:constructor(id,options)/param:id", "dts:class:VoiceConnection#method:constructor(id,options)/param:options"]
+rust = ["voice::voice_connection::VoiceConnection::new"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:disconnect(error,reconnecting)", "dts:class:VoiceConnection#method:disconnect(error,reconnecting)/param:error", "dts:class:VoiceConnection#method:disconnect(error,reconnecting)/param:reconnecting"]
+rust = ["voice::voice_connection::VoiceConnection::disconnect"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:emit(event,args)", "dts:class:VoiceConnection#method:emit(event,args)/param:args", "dts:class:VoiceConnection#method:emit(event,args)/param:event", "dts:class:VoiceConnection#method:emit(event,args)~2", "dts:class:VoiceConnection#method:emit(event,args)~2/param:args", "dts:class:VoiceConnection#method:emit(event,args)~2/param:event"]
+rust = ["voice::emitter::Emitter::emit", "voice::voice_connection::VoiceConnection::events"]
+tests = ["eris_rust::voice::emitter::tests::hooks_and_subscribers"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:getVerificationCode(userID)", "dts:class:VoiceConnection#method:getVerificationCode(userID)/param:userID"]
+rust = ["voice::voice_connection::VoiceConnection::get_verification_code"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:heartbeat()"]
+rust = ["voice::voice_connection::VoiceConnection::heartbeat"]
+tests = ["eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:off(event,listener)", "dts:class:VoiceConnection#method:off(event,listener)/param:event", "dts:class:VoiceConnection#method:off(event,listener)/param:listener", "dts:class:VoiceConnection#method:off(event,listener)~2", "dts:class:VoiceConnection#method:off(event,listener)~2/param:event", "dts:class:VoiceConnection#method:off(event,listener)~2/param:listener"]
+rust = ["voice::emitter::Emitter::off", "voice::voice_connection::VoiceConnection::events"]
+tests = ["eris_rust::voice::emitter::tests::hooks_and_subscribers"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:on(event,listener)", "dts:class:VoiceConnection#method:on(event,listener)/param:event", "dts:class:VoiceConnection#method:on(event,listener)/param:listener", "dts:class:VoiceConnection#method:on(event,listener)~2", "dts:class:VoiceConnection#method:on(event,listener)~2/param:event", "dts:class:VoiceConnection#method:on(event,listener)~2/param:listener"]
+rust = ["voice::emitter::Emitter::on", "voice::emitter::Emitter::subscribe", "voice::voice_connection::VoiceConnection::events"]
+tests = ["eris_rust::voice::emitter::tests::hooks_and_subscribers"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:once(event,listener)", "dts:class:VoiceConnection#method:once(event,listener)/param:event", "dts:class:VoiceConnection#method:once(event,listener)/param:listener", "dts:class:VoiceConnection#method:once(event,listener)~2", "dts:class:VoiceConnection#method:once(event,listener)~2/param:event", "dts:class:VoiceConnection#method:once(event,listener)~2/param:listener"]
+rust = ["voice::emitter::Emitter::once", "voice::voice_connection::VoiceConnection::events"]
+tests = ["eris_rust::voice::emitter::tests::hooks_and_subscribers"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:pause()"]
+rust = ["voice::voice_connection::VoiceConnection::pause"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:play(resource,options)", "dts:class:VoiceConnection#method:play(resource,options)/param:options", "dts:class:VoiceConnection#method:play(resource,options)/param:resource"]
+rust = ["voice::voice_connection::VoiceConnection::play"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::refused_playbacks"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:receive(type)", "dts:class:VoiceConnection#method:receive(type)/param:type"]
+rust = ["voice::voice_connection::VoiceConnection::receive"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:registerReceiveEventHandler()"]
+rust = ["voice::voice_connection::VoiceConnection::register_receive_event_handler"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:resume()"]
+rust = ["voice::voice_connection::VoiceConnection::resume"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:sendAudioFrame(frame)", "dts:class:VoiceConnection#method:sendAudioFrame(frame)/param:frame"]
+rust = ["voice::voice_connection::VoiceConnection::send_audio_frame"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:sendUDPPacket(packet)", "dts:class:VoiceConnection#method:sendUDPPacket(packet)/param:packet"]
+rust = ["voice::voice_connection::VoiceConnection::send_udp_packet"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:sendWS(op,data)", "dts:class:VoiceConnection#method:sendWS(op,data)/param:data", "dts:class:VoiceConnection#method:sendWS(op,data)/param:op"]
+rust = ["voice::voice_connection::VoiceConnection::send_ws"]
+tests = ["eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:sendWSBinary(op,data)", "dts:class:VoiceConnection#method:sendWSBinary(op,data)/param:data", "dts:class:VoiceConnection#method:sendWSBinary(op,data)/param:op"]
+rust = ["voice::voice_connection::VoiceConnection::send_ws_binary"]
+tests = ["eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:setSpeaking(value)", "dts:class:VoiceConnection#method:setSpeaking(value)/param:value"]
+rust = ["voice::voice_connection::VoiceConnection::set_speaking"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:setVolume(volume)", "dts:class:VoiceConnection#method:setVolume(volume)/param:volume"]
+rust = ["voice::voice_connection::VoiceConnection::set_volume"]
+tests = ["eris_rust::voice::voice_connection::tests::media::refused_playbacks"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:stopPlaying()"]
+rust = ["voice::voice_connection::VoiceConnection::stop_playing"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::refused_playbacks"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:switchChannel(channelID)", "dts:class:VoiceConnection#method:switchChannel(channelID)/param:channelID"]
+rust = ["voice::voice_connection::VoiceConnection::switch_channel"]
+tests = ["eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:toJSON(props)", "dts:class:VoiceConnection#method:toJSON(props)/param:props"]
+rust = ["voice::voice_connection::VoiceConnection::to_json"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::forms"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#method:updateVoiceState(selfMute,selfDeaf)", "dts:class:VoiceConnection#method:updateVoiceState(selfMute,selfDeaf)/param:selfDeaf", "dts:class:VoiceConnection#method:updateVoiceState(selfMute,selfDeaf)/param:selfMute"]
+rust = ["voice::voice_connection::VoiceConnection::update_voice_state"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::disconnects"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:bitrate"]
+rust = ["voice::voice_connection::VoiceConnection::bitrate"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:channelID"]
+rust = ["voice::voice_connection::VoiceConnection::channel_id"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:channels"]
+rust = ["voice::voice_connection::VoiceConnection::channels"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:connecting"]
+rust = ["voice::voice_connection::VoiceConnection::connecting"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:connectionTimeout"]
+rust = ["voice::voice_connection::VoiceConnection::has_connection_timeout"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:current"]
+rust = ["voice::voice_connection::VoiceConnection::current"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:daveEnabled"]
+rust = ["voice::voice_connection::VoiceConnection::dave_enabled"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:daveProtocolVersion"]
+rust = ["voice::voice_connection::VoiceConnection::dave_protocol_version"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:daveSession"]
+rust = ["voice::voice_connection::VoiceConnection::has_dave_session"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:decryptionFailureTolerance"]
+rust = ["voice::voice_connection::VoiceConnection::decryption_failure_tolerance"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:ended"]
+rust = ["voice::voice_connection::VoiceConnection::ended"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:endpoint"]
+rust = ["voice::voice_connection::VoiceConnection::endpoint"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:frameDuration"]
+rust = ["voice::voice_connection::VoiceConnection::frame_duration"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:frameSize"]
+rust = ["voice::voice_connection::VoiceConnection::frame_size"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:heartbeatInterval"]
+rust = ["voice::voice_connection::VoiceConnection::has_heartbeat"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:id"]
+rust = ["voice::voice_connection::VoiceConnection::id"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:mode"]
+rust = ["voice::voice_connection::VoiceConnection::mode"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:modes"]
+rust = ["voice::voice_connection::VoiceConnection::modes"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:opus"]
+rust = ["voice::voice_connection::VoiceConnection::decoder_users"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:opusOnly"]
+rust = ["voice::voice_connection::VoiceConnection::opus_only"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:paused"]
+rust = ["voice::voice_connection::VoiceConnection::paused"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:pcmSize"]
+rust = ["voice::voice_connection::VoiceConnection::pcm_size"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:piper"]
+rust = ["voice::voice_connection::VoiceConnection::piper"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:playing"]
+rust = ["voice::voice_connection::VoiceConnection::playing"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:ready"]
+rust = ["voice::voice_connection::VoiceConnection::ready"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:receiveStreamOpus"]
+rust = ["voice::voice_connection::VoiceConnection::receive_stream_opus"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:receiveStreamPCM"]
+rust = ["voice::voice_connection::VoiceConnection::receive_stream_pcm"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:reconnecting"]
+rust = ["voice::voice_connection::VoiceConnection::reconnecting"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:resuming"]
+rust = ["voice::voice_connection::VoiceConnection::resuming"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:samplingRate"]
+rust = ["voice::voice_connection::VoiceConnection::sampling_rate"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:secret"]
+rust = ["voice::voice_connection::VoiceConnection::has_secret"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:sendHeader"]
+rust = ["voice::voice_connection::VoiceConnection::send_header"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:sequence"]
+rust = ["voice::voice_connection::VoiceConnection::sequence"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:sessionID"]
+rust = ["voice::voice_connection::VoiceConnection::session_id"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:shard"]
+rust = ["voice::voice_connection::VoiceConnection::shard"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:shared"]
+rust = ["voice::voice_connection::VoiceConnection::shared"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:speaking"]
+rust = ["voice::voice_connection::VoiceConnection::speaking"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:ssrc"]
+rust = ["voice::voice_connection::VoiceConnection::ssrc"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:ssrcUserMap"]
+rust = ["voice::voice_connection::VoiceConnection::ssrc_user_map"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:timestamp"]
+rust = ["voice::voice_connection::VoiceConnection::timestamp"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:token"]
+rust = ["voice::voice_connection::VoiceConnection::has_token"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:udpIP", "dts:class:VoiceConnection#prop:udpPort"]
+rust = ["voice::voice_connection::VoiceConnection::udp_address"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:udpSocket"]
+rust = ["voice::voice_connection::VoiceConnection::has_udp_socket"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:voicePrivacyCode"]
+rust = ["voice::voice_connection::VoiceConnection::voice_privacy_code"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:volume"]
+rust = ["voice::voice_connection::VoiceConnection::volume"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:ws"]
+rust = ["voice::voice_connection::VoiceConnection::has_ws"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:class:VoiceConnection#prop:wsSequence"]
+rust = ["voice::voice_connection::VoiceConnection::ws_sequence"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["dts:class:VoiceConnectionManager"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager"]
+tests = []
+
+[[done]]
+ids = ["dts:class:VoiceConnectionManager#method:constructor(vcObject)", "dts:class:VoiceConnectionManager#method:constructor(vcObject)/param:vcObject"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::new"]
+tests = ["eris_rust::util::collection::tests::limit_is_optional_and_zero_stores_nothing", "eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["dts:class:VoiceConnectionManager#method:join(guildID,channelID,options)", "dts:class:VoiceConnectionManager#method:join(guildID,channelID,options)/param:channelID", "dts:class:VoiceConnectionManager#method:join(guildID,channelID,options)/param:guildID", "dts:class:VoiceConnectionManager#method:join(guildID,channelID,options)/param:options"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::join"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::an_existing_connection_that_disconnects", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::join_timeout", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection"]
+
+[[done]]
+ids = ["dts:class:VoiceConnectionManager#method:leave(guildID)", "dts:class:VoiceConnectionManager#method:leave(guildID)/param:guildID"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::leave"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::empty_manager", "eris_rust::voice::voice_connection_manager::tests::leave"]
+
+[[done]]
+ids = ["dts:class:VoiceConnectionManager#method:switch(guildID,channelID)", "dts:class:VoiceConnectionManager#method:switch(guildID,channelID)/param:channelID", "dts:class:VoiceConnectionManager#method:switch(guildID,channelID)/param:guildID"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::switch"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::empty_manager", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection"]
+
+[[done]]
+ids = ["dts:class:VoiceConnectionManager#method:toJSON(props)", "dts:class:VoiceConnectionManager#method:toJSON(props)/param:props"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::to_json"]
+tests = ["eris_rust::util::collection::tests::string_and_json_forms", "eris_rust::voice::voice_connection_manager::tests::empty_manager", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update"]
+
+[[done]]
+ids = ["dts:class:VoiceConnectionManager#method:voiceServerUpdate(data)", "dts:class:VoiceConnectionManager#method:voiceServerUpdate(data)/param:data"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::voice_server_update"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join", "eris_rust::voice::voice_connection_manager::tests::empty_manager", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::no_timeout_once_the_voice_server_answered"]
+
+[[done]]
+ids = ["dts:class:VoiceDataStream"]
+rust = ["voice::voice_data_stream::VoiceDataStream"]
+tests = []
+
+[[done]]
+ids = ["dts:class:VoiceDataStream#method:constructor(type)", "dts:class:VoiceDataStream#method:constructor(type)/param:type"]
+rust = ["voice::voice_data_stream::VoiceDataStream::new"]
+tests = ["eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["dts:class:VoiceDataStream#method:on(event,listener)", "dts:class:VoiceDataStream#method:on(event,listener)/param:event", "dts:class:VoiceDataStream#method:on(event,listener)/param:listener"]
+rust = ["voice::emitter::Emitter::on", "voice::emitter::Emitter::subscribe", "voice::voice_data_stream::VoiceDataStream::events"]
+tests = ["eris_rust::voice::emitter::tests::hooks_and_subscribers"]
+
+[[done]]
+ids = ["dts:class:VoiceDataStream#prop:type"]
+rust = ["voice::voice_data_stream::VoiceDataStream::kind"]
+tests = ["eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["dts:event:StreamEvents.end"]
+rust = ["voice::shared_stream::SharedStreamEvent::End"]
+tests = ["eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:event:StreamEvents.error", "dts:event:StreamEvents.error/arg:err"]
+rust = ["voice::shared_stream::SharedStreamEvent::Error"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor"]
+
+[[done]]
+ids = ["dts:event:StreamEvents.start"]
+rust = ["voice::shared_stream::SharedStreamEvent::Start"]
+tests = ["eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:event:VoiceDataStream.data"]
+rust = ["voice::voice_data_stream::VoiceData", "voice::voice_data_stream::VoiceDataStream::emit"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["dts:event:VoiceDataStream.data/arg:data"]
+rust = ["voice::voice_data_stream::VoiceData::data"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["dts:event:VoiceDataStream.data/arg:sequence"]
+rust = ["voice::voice_data_stream::VoiceData::sequence"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["dts:event:VoiceDataStream.data/arg:timestamp"]
+rust = ["voice::voice_data_stream::VoiceData::timestamp"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["dts:event:VoiceDataStream.data/arg:userID"]
+rust = ["voice::voice_data_stream::VoiceData::user_id"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.connect"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Connect"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.daveTransition"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::DaveTransition"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.daveTransition/arg:protocolVersion"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::DaveTransition::protocol_version"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.daveTransition/arg:transitionID"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::DaveTransition::transition_id"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.debug", "dts:event:VoiceEvents.debug/arg:message"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Debug"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.disconnect", "dts:event:VoiceEvents.disconnect/arg:err"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Disconnect"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::disconnects"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.end"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::End"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.error", "dts:event:VoiceEvents.error/arg:err"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Error"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::socket_errors"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.pong", "dts:event:VoiceEvents.pong/arg:latency"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Pong"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.ready"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Ready"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.resumed"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Resumed"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.speakingStart", "dts:event:VoiceEvents.speakingStart/arg:userID"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::SpeakingStart"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.speakingStop", "dts:event:VoiceEvents.speakingStop/arg:userID"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::SpeakingStop"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.start"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Start"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.unknown", "dts:event:VoiceEvents.unknown/arg:packet"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Unknown"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.userDisconnect", "dts:event:VoiceEvents.userDisconnect/arg:userID"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::UserDisconnect"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.usersConnect", "dts:event:VoiceEvents.usersConnect/arg:userIDs"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::UsersConnect"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["dts:event:VoiceEvents.warn", "dts:event:VoiceEvents.warn/arg:message"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Warn"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again"]
+
+[[done]]
+ids = ["dts:events:StreamEvents"]
+rust = ["voice::shared_stream::SharedStreamEvent"]
+tests = ["eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["dts:events:VoiceEvents"]
+rust = ["voice::voice_connection::VoiceConnectionEvent"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["dts:import:\"dgram\""]
+rust = ["voice::voice_connection::transport::UdpHandle"]
+tests = []
+
+[[done]]
+ids = ["dts:import:\"stream\""]
+rust = ["voice::streams::base_transformer::Transformer"]
+tests = []
+
+[[done]]
+ids = ["dts:import:require(\"opusscript\")"]
+rust = ["util::opus::Opus"]
+tests = []
+
+[[done]]
+ids = ["dts:interface:JoinVoiceChannelOptions"]
+rust = ["voice::voice_connection_manager::JoinVoiceChannelOptions"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_outside_a_guild", "eris_rust::gateway::dispatch::tests::voice::join_refusals", "eris_rust::gateway::dispatch::tests::voice::join_through_the_shard", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join", "eris_rust::voice::voice_connection_manager::tests::an_existing_connection_that_disconnects", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::join_timeout", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection", "eris_rust::voice::voice_connection_manager::tests::leave", "eris_rust::voice::voice_connection_manager::tests::no_timeout_once_the_voice_server_answered"]
+
+[[done]]
+ids = ["dts:interface:JoinVoiceChannelOptions.daveEncryption"]
+rust = ["voice::voice_connection_manager::JoinVoiceChannelOptions::dave_encryption"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_outside_a_guild", "eris_rust::gateway::dispatch::tests::voice::join_refusals", "eris_rust::gateway::dispatch::tests::voice::join_through_the_shard", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join", "eris_rust::voice::voice_connection_manager::tests::an_existing_connection_that_disconnects", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::join_timeout", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection", "eris_rust::voice::voice_connection_manager::tests::leave", "eris_rust::voice::voice_connection_manager::tests::no_timeout_once_the_voice_server_answered"]
+
+[[done]]
+ids = ["dts:interface:JoinVoiceChannelOptions.decryptionFailureTolerance"]
+rust = ["voice::voice_connection_manager::JoinVoiceChannelOptions::decryption_failure_tolerance"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_outside_a_guild", "eris_rust::gateway::dispatch::tests::voice::join_refusals", "eris_rust::gateway::dispatch::tests::voice::join_through_the_shard", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join", "eris_rust::voice::voice_connection_manager::tests::an_existing_connection_that_disconnects", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::join_timeout", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection", "eris_rust::voice::voice_connection_manager::tests::leave", "eris_rust::voice::voice_connection_manager::tests::no_timeout_once_the_voice_server_answered"]
+
+[[done]]
+ids = ["dts:interface:JoinVoiceChannelOptions.opusOnly"]
+rust = ["voice::voice_connection_manager::JoinVoiceChannelOptions::opus_only"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_outside_a_guild", "eris_rust::gateway::dispatch::tests::voice::join_refusals", "eris_rust::gateway::dispatch::tests::voice::join_through_the_shard", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join", "eris_rust::voice::voice_connection_manager::tests::an_existing_connection_that_disconnects", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::join_timeout", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection", "eris_rust::voice::voice_connection_manager::tests::leave", "eris_rust::voice::voice_connection_manager::tests::no_timeout_once_the_voice_server_answered"]
+
+[[done]]
+ids = ["dts:interface:JoinVoiceChannelOptions.selfDeaf"]
+rust = ["voice::voice_connection_manager::JoinVoiceChannelOptions::self_deaf"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_outside_a_guild", "eris_rust::gateway::dispatch::tests::voice::join_refusals", "eris_rust::gateway::dispatch::tests::voice::join_through_the_shard", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join", "eris_rust::voice::voice_connection_manager::tests::an_existing_connection_that_disconnects", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::join_timeout", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection", "eris_rust::voice::voice_connection_manager::tests::leave", "eris_rust::voice::voice_connection_manager::tests::no_timeout_once_the_voice_server_answered"]
+
+[[done]]
+ids = ["dts:interface:JoinVoiceChannelOptions.selfMute"]
+rust = ["voice::voice_connection_manager::JoinVoiceChannelOptions::self_mute"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_outside_a_guild", "eris_rust::gateway::dispatch::tests::voice::join_refusals", "eris_rust::gateway::dispatch::tests::voice::join_through_the_shard", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join", "eris_rust::voice::voice_connection_manager::tests::an_existing_connection_that_disconnects", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::join_timeout", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection", "eris_rust::voice::voice_connection_manager::tests::leave", "eris_rust::voice::voice_connection_manager::tests::no_timeout_once_the_voice_server_answered"]
+
+[[done]]
+ids = ["dts:interface:JoinVoiceChannelOptions.shared"]
+rust = ["voice::voice_connection_manager::JoinVoiceChannelOptions::shared"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::join_outside_a_guild", "eris_rust::gateway::dispatch::tests::voice::join_refusals", "eris_rust::gateway::dispatch::tests::voice::join_through_the_shard", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join", "eris_rust::voice::voice_connection_manager::tests::an_existing_connection_that_disconnects", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::join_timeout", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection", "eris_rust::voice::voice_connection_manager::tests::leave", "eris_rust::voice::voice_connection_manager::tests::no_timeout_once_the_voice_server_answered"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectData"]
+rust = ["voice::voice_connection::VoiceConnectData"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectData.channel_id"]
+rust = ["voice::voice_connection::VoiceConnectData::channel_id"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectData.endpoint"]
+rust = ["voice::voice_connection::VoiceConnectData::endpoint"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectData.session_id"]
+rust = ["voice::voice_connection::VoiceConnectData::session_id"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectData.token"]
+rust = ["voice::voice_connection::VoiceConnectData::token"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectData.user_id"]
+rust = ["voice::voice_connection::VoiceConnectData::user_id"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectionOptions"]
+rust = ["voice::voice_connection::VoiceConnectionOptions"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave", "eris_rust::gateway::dispatch::tests::voice::guild_delete_leaves_the_voice_connection", "eris_rust::gateway::dispatch::tests::voice::seed_voice_connections", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectionOptions.daveEncryption"]
+rust = ["voice::voice_connection::VoiceConnectionOptions::dave_encryption"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave", "eris_rust::gateway::dispatch::tests::voice::guild_delete_leaves_the_voice_connection", "eris_rust::gateway::dispatch::tests::voice::seed_voice_connections", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectionOptions.decryptionFailureTolerance"]
+rust = ["voice::voice_connection::VoiceConnectionOptions::decryption_failure_tolerance"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave", "eris_rust::gateway::dispatch::tests::voice::guild_delete_leaves_the_voice_connection", "eris_rust::gateway::dispatch::tests::voice::seed_voice_connections", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectionOptions.opusOnly"]
+rust = ["voice::voice_connection::VoiceConnectionOptions::opus_only"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave", "eris_rust::gateway::dispatch::tests::voice::guild_delete_leaves_the_voice_connection", "eris_rust::gateway::dispatch::tests::voice::seed_voice_connections", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectionOptions.shard"]
+rust = ["voice::voice_connection::VoiceConnectionOptions::shard"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave", "eris_rust::gateway::dispatch::tests::voice::guild_delete_leaves_the_voice_connection", "eris_rust::gateway::dispatch::tests::voice::seed_voice_connections", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["dts:interface:VoiceConnectionOptions.shared"]
+rust = ["voice::voice_connection::VoiceConnectionOptions::shared"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave", "eris_rust::gateway::dispatch::tests::voice::guild_delete_leaves_the_voice_connection", "eris_rust::gateway::dispatch::tests::voice::seed_voice_connections", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["dts:interface:VoiceDaveSession"]
+rust = ["voice::voice_connection::VcState::dave_session"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["dts:interface:VoiceDaveSession.canEncrypt"]
+rust = ["voice::voice_connection::Ctx::send_frame"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["dts:interface:VoiceDaveSession.getVerificationCode(userID)", "dts:interface:VoiceDaveSession.getVerificationCode(userID)/param:userID"]
+rust = ["voice::voice_connection::VoiceConnection::get_verification_code"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["dts:interface:VoiceDaveSession.protocolVersion"]
+rust = ["voice::voice_connection::VoiceConnection::dave_protocol_version"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["dts:interface:VoiceDaveSession.ready"]
+rust = ["voice::voice_connection::Ctx::dave_active"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["dts:interface:VoiceDaveSession.voicePrivacyCode"]
+rust = ["voice::voice_connection::VoiceConnection::voice_privacy_code"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["dts:interface:VoiceResourceOptions"]
+rust = ["voice::piper::PlayOptions"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceResourceOptions.encoderArgs"]
+rust = ["voice::piper::PlayOptions::encoder_args"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceResourceOptions.format"]
+rust = ["voice::piper::PlayOptions::format"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceResourceOptions.frameDuration"]
+rust = ["voice::piper::PlayOptions::frame_duration"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceResourceOptions.frameSize"]
+rust = ["voice::piper::PlayOptions::frame_size"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceResourceOptions.inlineVolume"]
+rust = ["voice::piper::PlayOptions::inline_volume"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceResourceOptions.inputArgs"]
+rust = ["voice::piper::PlayOptions::input_args"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceResourceOptions.pcmSize"]
+rust = ["voice::piper::PlayOptions::pcm_size"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceResourceOptions.samplingRate"]
+rust = ["voice::piper::PlayOptions::sampling_rate"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceResourceOptions.voiceDataTimeout"]
+rust = ["voice::piper::PlayOptions::voice_data_timeout"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceServerUpdateData"]
+rust = ["voice::voice_connection_manager::VoiceServerUpdateData"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["dts:interface:VoiceServerUpdateData.guild_id"]
+rust = ["voice::voice_connection_manager::VoiceServerUpdateData::guild_id"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["dts:interface:VoiceServerUpdateData.shard"]
+rust = ["voice::voice_connection_manager::VoiceServerUpdateData::shard"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["dts:interface:VoiceStreamCurrent"]
+rust = ["voice::voice_connection::PlaybackState"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceStreamCurrent.buffer"]
+rust = ["voice::voice_connection::PlaybackState::buffer"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceStreamCurrent.bufferingTicks"]
+rust = ["voice::voice_connection::PlaybackState::buffering_ticks"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceStreamCurrent.options"]
+rust = ["voice::voice_connection::PlaybackState::options"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceStreamCurrent.pausedTime"]
+rust = ["voice::voice_connection::PlaybackState::paused_time"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceStreamCurrent.pausedTimestamp"]
+rust = ["voice::voice_connection::PlaybackState::paused_timestamp"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceStreamCurrent.playTime"]
+rust = ["voice::voice_connection::PlaybackState::play_time"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceStreamCurrent.startTime"]
+rust = ["voice::voice_connection::PlaybackState::start_time"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:interface:VoiceStreamCurrent.timeout"]
+rust = ["voice::voice_connection::VcState::send_timer"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["dts:type:ConverterCommand", "dts:type:ConverterCommand=\"./avconv\"", "dts:type:ConverterCommand=\"./ffmpeg\"", "dts:type:ConverterCommand=\"avconv\"", "dts:type:ConverterCommand=\"ffmpeg\""]
+rust = ["voice::voice_connection::ConverterCommand::cmd", "voice::voice_connection::ConverterCommand::get"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::pick_command"]

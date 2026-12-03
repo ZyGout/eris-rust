@@ -159,6 +159,8 @@ close-4014-4022 = "4014 and 4022 wait for a new voice server (endpoint cleared, 
 close-resumable = "other closes reconnect; no code, codes below 4000 and 4015 are resumable and report no error (already warned)"
 close-not-resumable = "a reconnect that cannot resume forgets the session id, token and sequence and closes the UDP socket"
 close-reconnect = "the reconnect happens after 500 ms unless the connection got connecting or ready meanwhile"
+udp-source = "only datagrams from the voice server's address are read, and the IP discovery answer must be type 2, 74 bytes long and carry the connection's SSRC (Rust: Eris reads any datagram; security)"
+debug-secret = "the \"Rec:\" debug copy of SESSION_DESCRIPTION has its secret_key redacted (Rust: Eris emits the key in the debug event; security)"
 
 [[fn]]
 id = "js:lib/voice/VoiceConnection.js#VoiceConnection.disconnect"
@@ -172,10 +174,11 @@ playback = "a reconnect pauses the playback, a final disconnect stops it; errors
 final-reset = "a final disconnect clears speaking, timestamp and sequence and closes the UDP socket"
 close-reconnect = "a reconnect closes an open socket with 4901 \"Eris: reconnect\" or terminates a socket that is not open with debug \"Terminating websocket (state: <state>)\""
 close-final = "a final disconnect closes the socket with 1000 \"Eris: normal\""
-close-error = "an error while closing is emitted as error"
+close-error = "an error while closing is emitted as error (Rust: closing only queues the close frame and cannot fail, so nothing is emitted)"
 reconnect-error = "a reconnect emits the given error as error"
 final-state = "a final disconnect forgets the channel, session, token, sequence, DAVE session and state, connected users and decryption failures"
 final-leave = "a final disconnect sends a voice state update without channel (leaves the channel) and emits disconnect(error)"
+cancel-retry = "a final disconnect cancels a pending reconnect; Eris still reconnects 500 ms later a connection that was left, the Rust port does not (divergence noted in PLAN.md)"
 
 [[fn]]
 id = "js:lib/voice/VoiceConnection.js#VoiceConnection.getVerificationCode"
@@ -337,7 +340,7 @@ lines = "994-1003"
 read = true
 summary = "Sends a gateway voice state update for this connection."
 [fn.cases]
-payload = "VOICE_STATE_UPDATE (op 4) { guild_id (null for a \"call\" connection), channel_id (null when none), self_mute, self_deaf } on the connection's shard"
+payload = "VOICE_STATE_UPDATE (op 4) { guild_id (null for a \"call\" connection), channel_id (null when none), self_mute, self_deaf } on the connection's shard (Rust: connections are guild connections, so guild_id is always the guild)"
 no-shard = "does nothing without shard"
 
 [[fn]]
@@ -347,7 +350,7 @@ read = true
 summary = "Closes and forgets the UDP socket."
 [fn.cases]
 close = "a UDP socket is forgotten, then closed"
-error = "a close error other than \"Not running\" is emitted as error"
+error = "a close error other than \"Not running\" is emitted as error (Rust: closing a UDP socket cannot fail, so nothing is emitted)"
 none = "does nothing without UDP socket"
 
 [[fn]]
@@ -447,6 +450,7 @@ opus = "the Opus stream emits data(frame, userID, timestamp, sequence)"
 pcm = "the PCM stream decodes the frame with that user's decoder (created on first use, 960 samples) and emits data(pcm, userID, timestamp, sequence); a decoding failure warns \"Failed to decode received packet\""
 pcm-no-decoders = "Eris throws a TypeError for PCM receive on an opusOnly or shared connection (no decoder map); the Rust port creates the decoders anyway (divergence noted in PLAN.md)"
 unknown-user-decoder = "packets of unknown users share one decoder (Eris behavior kept)"
+dave-no-session = "in an end-to-end encrypted call without DAVE session, frames carrying the DAVE marker are dropped (Rust: Eris passes them on still encrypted)"
 
 [[fn]]
 id = "js:lib/voice/VoiceConnection.js#VoiceConnection._recognizedUsers"
@@ -505,6 +509,7 @@ header = "the RTP header carries the sequence (bytes 2-3), the timestamp (4-7) a
 nonce = "the nonce counter is incremented (modulo 2^32) and written big-endian in the first 4 bytes of the nonce"
 packet = "the packet is header, ciphertext, 16-byte tag and the 4-byte nonce suffix, encrypted with the header as additional data"
 send = "sends it with sendUDPPacket"
+no-session = "in an end-to-end encrypted call without DAVE session, frames other than silence are dropped (Rust: Eris sends them without end-to-end encryption; security)"
 
 [[fn]]
 id = "js:lib/voice/VoiceConnection.js#VoiceConnection._sendAudioPacket"

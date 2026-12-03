@@ -27,6 +27,8 @@ pub mod rest;
 pub mod structures;
 pub mod types;
 pub mod util;
+#[cfg(feature = "voice")]
+pub mod voice;
 
 #[cfg(test)]
 pub(crate) mod test_util;

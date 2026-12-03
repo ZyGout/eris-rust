@@ -108,7 +108,7 @@ pub(crate) fn tls_config(agent: Option<&HttpAgent>) -> std::sync::Arc<rustls::Cl
 
 impl HttpAgent {
     /// The HTTPS client these settings describe.
-    fn build(agent: Option<&HttpAgent>) -> HttpClient<Https, Full<Bytes>> {
+    pub(crate) fn build(agent: Option<&HttpAgent>) -> HttpClient<Https, Full<Bytes>> {
         let default = HttpAgent::default();
         let agent = agent.unwrap_or(&default);
         let mut http = HttpConnector::new();

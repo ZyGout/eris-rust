@@ -45,7 +45,7 @@ lines = "59-60"
 read = true
 summary = "Does nothing (placeholder for kill and destroy)."
 [fn.cases]
-noop = "no effect"
+noop = "no effect (Rust: also returns whether the process exited)"
 
 [[fn]]
 id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.pipe"
@@ -69,7 +69,7 @@ lines = "70-72"
 read = true
 summary = "Sets the output encoding."
 [fn.cases]
-reader = "applies to the reader half (Rust: output stays bytes)"
+reader = "applies to the reader half (Rust: output stays bytes); the encoding is only recorded for the caller"
 
 [[fn]]
 id = "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn"
@@ -93,7 +93,7 @@ success = "exit code 0 without signal ends the output and emits close"
 failure = "another exit emits error \"Command failed: <stderr>\" with killed, code and signal, then close"
 killed = "after kill, the exit emits close (and the kill error, if any)"
 spawn-error = "Eris replaces a spawn error (e.g. FFmpeg not found) by \"Command failed: <stderr>\" without its reason; the Rust port reports the spawn error itself (divergence noted in PLAN.md)"
-kill = "kill and destroy stop the process with options.killSignal or SIGTERM, then SIGKILL after 2 s if it is still running (Windows has no signals: the process is terminated at once)"
+kill = "kill and destroy stop the process with options.killSignal or SIGTERM, then SIGKILL after 2 s if it is still running (Windows has no signals: the process is terminated at once); the Rust port kills at once (SIGKILL, or TerminateProcess on Windows), since the standard library sends no other signal, and has no killSignal option (divergence noted in PLAN.md)"
 cleanup = "after exit, kill and destroy become no-ops and the process is forgotten"
 returns = "returns the duplex"
 options-default = "options default to {}"

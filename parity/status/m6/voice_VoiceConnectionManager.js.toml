@@ -1,0 +1,56 @@
+# Status of the m6 entries of lib/voice/VoiceConnectionManager.js.
+
+[[done]]
+ids = ["js-export:lib/voice/VoiceConnectionManager.js:default", "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.constructor"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::new"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.join", "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.join/new:Promise#1", "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.join/new:Promise#1/var:disconnectHandler", "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.join/new:Promise#1/var:errorHandler", "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.join/new:Promise#1/var:readyHandler", "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.join/new:Promise#2", "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.join/new:Promise#2/setTimeout#1"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::join"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::an_existing_connection_that_disconnects", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::join_timeout", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.leave"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::leave"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::empty_manager", "eris_rust::voice::voice_connection_manager::tests::leave"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.switch"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::switch"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::empty_manager", "eris_rust::voice::voice_connection_manager::tests::join_with_an_existing_connection"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.toJSON"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::to_json"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::empty_manager", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.toString"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::fmt"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::empty_manager"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate", "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate/var:disconnectHandler", "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate/var:errorHandler", "js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate/var:readyHandler", "param:js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate/data.endpoint", "param:js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate/data.guild_id", "param:js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate/data.session_id", "param:js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate/data.shard", "param:js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate/data.token", "param:js:lib/voice/VoiceConnectionManager.js#VoiceConnectionManager.voiceServerUpdate/data.user_id"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::voice_server_update"]
+tests = ["eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join", "eris_rust::voice::voice_connection_manager::tests::empty_manager", "eris_rust::voice::voice_connection_manager::tests::join_through_a_voice_server_update", "eris_rust::voice::voice_connection_manager::tests::no_timeout_once_the_voice_server_answered"]
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnectionManager.js:../structures/Base"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::to_json"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnectionManager.js:../util/Collection"]
+rust = ["voice::voice_connection_manager::VoiceConnectionManager::get"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnectionManager.js:./VoiceConnection"]
+rust = ["voice::voice_connection::VoiceConnection"]
+tests = []

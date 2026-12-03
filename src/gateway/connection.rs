@@ -62,6 +62,9 @@ pub(crate) trait WsListener: Send + Sync + 'static {
 
 enum Command {
     Send(String),
+    /// Only the voice connections send binary messages.
+    #[cfg_attr(not(feature = "voice"), allow(dead_code))]
+    SendBinary(Vec<u8>),
     Close(u16, String),
     Terminate,
 }
@@ -96,6 +99,14 @@ impl WsHandle {
         }
     }
 
+    /// Sends a binary message (ignored unless the socket is open).
+    #[cfg_attr(not(feature = "voice"), allow(dead_code))]
+    pub fn send_binary(&self, data: Vec<u8>) {
+        if self.ready_state() == OPEN {
+            let _ = self.tx.send(Command::SendBinary(data));
+        }
+    }
+
     /// Starts the closing handshake.
     pub fn close(&self, code: u16, reason: &str) {
         self.state.store(CLOSING, Ordering::SeqCst);
@@ -115,8 +126,14 @@ impl WsHandle {
         let (out_tx, out_rx) = mpsc::unbounded_channel();
         tokio::spawn(async move {
             while let Some(cmd) = rx.recv().await {
-                if let Command::Send(text) = cmd {
-                    let _ = out_tx.send(text);
+                match cmd {
+                    Command::Send(text) => {
+                        let _ = out_tx.send(text);
+                    }
+                    Command::SendBinary(data) => {
+                        let _ = out_tx.send(format!("binary:{}", hex(&data)));
+                    }
+                    _ => {}
                 }
             }
         });
@@ -129,6 +146,12 @@ impl WsHandle {
             out_rx,
         )
     }
+}
+
+/// The bytes in lower-case hexadecimal (the binary messages of a detached handle).
+#[cfg(test)]
+fn hex(data: &[u8]) -> String {
+    data.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// Opens a connection to `url` and returns its handle at once; the connection reports to
@@ -226,6 +249,11 @@ async fn run(
                         report(&listener, |l| l.on_error(generation, Error::Gateway(GatewayError::new(error.to_string()))));
                     }
                 }
+                Some(Command::SendBinary(data)) => {
+                    if let Err(error) = socket.send(Message::Binary(data.into())).await {
+                        report(&listener, |l| l.on_error(generation, Error::Gateway(GatewayError::new(error.to_string()))));
+                    }
+                }
                 Some(Command::Close(code, reason)) => {
                     let frame = CloseFrame {
                         code: CloseCode::from(code),
@@ -256,7 +284,7 @@ async fn run(
 async fn abandoned(rx: &mut mpsc::UnboundedReceiver<Command>) {
     loop {
         match rx.recv().await {
-            Some(Command::Send(_)) => {}
+            Some(Command::Send(_) | Command::SendBinary(_)) => {}
             Some(Command::Close(..) | Command::Terminate) | None => return,
         }
     }

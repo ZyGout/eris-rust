@@ -1,0 +1,16 @@
+# Status of the m6 entries of lib/voice/streams/FFmpegOggTransformer.js.
+
+[[done]]
+ids = ["js-export:lib/voice/streams/FFmpegOggTransformer.js:default"]
+rust = ["voice::streams::ffmpeg::ffmpeg_ogg_transformer"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegOggTransformer.js#exports", "param:js:lib/voice/streams/FFmpegOggTransformer.js#exports/options.command", "param:js:lib/voice/streams/FFmpegOggTransformer.js#exports/options.encoderArgs", "param:js:lib/voice/streams/FFmpegOggTransformer.js#exports/options.format", "param:js:lib/voice/streams/FFmpegOggTransformer.js#exports/options.frameDuration", "param:js:lib/voice/streams/FFmpegOggTransformer.js#exports/options.input", "param:js:lib/voice/streams/FFmpegOggTransformer.js#exports/options.inputArgs", "throw:js:lib/voice/streams/FFmpegOggTransformer.js#exports#1"]
+rust = ["voice::streams::ffmpeg::ffmpeg_ogg_args", "voice::streams::ffmpeg::ffmpeg_ogg_transformer"]
+tests = ["eris_rust::voice::streams::ffmpeg::tests::ogg_arguments", "eris_rust::voice::streams::ffmpeg::tests::spawns_the_command"]
+
+[[done]]
+ids = ["require:lib/voice/streams/FFmpegOggTransformer.js:./FFmpegDuplex"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex"]
+tests = []

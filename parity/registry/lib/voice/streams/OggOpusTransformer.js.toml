@@ -26,6 +26,7 @@ invalid-codec = "before the head, another packet emits debug \"Invalid codec: <f
 tags = "after the head, an \"OpusTags\" packet is emitted as debug"
 packets = "after the head, packets of the recorded serial number are pushed; other logical streams are ignored"
 spanning-packet = "a packet continued on the next page (last lacing value 255) is not skipped by Eris, so the next page fails with \"Invalid OGG magic string\"; the Rust port joins it with its continuation on the next page (divergence noted in PLAN.md)"
+max-packet = "a packet spanning pages past 1 MiB is dropped with debug \"Dropped an Ogg packet larger than 1048576 bytes\" instead of being kept whole (Rust; security)"
 
 [[fn]]
 id = "js:lib/voice/streams/OggOpusTransformer.js#OggOpusTransformer._final"

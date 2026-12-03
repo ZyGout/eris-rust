@@ -1,0 +1,26 @@
+# Status of the m6 entries of lib/voice/streams/VolumeTransformer.js.
+
+[[done]]
+ids = ["js-export:lib/voice/streams/VolumeTransformer.js:default", "js:lib/voice/streams/VolumeTransformer.js#VolumeTransformer"]
+rust = ["voice::streams::volume::VolumeTransformer"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/streams/VolumeTransformer.js#VolumeTransformer._transform", "param:js:lib/voice/streams/VolumeTransformer.js#VolumeTransformer._transform/chunk.length"]
+rust = ["voice::streams::volume::VolumeTransformer::transform"]
+tests = ["eris_rust::voice::streams::volume::tests::keeps_odd_bytes", "eris_rust::voice::streams::volume::tests::scales_and_clamps"]
+
+[[done]]
+ids = ["js:lib/voice/streams/VolumeTransformer.js#VolumeTransformer.constructor"]
+rust = ["voice::streams::volume::VolumeTransformer::new"]
+tests = ["eris_rust::voice::streams::volume::tests::volume_and_gain"]
+
+[[done]]
+ids = ["js:lib/voice/streams/VolumeTransformer.js#VolumeTransformer.setVolume", "throw:js:lib/voice/streams/VolumeTransformer.js#VolumeTransformer.setVolume#1"]
+rust = ["voice::streams::volume::VolumeTransformer::set_volume"]
+tests = ["eris_rust::voice::streams::volume::tests::volume_and_gain"]
+
+[[done]]
+ids = ["require:lib/voice/streams/VolumeTransformer.js:./BaseTransformer"]
+rust = ["voice::streams::base_transformer::BaseTransformer"]
+tests = []

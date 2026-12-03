@@ -377,6 +377,10 @@ impl Cached for Shard {
 pub(crate) enum After {
     QueueConnect,
     ReadyPacket,
+    /// A voice connection action: voice connections send on the shard while locked, so they
+    /// are only called once the shard's lock is released.
+    #[cfg(feature = "voice")]
+    Voice(crate::client::VoiceAction),
 }
 
 /// Eris's shard logic, run with the shard's state locked.
@@ -408,6 +412,8 @@ impl ShardInner {
                     inner: Arc::clone(self),
                 }),
                 After::ReadyPacket => client.shards().ready_packet(self.id),
+                #[cfg(feature = "voice")]
+                After::Voice(action) => client.run_voice_action(action),
             }
         }
         Some(result)
@@ -737,10 +743,26 @@ impl Core<'_> {
     }
 
     /// Eris's `createGuild`.
+    /// Defers an action until the shard's lock is released.
+    #[cfg(feature = "voice")]
+    pub(crate) fn defer(&mut self, action: After) {
+        self.after.push(action);
+    }
+
+    /// A handle on this shard.
+    #[cfg(feature = "voice")]
+    pub(crate) fn shard_handle(&self) -> Shard {
+        Shard {
+            inner: Arc::clone(self.shard),
+        }
+    }
+
     pub(crate) fn create_guild(&mut self, data: &Value) -> Result<Arc<Guild>> {
         let id: GuildId = crate::util::json::id(data, "id").unwrap_or_default();
         self.client.inner.guild_shard_map.insert(id, self.shard.id);
         let guild = self.client.guilds().add(Guild::new(data, self.client), true);
+        #[cfg(feature = "voice")]
+        self.seed_voice_connection(&guild, data);
         let member_count = guild.member_count.unwrap_or(0);
         if self.client.options().get_all_users && (guild.members.len() as u64) < member_count {
             let presences = self.intents().contains(Intents::GUILD_PRESENCES);

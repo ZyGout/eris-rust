@@ -23,6 +23,16 @@ pub(crate) async fn sleep(ms: f64) {
     }
 }
 
+impl Client {
+    /// Eris's `voiceConnections` in `toJSON`: the pending joins of the voice connection manager.
+    fn voice_connections_json(&self) -> Value {
+        #[cfg(feature = "voice")]
+        return self.voice_connections().to_json();
+        #[cfg(not(feature = "voice"))]
+        json!({ "pendingGuilds": {} })
+    }
+}
+
 /// Whether an error is a 401 answer: Discord refused the token.
 fn refused_token(error: &Error) -> bool {
     match error {
@@ -269,7 +279,7 @@ impl Client {
             "startTime": state.start_time,
             "unavailableGuilds": self.unavailable_guilds().to_json(),
             "users": self.users().to_json(),
-            "voiceConnections": {},
+            "voiceConnections": self.voice_connections_json(),
         })
     }
 }

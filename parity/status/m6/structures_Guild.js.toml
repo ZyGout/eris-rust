@@ -1,0 +1,6 @@
+# Status of the m6 entries of lib/structures/Guild.js.
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.leaveVoiceChannel"]
+rust = ["structures::guild::Guild::leave_voice_channel"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::close_and_leave"]

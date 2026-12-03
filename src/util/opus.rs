@@ -1,0 +1,119 @@
+//! The Opus codec (Eris's `lib/util/Opus.js`), with the pure Rust `opus-pure` encoder and
+//! decoder: no native library and no WebAssembly module to load.
+
+use std::fmt;
+
+use opus_pure::{Application, MAX_PACKET_BYTES, OpusDecoder, OpusEncoder};
+
+use crate::error::{Error, Result};
+
+/// The largest Opus frame, in samples per channel (120 ms at 48 kHz).
+const MAX_FRAME_SAMPLES: usize = 5760;
+
+/// An Opus encoder and decoder for one stream, reading and writing 16-bit little-endian
+/// interleaved PCM, as Eris's `@discordjs/opus` encoder objects.
+pub struct Opus {
+    encoder: OpusEncoder,
+    decoder: Option<OpusDecoder>,
+    sampling_rate: i32,
+    channels: usize,
+}
+
+impl fmt::Debug for Opus {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Opus")
+            .field("sampling_rate", &self.sampling_rate)
+            .field("channels", &self.channels)
+            .field("bitrate", &self.encoder.bitrate_bps)
+            .finish()
+    }
+}
+
+impl Opus {
+    /// The bitrate of the encoder, in bits per second.
+    pub fn bitrate(&self) -> i32 {
+        self.encoder.bitrate_bps
+    }
+
+    /// Encodes one frame of `frame_size` samples per channel from 16-bit little-endian PCM.
+    pub fn encode(&mut self, pcm: &[u8], frame_size: usize) -> Result<Vec<u8>> {
+        let samples: Vec<i16> = pcm.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect();
+        let mut out = vec![0u8; MAX_PACKET_BYTES];
+        let n = self
+            .encoder
+            .encode_s16(&samples, frame_size, &mut out)
+            .map_err(|e| Error::Voice(format!("Opus encoding failed: {e}")))?;
+        out.truncate(n);
+        Ok(out)
+    }
+
+    /// Decodes one Opus packet into 16-bit little-endian PCM (the decoder is created on first
+    /// use).
+    pub fn decode(&mut self, packet: &[u8]) -> Result<Vec<u8>> {
+        let decoder = match &mut self.decoder {
+            Some(d) => d,
+            None => self.decoder.insert(
+                OpusDecoder::new(self.sampling_rate, self.channels)
+                    .map_err(|e| Error::Voice(format!("Opus decoder failed: {e}")))?,
+            ),
+        };
+        let mut pcm = vec![0i16; MAX_FRAME_SAMPLES * self.channels];
+        let n = decoder
+            .decode_s16(packet, MAX_FRAME_SAMPLES, &mut pcm)
+            .map_err(|e| Error::Voice(format!("Opus decoding failed: {e}")))?;
+        Ok(pcm[..n * self.channels].iter().flat_map(|s| s.to_le_bytes()).collect())
+    }
+}
+
+/// An Opus codec for a sampling rate and a channel count, with a bitrate (Eris's `createOpus`).
+/// The codec is compiled in, so there is nothing to load and no "No opus encoder found" case;
+/// an invalid rate or channel count is an error.
+pub fn create_opus(sampling_rate: u32, channels: usize, bitrate: i32) -> Result<Opus> {
+    let rate =
+        i32::try_from(sampling_rate).map_err(|_| Error::Voice(format!("Invalid sampling rate: {sampling_rate}")))?;
+    let mut encoder = OpusEncoder::new(rate, channels, Application::Audio)
+        .map_err(|e| Error::Voice(format!("Opus encoder failed: {e}")))?;
+    encoder.bitrate_bps = bitrate;
+    Ok(Opus {
+        encoder,
+        decoder: None,
+        sampling_rate: rate,
+        channels,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A 440 Hz stereo tone, as 16-bit little-endian PCM.
+    pub(crate) fn tone(samples: usize) -> Vec<u8> {
+        (0..samples)
+            .flat_map(|i| {
+                let v = ((i as f64 * 440.0 * std::f64::consts::TAU / 48000.0).sin() * 8000.0) as i16;
+                [v.to_le_bytes(), v.to_le_bytes()].concat()
+            })
+            .collect()
+    }
+
+    // parity: exports.createOpus:lazy-load, exports.createOpus:native-first, exports.createOpus:no-encoder-throws, exports.createOpus:bitrate-set
+    #[test]
+    fn encodes_and_decodes() {
+        let mut opus = create_opus(48000, 2, 64000).unwrap();
+        assert_eq!(opus.bitrate(), 64000);
+        let packet = opus.encode(&tone(960), 960).unwrap();
+        assert!(!packet.is_empty() && packet.len() < 400);
+        let pcm = opus.decode(&packet).unwrap();
+        assert_eq!(pcm.len(), 960 * 2 * 2);
+        // The silence frame decodes to 20 ms of zeros (on a fresh decoder).
+        let silence = create_opus(48000, 2, 64000)
+            .unwrap()
+            .decode(&[0xF8, 0xFF, 0xFE])
+            .unwrap();
+        assert_eq!(silence.len(), 960 * 4);
+        assert!(silence.iter().all(|b| *b == 0));
+        // The codec is compiled in: only invalid parameters fail.
+        assert!(create_opus(44100, 2, 64000).is_err());
+        assert!(create_opus(48000, 3, 64000).is_err());
+    }
+}
