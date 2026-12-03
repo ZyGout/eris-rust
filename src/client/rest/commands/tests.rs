@@ -91,7 +91,7 @@ fn format_commands() {
         )]),
         ..Default::default()
     };
-    let body = format_command(chat.fields()).unwrap();
+    let body = format_command(chat.fields(), chat.kind).unwrap();
     assert_eq!(
         body,
         json!({ "name": "ping-pong_é२๑", "description": "Ping", "contexts": [0], "handler": 1, "integration_types": [0],
@@ -103,7 +103,7 @@ fn format_commands() {
         ..Default::default()
     };
     assert_eq!(
-        format_command(everyone.fields()).unwrap(),
+        format_command(everyone.fields(), None).unwrap(),
         json!({ "default_member_permissions": null })
     );
     // Chat input names are checked, other types are not.
@@ -113,7 +113,7 @@ fn format_commands() {
             ..Default::default()
         };
         assert_eq!(
-            error_text(format_command(c.fields())),
+            error_text(format_command(c.fields(), c.kind)),
             "Slash Command names must match the regular expression \"^[-_\\p{L}\\p{N}\\p{sc=Deva}\\p{sc=Thai}]{1,32}$\""
         );
     }
@@ -123,14 +123,27 @@ fn format_commands() {
         ..Default::default()
     };
     assert_eq!(
-        format_command(user.fields()).unwrap(),
+        format_command(user.fields(), user.kind).unwrap(),
         json!({ "name": "Show Profile", "description": "", "type": 2 })
     );
     let edit = ApplicationCommandEditOptions {
         name: Some("Renamed".into()),
         ..Default::default()
     };
-    assert_eq!(format_command(edit.fields()).unwrap(), json!({ "name": "renamed" }));
+    assert_eq!(
+        format_command(edit.fields(), edit.kind).unwrap(),
+        json!({ "name": "renamed" })
+    );
+    // An edit that names a message command keeps its name as given, and does not send the type.
+    let rename = ApplicationCommandEditOptions {
+        name: Some("Report Message".into()),
+        kind: Some(ApplicationCommandType::Message),
+        ..Default::default()
+    };
+    assert_eq!(
+        format_command(rename.fields(), rename.kind).unwrap(),
+        json!({ "name": "Report Message" })
+    );
 }
 
 // parity: Client.createCommand:request, Client.createCommand:body, Client.createCommand:response, Client.createCommand:endpoint, endpoint:COMMANDS, Client.createGuildCommand:request, Client.createGuildCommand:body, Client.createGuildCommand:response, Client.createGuildCommand:endpoint, endpoint:GUILD_COMMANDS

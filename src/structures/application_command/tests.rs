@@ -104,6 +104,18 @@ async fn edit_and_delete() {
     assert_eq!(guild.edit(edit).await.unwrap().guild_id.map(|g| g.get()), Some(100));
     global.delete().await.unwrap();
     guild.delete().await.unwrap();
+    // A message command keeps the case and spaces of its new name.
+    let message_command = ApplicationCommand::new(&json!({ "id": "8", "name": "Report", "type": 3 }), &c);
+    server.respond_json(json!({ "id": "8", "name": "Report Message", "type": 3 }));
+    message_command
+        .edit(ApplicationCommandEditOptions {
+            name: Some("Report Message".into()),
+            ..Default::default()
+        })
+        .await
+        .unwrap();
+    let rename = server.requests().pop().unwrap();
+    assert_eq!(rename.json(), json!({ "name": "Report Message" }));
     let seen: Vec<_> = server
         .requests()
         .iter()
@@ -116,6 +128,7 @@ async fn edit_and_delete() {
             "PATCH /api/v10/applications/7/guilds/100/commands/6",
             "DELETE /api/v10/applications/7/commands/5",
             "DELETE /api/v10/applications/7/guilds/100/commands/6",
+            "PATCH /api/v10/applications/7/commands/8",
         ]
     );
 }

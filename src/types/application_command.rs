@@ -251,6 +251,12 @@ pub struct ApplicationCommandEditOptions {
     pub nsfw: Option<bool>,
     /// The options.
     pub options: Option<Vec<ApplicationCommandOption>>,
+    /// The type of the command edited (Eris reads a `type` key of the edit). It only decides
+    /// whether a new name is checked as a chat input name (when absent or `CHAT_INPUT`) and is
+    /// not sent: Discord cannot change the type of a command.
+    /// [`ApplicationCommand::edit`](crate::structures::application_command::ApplicationCommand::edit)
+    /// fills it from the command.
+    pub kind: Option<ApplicationCommandType>,
 }
 
 /// A command to create (`ApplicationCommandCreateOptions`), or one command of a bulk overwrite

@@ -90,12 +90,10 @@ fn into_map(value: Value) -> Map<String, Value> {
 }
 
 /// A command with Discord's keys (Eris's `_formatCommand`): the name of a chat input command
-/// (no type, or `CHAT_INPUT`) is lowercased and must match
+/// (`kind` absent or `CHAT_INPUT`) is lowercased and must match
 /// `^[-_\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$`.
-pub(crate) fn format_command(mut command: Map<String, Value>) -> Result<Value> {
-    let chat_input = command
-        .get("type")
-        .is_none_or(|t| t.as_u64() == Some(ApplicationCommandType::ChatInput.value()));
+pub(crate) fn format_command(mut command: Map<String, Value>, kind: Option<ApplicationCommandType>) -> Result<Value> {
+    let chat_input = kind.is_none_or(|k| k == ApplicationCommandType::ChatInput);
     if chat_input && let Some(Value::String(name)) = command.get_mut("name") {
         *name = name.to_lowercase();
         if !COMMAND_NAME.is_match(name) {
@@ -129,7 +127,7 @@ impl Client {
     ) -> Result<Vec<ApplicationCommand>> {
         let body = commands
             .iter()
-            .map(|c| format_command(c.fields()))
+            .map(|c| format_command(c.fields(), c.kind))
             .collect::<Result<Vec<_>>>()?;
         let application = self.application_id()?;
         let answer = self
@@ -148,7 +146,7 @@ impl Client {
     ) -> Result<Vec<ApplicationCommand>> {
         let body = commands
             .iter()
-            .map(|c| format_command(c.fields()))
+            .map(|c| format_command(c.fields(), c.kind))
             .collect::<Result<Vec<_>>>()?;
         let application = self.application_id()?;
         let answer = self
@@ -162,7 +160,7 @@ impl Client {
     /// Creates a global command (Eris's `createCommand`); a command with the name of an
     /// existing one replaces it.
     pub async fn create_command(&self, command: ApplicationCommandCreateOptions) -> Result<ApplicationCommand> {
-        let body = format_command(command.fields())?;
+        let body = format_command(command.fields(), command.kind)?;
         let application = self.application_id()?;
         let answer = self
             .call("POST", endpoints::commands(application))
@@ -178,7 +176,7 @@ impl Client {
         guild_id: GuildId,
         command: ApplicationCommandCreateOptions,
     ) -> Result<ApplicationCommand> {
-        let body = format_command(command.fields())?;
+        let body = format_command(command.fields(), command.kind)?;
         let application = self.application_id()?;
         let answer = self
             .call("POST", endpoints::guild_commands(application, guild_id))
@@ -218,7 +216,7 @@ impl Client {
         command: ApplicationCommandEditOptions,
     ) -> Result<ApplicationCommand> {
         require_id(command_id.get(), "You must provide an id of the command to edit.")?;
-        let body = format_command(command.fields())?;
+        let body = format_command(command.fields(), command.kind)?;
         let application = self.application_id()?;
         let answer = self
             .call("PATCH", endpoints::command(application, command_id))
@@ -263,7 +261,7 @@ impl Client {
         command: ApplicationCommandEditOptions,
     ) -> Result<ApplicationCommand> {
         require_id(command_id.get(), "You must provide an id of the command to edit.")?;
-        let body = format_command(command.fields())?;
+        let body = format_command(command.fields(), command.kind)?;
         let application = self.application_id()?;
         let answer = self
             .call("PATCH", endpoints::guild_command(application, guild_id, command_id))

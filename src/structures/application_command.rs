@@ -107,9 +107,13 @@ impl ApplicationCommand {
     }
 
     /// Edits the command (Eris's `edit`): a global command with [`Client::edit_command`], a
-    /// guild command with [`Client::edit_guild_command`].
-    pub async fn edit(&self, command: ApplicationCommandEditOptions) -> Result<ApplicationCommand> {
+    /// guild command with [`Client::edit_guild_command`]. The edit takes the command's type
+    /// when it names none, so a user or message command keeps the name rules of its type.
+    pub async fn edit(&self, mut command: ApplicationCommandEditOptions) -> Result<ApplicationCommand> {
         let client = self.client.require()?;
+        if command.kind.is_none() {
+            command.kind = self.kind;
+        }
         match self.guild_id {
             None => client.edit_command(self.id, command).await,
             Some(guild) => client.edit_guild_command(guild, self.id, command).await,
