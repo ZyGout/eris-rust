@@ -331,26 +331,33 @@ async fn interactive(events: &mut UnboundedReceiver<Arc<Event>>) {
         Some(ModalSubmitComponent::TextInput { value, .. }) => value.clone(),
         other => panic!("the note field: {other:?}"),
     };
-    // A modal opened from a component updates that component's message (components V2).
-    let container = Container {
-        components: vec![TextDisplay::new(format!("Form received. Note: {note:?}")).into()],
-        accent_color: Some(Some(0x5865F2)),
-        ..Default::default()
-    };
-    submitted
+    // A modal opened from a component updates that component's message: new text, no button.
+    // (Discord refuses to turn a message with text into a components V2 message this way.)
+    let updated = submitted
         .edit_parent(
             InteractionContent {
-                components: Some(vec![container.into()]),
+                content: Some(format!("Form received. Note: {note:?}")),
+                components: Some(Vec::new()),
                 ..Default::default()
             },
             None,
         )
         .await
         .expect("message updated");
+    assert!(updated.is_none(), "the update is the first answer");
+    let original = submitted.get_original_message().await.expect("updated message");
+    assert!(original.content.starts_with("Form received."));
+    assert_eq!(original.components.as_ref().map(Vec::len), Some(0));
+    // A components V2 followup: the flag is added from the container.
+    let container = |text: &str| Container {
+        components: vec![TextDisplay::new(text).into()],
+        accent_color: Some(Some(0x5865F2)),
+        ..Default::default()
+    };
     let followup = submitted
         .create_followup(
             InteractionContent {
-                content: Some("ephemeral followup".into()),
+                components: Some(vec![container("components V2 followup").into()]),
                 flags: Some(MessageFlags::EPHEMERAL),
                 ..Default::default()
             },
@@ -358,19 +365,22 @@ async fn interactive(events: &mut UnboundedReceiver<Arc<Event>>) {
         )
         .await
         .expect("followup sent");
-    submitted
+    assert!(followup.flags.contains(MessageFlags::IS_COMPONENTS_V2));
+    let edited = submitted
         .edit_message(
             followup.id,
-            InteractionContentEdit::from("ephemeral followup (edited)"),
+            InteractionContentEdit {
+                components: Some(Some(vec![container("components V2 followup (edited)").into()])),
+                ..Default::default()
+            },
             None,
         )
         .await
         .expect("followup edited");
+    assert_eq!(edited.id, followup.id);
     submitted.delete_message(followup.id).await.expect("followup deleted");
-    let updated = submitted.get_original_message().await.expect("updated message");
-    assert!(updated.flags.contains(MessageFlags::IS_COMPONENTS_V2));
     eprintln!(
-        "modal answered: message {} turned into a components V2 message",
-        updated.id
+        "modal answered: message {} updated, components V2 followup {} sent, edited and deleted",
+        original.id, followup.id
     );
 }
