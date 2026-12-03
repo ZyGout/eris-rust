@@ -76,8 +76,8 @@ impl From<String> for AudioSource {
     }
 }
 
-/// Options of a playback (Eris's `play` options), with their defaults filled by
-/// [`PlayOptions::resolved`].
+/// Options of a playback (Eris's `play` options); `play` fills the defaults that are left
+/// `None` from the connection or stream (20 ms frames at 48 kHz, 2000 ms of voice data timeout).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct PlayOptions {
     /// FFmpeg arguments after `-i`.

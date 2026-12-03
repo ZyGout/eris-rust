@@ -47,6 +47,7 @@ pub struct FfmpegDuplex {
     stdout: Option<ChildStdout>,
     running: Arc<Mutex<Option<Running>>>,
     exit: Option<FfmpegExit>,
+    encoding: Option<String>,
 }
 
 impl fmt::Debug for FfmpegDuplex {
@@ -69,6 +70,7 @@ impl FfmpegDuplex {
             stdout: None,
             running: Arc::new(Mutex::new(None)),
             exit: None,
+            encoding: None,
         }
     }
 
@@ -171,8 +173,11 @@ impl FfmpegDuplex {
         self.kill();
     }
 
-    /// Does nothing (Eris's `noop`, what `kill` and `destroy` become after the exit).
-    pub fn noop(&self) {}
+    /// Does nothing (Eris's `noop`, what `kill` and `destroy` become after the exit); returns
+    /// whether the process exited, from when killing it does nothing.
+    pub fn noop(&self) -> bool {
+        self.exit.is_some()
+    }
 
     /// Writes input to the process (Eris's `write`). A failure (the process stopped reading) is
     /// ignored, as Eris ignores the errors of stdin.
@@ -213,8 +218,16 @@ impl FfmpegDuplex {
         self.stdin.take()
     }
 
-    /// Eris's `setEncoding`: the output stays bytes, so this does nothing.
-    pub fn set_encoding(&self, _encoding: &str) {}
+    /// Eris's `setEncoding`: the output stays bytes; the encoding is recorded for the reader to
+    /// decode with ([`FfmpegDuplex::encoding`]).
+    pub fn set_encoding(&mut self, encoding: &str) {
+        self.encoding = Some(encoding.to_owned());
+    }
+
+    /// The encoding given to [`FfmpegDuplex::set_encoding`].
+    pub fn encoding(&self) -> Option<&str> {
+        self.encoding.as_deref()
+    }
 
     /// Waits for the process to exit and reports it: `Ok` for an exit code of 0 or a kill, an
     /// error `Command failed: <stderr>` otherwise (Eris emits it as `error`, then `close`).
@@ -288,7 +301,7 @@ pub(crate) mod tests {
         assert!(!d.spawned());
         d.kill();
         d.destroy();
-        d.noop();
+        assert!(!d.noop(), "not exited");
         assert!(d.wait().await.is_ok());
         assert!(format!("{d:?}").starts_with("FfmpegDuplex { command: \"ffmpeg\", spawned: false"));
     }
@@ -300,6 +313,7 @@ pub(crate) mod tests {
         let mut d = FfmpegDuplex::create(cmd, &args, &FfmpegOptions::default()).unwrap();
         assert!(d.spawned());
         d.set_encoding("utf8");
+        assert_eq!(d.encoding(), Some("utf8"));
         d.write(b"hello ").await;
         d.end(Some(b"world\n")).await;
         let mut out = Vec::new();
@@ -314,6 +328,7 @@ pub(crate) mod tests {
         assert!(String::from_utf8_lossy(&out).contains("hello world"));
         assert!(d.wait().await.is_ok());
         assert_eq!(d.exit().unwrap().code, Some(0));
+        assert!(d.noop(), "exited");
         // After the exit, kill does nothing; taking the reader (unpiping) never kills.
         d.kill();
         assert!(d.take_reader().is_some());

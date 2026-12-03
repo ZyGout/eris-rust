@@ -59,6 +59,21 @@ impl<E> Emitter<E> {
         id
     }
 
+    /// Calls `hook` for each event until it returns `true`, then never again (Eris's `once`;
+    /// the hook picks the event it waits for); returns its number for [`Emitter::off`].
+    pub fn once(&self, hook: impl FnMut(&E) -> bool + Send + 'static) -> u64 {
+        let hook = Mutex::new(Some(hook));
+        self.on(move |event| {
+            // A hook that emits again on this emitter is not re-entered.
+            let Ok(mut slot) = hook.try_lock() else {
+                return;
+            };
+            if slot.as_mut().is_some_and(|h| h(event)) {
+                *slot = None;
+            }
+        })
+    }
+
     /// Removes a hook.
     pub fn off(&self, id: u64) {
         self.state().hooks.retain(|(n, _)| *n != id);
@@ -103,5 +118,17 @@ mod tests {
         drop(rx);
         emitter.emit(3);
         assert!(!emitter.has_listeners());
+        // A hook that runs once, for the event it waits for.
+        let s = Arc::clone(&seen);
+        emitter.once(move |e| {
+            if *e % 2 == 0 {
+                s.lock().unwrap().push(*e);
+            }
+            *e % 2 == 0
+        });
+        for e in 3..7 {
+            emitter.emit(e);
+        }
+        assert_eq!(*seen.lock().unwrap(), vec![1, 4]);
     }
 }

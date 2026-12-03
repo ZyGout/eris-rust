@@ -41,14 +41,14 @@ impl Drop for SendTimer {
     }
 }
 
-struct Member {
+struct StreamMember {
     connection: VoiceConnection,
     /// The hook that gives a connection the speaking state once ready.
     ready_hook: Option<u64>,
 }
 
 struct StreamState {
-    connections: IndexMap<GuildId, Member>,
+    connections: IndexMap<GuildId, StreamMember>,
     ended: bool,
     playing: bool,
     speaking: bool,
@@ -214,7 +214,7 @@ impl SharedStream {
     pub fn add(&self, connection: VoiceConnection) -> VoiceConnection {
         let (connection, hooked) = {
             let mut st = self.state();
-            let member = st.connections.entry(connection.id()).or_insert(Member {
+            let member = st.connections.entry(connection.id()).or_insert(StreamMember {
                 connection,
                 ready_hook: None,
             });
@@ -223,19 +223,18 @@ impl SharedStream {
         if connection.ready() {
             connection.set_speaking(u32::from(self.speaking()), 0);
         } else if !hooked {
+            // Weak handles: the hook lives in the connection, which must not keep itself alive.
             let weak = self.inner.me.clone();
-            let target = connection.clone();
-            let fired = std::sync::atomic::AtomicBool::new(false);
-            let hook = connection.events().on(move |event| {
-                if !matches!(event, VoiceConnectionEvent::Ready)
-                    || fired.swap(true, std::sync::atomic::Ordering::SeqCst)
-                {
-                    return;
+            let target = Arc::downgrade(&connection.inner);
+            let hook = connection.events().once(move |event| {
+                if !matches!(event, VoiceConnectionEvent::Ready) {
+                    return false;
                 }
-                if let Some(inner) = weak.upgrade() {
+                if let (Some(inner), Some(target)) = (weak.upgrade(), target.upgrade()) {
                     let speaking = SharedStream { inner }.speaking();
-                    target.set_speaking(u32::from(speaking), 0);
+                    VoiceConnection { inner: target }.set_speaking(u32::from(speaking), 0);
                 }
+                true
             });
             if let Some(member) = self.state().connections.get_mut(&connection.id()) {
                 member.ready_hook = Some(hook);
@@ -244,7 +243,7 @@ impl SharedStream {
         connection
     }
 
-    fn unhook(member: Member) {
+    fn unhook(member: StreamMember) {
         if let Some(hook) = member.ready_hook {
             member.connection.events().off(hook);
         }
