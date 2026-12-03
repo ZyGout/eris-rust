@@ -20,7 +20,9 @@ use crate::util::latency::now_ms;
 
 use super::items;
 use super::lobbies::Metadata;
-use super::messages::{AllowedMentions, EmbedOptions, PartialAttachment, add_components_v2_flag, encode_reaction};
+use super::messages::{
+    AllowedMentions, EmbedOptions, MessageContent, PartialAttachment, add_components_v2_flag, encode_reaction,
+};
 
 /// The content of a message edit (`AdvancedMessageContentEdit`). `Some(None)` sends `null`.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -65,6 +67,32 @@ impl From<&str> for MessageContentEdit {
 impl From<String> for MessageContentEdit {
     fn from(s: String) -> Self {
         MessageContentEdit::Text(s)
+    }
+}
+
+/// The edit that gives a message the content of a new message: its text, embeds, components,
+/// flags, allowed mentions, attachments, files and stickers (what Eris's `editMessage` reads
+/// from content written for `createMessage`, such as the response of a reaction button).
+impl From<MessageContent> for MessageContentEdit {
+    fn from(content: MessageContent) -> Self {
+        match content {
+            MessageContent::Text(text) => MessageContentEdit::Text(text),
+            MessageContent::Empty => MessageContentEdit::Empty,
+            MessageContent::Advanced(c) => {
+                let c = *c;
+                MessageContentEdit::Advanced(Box::new(AdvancedMessageContentEdit {
+                    allowed_mentions: c.allowed_mentions,
+                    attachments: c.attachments.map(Some),
+                    components: c.components.map(Some),
+                    content: c.content.map(Some),
+                    embeds: c.embeds.map(Some),
+                    file: c.file,
+                    flags: c.flags.map(Some),
+                    poll: None,
+                    sticker_ids: c.sticker_ids,
+                }))
+            }
+        }
     }
 }
 

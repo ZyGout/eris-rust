@@ -1,0 +1,11 @@
+# Status of the m5 entries of lib/structures/Message.js.
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:command"]
+rust = ["command::CommandMessage::command", "command::CommandMessage::set_command"]
+tests = ["eris_rust::command::tests::client::message_create", "eris_rust::command::tests::command::process_subcommands"]
+
+[[done]]
+ids = ["js:lib/structures/Message.js#Message@prop:prefix"]
+rust = ["command::CommandMessage::prefix"]
+tests = ["eris_rust::command::tests::client::message_create", "eris_rust::command::tests::command::process_subcommands"]

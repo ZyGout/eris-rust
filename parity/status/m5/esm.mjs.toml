@@ -1,0 +1,11 @@
+# Status of the m5 entries of esm.mjs.
+
+[[done]]
+ids = ["export:esm:Command"]
+rust = ["command::command::Command"]
+tests = []
+
+[[done]]
+ids = ["export:esm:CommandClient"]
+rust = ["command::command_client::CommandClient"]
+tests = []

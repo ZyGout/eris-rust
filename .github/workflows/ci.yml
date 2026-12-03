@@ -32,6 +32,8 @@ jobs:
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - name: Clippy (no features)
         run: cargo clippy --workspace --all-targets --no-default-features -- -D warnings
+      - name: Clippy (command)
+        run: cargo clippy --workspace --all-targets --features command -- -D warnings
       - name: Docs
         run: cargo doc --workspace --no-deps --all-features
         env:
@@ -40,5 +42,9 @@ jobs:
         run: cargo test --workspace --all-features
       - name: Tests (no features)
         run: cargo test --workspace --no-default-features
+      - name: Tests (command)
+        run: cargo test --workspace --features command
+      - name: Tests (compression)
+        run: cargo test --workspace --features compression
       - name: Parity
         run: cargo xtask parity

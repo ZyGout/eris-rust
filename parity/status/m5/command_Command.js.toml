@@ -1,0 +1,581 @@
+# Status of the m5 entries of lib/command/Command.js.
+
+[[done]]
+ids = ["js-export:lib/command/Command.js:default", "js:lib/command/Command.js#Command"]
+rust = ["command::command::Command"]
+tests = []
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor", "js:lib/command/Command.js#Command.constructor@arg:generator", "js:lib/command/Command.js#Command.constructor@arg:label", "js:lib/command/Command.js#Command.constructor@arg:options", "param:js:lib/command/Command.js#Command.constructor/call:map#1/button.execute", "param:js:lib/command/Command.js#Command.constructor/call:map#1/button.response", "param:js:lib/command/Command.js#Command.constructor/call:map#1/button.responses", "param:js:lib/command/Command.js#Command.constructor/call:map#1/button.type", "param:js:lib/command/Command.js#Command.constructor/options.aliases", "param:js:lib/command/Command.js#Command.constructor/options.argsRequired", "param:js:lib/command/Command.js#Command.constructor/options.caseInsensitive", "param:js:lib/command/Command.js#Command.constructor/options.cooldown", "param:js:lib/command/Command.js#Command.constructor/options.cooldownExclusions", "param:js:lib/command/Command.js#Command.constructor/options.cooldownMessage", "param:js:lib/command/Command.js#Command.constructor/options.cooldownReturns", "param:js:lib/command/Command.js#Command.constructor/options.defaultSubcommandOptions", "param:js:lib/command/Command.js#Command.constructor/options.deleteCommand", "param:js:lib/command/Command.js#Command.constructor/options.description", "param:js:lib/command/Command.js#Command.constructor/options.dmOnly", "param:js:lib/command/Command.js#Command.constructor/options.errorMessage", "param:js:lib/command/Command.js#Command.constructor/options.fullDescription", "param:js:lib/command/Command.js#Command.constructor/options.guildOnly", "param:js:lib/command/Command.js#Command.constructor/options.hidden", "param:js:lib/command/Command.js#Command.constructor/options.hooks", "param:js:lib/command/Command.js#Command.constructor/options.invalidUsageMessage", "param:js:lib/command/Command.js#Command.constructor/options.permissionMessage", "param:js:lib/command/Command.js#Command.constructor/options.reactionButtonTimeout", "param:js:lib/command/Command.js#Command.constructor/options.reactionButtons", "param:js:lib/command/Command.js#Command.constructor/options.requirements", "param:js:lib/command/Command.js#Command.constructor/options.restartCooldown", "param:js:lib/command/Command.js#Command.constructor/options.usage", "throw:js:lib/command/Command.js#Command.constructor#1", "throw:js:lib/command/Command.js#Command.constructor/call:map#1#1", "throw:js:lib/command/Command.js#Command.constructor/call:map#1/call:map#1#1", "throw:js:lib/command/Command.js#Command.constructor/call:map#2#1"]
+rust = ["command::command::Command::new"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor/assign:this.execute#1", "js:lib/command/Command.js#Command.constructor/assign:this.execute#2"]
+rust = ["command::command::Command::execute"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor/call:map#1", "js:lib/command/Command.js#Command.constructor/call:map#1/call:map#1", "js:lib/command/Command.js#Command.constructor/call:map#1/call:map#1/return#1"]
+rust = ["command::command::CommandReactionButtons::build"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor/call:map#1/assign:button.execute#1", "js:lib/command/Command.js#Command.constructor/call:map#1/assign:button.execute#2"]
+rust = ["command::command::CommandReactionButtons::execute"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor/call:map#2", "js:lib/command/Command.js#Command.constructor/call:map#2/return#1"]
+rust = ["command::options::CommandGeneratorItem::call"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:option.cooldownReturns"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::cooldown_returns"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:option.restartCooldown"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::restart_cooldown"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.aliases"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::aliases"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.argsRequired"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::args_required"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.caseInsensitive"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::case_insensitive"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.cooldown"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::cooldown"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.cooldownExclusions"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::cooldown_exclusions"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.cooldownExclusions.channelIDs"]
+rust = ["command::command::Command::new", "command::options::CommandCooldownExclusions::channel_ids"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.cooldownExclusions.guildIDs"]
+rust = ["command::command::Command::new", "command::options::CommandCooldownExclusions::guild_ids"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.cooldownExclusions.userIDs"]
+rust = ["command::command::Command::new", "command::options::CommandCooldownExclusions::user_ids"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.cooldownMessage"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::cooldown_message"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.defaultSubcommandOptions"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::default_subcommand_options"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.deleteCommand"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::delete_command"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.description"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::description"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.dmOnly"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::dm_only"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.errorMessage"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::error_message"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.fullDescription"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::full_description"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.guildOnly"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::guild_only"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.hidden"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::hidden"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.hooks"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::hooks"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.hooks.postCheck"]
+rust = ["command::command::Command::new", "command::options::Hooks::post_check"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.hooks.postCommand"]
+rust = ["command::command::Command::new", "command::options::Hooks::post_command"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.hooks.postExecution"]
+rust = ["command::command::Command::new", "command::options::Hooks::post_execution"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.hooks.preCommand"]
+rust = ["command::command::Command::new", "command::options::Hooks::pre_command"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.invalidUsageMessage"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::invalid_usage_message"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.permissionMessage"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::permission_message"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.reactionButtonTimeout"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::reaction_button_timeout"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.reactionButtons"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::reaction_buttons"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.requirements"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::requirements"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.requirements.custom"]
+rust = ["command::command::Command::new", "command::options::CommandRequirements::custom"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.requirements.permissions"]
+rust = ["command::command::Command::new", "command::options::CommandRequirements::permissions"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.requirements.roleIDs"]
+rust = ["command::command::Command::new", "command::options::CommandRequirements::role_ids"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.requirements.roleNames"]
+rust = ["command::command::Command::new", "command::options::CommandRequirements::role_names"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.requirements.userIDs"]
+rust = ["command::command::Command::new", "command::options::CommandRequirements::user_ids"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.constructor@arg:options.usage"]
+rust = ["command::command::Command::new", "command::options::CommandOptions::usage"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::reaction_buttons_are_built"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.cooldownCheck", "param:js:lib/command/Command.js#Command.cooldownCheck/msg.author.id"]
+rust = ["command::command::Command::cooldown_check"]
+tests = ["eris_rust::command::tests::command::cooldown_check"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.cooldownCheck/setTimeout#1", "js:lib/command/Command.js#Command.cooldownCheck/setTimeout#2", "js:lib/command/Command.js#Command.cooldownCheck/setTimeout#3"]
+rust = ["command::command::Command::start_cooldown_timer"]
+tests = ["eris_rust::command::tests::command::cooldown_check"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.cooldownExclusionCheck", "param:js:lib/command/Command.js#Command.cooldownExclusionCheck/msg.author.id", "param:js:lib/command/Command.js#Command.cooldownExclusionCheck/msg.channel.guild", "param:js:lib/command/Command.js#Command.cooldownExclusionCheck/msg.channel.guild.id", "param:js:lib/command/Command.js#Command.cooldownExclusionCheck/msg.channel.id"]
+rust = ["command::command::Command::cooldown_exclusion_check"]
+tests = ["eris_rust::command::tests::command::cooldown_exclusion_check"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.executeCommand"]
+rust = ["command::command::Command::execute_command"]
+tests = ["eris_rust::command::tests::command::execute_command"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.get:fullLabel"]
+rust = ["command::command::Command::full_label"]
+tests = ["eris_rust::command::tests::command::full_label"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.permissionCheck", "js:lib/command/Command.js#Command.permissionCheck/call:map#1", "param:js:lib/command/Command.js#Command.permissionCheck/msg.author.id", "param:js:lib/command/Command.js#Command.permissionCheck/msg.channel", "param:js:lib/command/Command.js#Command.permissionCheck/msg.channel.guild", "param:js:lib/command/Command.js#Command.permissionCheck/msg.channel.guild.roles", "param:js:lib/command/Command.js#Command.permissionCheck/msg.member.roles", "throw:js:lib/command/Command.js#Command.permissionCheck#1", "throw:js:lib/command/Command.js#Command.permissionCheck#2", "throw:js:lib/command/Command.js#Command.permissionCheck#3", "throw:js:lib/command/Command.js#Command.permissionCheck#4"]
+rust = ["command::command::Command::permission_check"]
+tests = ["eris_rust::command::tests::command::permission_check"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.process", "param:js:lib/command/Command.js#Command.process/args.[]", "param:js:lib/command/Command.js#Command.process/args.length", "param:js:lib/command/Command.js#Command.process/msg._client.user.id", "param:js:lib/command/Command.js#Command.process/msg.author.id", "param:js:lib/command/Command.js#Command.process/msg.channel", "param:js:lib/command/Command.js#Command.process/msg.channel.guild", "param:js:lib/command/Command.js#Command.process/msg.command", "param:js:lib/command/Command.js#Command.process/msg.prefix"]
+rust = ["command::command::Command::process"]
+tests = ["eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand", "js:lib/command/Command.js#Command.registerSubcommand/call:forEach#1", "js:lib/command/Command.js#Command.registerSubcommand@arg:generator", "js:lib/command/Command.js#Command.registerSubcommand@arg:label", "js:lib/command/Command.js#Command.registerSubcommand@arg:options", "param:js:lib/command/Command.js#Command.registerSubcommand/options.[]", "param:js:lib/command/Command.js#Command.registerSubcommand/options.aliases", "param:js:lib/command/Command.js#Command.registerSubcommand/options.caseInsensitive", "param:js:lib/command/Command.js#Command.registerSubcommand/options.defaultSubcommandOptions", "param:js:lib/command/Command.js#Command.registerSubcommand/options.defaultSubcommandOptions.[]", "throw:js:lib/command/Command.js#Command.registerSubcommand#1", "throw:js:lib/command/Command.js#Command.registerSubcommand#2"]
+rust = ["command::command::Command::register_subcommand"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:option.cooldownReturns"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::cooldown_returns"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:option.restartCooldown"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::restart_cooldown"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.aliases"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::aliases"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.argsRequired"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::args_required"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.caseInsensitive"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::case_insensitive"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.cooldown"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::cooldown"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.cooldownExclusions"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::cooldown_exclusions"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.cooldownExclusions.channelIDs"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandCooldownExclusions::channel_ids"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.cooldownExclusions.guildIDs"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandCooldownExclusions::guild_ids"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.cooldownExclusions.userIDs"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandCooldownExclusions::user_ids"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.cooldownMessage"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::cooldown_message"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.defaultSubcommandOptions"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::default_subcommand_options"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.deleteCommand"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::delete_command"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.description"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::description"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.dmOnly"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::dm_only"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.errorMessage"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::error_message"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.fullDescription"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::full_description"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.guildOnly"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::guild_only"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.hidden"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::hidden"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.hooks"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::hooks"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.hooks.postCheck"]
+rust = ["command::command::Command::register_subcommand", "command::options::Hooks::post_check"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.hooks.postCommand"]
+rust = ["command::command::Command::register_subcommand", "command::options::Hooks::post_command"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.hooks.postExecution"]
+rust = ["command::command::Command::register_subcommand", "command::options::Hooks::post_execution"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.hooks.preCommand"]
+rust = ["command::command::Command::register_subcommand", "command::options::Hooks::pre_command"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.invalidUsageMessage"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::invalid_usage_message"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.permissionMessage"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::permission_message"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.reactionButtonTimeout"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::reaction_button_timeout"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.reactionButtons"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::reaction_buttons"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.requirements"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::requirements"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.requirements.custom"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandRequirements::custom"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.requirements.permissions"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandRequirements::permissions"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.requirements.roleIDs"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandRequirements::role_ids"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.requirements.roleNames"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandRequirements::role_names"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.requirements.userIDs"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandRequirements::user_ids"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommand@arg:options.usage"]
+rust = ["command::command::Command::register_subcommand", "command::options::CommandOptions::usage"]
+tests = ["eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_defaults"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.registerSubcommandAlias", "js:lib/command/Command.js#Command.registerSubcommandAlias@arg:alias", "js:lib/command/Command.js#Command.registerSubcommandAlias@arg:label", "throw:js:lib/command/Command.js#Command.registerSubcommandAlias#1", "throw:js:lib/command/Command.js#Command.registerSubcommandAlias#2"]
+rust = ["command::command::Command::register_subcommand_alias"]
+tests = ["eris_rust::command::tests::command::register_subcommand_alias"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.toJSON", "require:lib/command/Command.js:../structures/Base"]
+rust = ["command::command::Command::to_json"]
+tests = ["eris_rust::command::tests::command::to_json"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.toString"]
+rust = ["command::command::Command::fmt"]
+tests = ["eris_rust::command::tests::command::display"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command.unregisterSubcommand", "js:lib/command/Command.js#Command.unregisterSubcommand@arg:label"]
+rust = ["command::command::Command::unregister_subcommand"]
+tests = ["eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:aliases"]
+rust = ["command::command::Command::aliases"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:argsRequired"]
+rust = ["command::command::Command::args_required"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:caseInsensitive"]
+rust = ["command::command::Command::case_insensitive"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:cooldown"]
+rust = ["command::command::Command::cooldown"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:cooldownExclusions"]
+rust = ["command::command::Command::cooldown_exclusions"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:cooldownMessage"]
+rust = ["command::command::Command::cooldown_message"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:cooldownReturns"]
+rust = ["command::command::Command::cooldown_returns"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:defaultSubcommandOptions"]
+rust = ["command::command::Command::default_subcommand_options"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:deleteCommand"]
+rust = ["command::command::Command::delete_command"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:description"]
+rust = ["command::command::Command::description"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:dmOnly"]
+rust = ["command::command::Command::dm_only"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:errorMessage"]
+rust = ["command::command::Command::error_message"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:fullDescription"]
+rust = ["command::command::Command::full_description"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:fullLabel"]
+rust = ["command::command::Command::full_label"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:guildOnly"]
+rust = ["command::command::Command::guild_only"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:hidden"]
+rust = ["command::command::Command::hidden"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:hooks"]
+rust = ["command::command::Command::hooks"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:invalidUsageMessage"]
+rust = ["command::command::Command::invalid_usage_message"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:label"]
+rust = ["command::command::Command::label"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:parentCommand"]
+rust = ["command::command::Command::parent_command"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:permissionMessage"]
+rust = ["command::command::Command::permission_message"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:reactionButtonTimeout"]
+rust = ["command::command::Command::reaction_button_timeout"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:reactionButtons"]
+rust = ["command::command::Command::reaction_buttons"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:requirements"]
+rust = ["command::command::Command::requirements"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:restartCooldown"]
+rust = ["command::command::Command::restart_cooldown"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:subcommandAliases"]
+rust = ["command::command::Command::subcommand_aliases"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:subcommands"]
+rust = ["command::command::Command::subcommands"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]
+
+[[done]]
+ids = ["js:lib/command/Command.js#Command@prop:usage"]
+rust = ["command::command::Command::usage"]
+tests = ["eris_rust::command::tests::command::constructor_defaults", "eris_rust::command::tests::command::cooldown_check", "eris_rust::command::tests::command::cooldown_exclusion_check", "eris_rust::command::tests::command::cooldown_state", "eris_rust::command::tests::command::display", "eris_rust::command::tests::command::execute_command", "eris_rust::command::tests::command::full_label", "eris_rust::command::tests::command::generators", "eris_rust::command::tests::command::permission_check", "eris_rust::command::tests::command::process_cooldown", "eris_rust::command::tests::command::process_missing_arguments", "eris_rust::command::tests::command::process_permission", "eris_rust::command::tests::command::process_replies_are_not_awaited", "eris_rust::command::tests::command::process_runs_the_command", "eris_rust::command::tests::command::process_subcommands", "eris_rust::command::tests::command::reaction_buttons_are_built", "eris_rust::command::tests::command::register_subcommand", "eris_rust::command::tests::command::register_subcommand_alias", "eris_rust::command::tests::command::register_subcommand_defaults", "eris_rust::command::tests::command::to_json", "eris_rust::command::tests::command::unregister_subcommand"]

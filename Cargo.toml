@@ -22,6 +22,8 @@ name = "eris_rust"
 default = []
 # zlib-stream compression of the gateway (`compress` client option).
 compression = []
+# The prefix command framework (`CommandClient` and `Command`).
+command = []
 
 [dependencies]
 bitflags = "2"

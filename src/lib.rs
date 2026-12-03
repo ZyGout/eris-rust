@@ -15,6 +15,8 @@
 mod macros;
 
 pub mod client;
+#[cfg(feature = "command")]
+pub mod command;
 pub mod constants;
 pub mod error;
 pub mod errors;
@@ -30,6 +32,8 @@ pub mod util;
 pub(crate) mod test_util;
 
 pub use client::{Client, ClientOptions};
+#[cfg(feature = "command")]
+pub use command::{Command, CommandClient};
 pub use error::{Error, Result};
 
 /// The version of this crate (Eris's `VERSION`, also sent in the `User-Agent` header).

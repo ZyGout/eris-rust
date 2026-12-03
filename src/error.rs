@@ -31,6 +31,16 @@ pub enum Error {
     /// gateway command; the message is Eris's (`Authentication failed`,
     /// `Connection timeout`...).
     Gateway(GatewayError),
+    /// An error raised by the application's own code, such as a command generator, a hook or a
+    /// requirement of the command framework (Eris passes on whatever such code throws).
+    Custom(Box<dyn std::error::Error + Send + Sync>),
+}
+
+impl Error {
+    /// An error of the application's own code.
+    pub fn custom(error: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> Self {
+        Error::Custom(error.into())
+    }
 }
 
 /// A gateway error (Eris's `Error` with its `code` for close codes).
@@ -77,6 +87,7 @@ impl fmt::Display for Error {
             Error::Rest(e) => e.fmt(f),
             Error::Timeout(message) | Error::Request(message) => f.write_str(message),
             Error::Gateway(e) => e.fmt(f),
+            Error::Custom(e) => e.fmt(f),
         }
     }
 }
@@ -89,6 +100,7 @@ impl std::error::Error for Error {
             Error::Http(e) => Some(e.as_ref()),
             Error::Rest(e) => Some(e.as_ref()),
             Error::Gateway(e) => Some(e),
+            Error::Custom(e) => Some(e.as_ref()),
             _ => None,
         }
     }
