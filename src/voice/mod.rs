@@ -3,4 +3,7 @@
 //! (through FFmpeg, or directly for Ogg, WebM, DCA and PCM), and voice receive.
 
 pub mod emitter;
+pub mod piper;
 pub mod streams;
+
+pub use piper::{AudioFormat, AudioSource, Piper, PiperEvent, PlayOptions};

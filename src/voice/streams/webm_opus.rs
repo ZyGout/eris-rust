@@ -471,11 +471,13 @@ mod tests {
         let big = vec![0u8; 9 * 1024 * 1024];
         let mut data = element(&[0xEC], &big, 4);
         data.extend(element(&[0xA3], &block, 1));
-        let mut t = WebmOpusTransformer::default();
-        t.first_audio_track = Some(WebmTrack {
-            number: Some(1),
-            kind: Some(2),
-        });
+        let mut t = WebmOpusTransformer {
+            first_audio_track: Some(WebmTrack {
+                number: Some(1),
+                kind: Some(2),
+            }),
+            ..WebmOpusTransformer::default()
+        };
         let mut out = TransformOutput::default();
         for piece in data.chunks(64 * 1024) {
             t.transform(piece, &mut out).unwrap();

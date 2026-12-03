@@ -25,7 +25,7 @@ compression = []
 # The prefix command framework (`CommandClient` and `Command`).
 command = []
 # Voice connections: playback (FFmpeg, Ogg, WebM, DCA, PCM), receive, transport encryption and DAVE.
-voice = ["dep:davey", "dep:opus-pure", "dep:aes-gcm", "dep:chacha20poly1305", "tokio/process", "tokio/io-util"]
+voice = ["dep:davey", "dep:opus-pure", "dep:aes-gcm", "dep:chacha20poly1305", "tokio/process", "tokio/io-util", "tokio/fs"]
 
 [dependencies]
 aes-gcm = { version = "0.11", optional = true }

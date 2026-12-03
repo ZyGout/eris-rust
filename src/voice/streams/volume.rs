@@ -78,9 +78,11 @@ impl Transformer for VolumeTransformer {
             self.remainder = buf.split_off(buf.len() - 1);
         }
         let scaled = buf
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .flat_map(|s| {
-                let sample = f64::from(i16::from_le_bytes([s[0], s[1]]));
+                let sample = f64::from(i16::from_le_bytes(*s));
                 // `~~` truncates toward zero.
                 let num = (self.db * sample).trunc();
                 let clamped = num.clamp(-32767.0, 32767.0);
@@ -103,8 +105,10 @@ mod tests {
 
     fn read(bytes: &[u8]) -> Vec<i16> {
         bytes
-            .chunks_exact(2)
-            .map(|b| i16::from_le_bytes([b[0], b[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|b| i16::from_le_bytes(*b))
             .collect()
     }
 
