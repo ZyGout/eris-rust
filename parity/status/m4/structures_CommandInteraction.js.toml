@@ -1,0 +1,186 @@
+# Status of the m4 entries of lib/structures/CommandInteraction.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/this.channel"]
+rust = ["structures::interaction::command::CommandInteraction::channel"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/this.data"]
+rust = ["structures::interaction::command::CommandInteraction::data"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/this.data.resolved.channels"]
+rust = ["structures::interaction::data::CommandInteractionData::resolved", "structures::interaction::data::InteractionResolvedData::channels"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/this.data.resolved.members"]
+rust = ["structures::interaction::data::CommandInteractionData::resolved", "structures::interaction::data::InteractionResolvedData::members"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/this.data.resolved.messages"]
+rust = ["structures::interaction::data::CommandInteractionData::resolved", "structures::interaction::data::InteractionResolvedData::messages"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/this.data.resolved.roles"]
+rust = ["structures::interaction::data::CommandInteractionData::resolved", "structures::interaction::data::InteractionResolvedData::roles"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/this.data.resolved.users"]
+rust = ["structures::interaction::data::CommandInteractionData::resolved", "structures::interaction::data::InteractionResolvedData::users"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/this.guildID"]
+rust = ["structures::interaction::command::CommandInteraction::guild_id"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/this.member"]
+rust = ["structures::interaction::command::CommandInteraction::member"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/this.user"]
+rust = ["structures::interaction::command::CommandInteraction::user"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["defaults:js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.allowedMentions", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.allowedMentions.everyone", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.allowedMentions.roles", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.allowedMentions.users", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.attachments", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.attachments[].description", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.attachments[].filename", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.attachments[].id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].custom_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].default_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].default_values[].id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].default_values[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].disabled", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].emoji", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].label", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].max_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].min_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].options", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].options[].default", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].options[].description", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].options[].emoji", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].options[].label", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].options[].value", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].placeholder", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].sku_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].style", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.components[].url", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.content", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.flags", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.poll", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:content.tts", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:file", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:file.file", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:file.name", "js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup@arg:options.embeds", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup/content.content", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup/content.file", "throw:js:lib/structures/CommandInteraction.js#CommandInteraction.createFollowup#1"]
+rust = ["structures::interaction::command::CommandInteraction::create_followup"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_followups"]
+
+[[done]]
+ids = ["js-export:lib/structures/CommandInteraction.js:default", "js:lib/structures/CommandInteraction.js#CommandInteraction"]
+rust = ["structures::interaction::command::CommandInteraction"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.acknowledge", "js:lib/structures/CommandInteraction.js#CommandInteraction.acknowledge@arg:flags"]
+rust = ["structures::interaction::command::CommandInteraction::acknowledge"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_defer"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.constructor", "js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/call:forEach#1", "js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/call:forEach#2", "js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/call:forEach#3", "js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/call:forEach#4", "js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/call:forEach#5", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/call:forEach#2/$0.[].id", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/call:forEach#2/$0.[].user", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.channel_id", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.data", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.data.resolved", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.data.resolved.channels", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.data.resolved.members", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.data.resolved.messages", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.data.resolved.roles", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.data.resolved.users", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.guild_id", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.member", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.constructor/data.user"]
+rust = ["structures::interaction::command::CommandInteraction::new"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage/call:then#1", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.allowedMentions", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.allowedMentions.everyone", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.allowedMentions.roles", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.allowedMentions.users", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.attachments", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.attachments[].description", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.attachments[].filename", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.attachments[].id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].custom_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].default_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].default_values[].id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].default_values[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].disabled", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].emoji", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].label", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].max_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].min_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].options", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].options[].default", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].options[].description", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].options[].emoji", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].options[].label", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].options[].value", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].placeholder", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].sku_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].style", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.components[].url", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.content", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.embeds", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.flags", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.poll", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:content.tts", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:file", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:file.file", "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage@arg:file.name", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage/content.allowedMentions", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage/content.allowed_mentions", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage/content.content", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage/content.embeds"]
+rust = ["structures::interaction::command::CommandInteraction::create_message"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_messages"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.createModal", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal/call:then#1", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].custom_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].default_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].default_values[].id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].default_values[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].disabled", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].emoji", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].label", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].max_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].min_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].options", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].options[].default", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].options[].description", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].options[].emoji", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].options[].label", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].options[].value", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].placeholder", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].sku_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].style", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.components[].url", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.custom_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.createModal@arg:content.title"]
+rust = ["structures::interaction::command::CommandInteraction::create_modal"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_modal"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.defer", "js:lib/structures/CommandInteraction.js#CommandInteraction.defer/call:then#1", "js:lib/structures/CommandInteraction.js#CommandInteraction.defer@arg:flags", "throw:js:lib/structures/CommandInteraction.js#CommandInteraction.defer#1"]
+rust = ["structures::interaction::command::CommandInteraction::defer"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_defer"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.deleteMessage", "js:lib/structures/CommandInteraction.js#CommandInteraction.deleteMessage@arg:messageID", "throw:js:lib/structures/CommandInteraction.js#CommandInteraction.deleteMessage#1"]
+rust = ["structures::interaction::command::CommandInteraction::delete_message"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_deletes"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.deleteOriginalMessage", "throw:js:lib/structures/CommandInteraction.js#CommandInteraction.deleteOriginalMessage#1"]
+rust = ["structures::interaction::command::CommandInteraction::delete_original_message"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_deletes"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.allowedMentions", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.allowedMentions.everyone", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.allowedMentions.repliedUser", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.allowedMentions.roles", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.allowedMentions.users", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.attachments", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.attachments[].description", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.attachments[].filename", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.attachments[].id", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].custom_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].default_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].default_values[].id", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].default_values[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].disabled", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].emoji", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].label", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].max_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].min_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].options", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].options[].default", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].options[].description", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].options[].emoji", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].options[].label", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].options[].value", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].placeholder", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].sku_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].style", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.components[].url", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.content", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.embeds", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.flags", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:content.poll", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:file", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:file.file", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:file.name", "js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage@arg:messageID", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage/content.content", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage/content.file", "throw:js:lib/structures/CommandInteraction.js#CommandInteraction.editMessage#1"]
+rust = ["structures::interaction::command::CommandInteraction::edit_message"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_edits"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.allowedMentions", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.allowedMentions.everyone", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.allowedMentions.repliedUser", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.allowedMentions.roles", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.allowedMentions.users", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.attachments", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.attachments[].description", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.attachments[].filename", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.attachments[].id", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].custom_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].default_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].default_values[].id", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].default_values[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].disabled", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].emoji", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].label", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].max_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].min_values", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].options", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].options[].default", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].options[].description", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].options[].emoji", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].options[].label", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].options[].value", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].placeholder", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].sku_id", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].style", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.components[].url", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.content", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.embeds", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.flags", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:content.poll", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:file", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:file.file", "js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage@arg:file.name", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage/content.content", "param:js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage/content.file", "throw:js:lib/structures/CommandInteraction.js#CommandInteraction.editOriginalMessage#1"]
+rust = ["structures::interaction::command::CommandInteraction::edit_original_message"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_edits"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.getOriginalMessage", "throw:js:lib/structures/CommandInteraction.js#CommandInteraction.getOriginalMessage#1"]
+rust = ["structures::interaction::command::CommandInteraction::get_original_message"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_original"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction.launchActivity", "js:lib/structures/CommandInteraction.js#CommandInteraction.launchActivity/call:then#1", "throw:js:lib/structures/CommandInteraction.js#CommandInteraction.launchActivity#1"]
+rust = ["structures::interaction::command::CommandInteraction::launch_activity"]
+tests = ["eris_rust::structures::interaction::tests::responses::command_activity"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction@prop:appPermissions"]
+rust = ["structures::interaction::InteractionBase::app_permissions"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction", "eris_rust::structures::interaction::tests::responses::command_activity", "eris_rust::structures::interaction::tests::responses::command_defer", "eris_rust::structures::interaction::tests::responses::command_deletes", "eris_rust::structures::interaction::tests::responses::command_edits", "eris_rust::structures::interaction::tests::responses::command_followups", "eris_rust::structures::interaction::tests::responses::command_messages", "eris_rust::structures::interaction::tests::responses::command_modal", "eris_rust::structures::interaction::tests::responses::command_original"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction@prop:channel"]
+rust = ["structures::interaction::command::CommandInteraction::channel"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction", "eris_rust::structures::interaction::tests::responses::command_activity", "eris_rust::structures::interaction::tests::responses::command_defer", "eris_rust::structures::interaction::tests::responses::command_deletes", "eris_rust::structures::interaction::tests::responses::command_edits", "eris_rust::structures::interaction::tests::responses::command_followups", "eris_rust::structures::interaction::tests::responses::command_messages", "eris_rust::structures::interaction::tests::responses::command_modal", "eris_rust::structures::interaction::tests::responses::command_original"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.id", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.name", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.options", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.options[].name", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.options[].options", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.options[].type", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.options[].value", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.resolved", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.resolved.attachments", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.resolved.channels", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.resolved.members", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.resolved.roles", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.resolved.users", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.target_id", "js:lib/structures/CommandInteraction.js#CommandInteraction@prop:data.type"]
+rust = ["structures::interaction::command::CommandInteraction::data"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction", "eris_rust::structures::interaction::tests::responses::command_activity", "eris_rust::structures::interaction::tests::responses::command_defer", "eris_rust::structures::interaction::tests::responses::command_deletes", "eris_rust::structures::interaction::tests::responses::command_edits", "eris_rust::structures::interaction::tests::responses::command_followups", "eris_rust::structures::interaction::tests::responses::command_messages", "eris_rust::structures::interaction::tests::responses::command_modal", "eris_rust::structures::interaction::tests::responses::command_original"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction@prop:guildID"]
+rust = ["structures::interaction::command::CommandInteraction::guild_id"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction", "eris_rust::structures::interaction::tests::responses::command_activity", "eris_rust::structures::interaction::tests::responses::command_defer", "eris_rust::structures::interaction::tests::responses::command_deletes", "eris_rust::structures::interaction::tests::responses::command_edits", "eris_rust::structures::interaction::tests::responses::command_followups", "eris_rust::structures::interaction::tests::responses::command_messages", "eris_rust::structures::interaction::tests::responses::command_modal", "eris_rust::structures::interaction::tests::responses::command_original"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction@prop:member"]
+rust = ["structures::interaction::command::CommandInteraction::member"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction", "eris_rust::structures::interaction::tests::responses::command_activity", "eris_rust::structures::interaction::tests::responses::command_defer", "eris_rust::structures::interaction::tests::responses::command_deletes", "eris_rust::structures::interaction::tests::responses::command_edits", "eris_rust::structures::interaction::tests::responses::command_followups", "eris_rust::structures::interaction::tests::responses::command_messages", "eris_rust::structures::interaction::tests::responses::command_modal", "eris_rust::structures::interaction::tests::responses::command_original"]
+
+[[done]]
+ids = ["js:lib/structures/CommandInteraction.js#CommandInteraction@prop:user"]
+rust = ["structures::interaction::command::CommandInteraction::user"]
+tests = ["eris_rust::structures::interaction::tests::kinds::command_interaction", "eris_rust::structures::interaction::tests::responses::command_activity", "eris_rust::structures::interaction::tests::responses::command_defer", "eris_rust::structures::interaction::tests::responses::command_deletes", "eris_rust::structures::interaction::tests::responses::command_edits", "eris_rust::structures::interaction::tests::responses::command_followups", "eris_rust::structures::interaction::tests::responses::command_messages", "eris_rust::structures::interaction::tests::responses::command_modal", "eris_rust::structures::interaction::tests::responses::command_original"]
+
+[[done]]
+ids = ["require:lib/structures/CommandInteraction.js:../Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/CommandInteraction.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/CommandInteraction.js:./Channel"]
+rust = ["structures::channel::Channel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/CommandInteraction.js:./Interaction"]
+rust = ["structures::interaction::InteractionBase"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/CommandInteraction.js:./Member"]
+rust = ["structures::member::Member"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/CommandInteraction.js:./Message"]
+rust = ["structures::message::Message"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/CommandInteraction.js:./Role"]
+rust = ["structures::role::Role"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/CommandInteraction.js:./User"]
+rust = ["structures::user::User"]
+tests = []

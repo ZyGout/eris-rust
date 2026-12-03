@@ -1,0 +1,206 @@
+# Status of the m4 entries of lib/structures/ApplicationCommand.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this._client"]
+rust = ["structures::application_command::ApplicationCommand::client"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.applicationID"]
+rust = ["structures::application_command::ApplicationCommand::application_id"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.contexts"]
+rust = ["structures::application_command::ApplicationCommand::contexts"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.defaultMemberPermissions"]
+rust = ["structures::application_command::ApplicationCommand::default_member_permissions"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.description"]
+rust = ["structures::application_command::ApplicationCommand::description"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.descriptionLocalizations"]
+rust = ["structures::application_command::ApplicationCommand::description_localizations"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.descriptionLocalized"]
+rust = ["structures::application_command::ApplicationCommand::description_localized"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.guild"]
+rust = ["structures::application_command::ApplicationCommand::guild"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.handler"]
+rust = ["structures::application_command::ApplicationCommand::handler"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.integrationTypes"]
+rust = ["structures::application_command::ApplicationCommand::integration_types"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.name"]
+rust = ["structures::application_command::ApplicationCommand::name"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.nameLocalizations"]
+rust = ["structures::application_command::ApplicationCommand::name_localizations"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.nameLocalized"]
+rust = ["structures::application_command::ApplicationCommand::name_localized"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.nsfw"]
+rust = ["structures::application_command::ApplicationCommand::nsfw"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.options"]
+rust = ["structures::application_command::ApplicationCommand::options"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.type"]
+rust = ["structures::application_command::ApplicationCommand::kind"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["assign:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/this.version"]
+rust = ["structures::application_command::ApplicationCommand::version"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js-export:lib/structures/ApplicationCommand.js:default", "js:lib/structures/ApplicationCommand.js#ApplicationCommand"]
+rust = ["structures::application_command::ApplicationCommand"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/client.guilds", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.application_id", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.contexts", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.default_member_permissions", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.description", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.description_localizations", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.description_localized", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.guild_id", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.handler", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.id", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.integration_types", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.name", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.name_localizations", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.name_localized", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.nsfw", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.options", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.type", "param:js:lib/structures/ApplicationCommand.js#ApplicationCommand.constructor/data.version"]
+rust = ["structures::application_command::ApplicationCommand::new"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand.delete"]
+rust = ["structures::application_command::ApplicationCommand::delete"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.contexts", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.defaultMemberPermissions", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.description", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.descriptionLocalizations", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.handler", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.integrationTypes", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.name", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.nameLocalizations", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.nsfw", "js:lib/structures/ApplicationCommand.js#ApplicationCommand.edit@arg:command.options"]
+rust = ["structures::application_command::ApplicationCommand::edit"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand.toJSON"]
+rust = ["structures::application_command::ApplicationCommand::to_json"]
+tests = ["eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:applicationID"]
+rust = ["structures::application_command::ApplicationCommand::application_id"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:contexts"]
+rust = ["structures::application_command::ApplicationCommand::contexts"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:defaultMemberPermissions"]
+rust = ["structures::application_command::ApplicationCommand::default_member_permissions"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:description"]
+rust = ["structures::application_command::ApplicationCommand::description"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:descriptionLocalizations"]
+rust = ["structures::application_command::ApplicationCommand::description_localizations"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:descriptionLocalized"]
+rust = ["structures::application_command::ApplicationCommand::description_localized"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:guild"]
+rust = ["structures::application_command::ApplicationCommand::guild"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:handler"]
+rust = ["structures::application_command::ApplicationCommand::handler"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:id"]
+rust = ["structures::application_command::ApplicationCommand::id"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:integrationTypes"]
+rust = ["structures::application_command::ApplicationCommand::integration_types"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:name"]
+rust = ["structures::application_command::ApplicationCommand::name"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:nameLocalizations"]
+rust = ["structures::application_command::ApplicationCommand::name_localizations"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:nameLocalized"]
+rust = ["structures::application_command::ApplicationCommand::name_localized"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:nsfw"]
+rust = ["structures::application_command::ApplicationCommand::nsfw"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:options"]
+rust = ["structures::application_command::ApplicationCommand::options"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:type"]
+rust = ["structures::application_command::ApplicationCommand::kind"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["js:lib/structures/ApplicationCommand.js#ApplicationCommand@prop:version"]
+rust = ["structures::application_command::ApplicationCommand::version"]
+tests = ["eris_rust::structures::application_command::tests::edit_and_delete", "eris_rust::structures::application_command::tests::fields_and_json"]
+
+[[done]]
+ids = ["require:lib/structures/ApplicationCommand.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/ApplicationCommand.js:./Permission"]
+rust = ["structures::permission::Permission"]
+tests = []

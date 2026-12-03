@@ -1,0 +1,41 @@
+# Status of the m4 entries of index.js.
+
+[[done]]
+ids = ["export:cjs:ApplicationCommand"]
+rust = ["structures::application_command::ApplicationCommand"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:AutocompleteInteraction"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:CommandInteraction"]
+rust = ["structures::interaction::command::CommandInteraction"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:ComponentInteraction"]
+rust = ["structures::interaction::component::ComponentInteraction"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:Interaction"]
+rust = ["structures::interaction::InteractionBase"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:ModalSubmitInteraction"]
+rust = ["structures::interaction::modal_submit::ModalSubmitInteraction"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:PingInteraction"]
+rust = ["structures::interaction::ping::PingInteraction"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:UnknownInteraction"]
+rust = ["structures::interaction::unknown::UnknownInteraction"]
+tests = []

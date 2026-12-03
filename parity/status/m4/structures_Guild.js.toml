@@ -1,0 +1,46 @@
+# Status of the m4 entries of lib/structures/Guild.js.
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.bulkEditCommands", "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands", "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands[].defaultMemberPermissions", "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands[].description", "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands[].descriptionLocalizations", "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands[].id", "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands[].name", "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands[].nameLocalizations", "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands[].nsfw", "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands[].options", "js:lib/structures/Guild.js#Guild.bulkEditCommands@arg:commands[].type"]
+rust = ["structures::guild::Guild::bulk_edit_commands"]
+tests = ["eris_rust::structures::guild_commands::tests::command_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.createCommand", "js:lib/structures/Guild.js#Guild.createCommand@arg:command", "js:lib/structures/Guild.js#Guild.createCommand@arg:command.defaultMemberPermissions", "js:lib/structures/Guild.js#Guild.createCommand@arg:command.description", "js:lib/structures/Guild.js#Guild.createCommand@arg:command.descriptionLocalizations", "js:lib/structures/Guild.js#Guild.createCommand@arg:command.name", "js:lib/structures/Guild.js#Guild.createCommand@arg:command.nameLocalizations", "js:lib/structures/Guild.js#Guild.createCommand@arg:command.nsfw", "js:lib/structures/Guild.js#Guild.createCommand@arg:command.options", "js:lib/structures/Guild.js#Guild.createCommand@arg:command.type"]
+rust = ["structures::guild::Guild::create_command"]
+tests = ["eris_rust::structures::guild_commands::tests::command_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.deleteCommand", "js:lib/structures/Guild.js#Guild.deleteCommand@arg:commandID"]
+rust = ["structures::guild::Guild::delete_command"]
+tests = ["eris_rust::structures::guild_commands::tests::command_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editCommand", "js:lib/structures/Guild.js#Guild.editCommand@arg:command", "js:lib/structures/Guild.js#Guild.editCommand@arg:command.defaultMemberPermissions", "js:lib/structures/Guild.js#Guild.editCommand@arg:command.description", "js:lib/structures/Guild.js#Guild.editCommand@arg:command.descriptionLocalizations", "js:lib/structures/Guild.js#Guild.editCommand@arg:command.name", "js:lib/structures/Guild.js#Guild.editCommand@arg:command.nameLocalizations", "js:lib/structures/Guild.js#Guild.editCommand@arg:command.nsfw", "js:lib/structures/Guild.js#Guild.editCommand@arg:command.options", "js:lib/structures/Guild.js#Guild.editCommand@arg:commandID"]
+rust = ["structures::guild::Guild::edit_command"]
+tests = ["eris_rust::structures::guild_commands::tests::command_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.editCommandPermissions", "js:lib/structures/Guild.js#Guild.editCommandPermissions@arg:commandID", "js:lib/structures/Guild.js#Guild.editCommandPermissions@arg:permissions", "js:lib/structures/Guild.js#Guild.editCommandPermissions@arg:reason"]
+rust = ["structures::guild::Guild::edit_command_permissions"]
+tests = ["eris_rust::structures::guild_commands::tests::command_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getCommand", "js:lib/structures/Guild.js#Guild.getCommand@arg:commandID"]
+rust = ["structures::guild::Guild::get_command"]
+tests = ["eris_rust::structures::guild_commands::tests::command_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getCommandPermissions", "js:lib/structures/Guild.js#Guild.getCommandPermissions@arg:commandID"]
+rust = ["structures::guild::Guild::get_command_permissions"]
+tests = ["eris_rust::structures::guild_commands::tests::command_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getCommands", "js:lib/structures/Guild.js#Guild.getCommands@arg:withLocalizations"]
+rust = ["structures::guild::Guild::get_commands"]
+tests = ["eris_rust::structures::guild_commands::tests::command_delegations"]
+
+[[done]]
+ids = ["js:lib/structures/Guild.js#Guild.getGuildCommandPermissions"]
+rust = ["structures::guild::Guild::get_guild_command_permissions"]
+tests = ["eris_rust::structures::guild_commands::tests::command_delegations"]

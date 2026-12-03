@@ -17,7 +17,7 @@ lines = "70-85"
 read = true
 summary = "Converts one command option (and its choices and sub-options) from camelCase to Discord keys."
 [fn.cases]
-keys = "channelTypes, descriptionLocalizations, fileTypes, maxLength, maxValue, minLength, minValue and nameLocalizations become channel_types, description_localizations, file_types, max_length, max_value, min_length, min_value and name_localizations"
+keys = "channelTypes, descriptionLocalizations, fileTypes, maxLength, maxValue, minLength, minValue and nameLocalizations become channel_types, description_localizations, file_types, max_length, max_value, min_length, min_value and name_localizations (Rust: ApplicationCommandOption already has Discord's keys, so formatting is serializing it)"
 other-keys = "other keys (name, description, type, required, autocomplete, choices, options, ...) are kept as is"
 choices-recursive = "each choice is formatted the same way (choice nameLocalizations -> name_localizations)"
 options-recursive = "sub-options are formatted recursively"
@@ -735,7 +735,7 @@ lines = "1485-1490"
 read = true
 summary = "Deletes a global command."
 [fn.cases]
-missing-id = "a missing command id throws \"You must provide an id of the command to delete.\" without request"
+missing-id = "a missing command id throws \"You must provide an id of the command to delete.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
 endpoint = "DELETE COMMAND = /applications/{this.application.id}/commands/{commandID} (auth)"
 
 [[fn]]
@@ -753,8 +753,8 @@ lines = "1507-1515"
 read = true
 summary = "Deletes a guild command."
 [fn.cases]
-missing-guild = "a missing guild id throws \"You must provide an id of the guild which the command is in.\" without request"
-missing-id = "a missing command id throws \"You must provide an id of the command to delete.\" without request"
+missing-guild = "a missing guild id throws \"You must provide an id of the guild which the command is in.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
+missing-id = "a missing command id throws \"You must provide an id of the command to delete.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
 endpoint = "DELETE GUILD_COMMAND = /applications/{this.application.id}/guilds/{guildID}/commands/{commandID} (auth)"
 
 [[fn]]
@@ -1041,7 +1041,7 @@ summary = "Edits a global command."
 [fn.nested]
 "call:then#1" = "builds a ApplicationCommand from the response"
 [fn.cases]
-missing-id = "a missing command id throws \"You must provide an id of the command to edit.\" without request"
+missing-id = "a missing command id throws \"You must provide an id of the command to edit.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
 body = "the command formatted with _formatCommand(command, \"editCommand\")"
 response = "resolves with an ApplicationCommand"
 endpoint = "PATCH COMMAND = /applications/{this.application.id}/commands/{commandID} (auth)"
@@ -1052,8 +1052,8 @@ lines = "1980-1988"
 read = true
 summary = "Edits the permissions of a guild command (needs a Bearer token on Discord's side)."
 [fn.cases]
-missing-guild = "a missing guild id throws \"You must provide an id of the guild whose permissions you want to edit.\" without request"
-missing-command = "a missing command id throws \"You must provide an id of the command whose permissions you want to edit.\" without request"
+missing-guild = "a missing guild id throws \"You must provide an id of the guild whose permissions you want to edit.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
+missing-command = "a missing command id throws \"You must provide an id of the command whose permissions you want to edit.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
 body = "permissions as given"
 reason = "reason sent as X-Audit-Log-Reason"
 endpoint = "PUT COMMAND_PERMISSIONS = /applications/{this.application.id}/guilds/{guildID}/commands/{commandID}/permissions (auth)"
@@ -1108,7 +1108,7 @@ summary = "Edits a guild command."
 [fn.nested]
 "call:then#1" = "builds a ApplicationCommand from the response"
 [fn.cases]
-missing-id = "a missing command id throws \"You must provide an id of the command to edit.\" without request"
+missing-id = "a missing command id throws \"You must provide an id of the command to edit.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
 body = "the command formatted with _formatCommand(command, \"editGuildCommand\")"
 response = "resolves with an ApplicationCommand"
 endpoint = "PATCH GUILD_COMMAND = /applications/{this.application.id}/guilds/{guildID}/commands/{commandID} (auth)"
@@ -1737,7 +1737,7 @@ summary = "Fetches a global command."
 [fn.nested]
 "call:then#1" = "builds a ApplicationCommand from the response"
 [fn.cases]
-missing-id = "a missing command id throws \"You must provide an id of the command to get.\" without request"
+missing-id = "a missing command id throws \"You must provide an id of the command to get.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
 response = "resolves with an ApplicationCommand"
 endpoint = "GET COMMAND = /applications/{this.application.id}/commands/{commandID} (auth)"
 
@@ -1747,8 +1747,8 @@ lines = "3188-3196"
 read = true
 summary = "Fetches the permissions of a guild command."
 [fn.cases]
-missing-guild = "a missing guild id throws \"You must provide an id of the guild whose permissions you want to get.\" without request"
-missing-command = "a missing command id throws \"You must provide an id of the command whose permissions you want to get.\" without request"
+missing-guild = "a missing guild id throws \"You must provide an id of the guild whose permissions you want to get.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
+missing-command = "a missing command id throws \"You must provide an id of the command whose permissions you want to get.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
 response = "resolves with the raw permissions object"
 endpoint = "GET COMMAND_PERMISSIONS = /applications/{this.application.id}/guilds/{guildID}/commands/{commandID}/permissions (auth)"
 
@@ -1949,7 +1949,7 @@ summary = "Fetches a guild command."
 [fn.nested]
 "call:then#1" = "builds a ApplicationCommand from the response"
 [fn.cases]
-missing-id = "a missing command id throws \"You must provide an id of the command to get.\" without request"
+missing-id = "a missing command id throws \"You must provide an id of the command to get.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
 response = "resolves with an ApplicationCommand"
 endpoint = "GET GUILD_COMMAND = /applications/{this.application.id}/guilds/{guildID}/commands/{commandID} (auth)"
 
@@ -1959,7 +1959,7 @@ lines = "3476-3481"
 read = true
 summary = "Fetches the permissions of every command in a guild."
 [fn.cases]
-missing-guild = "a missing guild id throws \"You must provide an id of the guild whose permissions you want to get.\" without request"
+missing-guild = "a missing guild id throws \"You must provide an id of the guild whose permissions you want to get.\" without request (Rust: an id of 0 counts as missing and the error is returned)"
 response = "resolves with the raw permissions objects"
 endpoint = "GET GUILD_COMMAND_PERMISSIONS = /applications/{this.application.id}/guilds/{guildID}/commands/permissions (auth)"
 

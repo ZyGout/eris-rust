@@ -1,0 +1,31 @@
+# Status of the m4 entries of lib/rest/Endpoints.js.
+
+[[done]]
+ids = ["endpoint:COMMAND"]
+rust = ["rest::endpoints::command"]
+tests = ["eris_rust::client::rest::commands::tests::edit_commands"]
+
+[[done]]
+ids = ["endpoint:COMMANDS"]
+rust = ["rest::endpoints::commands"]
+tests = ["eris_rust::client::rest::commands::tests::create_commands"]
+
+[[done]]
+ids = ["endpoint:COMMAND_PERMISSIONS"]
+rust = ["rest::endpoints::command_permissions"]
+tests = ["eris_rust::client::rest::commands::tests::command_permissions"]
+
+[[done]]
+ids = ["endpoint:GUILD_COMMAND"]
+rust = ["rest::endpoints::guild_command"]
+tests = ["eris_rust::client::rest::commands::tests::edit_commands"]
+
+[[done]]
+ids = ["endpoint:GUILD_COMMANDS"]
+rust = ["rest::endpoints::guild_commands"]
+tests = ["eris_rust::client::rest::commands::tests::create_commands"]
+
+[[done]]
+ids = ["endpoint:GUILD_COMMAND_PERMISSIONS"]
+rust = ["rest::endpoints::guild_command_permissions"]
+tests = ["eris_rust::client::rest::commands::tests::command_permissions"]

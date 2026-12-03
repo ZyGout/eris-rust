@@ -46,7 +46,7 @@ content-coerced = "an object whose content is set, not null and not a string get
 content-undefined = "undefined content is left undefined (no body fields)"
 file = "a file argument is set as content.file (content defaults to {})"
 request = "calls Client.executeWebhook(applicationID, token, { wait: true, ...content }) and returns the created Message"
-wait-overridable = "a wait key given in content overrides the default true"
+wait-overridable = "a wait key given in content overrides the default true (Rust: the content type has no wait key, so a followup always waits and returns the message)"
 
 [[fn]]
 id = "js:lib/structures/CommandInteraction.js#CommandInteraction.createMessage"

@@ -1,0 +1,91 @@
+# Status of the m4 entries of lib/Client.js.
+
+[[done]]
+ids = ["defaults:js:lib/Client.js#formatCommandOption", "js:lib/Client.js#formatCommandOption"]
+rust = ["client::rest::commands::format_command_option"]
+tests = ["eris_rust::client::rest::commands::tests::command_options_use_discord_keys"]
+
+[[done]]
+ids = ["emit:js:lib/Client.js#Client._formatCommand!warn#1", "js:lib/Client.js#Client._formatCommand", "js:lib/Client.js#Client._formatCommand@arg:command", "js:lib/Client.js#Client._formatCommand@arg:method", "throw:js:lib/Client.js#Client._formatCommand#1"]
+rust = ["client::rest::commands::format_command"]
+tests = ["eris_rust::client::rest::commands::tests::format_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.bulkEditCommands", "js:lib/Client.js#Client.bulkEditCommands/call:map#1", "js:lib/Client.js#Client.bulkEditCommands/call:then#1", "js:lib/Client.js#Client.bulkEditCommands/call:then#1/call:map#1", "js:lib/Client.js#Client.bulkEditCommands@arg:commands", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].contexts", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].defaultMemberPermissions", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].description", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].descriptionLocalizations", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].handler", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].id", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].integrationTypes", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].name", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].nameLocalizations", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].nsfw", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].options", "js:lib/Client.js#Client.bulkEditCommands@arg:commands[].type", "rest:js:lib/Client.js#Client.bulkEditCommands#1"]
+rust = ["client::Client::bulk_edit_commands"]
+tests = ["eris_rust::client::rest::commands::tests::bulk_edit_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.bulkEditGuildCommands", "js:lib/Client.js#Client.bulkEditGuildCommands/call:map#1", "js:lib/Client.js#Client.bulkEditGuildCommands/call:then#1", "js:lib/Client.js#Client.bulkEditGuildCommands/call:then#1/call:map#1", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands[].defaultMemberPermissions", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands[].description", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands[].descriptionLocalizations", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands[].id", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands[].name", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands[].nameLocalizations", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands[].nsfw", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands[].options", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:commands[].type", "js:lib/Client.js#Client.bulkEditGuildCommands@arg:guildID", "rest:js:lib/Client.js#Client.bulkEditGuildCommands#1"]
+rust = ["client::Client::bulk_edit_guild_commands"]
+tests = ["eris_rust::client::rest::commands::tests::bulk_edit_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.createCommand", "js:lib/Client.js#Client.createCommand/call:then#1", "js:lib/Client.js#Client.createCommand@arg:command", "js:lib/Client.js#Client.createCommand@arg:command.contexts", "js:lib/Client.js#Client.createCommand@arg:command.defaultMemberPermissions", "js:lib/Client.js#Client.createCommand@arg:command.description", "js:lib/Client.js#Client.createCommand@arg:command.descriptionLocalizations", "js:lib/Client.js#Client.createCommand@arg:command.handler", "js:lib/Client.js#Client.createCommand@arg:command.integrationTypes", "js:lib/Client.js#Client.createCommand@arg:command.name", "js:lib/Client.js#Client.createCommand@arg:command.nameLocalizations", "js:lib/Client.js#Client.createCommand@arg:command.nsfw", "js:lib/Client.js#Client.createCommand@arg:command.options", "js:lib/Client.js#Client.createCommand@arg:command.type", "rest:js:lib/Client.js#Client.createCommand#1"]
+rust = ["client::Client::create_command"]
+tests = ["eris_rust::client::rest::commands::tests::create_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.createGuildCommand", "js:lib/Client.js#Client.createGuildCommand/call:then#1", "js:lib/Client.js#Client.createGuildCommand@arg:command", "js:lib/Client.js#Client.createGuildCommand@arg:command.defaultMemberPermissions", "js:lib/Client.js#Client.createGuildCommand@arg:command.description", "js:lib/Client.js#Client.createGuildCommand@arg:command.descriptionLocalizations", "js:lib/Client.js#Client.createGuildCommand@arg:command.name", "js:lib/Client.js#Client.createGuildCommand@arg:command.nameLocalizations", "js:lib/Client.js#Client.createGuildCommand@arg:command.nsfw", "js:lib/Client.js#Client.createGuildCommand@arg:command.options", "js:lib/Client.js#Client.createGuildCommand@arg:command.type", "js:lib/Client.js#Client.createGuildCommand@arg:guildID", "rest:js:lib/Client.js#Client.createGuildCommand#1"]
+rust = ["client::Client::create_guild_command"]
+tests = ["eris_rust::client::rest::commands::tests::create_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.createInteractionResponse", "js:lib/Client.js#Client.createInteractionResponse/call:then#1", "js:lib/Client.js#Client.createInteractionResponse@arg:file", "js:lib/Client.js#Client.createInteractionResponse@arg:file.file", "js:lib/Client.js#Client.createInteractionResponse@arg:file.name", "js:lib/Client.js#Client.createInteractionResponse@arg:interactionID", "js:lib/Client.js#Client.createInteractionResponse@arg:interactionToken", "js:lib/Client.js#Client.createInteractionResponse@arg:options", "js:lib/Client.js#Client.createInteractionResponse@arg:options.data", "js:lib/Client.js#Client.createInteractionResponse@arg:options.type", "js:lib/Client.js#Client.createInteractionResponse@arg:options.withResponse", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.interaction.activity_instance_id", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.interaction.channel_id", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.interaction.guild_id", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.interaction.id", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.interaction.response_message_ephemeral", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.interaction.response_message_id", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.interaction.response_message_loading", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.interaction.type", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.resource", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.resource.activity_instance", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.resource.message", "param:js:lib/Client.js#Client.createInteractionResponse/call:then#1/response.resource.type", "param:js:lib/Client.js#Client.createInteractionResponse/options.data", "param:js:lib/Client.js#Client.createInteractionResponse/options.data.allowedMentions", "param:js:lib/Client.js#Client.createInteractionResponse/options.data.allowed_mentions", "param:js:lib/Client.js#Client.createInteractionResponse/options.data.embed", "param:js:lib/Client.js#Client.createInteractionResponse/options.data.embeds", "param:js:lib/Client.js#Client.createInteractionResponse/options.type", "param:js:lib/Client.js#Client.createInteractionResponse/options.withResponse", "rest:js:lib/Client.js#Client.createInteractionResponse#1"]
+rust = ["client::Client::create_interaction_response"]
+tests = ["eris_rust::client::rest::interactions::tests::create_interaction_response", "eris_rust::client::rest::interactions::tests::interaction_response_with_callback_and_files"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.deleteCommand", "js:lib/Client.js#Client.deleteCommand@arg:commandID", "rest:js:lib/Client.js#Client.deleteCommand#1", "throw:js:lib/Client.js#Client.deleteCommand#1"]
+rust = ["client::Client::delete_command"]
+tests = ["eris_rust::client::rest::commands::tests::delete_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.deleteGuildCommand", "js:lib/Client.js#Client.deleteGuildCommand@arg:commandID", "js:lib/Client.js#Client.deleteGuildCommand@arg:guildID", "rest:js:lib/Client.js#Client.deleteGuildCommand#1", "throw:js:lib/Client.js#Client.deleteGuildCommand#1", "throw:js:lib/Client.js#Client.deleteGuildCommand#2"]
+rust = ["client::Client::delete_guild_command"]
+tests = ["eris_rust::client::rest::commands::tests::delete_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.editCommand", "js:lib/Client.js#Client.editCommand/call:then#1", "js:lib/Client.js#Client.editCommand@arg:command", "js:lib/Client.js#Client.editCommand@arg:command.contexts", "js:lib/Client.js#Client.editCommand@arg:command.defaultMemberPermissions", "js:lib/Client.js#Client.editCommand@arg:command.description", "js:lib/Client.js#Client.editCommand@arg:command.descriptionLocalizations", "js:lib/Client.js#Client.editCommand@arg:command.handler", "js:lib/Client.js#Client.editCommand@arg:command.integrationTypes", "js:lib/Client.js#Client.editCommand@arg:command.name", "js:lib/Client.js#Client.editCommand@arg:command.nameLocalizations", "js:lib/Client.js#Client.editCommand@arg:command.nsfw", "js:lib/Client.js#Client.editCommand@arg:command.options", "js:lib/Client.js#Client.editCommand@arg:commandID", "rest:js:lib/Client.js#Client.editCommand#1", "throw:js:lib/Client.js#Client.editCommand#1"]
+rust = ["client::Client::edit_command"]
+tests = ["eris_rust::client::rest::commands::tests::edit_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.editCommandPermissions", "js:lib/Client.js#Client.editCommandPermissions@arg:commandID", "js:lib/Client.js#Client.editCommandPermissions@arg:guildID", "js:lib/Client.js#Client.editCommandPermissions@arg:permissions", "js:lib/Client.js#Client.editCommandPermissions@arg:reason", "rest:js:lib/Client.js#Client.editCommandPermissions#1", "throw:js:lib/Client.js#Client.editCommandPermissions#1", "throw:js:lib/Client.js#Client.editCommandPermissions#2"]
+rust = ["client::Client::edit_command_permissions"]
+tests = ["eris_rust::client::rest::commands::tests::command_permissions"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.editGuildCommand", "js:lib/Client.js#Client.editGuildCommand/call:then#1", "js:lib/Client.js#Client.editGuildCommand@arg:command", "js:lib/Client.js#Client.editGuildCommand@arg:command.defaultMemberPermissions", "js:lib/Client.js#Client.editGuildCommand@arg:command.description", "js:lib/Client.js#Client.editGuildCommand@arg:command.descriptionLocalizations", "js:lib/Client.js#Client.editGuildCommand@arg:command.name", "js:lib/Client.js#Client.editGuildCommand@arg:command.nameLocalizations", "js:lib/Client.js#Client.editGuildCommand@arg:command.nsfw", "js:lib/Client.js#Client.editGuildCommand@arg:command.options", "js:lib/Client.js#Client.editGuildCommand@arg:commandID", "js:lib/Client.js#Client.editGuildCommand@arg:guildID", "rest:js:lib/Client.js#Client.editGuildCommand#1", "throw:js:lib/Client.js#Client.editGuildCommand#1"]
+rust = ["client::Client::edit_guild_command"]
+tests = ["eris_rust::client::rest::commands::tests::edit_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.getCommand", "js:lib/Client.js#Client.getCommand/call:then#1", "js:lib/Client.js#Client.getCommand@arg:commandID", "rest:js:lib/Client.js#Client.getCommand#1", "throw:js:lib/Client.js#Client.getCommand#1"]
+rust = ["client::Client::get_command"]
+tests = ["eris_rust::client::rest::commands::tests::get_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.getCommandPermissions", "js:lib/Client.js#Client.getCommandPermissions@arg:commandID", "js:lib/Client.js#Client.getCommandPermissions@arg:guildID", "rest:js:lib/Client.js#Client.getCommandPermissions#1", "throw:js:lib/Client.js#Client.getCommandPermissions#1", "throw:js:lib/Client.js#Client.getCommandPermissions#2"]
+rust = ["client::Client::get_command_permissions"]
+tests = ["eris_rust::client::rest::commands::tests::command_permissions"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.getCommands", "js:lib/Client.js#Client.getCommands/call:then#1", "js:lib/Client.js#Client.getCommands/call:then#1/call:map#1", "js:lib/Client.js#Client.getCommands@arg:withLocalizations", "rest:js:lib/Client.js#Client.getCommands#1"]
+rust = ["client::Client::get_commands"]
+tests = ["eris_rust::client::rest::commands::tests::get_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.getGuildCommand", "js:lib/Client.js#Client.getGuildCommand/call:then#1", "js:lib/Client.js#Client.getGuildCommand@arg:commandID", "js:lib/Client.js#Client.getGuildCommand@arg:guildID", "rest:js:lib/Client.js#Client.getGuildCommand#1", "throw:js:lib/Client.js#Client.getGuildCommand#1"]
+rust = ["client::Client::get_guild_command"]
+tests = ["eris_rust::client::rest::commands::tests::get_commands"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.getGuildCommandPermissions", "js:lib/Client.js#Client.getGuildCommandPermissions@arg:guildID", "rest:js:lib/Client.js#Client.getGuildCommandPermissions#1", "throw:js:lib/Client.js#Client.getGuildCommandPermissions#1"]
+rust = ["client::Client::get_guild_command_permissions"]
+tests = ["eris_rust::client::rest::commands::tests::command_permissions"]
+
+[[done]]
+ids = ["js:lib/Client.js#Client.getGuildCommands", "js:lib/Client.js#Client.getGuildCommands/call:then#1", "js:lib/Client.js#Client.getGuildCommands/call:then#1/call:map#1", "js:lib/Client.js#Client.getGuildCommands@arg:guildID", "js:lib/Client.js#Client.getGuildCommands@arg:withLocalizations", "rest:js:lib/Client.js#Client.getGuildCommands#1"]
+rust = ["client::Client::get_guild_commands"]
+tests = ["eris_rust::client::rest::commands::tests::get_commands"]
