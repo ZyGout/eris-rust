@@ -275,7 +275,7 @@ async fn buffering_pause_and_resume() {
     drop(tx);
 }
 
-// parity: VoiceConnection.sendAudioFrame:frame-size-default, VoiceConnection._sendAudioFrame:no-key, VoiceConnection.sendUDPPacket:error, VoiceConnection.heartbeat:payload, VoiceConnection.heartbeat:keep-alive, VoiceConnection.sendWS:open, VoiceConnection.sendWS:payload, VoiceConnection.sendWS:debug, VoiceConnection.sendWSBinary:open, VoiceConnection.sendWSBinary:payload, VoiceConnection.sendWSBinary:debug
+// parity: VoiceConnection.sendAudioFrame:frame-size-default, VoiceConnection.sendAudioFrame:send, VoiceConnection._sendAudioFrame:no-key, VoiceConnection.sendUDPPacket:error, VoiceConnection.heartbeat:payload, VoiceConnection.heartbeat:keep-alive, VoiceConnection.sendWS:open, VoiceConnection.sendWS:payload, VoiceConnection.sendWS:debug, VoiceConnection.sendWSBinary:open, VoiceConnection.sendWSBinary:payload, VoiceConnection.sendWSBinary:debug
 #[tokio::test]
 async fn sending() {
     // Without session key or socket, nothing is sent.

@@ -345,6 +345,23 @@ impl ExternalSender {
     }
 }
 
+impl ExternalSender {
+    /// A remove proposal for the member at a leaf index, at an epoch.
+    pub fn propose_remove(&self, epoch: u64, leaf: u32) -> Vec<u8> {
+        let message = ExternalProposal::new_remove::<OpenMlsRustCrypto>(
+            LeafNodeIndex::new(leaf),
+            self.group_id.clone(),
+            GroupEpoch::from(epoch),
+            &self.signer,
+            SenderExtensionIndex::new(0),
+        )
+        .expect("proposal");
+        VLBytes::new(message.tls_serialize_detached().expect("serialize"))
+            .tls_serialize_detached()
+            .expect("serialize")
+    }
+}
+
 /// A binary message of the voice server: sequence, opcode, payload.
 pub(crate) fn binary(sequence: u16, op: u8, payload: &[u8]) -> Vec<u8> {
     let mut m = sequence.to_be_bytes().to_vec();

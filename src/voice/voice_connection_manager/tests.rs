@@ -178,7 +178,7 @@ async fn no_timeout_once_the_voice_server_answered() {
     assert!(manager.pending_guilds().is_empty());
 }
 
-// parity: VoiceConnectionManager.voiceServerUpdate:error
+// parity: VoiceConnectionManager.voiceServerUpdate:error, VoiceConnection.disconnect:cancel-retry
 #[tokio::test]
 async fn an_error_rejects_the_join() {
     let server = VoiceServer::start().await;
@@ -201,6 +201,9 @@ async fn an_error_rejects_the_join() {
     })
     .await;
     assert!(vc.channel_id().is_none(), "disconnected for good");
+    // The reconnect the close scheduled is cancelled (Eris reconnects after 500 ms).
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    assert!(!vc.connecting() && !vc.has_ws());
 }
 
 // parity: VoiceConnectionManager.join:existing, VoiceConnectionManager.join:existing-ready, VoiceConnectionManager.join:existing-wait, VoiceConnectionManager.switch:switch

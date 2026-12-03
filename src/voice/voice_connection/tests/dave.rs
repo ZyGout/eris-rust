@@ -5,7 +5,7 @@ use std::num::NonZeroU16;
 use std::sync::Arc;
 use std::time::Duration;
 
-use davey::{DaveSession, MediaType};
+use davey::{DaveSession, MediaType, ProposalsOperationType};
 use serde_json::json;
 
 use crate::gateway::test_support::MockAction;
@@ -47,6 +47,7 @@ struct Call {
     c: Connected,
     peer: DaveSession,
     seen: Vec<Arc<VoiceConnectionEvent>>,
+    es: ExternalSender,
 }
 
 const TRANSITION: u16 = 7;
@@ -98,7 +99,7 @@ async fn e2ee_call(options: VoiceConnectionOptions) -> Call {
     .await;
     assert_eq!(transition, (TRANSITION, 1));
     seen.extend(drain(&mut c.events));
-    Call { c, peer, seen }
+    Call { c, peer, seen, es }
 }
 
 /// The DAVE frames the server receives (transport decrypted).
@@ -121,7 +122,7 @@ fn verification(vc: &VoiceConnection) -> String {
 // parity: VoiceConnection.connect:session-dave, VoiceConnection._reinitDaveSession:create, VoiceConnection._reinitDaveSession:key-package, VoiceConnection._handleBinaryMessage:header, VoiceConnection._handleBinaryMessage:external-sender, VoiceConnection._handleBinaryMessage:proposals, VoiceConnection._handleBinaryMessage:commit-welcome, VoiceConnection._handleBinaryMessage:commit-prepare, VoiceConnection.connect:dave-execute-transition, VoiceConnection._executeDaveTransition:execute, VoiceConnection._executeDaveTransition:version, VoiceConnection._executeDaveTransition:done, VoiceConnection._recognizedUsers:users, VoiceConnection._isDaveActive:active, VoiceConnection._sendAudioFrame:dave, VoiceConnection._onUDPMessage:dave, VoiceConnection._daveDecrypt:decrypt, VoiceConnection.getVerificationCode:code, VoiceConnection.get:voicePrivacyCode:code
 #[tokio::test]
 async fn encrypted_call() {
-    let Call { c, mut peer, seen } = e2ee_call(VoiceConnectionOptions::default()).await;
+    let Call { c, mut peer, seen, .. } = e2ee_call(VoiceConnectionOptions::default()).await;
     let debug = texts(&seen, true);
     assert!(
         debug.contains(&"DAVE session initialized (protocol version 1)".to_string()),
@@ -218,7 +219,7 @@ async fn decryption_failures_recover() {
     );
 }
 
-// parity: VoiceConnection.connect:dave-prepare-transition, VoiceConnection.connect:dave-transition-zero, VoiceConnection._executeDaveTransition:downgrade, VoiceConnection._executeDaveTransition:upgrade, VoiceConnection._executeDaveTransition:not-prepared, VoiceConnection._daveDecrypt:failure-downgraded, VoiceConnection._daveDecrypt:encrypted-not-active, VoiceConnection._reinitDaveSession:passthrough, VoiceConnection._sendAudioFrame:no-session
+// parity: VoiceConnection.connect:dave-prepare-transition, VoiceConnection.connect:dave-prepare-epoch, VoiceConnection._reinitDaveSession:pending, VoiceConnection.connect:dave-transition-zero, VoiceConnection._executeDaveTransition:downgrade, VoiceConnection._executeDaveTransition:upgrade, VoiceConnection._executeDaveTransition:not-prepared, VoiceConnection._daveDecrypt:failure-downgraded, VoiceConnection._daveDecrypt:encrypted-not-active, VoiceConnection._reinitDaveSession:passthrough, VoiceConnection._sendAudioFrame:no-session
 #[tokio::test]
 async fn downgrade_and_upgrade() {
     let Call { mut c, mut peer, .. } = e2ee_call(VoiceConnectionOptions::default()).await;
@@ -265,10 +266,15 @@ async fn downgrade_and_upgrade() {
     .await;
     // Upgrade: epoch 1 creates a new group; the session lets plain frames through until a
     // transition other than 0 runs.
+    c.vc.run(|ctx| ctx.st.dave_pending_transitions.insert(99, 1));
     c.socket
         .send(json!({ "op": 24, "d": { "epoch": 1, "protocol_version": 1 } }));
     let key_package = recv_binary(&mut c.socket).await;
     assert_eq!(key_package[0], 26);
+    assert!(
+        c.vc.run(|ctx| ctx.st.dave_pending_transitions.is_empty()),
+        "the reinitialised session forgets the prepared transitions"
+    );
     let debug = texts(&drain(&mut c.events), true);
     assert!(
         debug.contains(&"Preparing DAVE epoch 1 (protocol version 1)".to_string()),
@@ -433,4 +439,99 @@ async fn binary_failures() {
     });
     let debug = texts(&drain(&mut c.events), true);
     assert!(debug.contains(&"DAVE session reset".to_string()));
+}
+
+/// The server announces a commit with a transition; the bot says it is ready, then executes the
+/// transition when told to. Returns the commit the bot sent.
+async fn commit_round(c: &mut Connected, seq: u16, transition: u16) -> (Vec<u8>, Option<Vec<u8>>) {
+    let commit_welcome = recv_binary(&mut c.socket).await;
+    assert_eq!(commit_welcome[0], 28);
+    let (commit, welcome) = split_commit_welcome(&commit_welcome[1..]);
+    let mut announce = transition.to_be_bytes().to_vec();
+    announce.extend(&commit);
+    c.socket.act(MockAction::Binary(binary(seq, 29, &announce)));
+    let ready = c.socket.recv_op(23).await;
+    assert_eq!(ready["d"], json!({ "transition_id": transition }));
+    (commit, welcome)
+}
+
+async fn execute(c: &mut Connected, transition: u16) {
+    c.socket.send(json!({ "op": 22, "d": { "transition_id": transition } }));
+    until(&mut c.events, |e| {
+        matches!(e, VoiceConnectionEvent::DaveTransition { transition_id, .. } if *transition_id == transition)
+            .then_some(())
+    })
+    .await;
+}
+
+/// A third member joins the group, then the second one leaves: the bot commits each change, and
+/// its audio is readable by the members only.
+// parity: VoiceConnection._handleBinaryMessage:proposals, VoiceConnection._handleBinaryMessage:commit-welcome, VoiceConnection._handleBinaryMessage:commit-prepare, VoiceConnection._recognizedUsers:users
+#[tokio::test]
+async fn members_join_and_leave() {
+    const THIRD: u64 = 13;
+    let Call {
+        mut c, mut peer, es, ..
+    } = e2ee_call(VoiceConnectionOptions::default()).await;
+    let v1 = NonZeroU16::new(1).unwrap();
+    // Epoch 1 -> 2: the third member is announced, then proposed to every member.
+    c.socket
+        .send(json!({ "op": 11, "d": { "user_ids": [THIRD.to_string()] } }));
+    let mut third = DaveSession::new(v1, THIRD, CHANNEL, None).unwrap();
+    third.set_external_sender(&es.marshalled()).unwrap();
+    let add = es.propose_add(1, &third.create_key_package().unwrap());
+    let mut proposals = vec![0u8];
+    proposals.extend(&add);
+    c.socket.act(MockAction::Binary(binary(7, 27, &proposals)));
+    peer.process_proposals(ProposalsOperationType::APPEND, &add, Some(&[BOT, PEER, THIRD]))
+        .unwrap();
+    let (commit, welcome) = commit_round(&mut c, 8, 8).await;
+    assert!(peer.process_commit(&commit).unwrap());
+    third
+        .process_welcome(
+            &welcome.expect("a welcome for the third member"),
+            Some(&[BOT, PEER, THIRD]),
+        )
+        .unwrap();
+    for member in [&mut peer, &mut third] {
+        member.prepare_transition(8, 1).unwrap();
+        assert!(member.execute_transition(8).unwrap());
+    }
+    execute(&mut c, 8).await;
+    c.vc.send_audio_frame(b"to both", None);
+    let frame = audio(&c.server).await;
+    assert_eq!(peer.decrypt(BOT, MediaType::AUDIO, &frame).unwrap(), b"to both");
+    assert_eq!(third.decrypt(BOT, MediaType::AUDIO, &frame).unwrap(), b"to both");
+    // Epoch 2 -> 3: the peer disconnects and is revoked (leaf 1: the bot created the group).
+    c.socket.send(json!({ "op": 13, "d": { "user_id": PEER.to_string() } }));
+    let remove = es.propose_remove(2, 1);
+    let mut proposals = vec![0u8];
+    proposals.extend(&remove);
+    c.socket.act(MockAction::Binary(binary(9, 27, &proposals)));
+    third
+        .process_proposals(ProposalsOperationType::APPEND, &remove, None)
+        .unwrap();
+    let (commit, welcome) = commit_round(&mut c, 10, 9).await;
+    assert!(welcome.is_none(), "nobody to welcome");
+    assert!(third.process_commit(&commit).unwrap());
+    third.prepare_transition(9, 1).unwrap();
+    assert!(third.execute_transition(9).unwrap());
+    execute(&mut c, 9).await;
+    assert_eq!(
+        c.vc.run(|ctx| crate::voice::voice_connection::recognized_users(&ctx.st)),
+        vec![THIRD, BOT]
+    );
+    c.vc.send_audio_frame(b"to the third", None);
+    let frame = audio(&c.server).await;
+    assert_eq!(third.decrypt(BOT, MediaType::AUDIO, &frame).unwrap(), b"to the third");
+    assert!(
+        peer.decrypt(BOT, MediaType::AUDIO, &frame).is_err(),
+        "the revoked member cannot read the new epoch"
+    );
+    // Verification codes: the third member's matches, the revoked peer has none.
+    assert_eq!(
+        c.vc.get_verification_code(UserId::new(THIRD)).unwrap(),
+        third.get_verification_code(BOT).unwrap()
+    );
+    assert!(c.vc.get_verification_code(UserId::new(PEER)).is_err());
 }

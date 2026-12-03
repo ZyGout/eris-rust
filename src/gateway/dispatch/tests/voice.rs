@@ -165,7 +165,7 @@ async fn voice_server_update_without_join() {
     assert!(w.client.voice_connections().is_empty(), "no join waits for it");
 }
 
-// parity: Client.joinVoiceChannel:gateway
+// parity: Client.joinVoiceChannel:gateway, Client.joinVoiceChannel:non-guild
 #[tokio::test(start_paused = true)]
 async fn join_outside_a_guild() {
     let mut w = voice_world(ClientOptions::default());
