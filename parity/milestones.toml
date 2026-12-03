@@ -20,7 +20,7 @@
 # `current` is the last finished milestone: `cargo xtask parity` (default scope) checks every
 # entry and case of that milestone and the ones before it.
 
-current = "m6"
+current = "m7"
 
 [[milestone]]
 id = "m1"
@@ -45,6 +45,12 @@ title = "Command framework"
 [[milestone]]
 id = "m6"
 title = "Voice"
+
+# No inventory entry: the examples and guides of Eris, checked by building the examples and
+# compiling the guides' code (doctests).
+[[milestone]]
+id = "m7"
+title = "Documentation"
 
 # ------------------------------------------------------------------------------ registry cases
 
