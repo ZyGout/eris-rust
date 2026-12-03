@@ -6,6 +6,7 @@ use serde_json::json;
 use super::*;
 use crate::client::rest::test_support::mock;
 use crate::rest::FileContent;
+use crate::types::component::Component;
 
 fn thread(id: u64) -> Value {
     json!({ "id": id.to_string(), "type": 11, "guild_id": "1", "parent_id": "10", "name": "t",
@@ -79,7 +80,7 @@ async fn create_forum_post() {
                 everyone: true,
                 ..Default::default()
             }),
-            components: Some(vec![json!({ "type": 10, "content": "x" })]),
+            components: Some(vec![Component::from_value(json!({ "type": 10, "content": "x" }))]),
             ..Default::default()
         },
         ..Default::default()

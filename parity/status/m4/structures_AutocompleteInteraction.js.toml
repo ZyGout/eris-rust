@@ -1,0 +1,86 @@
+# Status of the m4 entries of lib/structures/AutocompleteInteraction.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor/this.channel"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::channel"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor/this.data"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::data"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor/this.guildID"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::guild_id"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor/this.member"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::member"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction"]
+
+[[done]]
+ids = ["assign:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor/this.user"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::user"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction"]
+
+[[done]]
+ids = ["js-export:lib/structures/AutocompleteInteraction.js:default", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.acknowledge", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.acknowledge@arg:choices", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.acknowledge@arg:choices[].name", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.acknowledge@arg:choices[].value"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::acknowledge"]
+tests = ["eris_rust::structures::interaction::tests::responses::autocomplete_result"]
+
+[[done]]
+ids = ["js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor", "param:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor/data.channel_id", "param:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor/data.data", "param:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor/data.guild_id", "param:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor/data.member", "param:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.constructor/data.user"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::new"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction"]
+
+[[done]]
+ids = ["js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.result", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.result/call:then#1", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.result@arg:choices", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.result@arg:choices[].name", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.result@arg:choices[].value", "throw:js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction.result#1"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::result"]
+tests = ["eris_rust::structures::interaction::tests::responses::autocomplete_result"]
+
+[[done]]
+ids = ["js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:appPermissions"]
+rust = ["structures::interaction::InteractionBase::app_permissions"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction", "eris_rust::structures::interaction::tests::responses::autocomplete_result"]
+
+[[done]]
+ids = ["js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:channel"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::channel"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction", "eris_rust::structures::interaction::tests::responses::autocomplete_result"]
+
+[[done]]
+ids = ["js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data.id", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data.name", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data.options", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data.options[].focused", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data.options[].name", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data.options[].options", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data.options[].type", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data.options[].value", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data.target_id", "js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:data.type"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::data"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction", "eris_rust::structures::interaction::tests::responses::autocomplete_result"]
+
+[[done]]
+ids = ["js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:guildID"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::guild_id"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction", "eris_rust::structures::interaction::tests::responses::autocomplete_result"]
+
+[[done]]
+ids = ["js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:member"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::member"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction", "eris_rust::structures::interaction::tests::responses::autocomplete_result"]
+
+[[done]]
+ids = ["js:lib/structures/AutocompleteInteraction.js#AutocompleteInteraction@prop:user"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction::user"]
+tests = ["eris_rust::structures::interaction::tests::kinds::autocomplete_interaction", "eris_rust::structures::interaction::tests::responses::autocomplete_result"]
+
+[[done]]
+ids = ["require:lib/structures/AutocompleteInteraction.js:../Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/AutocompleteInteraction.js:./Interaction"]
+rust = ["structures::interaction::InteractionBase"]
+tests = []

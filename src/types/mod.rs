@@ -3,8 +3,10 @@
 //! with Eris's `camelCase` keys, as its `toJSON` gives them).
 
 pub mod application;
+pub mod application_command;
 pub mod auto_moderation;
 pub mod channel;
+pub mod component;
 pub mod guild;
 pub mod guild_scheduled_event;
 pub mod guild_settings;

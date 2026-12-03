@@ -1,0 +1,256 @@
+# Status of the m4 entries of lib/structures/Interaction.js.
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction._resolveGuild/this._partialGuild"]
+rust = ["structures::interaction::InteractionBase::partial_guild"]
+tests = ["eris_rust::structures::interaction::tests::base::resolved_guilds"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this._client"]
+rust = ["structures::interaction::InteractionBase::client"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.acknowledged", "assign:js:lib/structures/Interaction.js#Interaction.update/this.acknowledged"]
+rust = ["structures::interaction::InteractionBase::acknowledged"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.appPermissions"]
+rust = ["structures::interaction::InteractionBase::app_permissions"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.applicationID"]
+rust = ["structures::interaction::InteractionBase::application_id"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.attachmentSizeLimit"]
+rust = ["structures::interaction::InteractionBase::attachment_size_limit"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.authorizingIntegrationOwners"]
+rust = ["structures::interaction::InteractionBase::authorizing_integration_owners"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.context"]
+rust = ["structures::interaction::InteractionBase::context"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.entitlements"]
+rust = ["structures::interaction::InteractionBase::entitlements"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.guildLocale"]
+rust = ["structures::interaction::InteractionBase::guild_locale"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.locale"]
+rust = ["structures::interaction::InteractionBase::locale"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.token"]
+rust = ["structures::interaction::InteractionBase::token"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.type"]
+rust = ["structures::interaction::InteractionBase::kind"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["assign:js:lib/structures/Interaction.js#Interaction.constructor/this.version"]
+rust = ["structures::interaction::InteractionBase::version"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["defaults:js:lib/structures/Interaction.js#Interaction._resolveChannel", "js:lib/structures/Interaction.js#Interaction._resolveChannel", "js:lib/structures/Interaction.js#Interaction._resolveChannel@arg:channel", "js:lib/structures/Interaction.js#Interaction._resolveChannel@arg:data", "param:js:lib/structures/Interaction.js#Interaction._resolveChannel/channel.app_permissions", "param:js:lib/structures/Interaction.js#Interaction._resolveChannel/channel.guild_id", "param:js:lib/structures/Interaction.js#Interaction._resolveChannel/channel.id", "param:js:lib/structures/Interaction.js#Interaction._resolveChannel/channel.permissions", "param:js:lib/structures/Interaction.js#Interaction._resolveChannel/channel.recipients", "param:js:lib/structures/Interaction.js#Interaction._resolveChannel/channel.type", "param:js:lib/structures/Interaction.js#Interaction._resolveChannel/data.guild_id"]
+rust = ["structures::interaction::InteractionBase::resolve_channel"]
+tests = ["eris_rust::structures::interaction::tests::base::resolved_channels"]
+
+[[done]]
+ids = ["defaults:js:lib/structures/Interaction.js#Interaction._resolveGuild", "js:lib/structures/Interaction.js#Interaction._resolveGuild", "js:lib/structures/Interaction.js#Interaction._resolveGuild@arg:data", "param:js:lib/structures/Interaction.js#Interaction._resolveGuild/data.guild", "param:js:lib/structures/Interaction.js#Interaction._resolveGuild/data.guild_id"]
+rust = ["structures::interaction::InteractionBase::resolve_guild"]
+tests = ["eris_rust::structures::interaction::tests::base::resolved_guilds"]
+
+[[done]]
+ids = ["emit:js:lib/structures/Interaction.js#Interaction.static:from!warn#1", "js:lib/structures/Interaction.js#Interaction.static:from", "param:js:lib/structures/Interaction.js#Interaction.static:from/data.type"]
+rust = ["structures::interaction::Interaction::from_payload"]
+tests = ["eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type"]
+
+[[done]]
+ids = ["js-export:lib/structures/Interaction.js:default", "js:lib/structures/Interaction.js#Interaction"]
+rust = ["structures::interaction::InteractionBase"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction._resolveMember", "js:lib/structures/Interaction.js#Interaction._resolveMember@arg:data", "js:lib/structures/Interaction.js#Interaction._resolveMember@arg:member", "param:js:lib/structures/Interaction.js#Interaction._resolveMember/member.id", "param:js:lib/structures/Interaction.js#Interaction._resolveMember/member.user", "param:js:lib/structures/Interaction.js#Interaction._resolveMember/member.user.id"]
+rust = ["structures::interaction::InteractionBase::resolve_member"]
+tests = ["eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction.constructor", "js:lib/structures/Interaction.js#Interaction.constructor/call:map#1", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.app_permissions", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.application_id", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.attachment_size_limit", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.authorizing_integration_owners", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.context", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.entitlements", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.guild_locale", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.id", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.locale", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.token", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.type", "param:js:lib/structures/Interaction.js#Interaction.constructor/data.version"]
+rust = ["structures::interaction::InteractionBase::new"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction.update"]
+rust = ["structures::interaction::InteractionBase::update"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:acknowledged"]
+rust = ["structures::interaction::InteractionBase::acknowledged"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:appPermissions"]
+rust = ["structures::interaction::InteractionBase::app_permissions"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:applicationID"]
+rust = ["structures::interaction::InteractionBase::application_id"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:attachmentSizeLimit"]
+rust = ["structures::interaction::InteractionBase::attachment_size_limit"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:authorizingIntegrationOwners", "js:lib/structures/Interaction.js#Interaction@prop:authorizingIntegrationOwners.guildInstall", "js:lib/structures/Interaction.js#Interaction@prop:authorizingIntegrationOwners.userInstall"]
+rust = ["structures::interaction::InteractionBase::authorizing_integration_owners"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:context"]
+rust = ["structures::interaction::InteractionBase::context"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:createdAt"]
+rust = ["id::InteractionId::created_at"]
+tests = ["eris_rust::structures::base::tests::created_at_adds_the_discord_epoch", "eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:entitlements"]
+rust = ["structures::interaction::InteractionBase::entitlements"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:guildLocale"]
+rust = ["structures::interaction::InteractionBase::guild_locale"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:id"]
+rust = ["structures::interaction::InteractionBase::id"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:locale"]
+rust = ["structures::interaction::InteractionBase::locale"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:token"]
+rust = ["structures::interaction::InteractionBase::token"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:type"]
+rust = ["structures::interaction::InteractionBase::kind"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["js:lib/structures/Interaction.js#Interaction@prop:version"]
+rust = ["structures::interaction::InteractionBase::version"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields", "eris_rust::structures::interaction::tests::base::from_builds_the_kind_of_the_type", "eris_rust::structures::interaction::tests::base::resolved_channels", "eris_rust::structures::interaction::tests::base::resolved_guilds", "eris_rust::structures::interaction::tests::base::resolved_members"]
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:../Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:../util/Collection"]
+rust = ["util::collection::Collection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./AutocompleteInteraction"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./Base"]
+rust = ["structures::base::Base"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./Channel"]
+rust = ["structures::channel::Channel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./CommandInteraction"]
+rust = ["structures::interaction::command::CommandInteraction"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./ComponentInteraction"]
+rust = ["structures::interaction::component::ComponentInteraction"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./Entitlement"]
+rust = ["structures::entitlement::Entitlement"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./Guild"]
+rust = ["structures::guild::Guild"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./GuildChannel"]
+rust = ["structures::guild_channel::GuildChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./ModalSubmitInteraction.js"]
+rust = ["structures::interaction::modal_submit::ModalSubmitInteraction"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./Permission"]
+rust = ["structures::permission::Permission"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./PermissionOverwrite"]
+rust = ["structures::permission_overwrite::PermissionOverwrite"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./PingInteraction"]
+rust = ["structures::interaction::ping::PingInteraction"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./ThreadChannel"]
+rust = ["structures::thread_channel::ThreadChannel"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/Interaction.js:./UnknownInteraction"]
+rust = ["structures::interaction::unknown::UnknownInteraction"]
+tests = []

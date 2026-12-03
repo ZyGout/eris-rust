@@ -5,7 +5,9 @@ use serde_json::json;
 
 use super::*;
 use crate::client::rest::test_support::mock;
+use crate::id::MessageId;
 use crate::rest::FileContent;
+use crate::types::component::Component;
 
 fn webhook(id: u64) -> Value {
     json!({ "id": id.to_string(), "type": 1, "name": "hook", "avatar": null, "channel_id": "10", "guild_id": "1", "application_id": null, "token": "tok" })
@@ -128,7 +130,7 @@ async fn execute_webhook() {
         applied_tags: Some(vec![Snowflake::new(4)]),
         auth: true,
         avatar_url: Some("https://a".into()),
-        components: Some(vec![json!({ "type": 10, "content": "x" })]),
+        components: Some(vec![Component::from_value(json!({ "type": 10, "content": "x" }))]),
         content: Some("hi".into()),
         thread_id: Some(ChannelId::new(20)),
         thread_name: Some("t".into()),
@@ -334,7 +336,9 @@ async fn edit_webhook_message() {
     let options = WebhookPayloadEdit {
         allowed_mentions: Some(AllowedMentions::default()),
         attachments: Some(None),
-        components: Some(Some(vec![json!({ "type": 17 })])),
+        components: Some(Some(vec![Component::from_value(
+            json!({ "type": 17, "components": [] }),
+        )])),
         content: Some(None),
         embeds: Some(Some(vec![])),
         flags: Some(None),
@@ -370,7 +374,7 @@ async fn edit_webhook_message() {
     assert!(r[0].header("authorization").is_none());
     assert_eq!(
         r[0].json(),
-        json!({ "content": null, "embeds": [], "components": [{ "type": 17 }], "attachments": null, "flags": 32768, "poll": null, "allowed_mentions": { "parse": [] } })
+        json!({ "content": null, "embeds": [], "components": [{ "type": 17, "components": [] }], "attachments": null, "flags": 32768, "poll": null, "allowed_mentions": { "parse": [] } })
     );
     assert_eq!(
         (r[1].path.as_str(), r[1].json()),

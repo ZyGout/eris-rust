@@ -1,0 +1,31 @@
+# Status of the m4 entries of lib/structures/PingInteraction.js.
+
+[[done]]
+ids = ["js-export:lib/structures/PingInteraction.js:default", "js:lib/structures/PingInteraction.js#PingInteraction"]
+rust = ["structures::interaction::ping::PingInteraction"]
+tests = []
+
+[[done]]
+ids = ["js:lib/structures/PingInteraction.js#PingInteraction.acknowledge"]
+rust = ["structures::interaction::ping::PingInteraction::acknowledge"]
+tests = ["eris_rust::structures::interaction::tests::responses::ping_pong"]
+
+[[done]]
+ids = ["js:lib/structures/PingInteraction.js#PingInteraction.constructor"]
+rust = ["structures::interaction::ping::PingInteraction::new"]
+tests = ["eris_rust::structures::interaction::tests::base::common_fields"]
+
+[[done]]
+ids = ["js:lib/structures/PingInteraction.js#PingInteraction.pong", "js:lib/structures/PingInteraction.js#PingInteraction.pong/call:then#1", "throw:js:lib/structures/PingInteraction.js#PingInteraction.pong#1"]
+rust = ["structures::interaction::ping::PingInteraction::pong"]
+tests = ["eris_rust::structures::interaction::tests::responses::ping_pong"]
+
+[[done]]
+ids = ["require:lib/structures/PingInteraction.js:../Constants"]
+rust = ["constants"]
+tests = []
+
+[[done]]
+ids = ["require:lib/structures/PingInteraction.js:./Interaction"]
+rust = ["structures::interaction::InteractionBase"]
+tests = []

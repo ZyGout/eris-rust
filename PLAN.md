@@ -107,6 +107,8 @@ All measured on this Windows machine (Rust 1.98.1 stable, MSVC toolchain): none 
 | flate2 (miniz_oxide backend) | 1.1.11 | gzip/deflate REST answers, zlib-stream | pure Rust backend; zlib-stream with a shared context and sync flush tested |
 | httpdate | 1.0.3 (2023-08-13, stable and complete) | the `Date` header used for clock-offset correction | tiny, no dependencies |
 | fastrand | 2.5.0 (2026-07-19) | 502 retry jitter, random response picks of Command | tiny, no dependencies |
+| regex-lite | 0.1 | the route and mention patterns of RequestHandler and Message | no Unicode tables, small |
+| regex (`unicode-gencat` and `unicode-script` only) | 1.13.2 | the check of chat input command names, `^[-_\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$` | regex-lite has no Unicode classes; only the general category and script tables are compiled |
 
 Voice (feature `voice`):
 
@@ -220,8 +222,8 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 117 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
-- **Appendix B: 62 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
+- **Appendix A: 118 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix B: 82 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
 ### 8.10 Porting conventions (as built)
@@ -297,6 +299,8 @@ Scope: `--scope current` (the default) checks the milestones up to `current`; `-
 Generated tests come with the milestones that need them (`cargo xtask gen`, with a check that the generated files are up to date), so that the expectations come from the inventory and not from the hand that writes the code:
 
 - **Constants** (models milestone): every value of Constants.js, compared with the Rust constant.
+- **Interactions** (`src/structures/interaction/`): `Interaction` is an enum of the six kinds Eris's `Interaction.from` builds; each kind holds the common fields in `base` (`InteractionBase`, Eris's `Interaction`) and dereferences to it. `acknowledged` is an atomic flag, so an interaction shared behind an `Arc` can be answered from any task. The responses Eris repeats in each class are written once on `InteractionBase` (`responses.rs`); each kind has the methods of its Eris class, each a one-line call with that class's error messages. The resolved users and members go through the user and member caches as in Eris, the resolved data is kept in maps keyed by id, and a channel of the resolved data is built with `Channel.from`'s rules plus `_resolveChannel`'s (copied overwrites, permissions).
+- **Components** (`src/types/component.rs`): one `Component` enum read and written with its `type`, used by every message, webhook and interaction content; a component of an unknown type, or in a shape the port cannot read, is kept as raw JSON, so nothing Discord sends is lost. Command options, choices and permissions (`src/types/application_command.rs`) have Discord's keys, which is what Eris's `formatCommandOption` converts to.
 - **REST** (REST milestone, written by hand rather than generated): for every method that calls an endpoint, a test calls the Rust method against the local mock HTTP server and checks the HTTP method, the path with its parameters, the query string, every body key in snake_case, the audit-log reason header and multipart where they apply; each test names the registry cases and endpoints it proves in `// parity:` markers, and the endpoint check accepts only a test that runs the mock server (URL-only endpoints get exact URL tests). The request shapes vary too much (multipart, raw bodies, query strings built by hand, token or bot authorization, retries) for a `calls.toml` table to describe them without restating the code, so the planned generator was dropped; the registry cases keep the expectations independent of the code. The structure methods that delegate to a Client method are tested the same way, by the request they send.
 - **Events** (gateway milestone): for every dispatched event, a realistic payload fixture (`parity/fixtures/events/`, with unknown fields and unknown types) is fed through the dispatcher; the test checks that every payload field reaches the typed event and the cache effect stated in the registry.
 
@@ -319,6 +323,8 @@ Generated tests come with the milestones that need them (`cargo xtask gen`, with
    - Then a real run against Discord with your test bot: I will ask for the token then, read only from `DISCORD_TOKEN` and never written to a tracked file (`tests/live_gateway.rs`, ignored by default).
    - `INTERACTION_CREATE` and its `interactionCreate` event come with the interactions, `VOICE_SERVER_UPDATE` and the client's `voiceConnections` with voice (rules in `milestones.toml`): the gateway ignores both packets until then.
 4. **Interactions and components, V2 included.**
+   - The six interaction kinds and their responses, `INTERACTION_CREATE`, the typed components (V2 and modal components included), the application command methods of the client, of `Guild` and of `ApplicationCommand`, and `createInteractionResponse` with its callback response.
+   - Mock-server tests for every response of every kind, and a real run with the test bot (`tests/live_interactions.rs`, ignored): commands created, edited and deleted, then a slash command, a button and a modal used by hand.
 5. **Command framework.**
 6. **Voice.**
    - UDP and IP discovery, both encryption modes, Opus, the FFmpeg, Ogg, WebM, DCA and volume pipeline, SharedStream, receive, seedVoiceConnections.
@@ -350,7 +356,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-117 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+118 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -371,6 +377,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.getRESTGuildRole` | `rust-guild-id` | the Rust Role keeps the requested guild id |
 | `Client.js` | `Client.getRESTGuildRoles` | `response` | resolves with a Role per role, built without guild (Eris roles then throw on iconURL; the Rust roles keep the guild id and the client) |
 | `Client.js` | `Client.validateDiscoverySearchTerm` | `query` | ?term=<term> appended with encodeURI (not component encoding), so &, =, # and / in the term pass as is: a term can add query parameters or cut the URL; the Rust port encodes it as a URI component, so it stays one query value; security |
+| `Client.js` | `Client._formatCommand` | `other-types-name` | user and message command names are not lowercased or checked (Rust: an edit gives the type of the command in kind, which only picks the name rules and is not sent, and ApplicationCommand::edit fills it from the command, where Eris checks the new name of a user or message command as a chat input name) |
 | `command/Command.js` | `Command.permissionCheck` | `role-names-validation` | Eris checks the member's names instead of the requirement, so a non-array requirement is iterated as is; the Rust port rejects it with "Role names requirement is not an array" |
 | `command/Command.js` | `Command.permissionCheck` | `no-member` | a guild message without member (webhook) counts as having no role (Eris throws a TypeError) |
 | `command/Command.js` | `Command.process` | `fire-and-forget` | deletions and check replies are not awaited; Eris leaves their failures unhandled, the Rust port emits them as error |
@@ -474,23 +481,36 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix B. Other Rust-side notes in the registry
 
-62 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
+82 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
 | `Client.js` | `sleep` | `delay` | resolves after ms milliseconds (tokio sleep in Rust) |
+| `Client.js` | `formatCommandOption` | `keys` | channelTypes, descriptionLocalizations, fileTypes, maxLength, maxValue, minLength, minValue and nameLocalizations become channel_types, description_localizations, file_types, max_length, max_value, min_length, min_value and name_localizations (Rust: ApplicationCommandOption already has Discord's keys, so formatting is serializing it) |
 | `Client.js` | `Client.constructor` | `compress-unavailable` | compress is forced to false when no zlib implementation is available (Rust: compress requires the compression cargo feature; without it the option is rejected at compile time) |
 | `Client.js` | `Client.constructor` | `token-hidden` | the token is stored as a non-enumerable property (Rust: not printed by Debug) |
 | `Client.js` | `Client.bulkEditCommands` | `application-required` | uses the cached application id (Rust: returns an error before ready instead of throwing a TypeError) |
 | `Client.js` | `Client.connect` | `invalid-token` | a non-string token rejects with Error 'Invalid token "<token>"' (Rust: the token is a String, so this cannot happen) |
 | `Client.js` | `Client.createRole` | `response-uncached` | otherwise resolves with a Role without guild (Rust: the Role keeps the guild id, as the other REST roles) |
+| `Client.js` | `Client.deleteCommand` | `missing-id` | a missing command id throws "You must provide an id of the command to delete." without request (Rust: an id of 0 counts as missing and the error is returned) |
+| `Client.js` | `Client.deleteGuildCommand` | `missing-guild` | a missing guild id throws "You must provide an id of the guild which the command is in." without request (Rust: an id of 0 counts as missing and the error is returned) |
+| `Client.js` | `Client.deleteGuildCommand` | `missing-id` | a missing command id throws "You must provide an id of the command to delete." without request (Rust: an id of 0 counts as missing and the error is returned) |
 | `Client.js` | `Client.deleteMessages` | `caller-array` | Eris consumes the caller's array with splice; the Rust port takes the ids by value |
+| `Client.js` | `Client.editCommand` | `missing-id` | a missing command id throws "You must provide an id of the command to edit." without request (Rust: an id of 0 counts as missing and the error is returned) |
+| `Client.js` | `Client.editCommandPermissions` | `missing-guild` | a missing guild id throws "You must provide an id of the guild whose permissions you want to edit." without request (Rust: an id of 0 counts as missing and the error is returned) |
+| `Client.js` | `Client.editCommandPermissions` | `missing-command` | a missing command id throws "You must provide an id of the command whose permissions you want to edit." without request (Rust: an id of 0 counts as missing and the error is returned) |
+| `Client.js` | `Client.editGuildCommand` | `missing-id` | a missing command id throws "You must provide an id of the command to edit." without request (Rust: an id of 0 counts as missing and the error is returned) |
 | `Client.js` | `Client.editRoleConnectionMetadataRecords` | `key-absent` | records without key are not checked (Rust: key is a required field of ApplicationRoleConnectionMetadata, so every record is checked) |
 | `Client.js` | `Client.getBotGateway` | `bot-prefix` | a token without the "Bot " prefix gets it permanently before the request (Rust: the client keeps its token behind a lock, so the prefixed token is used by every later request) |
 | `Client.js` | `Client.getChannel` | `invalid-id` | a falsy id throws "Invalid channel ID: <id>" (Rust: ids are typed, so only the id 0 is falsy, and it finds nothing) |
 | `Client.js` | `Client.getChannel` | `missing` | undefined when not cached anywhere (Rust: None) |
+| `Client.js` | `Client.getCommand` | `missing-id` | a missing command id throws "You must provide an id of the command to get." without request (Rust: an id of 0 counts as missing and the error is returned) |
+| `Client.js` | `Client.getCommandPermissions` | `missing-guild` | a missing guild id throws "You must provide an id of the guild whose permissions you want to get." without request (Rust: an id of 0 counts as missing and the error is returned) |
+| `Client.js` | `Client.getCommandPermissions` | `missing-command` | a missing command id throws "You must provide an id of the command whose permissions you want to get." without request (Rust: an id of 0 counts as missing and the error is returned) |
 | `Client.js` | `Client.getEmoji` | `user-cached` | the emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users()) |
 | `Client.js` | `Client.getEmojis` | `user-cached` | each emoji's user, when present, is merged into the user cache (Rust: the emoji keeps the user as sent, and the cached User is read from client.users()) |
+| `Client.js` | `Client.getGuildCommand` | `missing-id` | a missing command id throws "You must provide an id of the command to get." without request (Rust: an id of 0 counts as missing and the error is returned) |
+| `Client.js` | `Client.getGuildCommandPermissions` | `missing-guild` | a missing guild id throws "You must provide an id of the guild whose permissions you want to get." without request (Rust: an id of 0 counts as missing and the error is returned) |
 | `Client.js` | `Client.getMessages` | `message-error` | a message that fails to build emits error "Error creating message from channel messages\n<stack>\n<messages JSON>" and becomes null in the result (Rust: Message::new builds from any JSON object and cannot fail, so every message is kept and there is no error to emit) |
 | `Client.js` | `Client.getMessages` | `paging-no-catch` | in paged mode a message that fails to build rejects the whole call (only the single request catches per message) (Rust: building a message cannot fail, so the paged mode never rejects for it) |
 | `Client.js` | `Client.purgeChannel` | `invalid-limit` | a limit that is not a number rejects with TypeError "Invalid limit: <limit>" (Rust: the limit is an i64, so a value that is not a number cannot be passed) |
@@ -513,12 +533,17 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `rest/RequestHandler.js` | `RequestHandler.request` | `query-dates-iso` | Date values are sent as ISO strings without URI-encoding (Rust: there is no Date value; a time is passed as its ISO string, which is URI-encoded like every string (':' becomes %3A), the same value once decoded) |
 | `rest/RequestHandler.js` | `RequestHandler.request` | `https-target` | the request goes to https://<domain><baseURL><url> with the configured agent (Rust: the agent is an HttpAgent: TCP keep-alive, idle connections kept, connect timeout and extra root certificates of the hyper client) |
 | `structures/AutoModerationRule.js` | `AutoModerationRule.update` | `trigger-metadata-mutates` | Eris renames the keys in the raw payload object itself (mutation); the Rust port deserializes into a typed struct, without side effect |
+| `structures/CommandInteraction.js` | `CommandInteraction.createFollowup` | `wait-overridable` | a wait key given in content overrides the default true (Rust: the content type has no wait key, so a followup always waits and returns the message) |
+| `structures/ComponentInteraction.js` | `ComponentInteraction.createFollowup` | `wait-overridable` | a wait key given in content overrides the default true (Rust: the content type has no wait key, so a followup always waits and returns the message) |
 | `structures/Guild.js` | `Guild.constructor` | `shard-formula` | otherwise shard (id >> 22) % maxShards (Eris computes it on a float, losing precision on large snowflakes; the Rust port uses the exact integer shift) |
 | `structures/Guild.js` | `Guild.constructor` | `joined-at` | joined_at parsed to a timestamp (NaN when absent in Eris; Rust: None) |
+| `structures/Guild.js` | `Guild.editCommandPermissions` | `delegates` | calls Client.editCommandPermissions(this.id, commandID, permissions, reason) (Rust: the command id comes first, as in the JavaScript; index.d.ts omits it) |
 | `structures/Guild.js` | `Guild.fetchSoundboardSounds` | `delegates` | calls shard.requestGuildSoundboardSounds({ guildIDs: [id], ...options }); an options guildIDs overrides the guild id (spread after; Rust: the method takes only the timeout, so the guild id is always used) |
+| `structures/Guild.js` | `Guild.getCommandPermissions` | `delegates` | calls Client.getCommandPermissions(this.id, commandID) (Rust: takes the command id, as the JavaScript does; index.d.ts omits it) |
 | `structures/GuildAuditLogEntry.js` | `GuildAuditLogEntry.constructor` | `user-cached-only` | user is the cached user of user_id, undefined when not cached (no { id } fallback; Rust: None) |
 | `structures/GuildAuditLogEntry.js` | `GuildAuditLogEntry.get:target` | `sticker` | below 100 return the guild sticker with id targetID; Eris throws a TypeError when the guild is not cached, the Rust port gives None |
 | `structures/Interaction.js` | `Interaction.constructor` | `integration-owners` | authorizing_integration_owners keyed by integration type becomes { guildInstall: owners["0"], userInstall: owners["1"] }, both undefined when the map is absent (Rust: Option) |
+| `structures/Interaction.js` | `Interaction._resolveChannel` | `overwrites-copied` | a guild non-thread channel without permission_overwrites gets a copy of the cached channel's overwrites (empty when not cached); changes made through the interaction never reach the cache (Rust: a guild channel kind without an overwrites field, such as a directory, gets none) |
 | `structures/Invite.js` | `Invite.constructor` | `guild-absent` | without guild (group DM invite) guild is undefined (Rust: None) |
 | `structures/Member.js` | `Member.constructor` | `user-missing-throws` | with a guild, no cached user and no data.user, throws "User associated with Member not found: <id>" (Rust: returns an error instead of panicking) |
 | `structures/Message.js` | `parseInteractionMetadata` | `owners` | authorizing_integration_owners keyed by integration type becomes { guildInstall: owners["0"], userInstall: owners["1"] } (both undefined when absent; Rust: Option) |
@@ -526,6 +551,8 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `structures/Message.js` | `Message.get:cleanContent` | `no-author` | Eris throws when the message has no author; the Rust port skips the author replacement |
 | `structures/Message.js` | `Message.get:cleanContent` | `mention-escaping-deprecated` | Eris inserts a zero-width space after the @ of every replaced mention and of @everyone and @here; the JSDoc marks this escaping [DEPRECATED], so it is excluded and the Rust port inserts nothing |
 | `structures/ModalSubmitInteraction.js` | `ModalSubmitInteraction.constructor` | `message-not-read` | Eris does not read the message of a modal submitted from a component; the Rust port reads it when present (Discord sends it) |
+| `structures/ModalSubmitInteraction.js` | `ModalSubmitInteraction.createFollowup` | `wait-overridable` | a wait key given in content overrides the default true (Rust: the content type has no wait key, so a followup always waits and returns the message) |
+| `structures/UnknownInteraction.js` | `UnknownInteraction.createFollowup` | `wait-overridable` | a wait key given in content overrides the default true (Rust: the content type has no wait key, so a followup always waits and returns the message) |
 | `structures/User.js` | `User.constructor` | `missing-client` | built without a client, Eris records an error that every URL getter needing the client throws later; the Rust port keeps a weak client handle, and those getters return Error::ClientDropped when the structure has no client or the client was dropped |
 | `voice/Piper.js` | `Piper.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation) |
 | `voice/SharedStream.js` | `SharedStream.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation) |

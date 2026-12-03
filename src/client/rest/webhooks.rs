@@ -6,12 +6,14 @@ use serde_json::{Map, Value, json};
 use crate::client::Client;
 use crate::constants::MessageFlags;
 use crate::error::Result;
-use crate::id::{ChannelId, GuildId, MessageId, Snowflake, WebhookId};
+use crate::id::{ChannelId, GuildId, Snowflake, WebhookId};
 use crate::rest::{RequestFiles, endpoints};
 use crate::structures::message::Message;
+use crate::types::component::Component;
 use crate::types::webhook::Webhook;
 use crate::util::json::JsonOut;
 
+use super::interactions::WebhookMessageId;
 use super::messages::{AllowedMentions, EmbedOptions, PartialAttachment, PollCreateOptions, add_components_v2_flag};
 use super::{Call, read};
 
@@ -48,8 +50,8 @@ pub struct WebhookPayload {
     pub auth: bool,
     /// Avatar URL of this message.
     pub avatar_url: Option<String>,
-    /// Components (raw; typed with the interactions milestone).
-    pub components: Option<Vec<Value>>,
+    /// Components.
+    pub components: Option<Vec<Component>>,
     /// Text.
     pub content: Option<String>,
     /// Embeds.
@@ -81,8 +83,8 @@ pub struct WebhookPayloadEdit {
     pub allowed_mentions: Option<AllowedMentions>,
     /// Attachments to keep (`PartialAttachment`, raw).
     pub attachments: Option<Option<Vec<PartialAttachment>>>,
-    /// Components (raw; typed with the interactions milestone).
-    pub components: Option<Option<Vec<Value>>>,
+    /// Components.
+    pub components: Option<Option<Vec<Component>>>,
     /// Text.
     pub content: Option<Option<String>>,
     /// Embeds.
@@ -318,11 +320,11 @@ impl Client {
         &self,
         webhook_id: WebhookId,
         token: &str,
-        message_id: MessageId,
+        message_id: impl Into<WebhookMessageId>,
         thread_id: Option<ChannelId>,
     ) -> Result<Message> {
         let answer = self
-            .call("GET", endpoints::webhook_message(webhook_id, token, message_id))
+            .call("GET", endpoints::webhook_message(webhook_id, token, message_id.into()))
             .no_auth()
             .body(JsonOut::new().opt("thread_id", thread_id.as_ref()).build())
             .send()
@@ -335,7 +337,7 @@ impl Client {
         &self,
         webhook_id: WebhookId,
         token: &str,
-        message_id: MessageId,
+        message_id: impl Into<WebhookMessageId>,
         options: WebhookPayloadEdit,
     ) -> Result<Message> {
         let mut params = Vec::new();
@@ -360,7 +362,10 @@ impl Client {
             .opt("allowed_mentions", allowed_mentions.as_ref())
             .build();
         add_components_v2_flag(&mut payload);
-        let url = with_query(endpoints::webhook_message(webhook_id, token, message_id), &params);
+        let url = with_query(
+            endpoints::webhook_message(webhook_id, token, message_id.into()),
+            &params,
+        );
         let call = self.call("PATCH", url).no_auth();
         let call = match options.file {
             Some(files) => call.body(json!({ "payload_json": payload })).files(Some(files)),
@@ -375,14 +380,17 @@ impl Client {
         &self,
         webhook_id: WebhookId,
         token: &str,
-        message_id: MessageId,
+        message_id: impl Into<WebhookMessageId>,
         thread_id: Option<ChannelId>,
     ) -> Result<()> {
-        self.call("DELETE", endpoints::webhook_message(webhook_id, token, message_id))
-            .no_auth()
-            .body(JsonOut::new().opt("thread_id", thread_id.as_ref()).build())
-            .done()
-            .await
+        self.call(
+            "DELETE",
+            endpoints::webhook_message(webhook_id, token, message_id.into()),
+        )
+        .no_auth()
+        .body(JsonOut::new().opt("thread_id", thread_id.as_ref()).build())
+        .done()
+        .await
     }
 }
 

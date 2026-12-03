@@ -1,0 +1,41 @@
+# Status of the m4 entries of esm.mjs.
+
+[[done]]
+ids = ["export:esm:ApplicationCommand"]
+rust = ["structures::application_command::ApplicationCommand"]
+tests = []
+
+[[done]]
+ids = ["export:esm:AutocompleteInteraction"]
+rust = ["structures::interaction::autocomplete::AutocompleteInteraction"]
+tests = []
+
+[[done]]
+ids = ["export:esm:CommandInteraction"]
+rust = ["structures::interaction::command::CommandInteraction"]
+tests = []
+
+[[done]]
+ids = ["export:esm:ComponentInteraction"]
+rust = ["structures::interaction::component::ComponentInteraction"]
+tests = []
+
+[[done]]
+ids = ["export:esm:Interaction"]
+rust = ["structures::interaction::InteractionBase"]
+tests = []
+
+[[done]]
+ids = ["export:esm:ModalSubmitInteraction"]
+rust = ["structures::interaction::modal_submit::ModalSubmitInteraction"]
+tests = []
+
+[[done]]
+ids = ["export:esm:PingInteraction"]
+rust = ["structures::interaction::ping::PingInteraction"]
+tests = []
+
+[[done]]
+ids = ["export:esm:UnknownInteraction"]
+rust = ["structures::interaction::unknown::UnknownInteraction"]
+tests = []

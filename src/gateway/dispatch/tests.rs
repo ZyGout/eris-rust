@@ -3,6 +3,7 @@
 
 mod channels;
 mod guilds;
+mod interactions;
 mod members;
 mod messages;
 mod misc;

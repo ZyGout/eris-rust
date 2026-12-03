@@ -1,6 +1,5 @@
 //! `ApplicationCommand`: a global or guild application command.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -9,14 +8,14 @@ use crate::client::Client;
 use crate::constants::{
     ApplicationCommandType, ApplicationIntegrationType, EntryPointCommandHandlerType, InteractionContextType,
 };
+use crate::error::Result;
 use crate::id::{ApplicationId, CommandId, GuildId, Snowflake};
 use crate::structures::guild::Guild;
 use crate::structures::permission::Permission;
+pub use crate::types::application_command::Localizations;
+use crate::types::application_command::{ApplicationCommandEditOptions, ApplicationCommandOption};
 use crate::util::collection::ToJson;
 use crate::util::json::{self, JsonOut};
-
-/// Localized names or descriptions, by locale.
-pub type Localizations = BTreeMap<String, String>;
 
 structure! {
     /// An application command (Eris's `ApplicationCommand`).
@@ -46,8 +45,8 @@ structure! {
         pub name_localized: Option<String>,
         /// The description in the locale of the request, when sent.
         pub description_localized: Option<String>,
-        /// The options, as Discord sends them, when sent.
-        pub options: Option<Vec<Value>>,
+        /// The options, when sent.
+        pub options: Option<Vec<ApplicationCommandOption>>,
         /// Whether the command is age-restricted, when sent.
         pub nsfw: Option<bool>,
         /// Where the command can be used, when sent (`Some(None)` for `null`).
@@ -96,6 +95,30 @@ impl ApplicationCommand {
     pub fn guild(&self) -> Option<Arc<Guild>> {
         self.client.get()?.guilds().get(&self.guild_id?)
     }
+
+    /// Deletes the command (Eris's `delete`): a global command with
+    /// [`Client::delete_command`], a guild command with [`Client::delete_guild_command`].
+    pub async fn delete(&self) -> Result<()> {
+        let client = self.client.require()?;
+        match self.guild_id {
+            None => client.delete_command(self.id).await,
+            Some(guild) => client.delete_guild_command(guild, self.id).await,
+        }
+    }
+
+    /// Edits the command (Eris's `edit`): a global command with [`Client::edit_command`], a
+    /// guild command with [`Client::edit_guild_command`]. The edit takes the command's type
+    /// when it names none, so a user or message command keeps the name rules of its type.
+    pub async fn edit(&self, mut command: ApplicationCommandEditOptions) -> Result<ApplicationCommand> {
+        let client = self.client.require()?;
+        if command.kind.is_none() {
+            command.kind = self.kind;
+        }
+        match self.guild_id {
+            None => client.edit_command(self.id, command).await,
+            Some(guild) => client.edit_guild_command(guild, self.id, command).await,
+        }
+    }
 }
 
 impl ToJson for ApplicationCommand {
@@ -127,3 +150,6 @@ impl ToJson for ApplicationCommand {
             .build()
     }
 }
+
+#[cfg(test)]
+mod tests;

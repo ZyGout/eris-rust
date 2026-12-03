@@ -403,7 +403,7 @@ lines = "859-861"
 read = true
 summary = "Delegates to Client.editCommandPermissions."
 [fn.cases]
-delegates = "calls Client.editCommandPermissions(this.id, commandID, permissions, reason)"
+delegates = "calls Client.editCommandPermissions(this.id, commandID, permissions, reason) (Rust: the command id comes first, as in the JavaScript; index.d.ts omits it)"
 
 [[fn]]
 id = "js:lib/structures/Guild.js#Guild.editDiscovery"
@@ -624,7 +624,7 @@ lines = "1201-1203"
 read = true
 summary = "Delegates to Client.getCommandPermissions."
 [fn.cases]
-delegates = "calls Client.getCommandPermissions(this.id, commandID)"
+delegates = "calls Client.getCommandPermissions(this.id, commandID) (Rust: takes the command id, as the JavaScript does; index.d.ts omits it)"
 
 [[fn]]
 id = "js:lib/structures/Guild.js#Guild.getCommands"
