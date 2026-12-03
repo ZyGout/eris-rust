@@ -1,0 +1,396 @@
+# Status of the m5 entries of lib/command/CommandClient.js.
+
+[[done]]
+ids = ["emit:js:lib/command/CommandClient.js#CommandClient.onMessageCreate!error#1", "emit:js:lib/command/CommandClient.js#CommandClient.onMessageCreate!error#2", "emit:js:lib/command/CommandClient.js#CommandClient.onMessageCreate!warn#1", "js:lib/command/CommandClient.js#CommandClient.onMessageCreate", "js:lib/command/CommandClient.js#CommandClient.onMessageCreate@arg:msg", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/call:forEach#1/button.emoji", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.author", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.author.bot", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.author.id", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.channel.id", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.command", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.command.errorMessage", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.command.hooks", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.command.hooks.postCommand", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.command.hooks.postExecution", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.command.reactionButtonTimeout", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.command.reactionButtons", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.content", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.id", "param:js:lib/command/CommandClient.js#CommandClient.onMessageCreate/msg.prefix"]
+rust = ["command::command_client::CommandClient::on_message_create"]
+tests = ["eris_rust::command::tests::client::command_errors", "eris_rust::command::tests::client::error_path_scope", "eris_rust::command::tests::client::failed_button_reactions_are_reported", "eris_rust::command::tests::client::ignored_messages", "eris_rust::command::tests::client::message_create", "eris_rust::command::tests::client::response_buttons_and_post_command"]
+
+[[done]]
+ids = ["js-export:lib/command/CommandClient.js:default", "js:lib/command/CommandClient.js#CommandClient"]
+rust = ["command::command_client::CommandClient"]
+tests = []
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.checkPrefix", "js:lib/command/CommandClient.js#CommandClient.checkPrefix/call:find#1", "param:js:lib/command/CommandClient.js#CommandClient.checkPrefix/msg.channel.guild", "param:js:lib/command/CommandClient.js#CommandClient.checkPrefix/msg.channel.guild.id", "param:js:lib/command/CommandClient.js#CommandClient.checkPrefix/msg.content", "throw:js:lib/command/CommandClient.js#CommandClient.checkPrefix#1"]
+rust = ["command::command_client::CommandClient::check_prefix"]
+tests = ["eris_rust::command::tests::client::check_prefix"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor", "js:lib/command/CommandClient.js#CommandClient.constructor@arg:commandOptions", "js:lib/command/CommandClient.js#CommandClient.constructor@arg:options", "js:lib/command/CommandClient.js#CommandClient.constructor@arg:token", "param:js:lib/command/CommandClient.js#CommandClient.constructor/call:registerCommand#1/args.[]", "param:js:lib/command/CommandClient.js#CommandClient.constructor/call:registerCommand#1/args.length", "param:js:lib/command/CommandClient.js#CommandClient.constructor/call:registerCommand#1/msg.prefix"]
+rust = ["command::command_client::CommandClient::new"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor/call:registerCommand#1"]
+rust = ["command::command_client::CommandClient::help"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor/once:shardPreReady#1"]
+rust = ["command::command_client::CommandClient::on_shard_pre_ready"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor/prop:argsSplitter"]
+rust = ["command::options::ArgsSplitter::default", "command::split_whitespace"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands", "eris_rust::command::tests::whitespace_split_matches_javascript"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor@arg:commandOptions.argsSplitter"]
+rust = ["command::command_client::CommandClient::new", "command::options::CommandClientOptions::args_splitter"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor@arg:commandOptions.defaultCommandOptions"]
+rust = ["command::command_client::CommandClient::new", "command::options::CommandClientOptions::default_command_options"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor@arg:commandOptions.defaultHelpCommand"]
+rust = ["command::command_client::CommandClient::new", "command::options::CommandClientOptions::default_help_command"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor@arg:commandOptions.description"]
+rust = ["command::command_client::CommandClient::new", "command::options::CommandClientOptions::description"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor@arg:commandOptions.ignoreBots"]
+rust = ["command::command_client::CommandClient::new", "command::options::CommandClientOptions::ignore_bots"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor@arg:commandOptions.ignoreSelf"]
+rust = ["command::command_client::CommandClient::new", "command::options::CommandClientOptions::ignore_self"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor@arg:commandOptions.name"]
+rust = ["command::command_client::CommandClient::new", "command::options::CommandClientOptions::name"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor@arg:commandOptions.owner"]
+rust = ["command::command_client::CommandClient::new", "command::options::CommandClientOptions::owner"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.constructor@arg:commandOptions.prefix"]
+rust = ["command::command_client::CommandClient::new", "command::options::CommandClientOptions::prefix"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.onMessageCreate/call:forEach#1"]
+rust = ["command::command_client::CommandClient::run_command"]
+tests = ["eris_rust::command::tests::client::command_errors", "eris_rust::command::tests::client::error_path_scope", "eris_rust::command::tests::client::failed_button_reactions_are_reported", "eris_rust::command::tests::client::ignored_messages", "eris_rust::command::tests::client::message_create", "eris_rust::command::tests::client::response_buttons_and_post_command"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.onMessageCreate/setTimeout#1"]
+rust = ["command::command_client::CommandClient::watch"]
+tests = ["eris_rust::command::tests::client::command_errors", "eris_rust::command::tests::client::error_path_scope", "eris_rust::command::tests::client::failed_button_reactions_are_reported", "eris_rust::command::tests::client::ignored_messages", "eris_rust::command::tests::client::message_create", "eris_rust::command::tests::client::response_buttons_and_post_command"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent", "js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/call:find#1", "param:js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/call:find#1/button.emoji", "param:js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/emoji.id", "param:js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/emoji.name", "param:js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/msg.attachments", "param:js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/msg.channel.guild", "param:js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/msg.channel.id", "param:js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/msg.content", "param:js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/msg.embeds", "param:js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/msg.id", "param:js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent/reactor.id"]
+rust = ["command::command_client::CommandClient::on_message_reaction_event"]
+tests = ["eris_rust::command::tests::reactions::button_errors_are_ignored", "eris_rust::command::tests::reactions::cancel_buttons", "eris_rust::command::tests::reactions::edit_buttons"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand", "js:lib/command/CommandClient.js#CommandClient.registerCommand/call:forEach#1", "js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:generator", "js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:label", "js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options", "param:js:lib/command/CommandClient.js#CommandClient.registerCommand/options.[]", "param:js:lib/command/CommandClient.js#CommandClient.registerCommand/options.aliases", "param:js:lib/command/CommandClient.js#CommandClient.registerCommand/options.caseInsensitive", "param:js:lib/command/CommandClient.js#CommandClient.registerCommand/options.defaultSubcommandOptions", "param:js:lib/command/CommandClient.js#CommandClient.registerCommand/options.defaultSubcommandOptions.[]", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommand#1", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommand#2", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommand#3", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommand#4", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommand#5", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommand/call:forEach#1#1", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommand/call:forEach#1#2", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommand/call:forEach#1#3", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommand/call:forEach#1#4"]
+rust = ["command::command_client::CommandClient::register_command"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:option.cooldownReturns"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::cooldown_returns"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:option.restartCooldown"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::restart_cooldown"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.aliases"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::aliases"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.argsRequired"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::args_required"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.caseInsensitive"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::case_insensitive"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.cooldown"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::cooldown"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.cooldownExclusions"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::cooldown_exclusions"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.cooldownExclusions.channelIDs"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandCooldownExclusions::channel_ids"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.cooldownExclusions.guildIDs"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandCooldownExclusions::guild_ids"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.cooldownExclusions.userIDs"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandCooldownExclusions::user_ids"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.cooldownMessage"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::cooldown_message"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.defaultSubcommandOptions"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::default_subcommand_options"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.deleteCommand"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::delete_command"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.description"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::description"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.dmOnly"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::dm_only"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.errorMessage"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::error_message"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.fullDescription"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::full_description"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.guildOnly"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::guild_only"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.hidden"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::hidden"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.hooks"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::hooks"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.hooks.postCheck"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::Hooks::post_check"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.hooks.postCommand"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::Hooks::post_command"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.hooks.postExecution"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::Hooks::post_execution"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.hooks.preCommand"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::Hooks::pre_command"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.invalidUsageMessage"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::invalid_usage_message"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.permissionMessage"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::permission_message"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.reactionButtonTimeout"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::reaction_button_timeout"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.reactionButtons"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::reaction_buttons"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.requirements"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::requirements"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.requirements.custom"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandRequirements::custom"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.requirements.permissions"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandRequirements::permissions"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.requirements.roleIDs"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandRequirements::role_ids"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.requirements.roleNames"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandRequirements::role_names"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.requirements.userIDs"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandRequirements::user_ids"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommand@arg:options.usage"]
+rust = ["command::command_client::CommandClient::register_command", "command::options::CommandOptions::usage"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerCommandAlias", "js:lib/command/CommandClient.js#CommandClient.registerCommandAlias@arg:alias", "js:lib/command/CommandClient.js#CommandClient.registerCommandAlias@arg:label", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommandAlias#1", "throw:js:lib/command/CommandClient.js#CommandClient.registerCommandAlias#2"]
+rust = ["command::command_client::CommandClient::register_command_alias"]
+tests = ["eris_rust::command::tests::client::register_command_alias"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.registerGuildPrefix", "js:lib/command/CommandClient.js#CommandClient.registerGuildPrefix@arg:guildID", "js:lib/command/CommandClient.js#CommandClient.registerGuildPrefix@arg:prefix", "param:js:lib/command/CommandClient.js#CommandClient.registerGuildPrefix/prefix.[]", "param:js:lib/command/CommandClient.js#CommandClient.registerGuildPrefix/prefix.length"]
+rust = ["command::command_client::CommandClient::register_guild_prefix"]
+tests = ["eris_rust::command::tests::client::pre_ready"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.resolveCommand"]
+rust = ["command::command_client::CommandClient::resolve_command"]
+tests = ["eris_rust::command::tests::client::resolve_command"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.toJSON"]
+rust = ["command::command_client::CommandClient::to_json"]
+tests = ["eris_rust::command::tests::client::to_json"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.toString"]
+rust = ["command::command_client::CommandClient::fmt"]
+tests = ["eris_rust::command::tests::client::display"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.unregisterCommand", "js:lib/command/CommandClient.js#CommandClient.unregisterCommand@arg:label"]
+rust = ["command::command_client::CommandClient::unregister_command"]
+tests = ["eris_rust::command::tests::client::unregister_command"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient.unwatchMessage", "js:lib/command/CommandClient.js#CommandClient.unwatchMessage/call:catch#1"]
+rust = ["command::command_client::CommandClient::unwatch_message"]
+tests = ["eris_rust::command::tests::client::unwatch_message"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient@prop:commandAliases"]
+rust = ["command::command_client::CommandClient::command_aliases"]
+tests = ["eris_rust::command::tests::client::check_prefix", "eris_rust::command::tests::client::command_errors", "eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::display", "eris_rust::command::tests::client::error_path_scope", "eris_rust::command::tests::client::failed_button_reactions_are_reported", "eris_rust::command::tests::client::ignored_messages", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::message_create", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_alias", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults", "eris_rust::command::tests::client::resolve_command", "eris_rust::command::tests::client::response_buttons_and_post_command", "eris_rust::command::tests::client::to_json", "eris_rust::command::tests::client::unregister_command", "eris_rust::command::tests::client::unwatch_message", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands", "eris_rust::command::tests::reactions::button_errors_are_ignored", "eris_rust::command::tests::reactions::cancel_buttons", "eris_rust::command::tests::reactions::edit_buttons"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient@prop:commandOptions"]
+rust = ["command::command_client::CommandClient::command_options"]
+tests = ["eris_rust::command::tests::client::check_prefix", "eris_rust::command::tests::client::command_errors", "eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::display", "eris_rust::command::tests::client::error_path_scope", "eris_rust::command::tests::client::failed_button_reactions_are_reported", "eris_rust::command::tests::client::ignored_messages", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::message_create", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_alias", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults", "eris_rust::command::tests::client::resolve_command", "eris_rust::command::tests::client::response_buttons_and_post_command", "eris_rust::command::tests::client::to_json", "eris_rust::command::tests::client::unregister_command", "eris_rust::command::tests::client::unwatch_message", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands", "eris_rust::command::tests::reactions::button_errors_are_ignored", "eris_rust::command::tests::reactions::cancel_buttons", "eris_rust::command::tests::reactions::edit_buttons"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient@prop:commands"]
+rust = ["command::command_client::CommandClient::commands"]
+tests = ["eris_rust::command::tests::client::check_prefix", "eris_rust::command::tests::client::command_errors", "eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::display", "eris_rust::command::tests::client::error_path_scope", "eris_rust::command::tests::client::failed_button_reactions_are_reported", "eris_rust::command::tests::client::ignored_messages", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::message_create", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_alias", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults", "eris_rust::command::tests::client::resolve_command", "eris_rust::command::tests::client::response_buttons_and_post_command", "eris_rust::command::tests::client::to_json", "eris_rust::command::tests::client::unregister_command", "eris_rust::command::tests::client::unwatch_message", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands", "eris_rust::command::tests::reactions::button_errors_are_ignored", "eris_rust::command::tests::reactions::cancel_buttons", "eris_rust::command::tests::reactions::edit_buttons"]
+
+[[done]]
+ids = ["js:lib/command/CommandClient.js#CommandClient@prop:guildPrefixes"]
+rust = ["command::command_client::CommandClient::guild_prefixes"]
+tests = ["eris_rust::command::tests::client::check_prefix", "eris_rust::command::tests::client::command_errors", "eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::display", "eris_rust::command::tests::client::error_path_scope", "eris_rust::command::tests::client::failed_button_reactions_are_reported", "eris_rust::command::tests::client::ignored_messages", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::message_create", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_alias", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults", "eris_rust::command::tests::client::resolve_command", "eris_rust::command::tests::client::response_buttons_and_post_command", "eris_rust::command::tests::client::to_json", "eris_rust::command::tests::client::unregister_command", "eris_rust::command::tests::client::unwatch_message", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands", "eris_rust::command::tests::reactions::button_errors_are_ignored", "eris_rust::command::tests::reactions::cancel_buttons", "eris_rust::command::tests::reactions::edit_buttons"]
+
+[[done]]
+ids = ["option:CommandClient.commandOptions.argsSplitter"]
+rust = ["command::options::CommandClientOptions::args_splitter"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["option:CommandClient.commandOptions.defaultCommandOptions", "option:CommandClient.commandOptions.defaultCommandOptions.[]"]
+rust = ["command::options::CommandClientOptions::default_command_options"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["option:CommandClient.commandOptions.defaultCommandOptions.invalidUsageMessage"]
+rust = ["command::options::CommandOptions::invalid_usage_message"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["option:CommandClient.commandOptions.defaultHelpCommand"]
+rust = ["command::options::CommandClientOptions::default_help_command"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["option:CommandClient.commandOptions.description"]
+rust = ["command::options::CommandClientOptions::description"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["option:CommandClient.commandOptions.ignoreBots"]
+rust = ["command::options::CommandClientOptions::ignore_bots"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["option:CommandClient.commandOptions.ignoreSelf"]
+rust = ["command::options::CommandClientOptions::ignore_self"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["option:CommandClient.commandOptions.name"]
+rust = ["command::options::CommandClientOptions::name"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["option:CommandClient.commandOptions.owner"]
+rust = ["command::options::CommandClientOptions::owner"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["option:CommandClient.commandOptions.prefix", "option:CommandClient.commandOptions.prefix.[]"]
+rust = ["command::options::CommandClientOptions::prefix"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["require:lib/command/CommandClient.js:../Client"]
+rust = ["command::command_client::CommandClient::client", "command::command_client::CommandClient::deref"]
+tests = ["eris_rust::command::tests::client::constructor", "eris_rust::command::tests::client::listeners", "eris_rust::command::tests::client::pre_ready", "eris_rust::command::tests::help::help_for_one_command", "eris_rust::command::tests::help::help_is_registered", "eris_rust::command::tests::help::help_lists_the_commands"]
+
+[[done]]
+ids = ["require:lib/command/CommandClient.js:../structures/Message"]
+rust = ["command::CommandResponse::Message"]
+tests = ["eris_rust::command::tests::client::message_create"]
+
+[[done]]
+ids = ["require:lib/command/CommandClient.js:./Command"]
+rust = ["command::command::Command::build"]
+tests = ["eris_rust::command::tests::client::register_command", "eris_rust::command::tests::client::register_command_aliases", "eris_rust::command::tests::client::register_command_defaults"]

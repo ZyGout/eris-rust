@@ -1,0 +1,11 @@
+# Status of the m5 entries of index.js.
+
+[[done]]
+ids = ["export:cjs:Command"]
+rust = ["command::command::Command"]
+tests = []
+
+[[done]]
+ids = ["export:cjs:CommandClient"]
+rust = ["command::command_client::CommandClient"]
+tests = []
