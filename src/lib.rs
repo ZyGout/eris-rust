@@ -58,8 +58,8 @@
 //!
 //! | Feature | Adds |
 //! | --- | --- |
-//! | `voice` | Voice connections, playback, receive and DAVE ([`voice`]). Playing most formats needs FFmpeg on the `PATH`. |
-//! | `command` | The prefix command framework ([`CommandClient`], [`command`]). |
+//! | `voice` | Voice connections, playback, receive and DAVE (the `voice` module, see the [guide](guides::voice)). Playing most formats needs FFmpeg on the `PATH`. |
+//! | `command` | The prefix command framework (`CommandClient`, see the [guide](guides::prefix_commands)). |
 //! | `compression` | zlib-stream compression of the gateway (the `compress` option). |
 //!
 //! Every item's documentation names its Eris counterpart. `PLAN.md`, at the root of the

@@ -22,8 +22,8 @@
 //! The [`examples`](https://github.com/ZyGout/eris-rust/tree/main/examples) folder of the
 //! repository holds a complete bot for each of Eris's examples.
 //!
-//! The guides that need a cargo feature are only built with it: build the documentation with
-//! `cargo doc --all-features --open` to read them all.
+//! The voice and prefix command guides need their cargo feature: without it, their page only
+//! says so. Build the documentation with `cargo doc --all-features --open` to read them all.
 
 #[doc = include_str!("../docs/guides/getting-started.md")]
 pub mod getting_started {}
@@ -40,15 +40,25 @@ pub mod slash_commands {}
 #[doc = include_str!("../docs/guides/components-and-modals.md")]
 pub mod components_and_modals {}
 
-#[cfg(feature = "command")]
-#[doc = include_str!("../docs/guides/prefix-commands.md")]
+// A guide that needs a feature always has a page, so the links to it resolve with any feature set;
+// its content (and its doctests) come with the feature.
+#[cfg_attr(feature = "command", doc = include_str!("../docs/guides/prefix-commands.md"))]
+#[cfg_attr(
+    not(feature = "command"),
+    doc = "# Prefix commands\n\nThis guide needs the `command` cargo feature: build the documentation with \
+           `cargo doc --features command` (or `--all-features`) to read it."
+)]
 pub mod prefix_commands {}
 
 #[doc = include_str!("../docs/guides/sharding.md")]
 pub mod sharding {}
 
-#[cfg(feature = "voice")]
-#[doc = include_str!("../docs/guides/voice.md")]
+#[cfg_attr(feature = "voice", doc = include_str!("../docs/guides/voice.md"))]
+#[cfg_attr(
+    not(feature = "voice"),
+    doc = "# Voice\n\nThis guide needs the `voice` cargo feature: build the documentation with \
+           `cargo doc --features voice` (or `--all-features`) to read it."
+)]
 pub mod voice {}
 
 #[doc = include_str!("../docs/guides/errors-and-rate-limits.md")]

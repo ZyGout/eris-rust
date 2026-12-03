@@ -72,7 +72,7 @@ in snake_case.
 | `Constants.Intents.guildMembers` | [`Intents::GUILD_MEMBERS`](crate::constants::Intents::GUILD_MEMBERS) |
 | `Constants.Permissions.manageMessages` | [`Permissions::MANAGE_MESSAGES`](crate::constants::Permissions::MANAGE_MESSAGES) |
 | `"123456789012345678"` (an id string) | [`UserId`](crate::id::UserId), [`ChannelId`](crate::id::ChannelId)... (typed ids) |
-| `new Eris.CommandClient(...)` | [`CommandClient::new`](crate::CommandClient::new) (`command` feature) |
+| `new Eris.CommandClient(...)` | `CommandClient::new` (`command` feature, see [Prefix commands](crate::guides::prefix_commands)) |
 
 Classes keep their names (`Guild`, `Member`, `CommandInteraction`, `VoiceConnection`), and so do
 the options, in snake_case (`getAllUsers` → `get_all_users`). The enums of `Constants` also keep
