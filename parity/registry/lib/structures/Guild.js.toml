@@ -31,7 +31,7 @@ presence-without-member = "a presence without a cached member is skipped and emi
 voice-states-skip = "a voice state whose member is not cached is skipped"
 voice-states = "a voice state updates the member (creating the guild voice state) and adds the member to the channel's voiceMembers when the channel is cached and has voiceMembers"
 voice-state-error = "Eris catches an error thrown while applying a voice state, emits error with the shard id and continues with the next one; in the Rust port applying a voice state to a cached member cannot fail, so every voice state is applied and no error is emitted (divergence noted in PLAN.md)"
-seed-voice = "with options.seedVoiceConnections, a voice state of the bot user in a guild without voice connection schedules joinVoiceChannel(channel id) on the next tick"
+seed-voice = "with options.seedVoiceConnections, a voice state of the bot user in a guild without voice connection schedules joinVoiceChannel(channel id) on the next tick (Rust: the shard schedules it once the guild built from GUILD_CREATE is cached)"
 scheduled-events = "every scheduled event is added to events"
 update-on-create = "the constructor finishes with update(data)"
 

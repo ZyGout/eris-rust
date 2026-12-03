@@ -1,0 +1,41 @@
+# Status of the m6 entries of lib/voice/streams/WebmOpusTransformer.js.
+
+[[done]]
+ids = ["emit:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.getVIntLength!debug#1", "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.getVIntLength", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.getVIntLength/buffer.[]", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.getVIntLength/buffer.length"]
+rust = ["voice::streams::webm_opus::vint_length"]
+tests = ["eris_rust::voice::streams::webm_opus::tests::byte_by_byte", "eris_rust::voice::streams::webm_opus::tests::demuxes_blocks", "eris_rust::voice::streams::webm_opus::tests::errors"]
+
+[[done]]
+ids = ["emit:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.process!error#1", "emit:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.process!error#2", "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.process", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.process/info.data", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.process/info.data.[]", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.process/info.name"]
+rust = ["voice::streams::webm_opus::WebmOpusTransformer::process"]
+tests = ["eris_rust::voice::streams::webm_opus::tests::demuxes_blocks", "eris_rust::voice::streams::webm_opus::tests::errors"]
+
+[[done]]
+ids = ["js-export:lib/voice/streams/WebmOpusTransformer.js:default", "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer"]
+rust = ["voice::streams::webm_opus::WebmOpusTransformer"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer._transform", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer._transform/chunk._index", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer._transform/chunk.length"]
+rust = ["voice::streams::webm_opus::WebmOpusTransformer::transform"]
+tests = ["eris_rust::voice::streams::webm_opus::tests::byte_by_byte", "eris_rust::voice::streams::webm_opus::tests::demuxes_blocks"]
+
+[[done]]
+ids = ["js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.constructor"]
+rust = ["voice::streams::webm_opus::WebmOpusTransformer::new"]
+tests = ["eris_rust::voice::streams::webm_opus::tests::demuxes_blocks"]
+
+[[done]]
+ids = ["js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readContent", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readContent/buffer._index", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readContent/buffer.length"]
+rust = ["voice::streams::webm_opus::WebmOpusTransformer::read_content"]
+tests = ["eris_rust::voice::streams::webm_opus::tests::byte_by_byte", "eris_rust::voice::streams::webm_opus::tests::demuxes_blocks", "eris_rust::voice::streams::webm_opus::tests::sizes"]
+
+[[done]]
+ids = ["js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readTag", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readTag/buffer.[]", "param:js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readTag/buffer._index"]
+rust = ["voice::streams::webm_opus::WebmOpusTransformer::read_tag"]
+tests = ["eris_rust::voice::streams::webm_opus::tests::byte_by_byte", "eris_rust::voice::streams::webm_opus::tests::demuxes_blocks", "eris_rust::voice::streams::webm_opus::tests::sizes"]
+
+[[done]]
+ids = ["require:lib/voice/streams/WebmOpusTransformer.js:./BaseTransformer"]
+rust = ["voice::streams::base_transformer::BaseTransformer"]
+tests = []

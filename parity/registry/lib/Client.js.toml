@@ -2913,6 +2913,7 @@ mute-deaf-default = "selfMute and selfDeaf default to false"
 opus-only-default = "options.opusOnly defaults to the client option opusOnly"
 join = "resolves with voiceConnections.join(guild id, channel id, options)"
 options-default = "options default to {}"
+non-guild = "a cached channel outside a guild sends guild_id null and joins an unknown guild that no voice server answers, so the join times out (Eris behavior kept; Rust: guild 0)"
 
 [[fn]]
 id = "js:lib/Client.js#Client.kickGuildMember"

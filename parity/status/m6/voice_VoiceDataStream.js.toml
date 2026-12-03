@@ -1,0 +1,21 @@
+# Status of the m6 entries of lib/voice/VoiceDataStream.js.
+
+[[done]]
+ids = ["js-export:lib/voice/VoiceDataStream.js:default", "js:lib/voice/VoiceDataStream.js#VoiceDataStream"]
+rust = ["voice::voice_data_stream::VoiceDataStream"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/VoiceDataStream.js#VoiceDataStream.constructor"]
+rust = ["voice::voice_data_stream::VoiceDataStream::new"]
+tests = ["eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceDataStream.js#VoiceDataStream@prop:type"]
+rust = ["voice::voice_data_stream::VoiceDataStream::kind"]
+tests = ["eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["require:lib/voice/VoiceDataStream.js:eventemitter3", "require:lib/voice/VoiceDataStream.js:events"]
+rust = ["voice::voice_data_stream::VoiceDataStream::events"]
+tests = []

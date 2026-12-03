@@ -7,7 +7,7 @@ lines = "6-33"
 read = true
 summary = "Creates an Opus encoder from @discordjs/opus, falling back to opusscript, and sets its bitrate."
 [fn.cases]
-lazy-load = "the encoder libraries are loaded on first use only"
-native-first = "@discordjs/opus is preferred; opusscript (Application.AUDIO) is the fallback"
-no-encoder-throws = "throws Error('No opus encoder found, playing non-opus audio will not work.') when no encoder is available"
+lazy-load = "the encoder libraries are loaded on first use only (Rust: the codec is compiled in, nothing is loaded)"
+native-first = "@discordjs/opus is preferred; opusscript (Application.AUDIO) is the fallback (Rust: one pure Rust codec, opus-pure)"
+no-encoder-throws = "throws Error('No opus encoder found, playing non-opus audio will not work.') when no encoder is available (Rust: the codec is always there; an invalid sampling rate or channel count is the error instead)"
 bitrate-set = "sets the bitrate with setBitrate, or encoderCTL(4002 = OPUS_SET_BITRATE, bitrate)"

@@ -11,9 +11,9 @@ This document was the stop point before any crate code was written. Everything a
 |---|---|---|
 | Inventory, extracted by AST (TypeScript compiler API 5.9.3 from the source's `node_modules`) | `tools/extract/extract.js` → `parity/inventory.json`, 17,635 entries with stable ids | done |
 | Manual review list of the inventory (what the script cannot resolve statically) | 111 items, each with a status in `parity/review.toml` | done: all 111 `covered`, each pointing to the registry cases that specify it |
-| Behavior registry, function by function | `parity/registry/lib/**/*.js.toml`: 79 files, 1,007 functions and 454 nested callbacks, timers and handlers, 3,511 edge cases (8 added with the command framework, for divergences found while porting it) | done: every function read in full, 0 problems in the coverage check |
+| Behavior registry, function by function | `parity/registry/lib/**/*.js.toml`: 79 files, 1,007 functions and 454 nested callbacks, timers and handlers, 3,520 edge cases (8 added with the command framework and 9 with voice, for divergences and security limits found while porting them) | done: every function read in full, 0 problems in the coverage check |
 | Exclusions (deprecated, browser, ETF only) | `parity/excluded.toml`, one line per item with its reason | done: 511 entries and 75 registry cases, plus 17 deprecated-flagged entries kept with one behavior excluded |
-| Voice feasibility study | section 7, `tools/voice-probe` | done: 19 of 19 checks pass on Windows |
+| Voice feasibility study | section 7, `tools/voice-probe` | done: 19 of 19 checks pass on Windows, and in CI on Linux and Windows (`voice-probe` job) |
 
 Re-running the extractor overwrites `inventory.json` only; the registry, `review.toml` and `excluded.toml` are written by hand (or by checked scripts) and are validated against the inventory by `cargo xtask parity`.
 
@@ -150,11 +150,11 @@ Eris's DAVE calls and their davey equivalents, all present in davey 0.2.0: `new 
 
 Conclusion: DAVE can be implemented in full with davey, as the protocol specifies and as VoiceConnection.js handles it. The session logic of VoiceConnection.js (binary opcodes 21 to 31, transitions, epoch 1 re-initialisation, downgrade and upgrade with the 10 s passthrough, decryption-failure tolerance of 36 with recovery through `DAVE_MLS_INVALID_COMMIT_WELCOME`) is ported on top of it and tested against a simulated voice server that plays the external sender with openmls.
 
-Still to verify, and where:
+Verified since, and where:
 
-- Linux build: CI (`ubuntu-latest`). There is no WSL or Docker on this machine.
-- Epoch changes with three or more members, revocation, invalid commit recovery: simulated voice server in the test suite (voice milestone).
-- A real voice channel, DAVE included: only with your test bot (`DISCORD_TOKEN`), at the voice milestone.
+- Linux build: CI builds, lints and tests the `voice` feature on `ubuntu-latest` and `windows-latest` with FFmpeg installed, and the `voice-probe` job runs the interop checks above against Node `@snazzah/davey` 0.2.0, `@stablelib/xchacha20poly1305` and FFmpeg on both.
+- Epoch changes with three members, revocation and recovery: the simulated voice server of the test suite (`src/voice/voice_connection/tests/dave.rs`) plays the external sender with openmls. A third member joins an established group, then a member is revoked and can no longer decrypt the bot's audio. Invalid transitions and decryption failures recover through `DAVE_MLS_INVALID_COMMIT_WELCOME`.
+- A real voice channel: `tests/live_voice.rs` (ignored) with your test bot.
 
 ## 8. Design
 
@@ -222,8 +222,8 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 125 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
-- **Appendix B: 85 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
+- **Appendix A: 128 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix B: 102 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
 ### 8.10 Porting conventions (as built)
@@ -239,6 +239,14 @@ The registry records every place where the port does not do what Eris does. Each
 - **Tests** sit next to the code (`#[cfg(test)] mod tests`) or in `tests/`; each one names what it proves in a `// parity: <function>:<case>` comment. `crate::test_util::client()` gives a client with default options.
 - **Gateway**: a `Shard` is a handle whose state sits behind one lock; every entry point (a user call, a message or a close of its WebSocket, a timer) runs Eris's logic with the lock held, as Eris's single thread does, and what calls back into the shard (the shard manager's queue) runs once it is released. The ready, connecting, status and session flags the shard manager reads are kept outside the lock. Timers carry a number and do nothing once their slot holds another one (Eris's `clearTimeout` and `clearInterval`); dropping a timer cancels it. A WebSocket reports with a generation number, and the reports of a socket the shard dropped are ignored (Eris removes its listeners). The dispatch handlers (`src/gateway/dispatch/`) change cached objects in place through `Collection::modify` and `Client::modify_channel`, and the events carry `Arc` snapshots; what Eris passes as `{ id }` for an uncached object is a `PossiblyUncached` value.
 - **Gateway tests**: `gateway::test_support` has a mock gateway (a local WebSocket server whose connections the test drives), a socket-less shard that records what it sends, and the event collectors; the dispatch tests start from one cache (`gateway/dispatch/tests/world.rs`) and feed the fixtures of `parity/fixtures/events/`. `tests/live_gateway.rs` (ignored) runs against Discord with `DISCORD_TOKEN`.
+- **Voice** (`src/voice/`, feature `voice`):
+  - A `VoiceConnection` is a handle whose state sits behind one lock, like a shard. Its WebSocket, UDP socket, timers and player report into it, and it emits its events once the lock is released. Events go through an `Emitter`: streams for the user, plus synchronous hooks where Eris attaches listeners between its own objects.
+  - UDP packets are sent from a non-blocking clone of the socket. Only datagrams from the voice server's address are read.
+  - Transport encryption: `aes-gcm` and `chacha20poly1305`. DAVE: `davey`, whose calls on received MLS data run under `catch_unwind`, since a malformed message can trip a debug assertion in its TLS codec.
+  - The `Piper` runs one task per playback: the source (file, URL through the client's HTTP agent, byte stream or Opus packets), FFmpeg through `tokio::process` when needed, then the demuxers. The demuxers are synchronous push parsers with size limits. Backpressure goes through Eris's `BaseTransformer` callback.
+  - `VoiceConnectionManager` settles joins from the connection's events. The shard hands `VOICE_SERVER_UPDATE`, the bot's own voice state and deleted guilds to it only after releasing its lock, because voice connections send on the shard.
+  - `SharedStream` drives the counters and frames of several connections.
+  - Tests run against a simulated voice server: the mock gateway, a UDP socket that answers IP discovery and opens the RTP packets, and an openmls external sender. `tests/live_voice.rs` (ignored) joins, plays, moves and leaves with `DISCORD_TOKEN`.
 - **Command framework** (`src/command/`, feature `command`): `CommandClient` wraps a `Client` and dereferences to it. It subscribes to the client's events when it is built inside a Tokio runtime (otherwise at `connect`) and handles them in one task, as Eris's listeners: the first `shardPreReady` at once, each `messageCreate` and reaction event in a task of its own. `Command` is a cheap clone handle whose options are fixed when it is built; aliases and subcommands are added through the registration methods, and a subcommand keeps a weak link to its parent. Generators, requirements, replies and the `preCommand` and `postCheck` hooks are `Send + Sync` closures returning futures; `postExecution` and `postCommand` are plain functions, since Eris does not await them. The typed options make Eris's checks of JavaScript types unnecessary. Eris's `msg.prefix` and `msg.command` ride on a `CommandMessage` next to the shared `Arc<Message>`, whose clones share the command as Eris's properties belong to one object. The replies and deletions Eris does not await are spawned, and their failures are emitted as `error`. Timers start when they are created and are cancelled by number, as the gateway's. Tests (`src/command/tests/`) run on a small cache with the mock HTTP server; `tests/live_commands.rs` (ignored) runs against Discord with `DISCORD_TOKEN`, the bot sending its own commands.
 
 ## 9. Exclusions
@@ -332,7 +340,7 @@ Generated tests come with the milestones that need them (`cargo xtask gen`, with
 6. **Voice.**
    - UDP and IP discovery, both encryption modes, Opus, the FFmpeg, Ogg, WebM, DCA and volume pipeline, SharedStream, receive, seedVoiceConnections.
    - DAVE with transitions, epochs and recovery against the simulated voice server.
-   - A real voice test with your bot.
+   - A real voice test with your bot (`tests/live_voice.rs`, ignored): two temporary voice channels, a join, playback through FFmpeg, PCM encoded in Rust and a shared stream, a move and a leave.
 7. **Documentation.** The 10 examples ported, the 12 guides rewritten for the crate, and a migration guide from Eris JS.
 8. **Blind audit.**
    - Re-run the extraction. Then fresh subagents read the code: one per lib/ file, plus the guides and the examples. Each gets only the JavaScript and the Rust, and looks for what the Rust does not do.
@@ -359,7 +367,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-125 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+128 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -471,9 +479,11 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `voice/streams/DCAOpusTransformer.js` | `DCAOpusTransformer.process` | `negative-length` | Eris reads the length as signed, so a negative length moves backwards and loops on empty packets; the Rust port fails the stream with an invalid packet length error |
 | `voice/streams/DCAOpusTransformer.js` | `DCAOpusTransformer._transform` | `unsupported-version` | another "DCA" version emits error "Unsupported DCA version: <4 header bytes>"; Eris then keeps parsing the header as packets and re-checks the header on each chunk, the Rust port fails the stream |
 | `voice/streams/FFmpegDuplex.js` | `FFmpegDuplex.spawn` | `spawn-error` | Eris replaces a spawn error (e.g. FFmpeg not found) by "Command failed: <stderr>" without its reason; the Rust port reports the spawn error itself |
+| `voice/streams/FFmpegDuplex.js` | `FFmpegDuplex.spawn` | `kill` | kill and destroy stop the process with options.killSignal or SIGTERM, then SIGKILL after 2 s if it is still running (Windows has no signals: the process is terminated at once); the Rust port kills at once (SIGKILL, or TerminateProcess on Windows), since the standard library sends no other signal, and has no killSignal option |
 | `voice/streams/OggOpusTransformer.js` | `OggOpusTransformer.process` | `spanning-packet` | a packet continued on the next page (last lacing value 255) is not skipped by Eris, so the next page fails with "Invalid OGG magic string"; the Rust port joins it with its continuation on the next page |
 | `voice/streams/OggOpusTransformer.js` | `OggOpusTransformer._transform` | `error` | a page error is emitted as error; Eris keeps the bad bytes and fails again on every chunk, the Rust port fails the stream |
 | `voice/streams/VolumeTransformer.js` | `VolumeTransformer._transform` | `single-byte` | Eris drops a lone byte when the whole input is 1 byte, shifting every later sample; the Rust port keeps it for the next chunk |
+| `voice/streams/WebmOpusTransformer.js` | `WebmOpusTransformer.getVIntLength` | `invalid` | a zero first byte emits debug Error "VInt length 9 \| <hex>" and gives null; the Rust port then fails the stream with that error, where Eris waits for more data and keeps buffering |
 | `voice/streams/WebmOpusTransformer.js` | `WebmOpusTransformer.getVIntLength` | `past-end` | Eris reads past the data when a chunk ends exactly after a tag id and emits the invalid debug spuriously; the Rust port only waits for more data |
 | `voice/streams/WebmOpusTransformer.js` | `WebmOpusTransformer.process` | `simple-block-before-tracks` | Eris throws (stream error) on a SimpleBlock before the audio track is known; the Rust port skips it |
 | `voice/streams/WebmOpusTransformer.js` | `WebmOpusTransformer.readTag` | `unknown-size` | Eris recognises the unknown (live) size only in 8-byte form; the Rust port recognises it at every length |
@@ -482,6 +492,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `voice/VoiceConnection.js` | `VoiceConnection.connect` | `debug-connection` | emits debug "Connection: <data JSON>"; Eris includes the voice token, the Rust port prints it redacted |
 | `voice/VoiceConnection.js` | `VoiceConnection.connect` | `invalid-json` | Eris throws out of the socket handler on invalid JSON (uncaught); the Rust port emits error and ignores the message |
 | `voice/VoiceConnection.js` | `VoiceConnection.connect` | `ip-discovery-malformed` | Eris loops forever on an answer without zero byte; the Rust port rejects it with Error "Voice IP discovery failed" and disconnects |
+| `voice/VoiceConnection.js` | `VoiceConnection.disconnect` | `cancel-retry` | a final disconnect cancels a pending reconnect; Eris still reconnects 500 ms later a connection that was left, the Rust port does not |
 | `voice/VoiceConnection.js` | `VoiceConnection.sendWS` | `debug` | emits debug with the JSON sent; Eris includes the token of IDENTIFY and RESUME, the Rust port redacts it |
 | `voice/VoiceConnection.js` | `VoiceConnection.setSpeaking` | `payload` | sends SPEAKING (op 5) { speaking, delay, ssrc }; Eris sends a boolean as given, the Rust port sends the integer flags |
 | `voice/VoiceConnection.js` | `VoiceConnection.setVolume` | `shared` | Eris throws a TypeError on a shared connection; the Rust port returns an error "Cannot set volume on shared voice connection" |
@@ -491,7 +502,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix B. Other Rust-side notes in the registry
 
-85 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
+102 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -523,6 +534,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.getGuildCommandPermissions` | `missing-guild` | a missing guild id throws "You must provide an id of the guild whose permissions you want to get." without request (Rust: an id of 0 counts as missing and the error is returned) |
 | `Client.js` | `Client.getMessages` | `message-error` | a message that fails to build emits error "Error creating message from channel messages\n<stack>\n<messages JSON>" and becomes null in the result (Rust: Message::new builds from any JSON object and cannot fail, so every message is kept and there is no error to emit) |
 | `Client.js` | `Client.getMessages` | `paging-no-catch` | in paged mode a message that fails to build rejects the whole call (only the single request catches per message) (Rust: building a message cannot fail, so the paged mode never rejects for it) |
+| `Client.js` | `Client.joinVoiceChannel` | `non-guild` | a cached channel outside a guild sends guild_id null and joins an unknown guild that no voice server answers, so the join times out (Eris behavior kept; Rust: guild 0) |
 | `Client.js` | `Client.purgeChannel` | `invalid-limit` | a limit that is not a number rejects with TypeError "Invalid limit: <limit>" (Rust: the limit is an i64, so a value that is not a number cannot be passed) |
 | `Client.js` | `Client._formatScheduledEventRecurrence` | `keys` | byMonth, byMonthDay, byNWeekday, byWeekday, byYearDay become by_month, by_month_day, by_n_weekday, by_weekday, by_year_day; start, end, frequency, interval, count kept (Rust: start and end are Unix milliseconds sent as ISO strings, as a Date gives them) |
 | `Client.js` | `Client._formatScheduledEventRecurrence` | `mutates` | Eris renames the keys on the caller's object; the Rust port builds a new value |
@@ -550,6 +562,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `structures/ComponentInteraction.js` | `ComponentInteraction.createFollowup` | `wait-overridable` | a wait key given in content overrides the default true (Rust: the content type has no wait key, so a followup always waits and returns the message) |
 | `structures/Guild.js` | `Guild.constructor` | `shard-formula` | otherwise shard (id >> 22) % maxShards (Eris computes it on a float, losing precision on large snowflakes; the Rust port uses the exact integer shift) |
 | `structures/Guild.js` | `Guild.constructor` | `joined-at` | joined_at parsed to a timestamp (NaN when absent in Eris; Rust: None) |
+| `structures/Guild.js` | `Guild.constructor` | `seed-voice` | with options.seedVoiceConnections, a voice state of the bot user in a guild without voice connection schedules joinVoiceChannel(channel id) on the next tick (Rust: the shard schedules it once the guild built from GUILD_CREATE is cached) |
 | `structures/Guild.js` | `Guild.editCommandPermissions` | `delegates` | calls Client.editCommandPermissions(this.id, commandID, permissions, reason) (Rust: the command id comes first, as in the JavaScript; index.d.ts omits it) |
 | `structures/Guild.js` | `Guild.fetchSoundboardSounds` | `delegates` | calls shard.requestGuildSoundboardSounds({ guildIDs: [id], ...options }); an options guildIDs overrides the guild id (spread after; Rust: the method takes only the timeout, so the guild id is always used) |
 | `structures/Guild.js` | `Guild.getCommandPermissions` | `delegates` | calls Client.getCommandPermissions(this.id, commandID) (Rust: takes the command id, as the JavaScript does; index.d.ts omits it) |
@@ -567,16 +580,31 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `structures/ModalSubmitInteraction.js` | `ModalSubmitInteraction.createFollowup` | `wait-overridable` | a wait key given in content overrides the default true (Rust: the content type has no wait key, so a followup always waits and returns the message) |
 | `structures/UnknownInteraction.js` | `UnknownInteraction.createFollowup` | `wait-overridable` | a wait key given in content overrides the default true (Rust: the content type has no wait key, so a followup always waits and returns the message) |
 | `structures/User.js` | `User.constructor` | `missing-client` | built without a client, Eris records an error that every URL getter needing the client throws later; the Rust port keeps a weak client handle, and those getters return Error::ClientDropped when the structure has no client or the client was dropped |
+| `util/Opus.js` | `exports.createOpus` | `lazy-load` | the encoder libraries are loaded on first use only (Rust: the codec is compiled in, nothing is loaded) |
+| `util/Opus.js` | `exports.createOpus` | `native-first` | @discordjs/opus is preferred; opusscript (Application.AUDIO) is the fallback (Rust: one pure Rust codec, opus-pure) |
+| `util/Opus.js` | `exports.createOpus` | `no-encoder-throws` | throws Error('No opus encoder found, playing non-opus audio will not work.') when no encoder is available (Rust: the codec is always there; an invalid sampling rate or channel count is the error instead) |
 | `voice/Piper.js` | `Piper.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation) |
+| `voice/SharedStream.js` | `SharedStream.remove` | `remove` | removes it from voiceConnections and returns it (Rust: its pending ready hook is removed too) |
 | `voice/SharedStream.js` | `SharedStream.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation) |
 | `voice/streams/BaseTransformer.js` | `BaseTransformer.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation) |
+| `voice/streams/DCAOpusTransformer.js` | `DCAOpusTransformer._transform` | `metadata-length` | a DCA1 metadata length that is negative or over 1 MiB fails the stream with "Invalid DCA metadata length: <n>" (Rust: Eris waits for that many bytes; security) |
 | `voice/streams/FFmpegDuplex.js` | `FFmpegDuplex.constructor` | `event-delegation` | readable, data and end listeners go to the reader, drain and finish to the writer (Rust: AsyncRead and AsyncWrite halves; no event API) |
-| `voice/streams/FFmpegDuplex.js` | `FFmpegDuplex.setEncoding` | `reader` | applies to the reader half (Rust: output stays bytes) |
+| `voice/streams/FFmpegDuplex.js` | `FFmpegDuplex.noop` | `noop` | no effect (Rust: also returns whether the process exited) |
+| `voice/streams/FFmpegDuplex.js` | `FFmpegDuplex.setEncoding` | `reader` | applies to the reader half (Rust: output stays bytes); the encoding is only recorded for the caller |
 | `voice/streams/FFmpegDuplex.js` | `FFmpegDuplex.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation) |
+| `voice/streams/OggOpusTransformer.js` | `OggOpusTransformer.process` | `max-packet` | a packet spanning pages past 1 MiB is dropped with debug "Dropped an Ogg packet larger than 1048576 bytes" instead of being kept whole (Rust; security) |
 | `voice/streams/PCMOpusTransformer.js` | `PCMOpusTransformer._destroy` | `free` | an encoder with a delete method (WebAssembly encoders) is freed (Rust: dropping the encoder frees it) |
+| `voice/streams/WebmOpusTransformer.js` | `WebmOpusTransformer.readContent` | `skip` | an unknown element, or a known one larger than 1 MiB (debug "Skipped a <name> element of <size> bytes"), is skipped without buffering its content (Rust: Eris buffers it whole; security) |
 | `voice/VoiceConnection.js` | `getAvailableEncryptionModes` | `rust` | both modes are always available in the Rust port |
 | `voice/VoiceConnection.js` | `VoiceConnection.constructor` | `no-encryption` | without any encryption mode, throws "No voice encryption available. Use a Node.js build supporting AES-256-GCM, or install sodium-native or @stablelib/xchacha20poly1305" (cannot happen in the Rust port) |
 | `voice/VoiceConnection.js` | `VoiceConnection.connect` | `close-4017` | 4017 (end-to-end encryption required) disconnects without reconnecting with Error "<code>: <reason>" plus " (end-to-end encryption is disabled by the daveEncryption option)" when DAVE is disabled (Eris adds " (end-to-end encryption requires the @snazzah/davey package)" when davey is missing, which cannot happen in the Rust port) |
+| `voice/VoiceConnection.js` | `VoiceConnection.connect` | `udp-source` | only datagrams from the voice server's address are read, and the IP discovery answer must be type 2, 74 bytes long and carry the connection's SSRC (Rust: Eris reads any datagram; security) |
+| `voice/VoiceConnection.js` | `VoiceConnection.connect` | `debug-secret` | the "Rec:" debug copy of SESSION_DESCRIPTION has its secret_key redacted (Rust: Eris emits the key in the debug event; security) |
+| `voice/VoiceConnection.js` | `VoiceConnection.disconnect` | `close-error` | an error while closing is emitted as error (Rust: closing only queues the close frame and cannot fail, so nothing is emitted) |
+| `voice/VoiceConnection.js` | `VoiceConnection.updateVoiceState` | `payload` | VOICE_STATE_UPDATE (op 4) { guild_id (null for a "call" connection), channel_id (null when none), self_mute, self_deaf } on the connection's shard (Rust: connections are guild connections, so guild_id is always the guild) |
+| `voice/VoiceConnection.js` | `VoiceConnection._closeUDP` | `error` | a close error other than "Not running" is emitted as error (Rust: closing a UDP socket cannot fail, so nothing is emitted) |
+| `voice/VoiceConnection.js` | `VoiceConnection._onUDPMessage` | `dave-no-session` | in an end-to-end encrypted call without DAVE session, frames carrying the DAVE marker are dropped (Rust: Eris passes them on still encrypted) |
+| `voice/VoiceConnection.js` | `VoiceConnection._sendAudioFrame` | `no-session` | in an end-to-end encrypted call without DAVE session, frames other than silence are dropped (Rust: Eris sends them without end-to-end encryption; security) |
 | `voice/VoiceConnection.js` | `VoiceConnection.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation without the secret key) |
 | `voice/VoiceConnectionManager.js` | `VoiceConnectionManager.toJSON` | `props` | adds pendingGuilds (Rust: guild id -> pending channel id and options) to the given props |
 | `voice/VoiceDataStream.js` | `VoiceDataStream.constructor` | `emitter` | the stream is an event emitter (Rust: a channel of received packets) |

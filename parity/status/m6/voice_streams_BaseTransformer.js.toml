@@ -1,0 +1,36 @@
+# Status of the m6 entries of lib/voice/streams/BaseTransformer.js.
+
+[[done]]
+ids = ["js-export:lib/voice/streams/BaseTransformer.js:default", "js:lib/voice/streams/BaseTransformer.js#BaseTransformer"]
+rust = ["voice::streams::base_transformer::BaseTransformer"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/streams/BaseTransformer.js#BaseTransformer.[util.inspect.custom]"]
+rust = ["voice::streams::base_transformer::BaseTransformer::fmt"]
+tests = ["eris_rust::voice::streams::base_transformer::tests::debug_form"]
+
+[[done]]
+ids = ["js:lib/voice/streams/BaseTransformer.js#BaseTransformer.constructor", "param:js:lib/voice/streams/BaseTransformer.js#BaseTransformer.constructor/options.allowHalfOpen", "param:js:lib/voice/streams/BaseTransformer.js#BaseTransformer.constructor/options.highWaterMark"]
+rust = ["voice::streams::base_transformer::BaseTransformer::new"]
+tests = ["eris_rust::voice::streams::base_transformer::tests::defaults"]
+
+[[done]]
+ids = ["js:lib/voice/streams/BaseTransformer.js#BaseTransformer.setTransformCB"]
+rust = ["voice::streams::base_transformer::BaseTransformer::set_transform_cb"]
+tests = ["eris_rust::voice::streams::base_transformer::tests::held_callbacks"]
+
+[[done]]
+ids = ["js:lib/voice/streams/BaseTransformer.js#BaseTransformer.transformCB"]
+rust = ["voice::streams::base_transformer::BaseTransformer::transform_cb"]
+tests = ["eris_rust::voice::streams::base_transformer::tests::held_callbacks"]
+
+[[done]]
+ids = ["require:lib/voice/streams/BaseTransformer.js:../../structures/Base", "require:lib/voice/streams/BaseTransformer.js:util"]
+rust = ["voice::streams::base_transformer::BaseTransformer::fmt"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/streams/BaseTransformer.js:stream"]
+rust = ["voice::streams::base_transformer::Transformer"]
+tests = []

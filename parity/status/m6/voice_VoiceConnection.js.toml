@@ -1,0 +1,571 @@
+# Status of the m6 entries of lib/voice/VoiceConnection.js.
+
+[[done]]
+ids = ["closecode:voice:<4000", "closecode:voice:===4015"]
+rust = ["voice::voice_connection::Ctx::on_close"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close"]
+
+[[done]]
+ids = ["closecode:voice:===1000", "closecode:voice:===1000~2", "closecode:voice:===4004", "closecode:voice:===4006", "closecode:voice:===4014", "closecode:voice:===4016", "closecode:voice:===4021", "closecode:voice:===4022"]
+rust = ["voice::voice_connection::Ctx::on_close"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again"]
+
+[[done]]
+ids = ["closecode:voice:===4017"]
+rust = ["voice::voice_connection::Ctx::on_close"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required"]
+
+[[done]]
+ids = ["closecode:voice:send:1000", "closecode:voice:send:4901"]
+rust = ["voice::voice_connection::Ctx::disconnect"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::disconnects"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection._closeUDP!error#1", "js:lib/voice/VoiceConnection.js#VoiceConnection._closeUDP"]
+rust = ["voice::voice_connection::Ctx::close_udp"]
+tests = ["eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection._daveDecrypt!debug#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._daveDecrypt!debug#2", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._daveDecrypt!debug#3", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._daveDecrypt!warn#1", "js:lib/voice/VoiceConnection.js#VoiceConnection._daveDecrypt"]
+rust = ["voice::voice_connection::Ctx::dave_decrypt"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection._executeDaveTransition!daveTransition#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._executeDaveTransition!debug#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._executeDaveTransition!debug#2", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._executeDaveTransition!debug#3", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._executeDaveTransition!warn#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._executeDaveTransition!warn#2", "js:lib/voice/VoiceConnection.js#VoiceConnection._executeDaveTransition"]
+rust = ["voice::voice_connection::Ctx::execute_dave_transition"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection._handleBinaryMessage!debug#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._handleBinaryMessage!debug#2", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._handleBinaryMessage!debug#3", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._handleBinaryMessage!warn#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._handleBinaryMessage!warn#2", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._handleBinaryMessage!warn#3", "js:lib/voice/VoiceConnection.js#VoiceConnection._handleBinaryMessage", "param:js:lib/voice/VoiceConnection.js#VoiceConnection._handleBinaryMessage/message.[]", "param:js:lib/voice/VoiceConnection.js#VoiceConnection._handleBinaryMessage/message.length"]
+rust = ["voice::voice_connection::Ctx::handle_binary"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection._onUDPMessage!data#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._onUDPMessage!data#2", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._onUDPMessage!warn#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._onUDPMessage!warn#2", "js:lib/voice/VoiceConnection.js#VoiceConnection._onUDPMessage", "param:js:lib/voice/VoiceConnection.js#VoiceConnection._onUDPMessage/msg.[]", "param:js:lib/voice/VoiceConnection.js#VoiceConnection._onUDPMessage/msg.length"]
+rust = ["voice::voice_connection::Ctx::on_rtp", "voice::voice_connection::Ctx::on_udp_message"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::receives_voice"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection._recoverFromInvalidTransition!warn#1", "js:lib/voice/VoiceConnection.js#VoiceConnection._recoverFromInvalidTransition", "opcode:voice:json:send:DAVE_MLS_INVALID_COMMIT_WELCOME"]
+rust = ["voice::voice_connection::Ctx::recover_from_invalid_transition"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection._reinitDaveSession!debug#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._reinitDaveSession!debug#2", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection._reinitDaveSession!debug#3", "js:lib/voice/VoiceConnection.js#VoiceConnection._reinitDaveSession"]
+rust = ["voice::voice_connection::Ctx::reinit_dave_session"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection._sendAudioFrame!warn#1", "js:lib/voice/VoiceConnection.js#VoiceConnection._sendAudioFrame", "param:js:lib/voice/VoiceConnection.js#VoiceConnection._sendAudioFrame/frame.length"]
+rust = ["voice::voice_connection::VoiceConnection::send_audio_frame"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect!debug#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:close#1!warn#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:error#1!error#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!debug#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!debug#2", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!debug#3", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!debug#4", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!pong#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!ready#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!resumed#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!speakingStart#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!speakingStop#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!unknown#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!userDisconnect#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1!usersConnect#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/on:close#1!warn#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/on:error#1!debug#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/on:error#1!error#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/once:message#1!debug#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:open#1!connect#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:open#1!debug#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:open#1!warn#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:close#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:close#1/setTimeout#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:error#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/call:find#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/on:close#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/on:error#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/once:message#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/setInterval#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/setTimeout#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:open#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/setTimeout#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.connect/setTimeout#2", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/data.channel_id", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/data.endpoint", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/data.session_id", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/data.token", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/data.user_id", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/once:message#1/packet.[]", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.connect/on:message#1/once:message#1/packet.length"]
+rust = ["voice::voice_connection::VoiceConnection::connect"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection.constructor/on:error#1!error#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.constructor", "js:lib/voice/VoiceConnection.js#VoiceConnection.constructor/new:Piper#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.constructor/on:error#1", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.constructor/options.daveEncryption", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.constructor/options.decryptionFailureTolerance", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.constructor/options.opusOnly", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.constructor/options.shard", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.constructor/options.shared", "throw:js:lib/voice/VoiceConnection.js#VoiceConnection.constructor#1", "throw:js:lib/voice/VoiceConnection.js#VoiceConnection.constructor#2"]
+rust = ["voice::voice_connection::VoiceConnection::new"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection.disconnect!debug#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.disconnect!disconnect#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.disconnect!error#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.disconnect!error#2", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.disconnect!error#3", "js:lib/voice/VoiceConnection.js#VoiceConnection.disconnect"]
+rust = ["voice::voice_connection::VoiceConnection::disconnect"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection.play!error#1", "emit:js:lib/voice/VoiceConnection.js#VoiceConnection.play!start#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.play", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:options", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:options.encoderArgs", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:options.format", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:options.frameDuration", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:options.frameSize", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:options.inlineVolume", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:options.inputArgs", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:options.pcmSize", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:options.samplingRate", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:options.voiceDataTimeout", "js:lib/voice/VoiceConnection.js#VoiceConnection.play@arg:resource", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.play/options.encoderArgs", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.play/options.format", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.play/options.frameDuration", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.play/options.frameSize", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.play/options.inlineVolume", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.play/options.inputArgs", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.play/options.pcmSize", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.play/options.samplingRate", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.play/options.voiceDataTimeout", "throw:js:lib/voice/VoiceConnection.js#VoiceConnection.play#1", "throw:js:lib/voice/VoiceConnection.js#VoiceConnection.play#2"]
+rust = ["voice::voice_connection::VoiceConnection::play"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::refused_playbacks"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection.sendUDPPacket!error#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.sendUDPPacket", "js:lib/voice/VoiceConnection.js#VoiceConnection.sendUDPPacket@arg:packet", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.sendUDPPacket/packet.length"]
+rust = ["voice::voice_connection::VoiceConnection::send_udp_packet"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection.sendWS!debug#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.sendWS"]
+rust = ["voice::voice_connection::VoiceConnection::send_ws"]
+tests = ["eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection.sendWSBinary!debug#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.sendWSBinary", "js:lib/voice/VoiceConnection.js#VoiceConnection.sendWSBinary@arg:data", "js:lib/voice/VoiceConnection.js#VoiceConnection.sendWSBinary@arg:op", "param:js:lib/voice/VoiceConnection.js#VoiceConnection.sendWSBinary/data.length"]
+rust = ["voice::voice_connection::VoiceConnection::send_ws_binary"]
+tests = ["eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["emit:js:lib/voice/VoiceConnection.js#VoiceConnection.stopPlaying!end#1", "js:lib/voice/VoiceConnection.js#VoiceConnection.stopPlaying"]
+rust = ["voice::voice_connection::VoiceConnection::stop_playing"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::refused_playbacks"]
+
+[[done]]
+ids = ["event:VoiceConnection#connect"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Connect"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["event:VoiceConnection#daveTransition"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::DaveTransition"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade"]
+
+[[done]]
+ids = ["event:VoiceConnection#daveTransition@prop:protocolVersion"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::DaveTransition::protocol_version"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade"]
+
+[[done]]
+ids = ["event:VoiceConnection#daveTransition@prop:transitionID"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::DaveTransition::transition_id"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade"]
+
+[[done]]
+ids = ["event:VoiceConnection#debug", "event:VoiceConnection#debug@prop:message"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Debug"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["event:VoiceConnection#disconnect", "event:VoiceConnection#disconnect@prop:error"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Disconnect"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::disconnects"]
+
+[[done]]
+ids = ["event:VoiceConnection#end"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::End"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["event:VoiceConnection#error", "event:VoiceConnection#error@prop:err"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Error"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::socket_errors"]
+
+[[done]]
+ids = ["event:VoiceConnection#pong", "event:VoiceConnection#pong@prop:latency"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Pong"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["event:VoiceConnection#ready"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Ready"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["event:VoiceConnection#resumed"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Resumed"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close"]
+
+[[done]]
+ids = ["event:VoiceConnection#speakingStart", "event:VoiceConnection#speakingStart@prop:userID"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::SpeakingStart"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["event:VoiceConnection#speakingStop", "event:VoiceConnection#speakingStop@prop:userID"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::SpeakingStop"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["event:VoiceConnection#start"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Start"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["event:VoiceConnection#userDisconnect", "event:VoiceConnection#userDisconnect@prop:userID"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::UserDisconnect"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["event:VoiceConnection#usersConnect", "event:VoiceConnection#usersConnect@prop:userIDs"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::UsersConnect"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["event:VoiceConnection#warn", "event:VoiceConnection#warn@prop:message"]
+rust = ["voice::voice_connection::VoiceConnectionEvent::Warn"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again"]
+
+[[done]]
+ids = ["event:VoiceDataStream#data"]
+rust = ["voice::voice_data_stream::VoiceData", "voice::voice_data_stream::VoiceDataStream::emit"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["event:VoiceDataStream#data@prop:data"]
+rust = ["voice::voice_data_stream::VoiceData::data"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["event:VoiceDataStream#data@prop:sequence"]
+rust = ["voice::voice_data_stream::VoiceData::sequence"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["event:VoiceDataStream#data@prop:timestamp"]
+rust = ["voice::voice_data_stream::VoiceData::timestamp"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["event:VoiceDataStream#data@prop:userID"]
+rust = ["voice::voice_data_stream::VoiceData::user_id"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_data_stream::tests::stream"]
+
+[[done]]
+ids = ["js-export:lib/voice/VoiceConnection.js:default", "js:lib/voice/VoiceConnection.js#VoiceConnection"]
+rust = ["voice::voice_connection::VoiceConnection"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.[util.inspect.custom]", "js:lib/voice/VoiceConnection.js#VoiceConnection.toString"]
+rust = ["voice::voice_connection::VoiceConnection::fmt"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::forms"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection._decryptPacket", "param:js:lib/voice/VoiceConnection.js#VoiceConnection._decryptPacket/msg.length"]
+rust = ["voice::voice_connection::Ctx::decrypt_packet"]
+tests = ["eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::receives_voice"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection._destroy"]
+rust = ["voice::voice_connection::VoiceConnection::destroy"]
+tests = ["eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection._isDaveActive"]
+rust = ["voice::voice_connection::Ctx::dave_active"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection._recognizedUsers"]
+rust = ["voice::voice_connection::recognized_users"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection._send"]
+rust = ["voice::voice_connection::Ctx::send_next"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.get:voicePrivacyCode"]
+rust = ["voice::voice_connection::VoiceConnection::voice_privacy_code"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.get:volume"]
+rust = ["voice::voice_connection::VoiceConnection::volume"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::forms"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.getVerificationCode", "js:lib/voice/VoiceConnection.js#VoiceConnection.getVerificationCode@arg:userID", "throw:js:lib/voice/VoiceConnection.js#VoiceConnection.getVerificationCode#1"]
+rust = ["voice::voice_connection::VoiceConnection::get_verification_code"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.heartbeat"]
+rust = ["voice::voice_connection::VoiceConnection::heartbeat"]
+tests = ["eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.pause"]
+rust = ["voice::voice_connection::VoiceConnection::pause"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.receive", "js:lib/voice/VoiceConnection.js#VoiceConnection.receive@arg:type", "throw:js:lib/voice/VoiceConnection.js#VoiceConnection.receive#1"]
+rust = ["voice::voice_connection::VoiceConnection::receive"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.registerReceiveEventHandler", "js:lib/voice/VoiceConnection.js#VoiceConnection.registerReceiveEventHandler/on:message#1"]
+rust = ["voice::voice_connection::VoiceConnection::register_receive_event_handler"]
+tests = ["eris_rust::voice::voice_connection::tests::media::receives_voice"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.resume"]
+rust = ["voice::voice_connection::VoiceConnection::resume"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::plays_a_stream"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.sendAudioFrame", "js:lib/voice/VoiceConnection.js#VoiceConnection.sendAudioFrame@arg:frame", "js:lib/voice/VoiceConnection.js#VoiceConnection.sendAudioFrame@arg:frameSize"]
+rust = ["voice::voice_connection::VoiceConnection::send_audio_frame"]
+tests = ["eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.setSpeaking"]
+rust = ["voice::voice_connection::VoiceConnection::set_speaking"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.setVolume", "js:lib/voice/VoiceConnection.js#VoiceConnection.setVolume@arg:volume"]
+rust = ["voice::voice_connection::VoiceConnection::set_volume"]
+tests = ["eris_rust::voice::voice_connection::tests::media::refused_playbacks"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.static:_converterCommand"]
+rust = ["voice::voice_connection::CONVERTER", "voice::voice_connection::ConverterCommand::get"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::pick_command"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.switchChannel", "js:lib/voice/VoiceConnection.js#VoiceConnection.switchChannel@arg:channelID"]
+rust = ["voice::voice_connection::VoiceConnection::switch_channel"]
+tests = ["eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.toJSON"]
+rust = ["voice::voice_connection::VoiceConnection::to_json"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::forms"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection.updateVoiceState", "js:lib/voice/VoiceConnection.js#VoiceConnection.updateVoiceState@arg:selfDeaf", "js:lib/voice/VoiceConnection.js#VoiceConnection.updateVoiceState@arg:selfMute"]
+rust = ["voice::voice_connection::VoiceConnection::update_voice_state"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::disconnects"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:channelID"]
+rust = ["voice::voice_connection::VoiceConnection::channel_id"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:connecting"]
+rust = ["voice::voice_connection::VoiceConnection::connecting"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.options", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.options.encoderArgs", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.options.format", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.options.frameDuration", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.options.frameSize", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.options.inlineVolume", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.options.inputArgs", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.options.sampleRate", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.options.voiceDataTimeout", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.pausedTime", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.pausedTimestamp", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.playTime", "js:lib/voice/VoiceConnection.js#VoiceConnection@prop:current.startTime"]
+rust = ["voice::voice_connection::VoiceConnection::current"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:daveEnabled"]
+rust = ["voice::voice_connection::VoiceConnection::dave_enabled"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:daveProtocolVersion"]
+rust = ["voice::voice_connection::VoiceConnection::dave_protocol_version"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:daveSession"]
+rust = ["voice::voice_connection::VoiceConnection::has_dave_session"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:decryptionFailureTolerance"]
+rust = ["voice::voice_connection::VoiceConnection::decryption_failure_tolerance"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:id"]
+rust = ["voice::voice_connection::VoiceConnection::id"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:mode"]
+rust = ["voice::voice_connection::VoiceConnection::mode"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:paused"]
+rust = ["voice::voice_connection::VoiceConnection::paused"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:playing"]
+rust = ["voice::voice_connection::VoiceConnection::playing"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:ready"]
+rust = ["voice::voice_connection::VoiceConnection::ready"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:resuming"]
+rust = ["voice::voice_connection::VoiceConnection::resuming"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:voicePrivacyCode"]
+rust = ["voice::voice_connection::VoiceConnection::voice_privacy_code"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:volume"]
+rust = ["voice::voice_connection::VoiceConnection::volume"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#VoiceConnection@prop:wsSequence"]
+rust = ["voice::voice_connection::VoiceConnection::ws_sequence"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::constructor", "eris_rust::voice::voice_connection::tests::basics::forms", "eris_rust::voice::voice_connection::tests::connect::gateway_messages", "eris_rust::voice::voice_connection::tests::connect::handshake", "eris_rust::voice::voice_connection::tests::connect::no_supported_mode", "eris_rust::voice::voice_connection::tests::connect::waits_and_refuses", "eris_rust::voice::voice_connection::tests::dave::binary_failures", "eris_rust::voice::voice_connection::tests::dave::decryption_failures_recover", "eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade", "eris_rust::voice::voice_connection::tests::dave::encrypted_call", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_end_the_connection", "eris_rust::voice::voice_connection::tests::lifecycle::closes_that_wait_or_identify_again", "eris_rust::voice::voice_connection::tests::lifecycle::dave_disabled_warning", "eris_rust::voice::voice_connection::tests::lifecycle::disconnects", "eris_rust::voice::voice_connection::tests::lifecycle::e2ee_required", "eris_rust::voice::voice_connection::tests::lifecycle::ip_discovery_timeout", "eris_rust::voice::voice_connection::tests::lifecycle::replaced_socket", "eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close", "eris_rust::voice::voice_connection::tests::lifecycle::socket_errors", "eris_rust::voice::voice_connection::tests::lifecycle::udp_failures", "eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume", "eris_rust::voice::voice_connection::tests::media::channels_sockets_and_destroy", "eris_rust::voice::voice_connection::tests::media::packet_shapes", "eris_rust::voice::voice_connection::tests::media::plays_a_stream", "eris_rust::voice::voice_connection::tests::media::receives_voice", "eris_rust::voice::voice_connection::tests::media::refused_playbacks", "eris_rust::voice::voice_connection::tests::media::sending", "eris_rust::voice::voice_connection_manager::tests::an_error_rejects_the_join"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#converterCommand.pickCommand"]
+rust = ["voice::voice_connection::ConverterCommand::pick"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::pick_command"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#getAvailableEncryptionModes", "js:lib/voice/VoiceConnection.js#loadLibraries"]
+rust = ["voice::voice_connection::crypto::EncryptionMode::AVAILABLE"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::libraries_and_modes"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#isDaveFrame", "param:js:lib/voice/VoiceConnection.js#isDaveFrame/frame.[]", "param:js:lib/voice/VoiceConnection.js#isDaveFrame/frame.length"]
+rust = ["voice::voice_connection::transport::is_dave_frame"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::frame_checks"]
+
+[[done]]
+ids = ["js:lib/voice/VoiceConnection.js#isSilenceFrame", "param:js:lib/voice/VoiceConnection.js#isSilenceFrame/frame.[]", "param:js:lib/voice/VoiceConnection.js#isSilenceFrame/frame.length"]
+rust = ["voice::voice_connection::transport::is_silence_frame"]
+tests = ["eris_rust::voice::voice_connection::tests::basics::frame_checks"]
+
+[[done]]
+ids = ["opcode:voice:binary:recv:DAVE_MLS_ANNOUNCE_COMMIT_TRANSITION", "opcode:voice:binary:recv:DAVE_MLS_PROPOSALS", "opcode:voice:binary:recv:DAVE_MLS_WELCOME", "opcode:voice:json:send:DAVE_TRANSITION_READY~2"]
+rust = ["voice::voice_connection::Ctx::handle_binary"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["opcode:voice:binary:send:DAVE_MLS_COMMIT_WELCOME"]
+rust = ["voice::voice_connection::Ctx::handle_binary", "voice::voice_connection::Ctx::send_ws_binary"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["opcode:voice:binary:send:DAVE_MLS_KEY_PACKAGE"]
+rust = ["voice::voice_connection::Ctx::reinit_dave_session", "voice::voice_connection::Ctx::send_ws_binary"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::encrypted_call"]
+
+[[done]]
+ids = ["opcode:voice:json:recv:CLIENTS_CONNECT", "opcode:voice:json:recv:CLIENT_DISCONNECT", "opcode:voice:json:recv:HEARTBEAT_ACK", "opcode:voice:json:recv:SPEAKING", "opcode:voice:json:recv:default"]
+rust = ["voice::voice_connection::Ctx::on_message"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::gateway_messages"]
+
+[[done]]
+ids = ["opcode:voice:json:recv:DAVE_EXECUTE_TRANSITION"]
+rust = ["voice::voice_connection::Ctx::execute_dave_transition", "voice::voice_connection::Ctx::on_message"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade"]
+
+[[done]]
+ids = ["opcode:voice:json:recv:DAVE_PREPARE_EPOCH"]
+rust = ["voice::voice_connection::Ctx::dave_prepare_epoch", "voice::voice_connection::Ctx::on_message"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade"]
+
+[[done]]
+ids = ["opcode:voice:json:recv:DAVE_PREPARE_TRANSITION"]
+rust = ["voice::voice_connection::Ctx::dave_prepare_transition", "voice::voice_connection::Ctx::on_message"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade"]
+
+[[done]]
+ids = ["opcode:voice:json:recv:HELLO"]
+rust = ["voice::voice_connection::Ctx::on_message"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["opcode:voice:json:recv:READY"]
+rust = ["voice::voice_connection::Ctx::on_ready"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["opcode:voice:json:recv:RESUMED"]
+rust = ["voice::voice_connection::Ctx::on_message"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close"]
+
+[[done]]
+ids = ["opcode:voice:json:recv:SESSION_DESCRIPTION"]
+rust = ["voice::voice_connection::Ctx::on_session_description"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["opcode:voice:json:send:DAVE_TRANSITION_READY"]
+rust = ["voice::voice_connection::Ctx::dave_prepare_transition"]
+tests = ["eris_rust::voice::voice_connection::tests::dave::downgrade_and_upgrade"]
+
+[[done]]
+ids = ["opcode:voice:json:send:HEARTBEAT"]
+rust = ["voice::voice_connection::Ctx::heartbeat"]
+tests = ["eris_rust::voice::voice_connection::tests::media::sending"]
+
+[[done]]
+ids = ["opcode:voice:json:send:IDENTIFY"]
+rust = ["voice::voice_connection::Ctx::on_open"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["opcode:voice:json:send:RESUME"]
+rust = ["voice::voice_connection::Ctx::on_open"]
+tests = ["eris_rust::voice::voice_connection::tests::lifecycle::resumes_after_a_resumable_close"]
+
+[[done]]
+ids = ["opcode:voice:json:send:SELECT_PROTOCOL"]
+rust = ["voice::voice_connection::Ctx::ip_discovered"]
+tests = ["eris_rust::voice::voice_connection::tests::connect::handshake"]
+
+[[done]]
+ids = ["opcode:voice:json:send:SPEAKING"]
+rust = ["voice::voice_connection::Ctx::set_speaking"]
+tests = ["eris_rust::voice::voice_connection::tests::media::buffering_pause_and_resume"]
+
+[[done]]
+ids = ["opcode:voice:json:send:VOICE_STATE_UPDATE"]
+rust = ["voice::voice_connection::Ctx::update_voice_state"]
+tests = ["eris_rust::gateway::dispatch::tests::voice::guild_delete_leaves_the_voice_connection", "eris_rust::gateway::dispatch::tests::voice::join_through_the_shard"]
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:../Constants"]
+rust = ["constants::VoiceOpcode"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:../structures/Base", "require:lib/voice/VoiceConnection.js:util"]
+rust = ["voice::voice_connection::VoiceConnection::fmt"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:../util/Opus"]
+rust = ["util::opus::create_opus"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:./Piper"]
+rust = ["voice::piper::Piper"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:./VoiceDataStream"]
+rust = ["voice::voice_data_stream::VoiceDataStream"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:@snazzah/davey"]
+rust = ["voice::voice_connection::Ctx::reinit_dave_session"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:@stablelib/xchacha20poly1305", "require:lib/voice/VoiceConnection.js:sodium-native"]
+rust = ["voice::voice_connection::crypto::EncryptionMode::XChaCha20Poly1305Rtpsize"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:child_process"]
+rust = ["voice::voice_connection::ConverterCommand::pick"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:crypto"]
+rust = ["voice::voice_connection::crypto::EncryptionMode::Aes256GcmRtpsize"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:dgram", "require:lib/voice/VoiceConnection.js:net"]
+rust = ["voice::voice_connection::transport::UdpHandle"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:eventemitter3", "require:lib/voice/VoiceConnection.js:events"]
+rust = ["voice::voice_connection::VoiceConnection::events", "voice::voice_connection::VoiceConnectionEvent"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/VoiceConnection.js:ws"]
+rust = ["gateway::connection::WsHandle", "voice::voice_connection::Ctx::connect"]
+tests = []

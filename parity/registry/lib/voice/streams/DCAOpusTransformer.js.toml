@@ -34,3 +34,4 @@ dca1 = "\"DCA1\" reads a 32-bit little-endian JSON length at bytes 4-8, waits fo
 unsupported-version = "another \"DCA\" version emits error \"Unsupported DCA version: <4 header bytes>\"; Eris then keeps parsing the header as packets and re-checks the header on each chunk, the Rust port fails the stream (divergence noted in PLAN.md)"
 incomplete = "an incomplete packet keeps the bytes from its length prefix and completes the step at once"
 complete = "a fully consumed chunk completes the step through setTransformCB"
+metadata-length = "a DCA1 metadata length that is negative or over 1 MiB fails the stream with \"Invalid DCA metadata length: <n>\" (Rust: Eris waits for that many bytes; security)"

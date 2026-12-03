@@ -1,0 +1,16 @@
+# Status of the m6 entries of lib/voice/streams/FFmpegPCMTransformer.js.
+
+[[done]]
+ids = ["js-export:lib/voice/streams/FFmpegPCMTransformer.js:default"]
+rust = ["voice::streams::ffmpeg::ffmpeg_pcm_transformer"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegPCMTransformer.js#exports", "param:js:lib/voice/streams/FFmpegPCMTransformer.js#exports/options.command", "param:js:lib/voice/streams/FFmpegPCMTransformer.js#exports/options.encoderArgs", "param:js:lib/voice/streams/FFmpegPCMTransformer.js#exports/options.input", "param:js:lib/voice/streams/FFmpegPCMTransformer.js#exports/options.inputArgs", "param:js:lib/voice/streams/FFmpegPCMTransformer.js#exports/options.samplingRate", "throw:js:lib/voice/streams/FFmpegPCMTransformer.js#exports#1"]
+rust = ["voice::streams::ffmpeg::ffmpeg_pcm_args", "voice::streams::ffmpeg::ffmpeg_pcm_transformer"]
+tests = ["eris_rust::voice::streams::ffmpeg::tests::pcm_arguments", "eris_rust::voice::streams::ffmpeg::tests::spawns_the_command"]
+
+[[done]]
+ids = ["require:lib/voice/streams/FFmpegPCMTransformer.js:./FFmpegDuplex"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex"]
+tests = []

@@ -20,7 +20,7 @@
 # `current` is the last finished milestone: `cargo xtask parity` (default scope) checks every
 # entry and case of that milestone and the ones before it.
 
-current = "m5"
+current = "m6"
 
 [[milestone]]
 id = "m1"

@@ -34,7 +34,7 @@ summary = "Adds a voice connection to the stream."
 [fn.nested]
 "once:ready#1" = "applies the stream's speaking state once the connection is ready"
 [fn.cases]
-add = "the connection is added to voiceConnections and returned"
+add = "the connection is added to voiceConnections and returned (an existing connection of the same guild is kept and returned)"
 speaking-ready = "a ready connection gets the stream's speaking state at once"
 speaking-later = "a connection not ready yet gets it once ready"
 
@@ -62,7 +62,7 @@ lines = "137-139"
 read = true
 summary = "Removes a voice connection from the stream."
 [fn.cases]
-remove = "removes it from voiceConnections and returns it"
+remove = "removes it from voiceConnections and returns it (Rust: its pending ready hook is removed too)"
 
 [[fn]]
 id = "js:lib/voice/SharedStream.js#SharedStream.setSpeaking"

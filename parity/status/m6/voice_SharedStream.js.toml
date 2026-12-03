@@ -1,0 +1,141 @@
+# Status of the m6 entries of lib/voice/SharedStream.js.
+
+[[done]]
+ids = ["emit:js:lib/voice/SharedStream.js#SharedStream.constructor/on:error#1!error#1", "js:lib/voice/SharedStream.js#SharedStream.constructor", "js:lib/voice/SharedStream.js#SharedStream.constructor/new:Piper#1", "js:lib/voice/SharedStream.js#SharedStream.constructor/on:error#1"]
+rust = ["voice::shared_stream::SharedStream::new"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor"]
+
+[[done]]
+ids = ["emit:js:lib/voice/SharedStream.js#SharedStream.play!error#1", "emit:js:lib/voice/SharedStream.js#SharedStream.play!start#1", "js:lib/voice/SharedStream.js#SharedStream.play", "js:lib/voice/SharedStream.js#SharedStream.play@arg:options", "js:lib/voice/SharedStream.js#SharedStream.play@arg:options.encoderArgs", "js:lib/voice/SharedStream.js#SharedStream.play@arg:options.format", "js:lib/voice/SharedStream.js#SharedStream.play@arg:options.frameDuration", "js:lib/voice/SharedStream.js#SharedStream.play@arg:options.frameSize", "js:lib/voice/SharedStream.js#SharedStream.play@arg:options.inlineVolume", "js:lib/voice/SharedStream.js#SharedStream.play@arg:options.inputArgs", "js:lib/voice/SharedStream.js#SharedStream.play@arg:options.sampleRate", "js:lib/voice/SharedStream.js#SharedStream.play@arg:options.voiceDataTimeout", "js:lib/voice/SharedStream.js#SharedStream.play@arg:resource", "param:js:lib/voice/SharedStream.js#SharedStream.play/options.encoderArgs", "param:js:lib/voice/SharedStream.js#SharedStream.play/options.format", "param:js:lib/voice/SharedStream.js#SharedStream.play/options.frameDuration", "param:js:lib/voice/SharedStream.js#SharedStream.play/options.frameSize", "param:js:lib/voice/SharedStream.js#SharedStream.play/options.inlineVolume", "param:js:lib/voice/SharedStream.js#SharedStream.play/options.inputArgs", "param:js:lib/voice/SharedStream.js#SharedStream.play/options.pcmSize", "param:js:lib/voice/SharedStream.js#SharedStream.play/options.samplingRate", "param:js:lib/voice/SharedStream.js#SharedStream.play/options.voiceDataTimeout"]
+rust = ["voice::shared_stream::SharedStream::play"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["emit:js:lib/voice/SharedStream.js#SharedStream.stopPlaying!end#1", "js:lib/voice/SharedStream.js#SharedStream.stopPlaying"]
+rust = ["voice::shared_stream::SharedStream::stop_playing"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["event:SharedStream#end"]
+rust = ["voice::shared_stream::SharedStreamEvent::End"]
+tests = ["eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["event:SharedStream#error", "event:SharedStream#error@prop:e"]
+rust = ["voice::shared_stream::SharedStreamEvent::Error"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor"]
+
+[[done]]
+ids = ["event:SharedStream#start"]
+rust = ["voice::shared_stream::SharedStreamEvent::Start"]
+tests = ["eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["js-export:lib/voice/SharedStream.js:default", "js:lib/voice/SharedStream.js#SharedStream"]
+rust = ["voice::shared_stream::SharedStream"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream.[util.inspect.custom]"]
+rust = ["voice::shared_stream::SharedStream::fmt"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream._incrementSequences"]
+rust = ["voice::shared_stream::SharedStream::increment_sequences"]
+tests = ["eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream._incrementTimestamps"]
+rust = ["voice::shared_stream::SharedStream::increment_timestamps"]
+tests = ["eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream._send"]
+rust = ["voice::shared_stream::SharedStream::send_next"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream._send/call:forEach#1", "param:js:lib/voice/SharedStream.js#SharedStream._send/call:forEach#1/connection.ready"]
+rust = ["voice::shared_stream::SharedStream::send_next", "voice::voice_connection::VoiceConnection::send_frame"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream.add", "js:lib/voice/SharedStream.js#SharedStream.add/once:ready#1", "js:lib/voice/SharedStream.js#SharedStream.add@arg:connection"]
+rust = ["voice::shared_stream::SharedStream::add"]
+tests = ["eris_rust::voice::shared_stream::tests::connections_and_speaking"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream.get:volume"]
+rust = ["voice::shared_stream::SharedStream::volume"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream.remove", "js:lib/voice/SharedStream.js#SharedStream.remove@arg:connection"]
+rust = ["voice::shared_stream::SharedStream::remove"]
+tests = ["eris_rust::voice::shared_stream::tests::connections_and_speaking"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream.setSpeaking"]
+rust = ["voice::shared_stream::SharedStream::set_speaking"]
+tests = ["eris_rust::voice::shared_stream::tests::connections_and_speaking"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream.setVolume", "js:lib/voice/SharedStream.js#SharedStream.setVolume@arg:volume"]
+rust = ["voice::shared_stream::SharedStream::set_volume"]
+tests = ["eris_rust::voice::shared_stream::tests::constructor"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream@prop:current"]
+rust = ["voice::shared_stream::SharedStream::current"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream@prop:ended"]
+rust = ["voice::shared_stream::SharedStream::ended"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream@prop:playing"]
+rust = ["voice::shared_stream::SharedStream::playing"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream@prop:speaking"]
+rust = ["voice::shared_stream::SharedStream::speaking"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["js:lib/voice/SharedStream.js#SharedStream@prop:volume"]
+rust = ["voice::shared_stream::SharedStream::volume"]
+tests = ["eris_rust::voice::shared_stream::tests::buffering", "eris_rust::voice::shared_stream::tests::connections_and_speaking", "eris_rust::voice::shared_stream::tests::constructor", "eris_rust::voice::shared_stream::tests::plays_to_every_connection"]
+
+[[done]]
+ids = ["require:lib/voice/SharedStream.js:../structures/Base", "require:lib/voice/SharedStream.js:util"]
+rust = ["voice::shared_stream::SharedStream::fmt"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/SharedStream.js:../util/Collection"]
+rust = ["voice::shared_stream::SharedStream::voice_connections"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/SharedStream.js:../util/Opus"]
+rust = ["util::opus::create_opus"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/SharedStream.js:./Piper"]
+rust = ["voice::piper::Piper"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/SharedStream.js:./VoiceConnection"]
+rust = ["voice::voice_connection::VoiceConnection"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/SharedStream.js:eventemitter3", "require:lib/voice/SharedStream.js:events"]
+rust = ["voice::shared_stream::SharedStream::events", "voice::shared_stream::SharedStreamEvent"]
+tests = []

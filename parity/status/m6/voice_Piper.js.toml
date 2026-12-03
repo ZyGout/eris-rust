@@ -1,0 +1,116 @@
+# Status of the m6 entries of lib/voice/Piper.js.
+
+[[done]]
+ids = ["emit:js:lib/voice/Piper.js#Piper.encode!error#1", "emit:js:lib/voice/Piper.js#Piper.encode!error#2", "emit:js:lib/voice/Piper.js#Piper.encode!error#3", "emit:js:lib/voice/Piper.js#Piper.encode!error#4", "emit:js:lib/voice/Piper.js#Piper.encode!error#5", "emit:js:lib/voice/Piper.js#Piper.encode!error#6", "emit:js:lib/voice/Piper.js#Piper.encode!start#1", "js:lib/voice/Piper.js#Piper.encode", "js:lib/voice/Piper.js#Piper.encode/call:get#1", "js:lib/voice/Piper.js#Piper.encode/call:get#2", "js:lib/voice/Piper.js#Piper.encode/once:end#1", "js:lib/voice/Piper.js#Piper.encode/once:error#1", "js:lib/voice/Piper.js#Piper.encode/once:error#10", "js:lib/voice/Piper.js#Piper.encode/once:error#11", "js:lib/voice/Piper.js#Piper.encode/once:error#12", "js:lib/voice/Piper.js#Piper.encode/once:error#13", "js:lib/voice/Piper.js#Piper.encode/once:error#14", "js:lib/voice/Piper.js#Piper.encode/once:error#15", "js:lib/voice/Piper.js#Piper.encode/once:error#16", "js:lib/voice/Piper.js#Piper.encode/once:error#2", "js:lib/voice/Piper.js#Piper.encode/once:error#3", "js:lib/voice/Piper.js#Piper.encode/once:error#4", "js:lib/voice/Piper.js#Piper.encode/once:error#5", "js:lib/voice/Piper.js#Piper.encode/once:error#6", "js:lib/voice/Piper.js#Piper.encode/once:error#7", "js:lib/voice/Piper.js#Piper.encode/once:error#8", "js:lib/voice/Piper.js#Piper.encode/once:error#9", "param:js:lib/voice/Piper.js#Piper.encode/options.encoderArgs", "param:js:lib/voice/Piper.js#Piper.encode/options.format", "param:js:lib/voice/Piper.js#Piper.encode/options.frameDuration", "param:js:lib/voice/Piper.js#Piper.encode/options.frameSize", "param:js:lib/voice/Piper.js#Piper.encode/options.inlineVolume", "param:js:lib/voice/Piper.js#Piper.encode/options.inputArgs", "param:js:lib/voice/Piper.js#Piper.encode/options.pcmSize", "param:js:lib/voice/Piper.js#Piper.encode/source.pipe"]
+rust = ["voice::piper::Piper::encode"]
+tests = ["eris_rust::voice::piper::tests::converter_to_ogg", "eris_rust::voice::piper::tests::converter_to_pcm", "eris_rust::voice::piper::tests::inline_volume", "eris_rust::voice::piper::tests::plays_dca_webm_and_packets", "eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::refused_sources", "eris_rust::voice::piper::tests::stream_errors_stop_the_pipeline", "eris_rust::voice::piper::tests::url_sources"]
+
+[[done]]
+ids = ["emit:js:lib/voice/Piper.js#Piper.stop!error#1", "emit:js:lib/voice/Piper.js#Piper.stop!stop#1", "js:lib/voice/Piper.js#Piper.stop"]
+rust = ["voice::piper::Piper::stop"]
+tests = ["eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::stop_and_reset", "eris_rust::voice::piper::tests::stream_errors_stop_the_pipeline"]
+
+[[done]]
+ids = ["js-export:lib/voice/Piper.js:default", "js:lib/voice/Piper.js#Piper"]
+rust = ["voice::piper::Piper"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/Piper.js#Piper.[util.inspect.custom]"]
+rust = ["voice::piper::Piper::fmt"]
+tests = ["eris_rust::voice::piper::tests::constructor"]
+
+[[done]]
+ids = ["js:lib/voice/Piper.js#Piper.addDataPacket", "js:lib/voice/Piper.js#Piper.addDataPacket/nextTick#1"]
+rust = ["voice::piper::Piper::add_data_packet"]
+tests = ["eris_rust::voice::piper::tests::backpressure", "eris_rust::voice::piper::tests::plays_ogg", "eris_rust::voice::piper::tests::stop_and_reset"]
+
+[[done]]
+ids = ["js:lib/voice/Piper.js#Piper.constructor"]
+rust = ["voice::piper::Piper::new"]
+tests = ["eris_rust::voice::piper::tests::constructor"]
+
+[[done]]
+ids = ["js:lib/voice/Piper.js#Piper.get:dataPacketCount"]
+rust = ["voice::piper::Piper::data_packet_count"]
+tests = ["eris_rust::voice::piper::tests::constructor"]
+
+[[done]]
+ids = ["js:lib/voice/Piper.js#Piper.getDataPacket"]
+rust = ["voice::piper::Piper::get_data_packet"]
+tests = ["eris_rust::voice::piper::tests::backpressure", "eris_rust::voice::piper::tests::plays_ogg"]
+
+[[done]]
+ids = ["js:lib/voice/Piper.js#Piper.reset"]
+rust = ["voice::piper::Piper::reset"]
+tests = ["eris_rust::voice::piper::tests::stop_and_reset"]
+
+[[done]]
+ids = ["js:lib/voice/Piper.js#Piper.resetPackets"]
+rust = ["voice::piper::Piper::reset_packets"]
+tests = ["eris_rust::voice::piper::tests::stop_and_reset"]
+
+[[done]]
+ids = ["js:lib/voice/Piper.js#Piper.setVolume"]
+rust = ["voice::piper::Piper::set_volume"]
+tests = ["eris_rust::voice::piper::tests::inline_volume"]
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:../structures/Base", "require:lib/voice/Piper.js:util"]
+rust = ["voice::piper::Piper::fmt"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:./streams/DCAOpusTransformer"]
+rust = ["voice::streams::dca_opus::DcaOpusTransformer"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:./streams/FFmpegOggTransformer"]
+rust = ["voice::streams::ffmpeg::ffmpeg_ogg_transformer"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:./streams/FFmpegPCMTransformer"]
+rust = ["voice::streams::ffmpeg::ffmpeg_pcm_transformer"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:./streams/OggOpusTransformer"]
+rust = ["voice::streams::ogg_opus::OggOpusTransformer"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:./streams/PCMOpusTransformer"]
+rust = ["voice::streams::pcm_opus::PcmOpusTransformer"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:./streams/VolumeTransformer"]
+rust = ["voice::streams::volume::VolumeTransformer"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:./streams/WebmOpusTransformer"]
+rust = ["voice::streams::webm_opus::WebmOpusTransformer"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:eventemitter3", "require:lib/voice/Piper.js:events"]
+rust = ["voice::piper::Piper::events", "voice::piper::PiperEvent"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:fs"]
+rust = ["voice::piper::AudioSource::Resource"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:http", "require:lib/voice/Piper.js:https"]
+rust = ["rest::request_handler::HttpAgent"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/Piper.js:stream", "require:lib/voice/Piper.js:stream~2"]
+rust = ["voice::streams::base_transformer::Transformer"]
+tests = []

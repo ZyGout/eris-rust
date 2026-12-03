@@ -1,0 +1,91 @@
+# Status of the m6 entries of lib/voice/streams/FFmpegDuplex.js.
+
+[[done]]
+ids = ["emit:js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:onExit!close#1", "emit:js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:onExit!close#2", "emit:js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:onExit!error#1", "emit:js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:onExit!error#2", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:cleanup", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:kill", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:kill/setTimeout#1", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:onError", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:onExit", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:onStderrData", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/var:onStdoutEnd", "param:js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn/options.killSignal"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::spawn"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::failure", "eris_rust::voice::streams::ffmpeg_duplex::tests::kill", "eris_rust::voice::streams::ffmpeg_duplex::tests::pipes_through_the_process", "eris_rust::voice::streams::ffmpeg_duplex::tests::spawn_error"]
+
+[[done]]
+ids = ["js-export:lib/voice/streams/FFmpegDuplex.js:default", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.[util.inspect.custom]"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::fmt"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::before_spawn"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.constructor", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.constructor/call:forEach#1", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.constructor/call:forEach#1/assign:this[method]#1", "param:js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.constructor/options.highWaterMark"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::new"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::before_spawn", "eris_rust::voice::streams::ffmpeg_duplex::tests::pipes_through_the_process"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.destroy"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::destroy"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::before_spawn"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.end"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::end"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::pipes_through_the_process"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.kill"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::kill"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::before_spawn"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.noop"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::noop"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::before_spawn"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.pipe", "js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.unpipe"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::take_reader"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::pipes_through_the_process"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.read"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::read"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::pipes_through_the_process"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.setEncoding"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::set_encoding"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::pipes_through_the_process"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.spawn~2"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::create"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::pipes_through_the_process"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.static:prototype.addListener"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::wait"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::failure"]
+
+[[done]]
+ids = ["js:lib/voice/streams/FFmpegDuplex.js#FFmpegDuplex.write"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::write"]
+tests = ["eris_rust::voice::streams::ffmpeg_duplex::tests::pipes_through_the_process"]
+
+[[done]]
+ids = ["require:lib/voice/streams/FFmpegDuplex.js:../../structures/Base", "require:lib/voice/streams/FFmpegDuplex.js:util"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::fmt"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/streams/FFmpegDuplex.js:child_process"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::spawn"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/streams/FFmpegDuplex.js:stream"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::take_reader"]
+tests = []
+
+[[done]]
+ids = ["require:lib/voice/streams/FFmpegDuplex.js:stream~2"]
+rust = ["voice::streams::ffmpeg_duplex::FfmpegDuplex::take_writer"]
+tests = []

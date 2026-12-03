@@ -16,7 +16,7 @@ read = true
 summary = "Length of an EBML variable-size integer from its leading zero bits."
 [fn.cases]
 length = "the position of the first set bit gives a length of 1 to 8 bytes"
-invalid = "a zero first byte emits debug Error \"VInt length 9 | <hex>\" and gives null"
+invalid = "a zero first byte emits debug Error \"VInt length 9 | <hex>\" and gives null; the Rust port then fails the stream with that error, where Eris waits for more data and keeps buffering (divergence noted in PLAN.md)"
 need-more = "a length running past the data gives null (more data needed)"
 past-end = "Eris reads past the data when a chunk ends exactly after a tag id and emits the invalid debug spuriously; the Rust port only waits for more data (divergence noted in PLAN.md)"
 
@@ -43,6 +43,7 @@ master = "a master element (type m) opens: its children are read next"
 need-more = "waits until the whole content is present"
 leaf = "a leaf element's content is read, processed, and every enclosing master whose end is reached is closed (processed as an end)"
 unknown-size-close = "Eris closes an unknown-size master as soon as one of its children ends; this only matters for Tracks and TrackEntry, which never have an unknown size in practice (Eris behavior kept)"
+skip = "an unknown element, or a known one larger than 1 MiB (debug \"Skipped a <name> element of <size> bytes\"), is skipped without buffering its content (Rust: Eris buffers it whole; security)"
 
 [[fn]]
 id = "js:lib/voice/streams/WebmOpusTransformer.js#WebmOpusTransformer.readTag"

@@ -1,0 +1,26 @@
+# Status of the m6 entries of lib/voice/streams/DCAOpusTransformer.js.
+
+[[done]]
+ids = ["emit:js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer._transform!debug#1", "emit:js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer._transform!error#1", "js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer._transform", "param:js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer._transform/chunk._index", "param:js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer._transform/chunk.length"]
+rust = ["voice::streams::dca_opus::DcaOpusTransformer::transform"]
+tests = ["eris_rust::voice::streams::dca_opus::tests::dca0", "eris_rust::voice::streams::dca_opus::tests::dca1_in_pieces", "eris_rust::voice::streams::dca_opus::tests::errors"]
+
+[[done]]
+ids = ["js-export:lib/voice/streams/DCAOpusTransformer.js:default", "js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer"]
+rust = ["voice::streams::dca_opus::DcaOpusTransformer"]
+tests = []
+
+[[done]]
+ids = ["js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer.constructor"]
+rust = ["voice::streams::dca_opus::DcaOpusTransformer::new"]
+tests = ["eris_rust::voice::streams::dca_opus::tests::dca0"]
+
+[[done]]
+ids = ["js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer.process", "param:js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer.process/buffer._index", "param:js:lib/voice/streams/DCAOpusTransformer.js#DCAOpusTransformer.process/buffer.length"]
+rust = ["voice::streams::dca_opus::DcaOpusTransformer::process"]
+tests = ["eris_rust::voice::streams::dca_opus::tests::dca0", "eris_rust::voice::streams::dca_opus::tests::dca1_in_pieces", "eris_rust::voice::streams::dca_opus::tests::errors"]
+
+[[done]]
+ids = ["require:lib/voice/streams/DCAOpusTransformer.js:./BaseTransformer"]
+rust = ["voice::streams::base_transformer::BaseTransformer"]
+tests = []
