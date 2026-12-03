@@ -338,6 +338,9 @@ pub(crate) struct Ctx<'a> {
     pub out: Vec<VoiceConnectionEvent>,
     /// Received voice to deliver to the receive streams.
     pub data: Vec<(VoiceDataStream, VoiceData)>,
+    /// Whether the player stops once the lock is released (its events reach hooks at once,
+    /// and a hook may call back into the connection).
+    pub stop_piper: bool,
 }
 
 impl Ctx<'_> {
@@ -583,10 +586,21 @@ impl VoiceConnection {
             st: self.inner.state.lock().unwrap_or_else(PoisonError::into_inner),
             out: Vec::new(),
             data: Vec::new(),
+            stop_piper: false,
         };
         let result = f(&mut ctx);
-        let Ctx { st, out, data, .. } = ctx;
+        let Ctx {
+            st,
+            out,
+            data,
+            stop_piper,
+            ..
+        } = ctx;
         drop(st);
+        if stop_piper && let Some(piper) = self.piper() {
+            piper.stop(None, None);
+            piper.reset_packets();
+        }
         for event in out {
             self.inner.events.emit(event);
         }

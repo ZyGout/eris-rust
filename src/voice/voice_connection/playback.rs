@@ -18,7 +18,21 @@ impl VoiceConnection {
         if !self.ready() {
             return Err(Error::Voice("Not ready yet".into()));
         }
-        self.run(|ctx| ctx.play(source, options));
+        let options = options.resolved(super::SAMPLING_RATE, FRAME_DURATION, super::CHANNELS);
+        let Some(piper) = self.piper() else {
+            return Ok(());
+        };
+        // The player starts outside the lock: its errors reach hooks at once, and a hook may call
+        // back into the connection.
+        if !piper.encode(source, &options) {
+            self.inner
+                .events
+                .emit(VoiceConnectionEvent::Error(std::sync::Arc::new(Error::Voice(
+                    "Unable to encode source".into(),
+                ))));
+            return Ok(());
+        }
+        self.run(|ctx| ctx.start(options));
         Ok(())
     }
 
@@ -58,15 +72,8 @@ impl VoiceConnection {
 }
 
 impl Ctx<'_> {
-    fn play(&mut self, source: AudioSource, options: PlayOptions) {
-        let options = options.resolved(super::SAMPLING_RATE, FRAME_DURATION, super::CHANNELS);
-        let Some(piper) = self.piper() else {
-            return;
-        };
-        if !piper.encode(source, &options) {
-            self.error(Error::Voice("Unable to encode source".into()));
-            return;
-        }
+    /// The rest of Eris's `play`, once the player encodes.
+    fn start(&mut self, options: PlayOptions) {
         self.st.ended = false;
         self.st.current = Some(PlaybackState {
             options,
@@ -168,10 +175,8 @@ impl Ctx<'_> {
         self.st.ended = true;
         self.st.send_timer = None;
         self.st.current = None;
-        if let Some(piper) = self.piper() {
-            piper.stop(None, None);
-            piper.reset_packets();
-        }
+        // The player stops (and drops its packets) once the lock is released.
+        self.stop_piper = true;
         if self.st.secret.is_some() {
             for _ in 0..5 {
                 self.send_audio_frame(&SILENCE_FRAME, FRAME_SIZE);

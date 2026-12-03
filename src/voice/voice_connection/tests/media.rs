@@ -76,6 +76,67 @@ fn speakings(socket: &mut MockSocket) -> Vec<serde_json::Value> {
     out
 }
 
+// parity: VoiceConnection.play:encode-failure, VoiceConnection.stopPlaying:piper
+#[test]
+fn hooks_may_call_back_into_the_connection() {
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let call = runtime.block_on(async {
+        let call = connected().await;
+        let (v, s) = (call.vc.clone(), Arc::clone(&seen));
+        call.vc.events().on(move |e| {
+            if let VoiceConnectionEvent::Error(err) = e {
+                let playing = v.playing();
+                s.lock().unwrap().push((err.to_string(), playing));
+            }
+        });
+        let (v, s) = (call.vc.clone(), Arc::clone(&seen));
+        call.vc.piper().unwrap().events().on(move |e| {
+            if matches!(e, crate::voice::PiperEvent::Stop) {
+                let playing = v.playing();
+                s.lock().unwrap().push(("stop".to_string(), playing));
+            }
+        });
+        let packets = PlayOptions {
+            format: Some(AudioFormat::OpusPackets),
+            ..PlayOptions::default()
+        };
+        let (tx, rx) = tokio::sync::mpsc::channel::<Vec<u8>>(1);
+        call.vc.play(AudioSource::Packets(rx), packets).unwrap();
+        (call, tx)
+    });
+    // A second source is refused, then the playback stops; the hooks read the connection
+    // meanwhile. A std channel waits for it, so that a deadlock fails the test rather than
+    // hanging it.
+    let (done_tx, done_rx) = std::sync::mpsc::channel();
+    let (v, handle) = (call.0.vc.clone(), runtime.handle().clone());
+    std::thread::spawn(move || {
+        let _runtime = handle.enter();
+        v.play(ogg(1), ogg_options()).unwrap();
+        v.stop_playing();
+        let _ = done_tx.send(());
+    });
+    let finished = done_rx.recv_timeout(Duration::from_secs(5)).is_ok();
+    if finished {
+        runtime.block_on(async move { drop(call) });
+    } else {
+        std::mem::forget(call);
+    }
+    runtime.shutdown_background();
+    assert!(finished, "a hook calling back into the connection deadlocked");
+    assert_eq!(
+        *seen.lock().unwrap(),
+        vec![
+            ("Already encoding".to_string(), true),
+            ("Unable to encode source".to_string(), true),
+            ("stop".to_string(), false)
+        ]
+    );
+}
+
 // parity: VoiceConnection.play:defaults, VoiceConnection.play:state, VoiceConnection.play:options-default, VoiceConnection._send:packet, VoiceConnection._send:send, VoiceConnection._send:schedule, VoiceConnection._send:finished, VoiceConnection.stopPlaying:timer, VoiceConnection.stopPlaying:piper, VoiceConnection.stopPlaying:silence, VoiceConnection.stopPlaying:end, VoiceConnection.sendAudioFrame:counters, VoiceConnection._sendAudioFrame:header, VoiceConnection._sendAudioFrame:nonce, VoiceConnection._sendAudioFrame:packet, VoiceConnection._sendAudioFrame:send, VoiceConnection.resume:playing, VoiceConnection.sendUDPPacket:send
 #[tokio::test]
 async fn plays_a_stream() {
