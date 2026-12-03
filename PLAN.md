@@ -72,6 +72,9 @@ src/
   voice/                (feature "voice") VoiceConnection, VoiceConnectionManager, SharedStream, Piper, VoiceDataStream,
                         streams (DCA, Ogg, WebM, PCM/Opus, volume, FFmpeg), DAVE glue
   command/              (feature "command") CommandClient, Command
+  guides.rs             (documentation only) the guides, one module per file of docs/guides/, compiled as doctests
+examples/               Eris's ten examples as Rust bots (voice and command ones behind their feature)
+docs/guides/            the twelve guides, in Markdown, included by src/guides.rs
 xtask/                  cargo xtask parity | gen | extract
 tests/                  generated/ (REST requests, events, constants), support/ (mock HTTP and WebSocket servers,
                         simulated voice server), one file per area for the registry cases
@@ -342,6 +345,9 @@ Generated tests come with the milestones that need them (`cargo xtask gen`, with
    - DAVE with transitions, epochs and recovery against the simulated voice server.
    - A real voice test with your bot (`tests/live_voice.rs`, ignored): two temporary voice channels, a join, playback through FFmpeg, PCM encoded in Rust and a shared stream, a move and a leave. With `DISCORD_INTERACTIVE=1`, a person joins: the DAVE group forms, the bot receives their voice and plays to them.
 7. **Documentation.** The 10 examples ported, the 12 guides rewritten for the crate, and a migration guide from Eris JS.
+   - As built: `examples/` holds the ten examples under their names in snake_case (`play_file` only plays files of a music folder, where Eris's plays any path or URL a user types). The guides are Markdown files in `docs/guides/`, published as the modules of `eris_rust::guides` (built only for rustdoc and the doctests). Every code block in them, the crate's front page and the README compiles in the doctests, and their links are checked by `cargo doc` with warnings denied.
+   - Eris's "Migrating from Eris" guide, about moving from Eris 0.18 to the fork, became the migration guide from Eris JS: the same bot in both languages, the naming and option rules, events as a stream, errors, the cache, and what changed since Eris 0.18.
+   - No inventory entry belongs to it: `m7` in `milestones.toml` has none, and `cargo xtask parity` checks the examples and guides for placeholders like the rest of the code.
 8. **Blind audit.**
    - Re-run the extraction. Then fresh subagents read the code: one per lib/ file, plus the guides and the examples. Each gets only the JavaScript and the Rust, and looks for what the Rust does not do.
    - Fix what they find, and repeat until a pass finds nothing.
@@ -353,7 +359,7 @@ CI (GitHub Actions, `windows-latest` and `ubuntu-latest`):
 - `cargo clippy -D warnings` and `cargo doc` with warnings denied;
 - `cargo test` on the feature sets (none and all from the start; `compression`, `voice` and `command` alone once they exist);
 - `cargo xtask parity`;
-- the examples must build (documentation milestone).
+- the examples must build (documentation milestone): `cargo clippy --all-targets` and `cargo test` compile them, and the doctests compile the guides.
 
 A separate job runs the Node interop checks of the voice probe, installing `@snazzah/davey` 0.2.0 and FFmpeg (voice milestone).
 
