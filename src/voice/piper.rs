@@ -618,6 +618,15 @@ async fn drive(
     }
 }
 
+/// A task aborted when dropped.
+struct AbortOnDrop(tokio::task::JoinHandle<()>);
+
+impl Drop for AbortOnDrop {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
 /// Reads a byte input through the transformers until its end.
 async fn run_bytes(
     handle: &impl Fn() -> Option<Piper>,
@@ -626,17 +635,19 @@ async fn run_bytes(
     end_stream: Option<&BaseTransformer>,
 ) -> Result<()> {
     let mut converter: Option<FfmpegDuplex> = None;
+    // The feed task stops with the pipeline, even when its source stalls.
+    let mut _feed: Option<AbortOnDrop> = None;
     let mut reader = match input {
         ByteInput::Converter { command, args, feed } => {
             let mut duplex = FfmpegDuplex::create(command, &args, &FfmpegOptions::default())?;
             let writer = duplex.take_writer();
             if let (Some(feed), Some(mut writer)) = (feed, writer) {
                 let mut feed = open(*feed).await?;
-                tokio::spawn(async move {
+                _feed = Some(AbortOnDrop(tokio::spawn(async move {
                     // The converter may stop reading: its stdin errors are ignored, as in Eris.
                     let _ = tokio::io::copy(&mut feed, &mut writer).await;
                     let _ = writer.shutdown().await;
-                });
+                })));
             }
             let reader = duplex.take_reader();
             converter = Some(duplex);

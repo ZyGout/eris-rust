@@ -60,6 +60,14 @@ impl fmt::Debug for FfmpegDuplex {
     }
 }
 
+/// Dropping the duplex kills its process: the task that waits for it owns the child, so the
+/// child's own kill-on-drop would only apply once the process exits by itself.
+impl Drop for FfmpegDuplex {
+    fn drop(&mut self) {
+        self.kill();
+    }
+}
+
 impl FfmpegDuplex {
     /// A duplex for a program, not spawned yet: `kill` and `destroy` do nothing.
     pub fn new(command: impl Into<String>, options: &FfmpegOptions) -> Self {
@@ -124,7 +132,8 @@ impl FfmpegDuplex {
             let wait = async {
                 tokio::select! {
                     status = child.wait() => status,
-                    Ok(()) = kill_rx => {
+                    // A kill, or its sender gone with the duplex's state.
+                    _ = kill_rx => {
                         killed = true;
                         let _ = child.start_kill();
                         child.wait().await
@@ -358,6 +367,20 @@ pub(crate) mod tests {
         assert!(d.wait().await.is_ok());
         assert!(started.elapsed().as_secs() < 10);
         assert!(d.exit().unwrap().killed);
+    }
+
+    // parity: FFmpegDuplex.spawn:kill
+    #[tokio::test]
+    async fn dropping_kills_the_process() {
+        // The process waits for input that never comes: only a kill ends it.
+        let (cmd, args) = cat();
+        let mut d = FfmpegDuplex::create(cmd, &args, &FfmpegOptions::default()).unwrap();
+        let _writer = d.take_writer().expect("stdin");
+        let mut reader = d.take_reader().expect("stdout");
+        drop(d);
+        let mut buf = Vec::new();
+        let read = tokio::time::timeout(std::time::Duration::from_secs(10), reader.read_to_end(&mut buf)).await;
+        assert!(read.is_ok(), "the output ends: the process was killed");
     }
 
     // parity: FFmpegDuplex.spawn:spawn-error
