@@ -91,10 +91,11 @@ dm-only = "in a guild, a dmOnly command fails"
 permissions = "in a guild, every permission key of permissions (object or function giving one) must be allowed to the author in the channel"
 role-ids = "in a guild, roleIDs (array or function giving one, else \"Role IDs requirement is not an array\") must all be roles of the member"
 role-names = "in a guild, roleNames (array or function giving one) must all be names of the member's roles"
-role-names-validation = "Eris checks the member's names instead of the requirement, so a non-array requirement is iterated as is; the Rust port rejects it with \"Role names requirement is not an array\" (divergence noted in PLAN.md)"
+role-names-validation = "Eris checks the member's names instead of the requirement, so a non-array requirement is iterated as is; the Rust requirement is a list, or a function giving one, so it is always checked as a list (divergence noted in PLAN.md)"
 no-member = "a guild message without member (webhook) counts as having no role (Eris throws a TypeError, divergence noted in PLAN.md)"
 guild-only = "outside a guild, a guildOnly command fails"
 pass = "otherwise passes"
+role-names-uncached = "a role of the member missing from the guild cache makes Eris throw a TypeError; the Rust port leaves it out of the names (divergence noted in PLAN.md)"
 
 [[fn]]
 id = "js:lib/command/Command.js#Command.process"
@@ -112,6 +113,7 @@ subcommand = "a first argument naming a subcommand (by alias, exact label, or lo
 run = "otherwise deletes the message and runs the command with the arguments"
 dangling-alias = "an alias of a removed subcommand resolves to nothing, so the parent runs (Eris behavior kept)"
 fire-and-forget = "deletions and check replies are not awaited; Eris leaves their failures unhandled, the Rust port emits them as error (divergence noted in PLAN.md)"
+prototype-names = "Eris looks subcommands up in plain objects, so a first argument such as constructor or toString finds an Object.prototype function and the command fails with a TypeError; the Rust port runs the command itself (divergence noted in PLAN.md)"
 
 [[fn]]
 id = "js:lib/command/Command.js#Command.registerSubcommand"
@@ -165,4 +167,4 @@ lines = "518-550"
 read = true
 summary = "JSON form (borrows Base.toJSON)."
 [fn.cases]
-props = "adds aliases, argsRequired, caseInsensitive, cooldown, cooldownExclusions, cooldownMessage, cooldownReturns, defaultSubcommandOptions, deleteCommand, description, dmOnly, errorMessage, execute, fullDescription, guildOnly, hidden, hooks, invalidUsageMessage, label, parentCommand, permissionMessage, reactionButtons, reactionButtonTimeout, requirements, restartCooldown, subcommands, subcommandAliases, usage to the given props (functions are not serializable: Rust serializes their presence only)"
+props = "adds aliases, argsRequired, caseInsensitive, cooldown, cooldownExclusions, cooldownMessage, cooldownReturns, defaultSubcommandOptions, deleteCommand, description, dmOnly, errorMessage, execute, fullDescription, guildOnly, hidden, hooks, invalidUsageMessage, label, parentCommand, permissionMessage, reactionButtons, reactionButtonTimeout, requirements, restartCooldown, subcommands, subcommandAliases, usage to the given props (Rust: a function appears as true, and parentCommand as the parent's label, since Eris's form recurses between a parent and its subcommands)"

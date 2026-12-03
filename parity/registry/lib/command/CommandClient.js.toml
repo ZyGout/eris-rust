@@ -59,6 +59,8 @@ post-command = "the postCommand hook gets (msg, args, response)"
 error = "an error emits error, calls postExecution(msg, args, false), sends errorMessage (string, or function result unless undefined; failures emitted as error) and calls postCommand(msg, args, errorReply)"
 catch-scope = "the error path also handles a failed send of the response and a postCommand hook that throws; in that last case postCommand runs a second time from the error path"
 button-reactions-unawaited = "button reactions are added without waiting; Eris leaves a failure unhandled, the Rust port emits it as error (divergence noted in PLAN.md)"
+error-hooks = "a postExecution or postCommand hook that throws in the error path makes Eris's handler reject unhandled; the Rust port emits the error as error (divergence noted in PLAN.md)"
+message-props = "Eris sets command (false unless a command runs) and prefix on the message object itself, where the cache and the other messageCreate listeners see them (Rust: they are carried by the CommandMessage handed to the command, next to the shared message)"
 
 [[fn]]
 id = "js:lib/command/CommandClient.js#CommandClient.onMessageReactionEvent"
@@ -126,6 +128,7 @@ summary = "Finds a command by label or alias."
 exact = "an alias or exact label gives its command"
 case-insensitive = "otherwise the lowercase label (or its alias) gives a case-insensitive command"
 none = "otherwise nothing"
+prototype-names = "Eris looks labels up in plain objects, so a label such as constructor or toString finds an Object.prototype function and the message handler fails with a TypeError; the Rust port finds no command (divergence noted in PLAN.md)"
 
 [[fn]]
 id = "js:lib/command/CommandClient.js#CommandClient.unregisterCommand"
@@ -164,4 +167,4 @@ lines = "449-458"
 read = true
 summary = "JSON form (extends Client.toJSON)."
 [fn.cases]
-props = "adds activeMessages, commandAliases, commandOptions, commands, guildPrefixes to the given props"
+props = "adds activeMessages, commandAliases, commandOptions, commands, guildPrefixes to the given props (Rust: a function or the timer of a watched message appears as true)"

@@ -388,6 +388,35 @@ pub(crate) fn add_components_v2_flag(payload: &mut Value) {
 }
 
 impl AdvancedMessageContent {
+    /// The content with Discord's keys, without the client's default allowed mentions (the
+    /// JSON form of the content kept by a command).
+    #[cfg(feature = "command")]
+    pub(crate) fn to_json(&self) -> Value {
+        let mut out = JsonOut::new();
+        out.opt("content", self.content.as_ref())
+            .opt("tts", self.tts.as_ref())
+            .opt("nonce", self.nonce.as_ref())
+            .opt("flags", self.flags.as_ref())
+            .opt("components", self.components.as_ref())
+            .opt("poll", self.poll.as_ref())
+            .opt("attachments", self.attachments.as_ref())
+            .opt("embeds", self.embeds.as_ref())
+            .opt("enforce_nonce", self.enforce_nonce.as_ref())
+            .opt("sticker_ids", self.sticker_ids.as_ref());
+        if let Some(allowed) = &self.allowed_mentions
+            && let Ok(v) = format_allowed_mentions(allowed)
+        {
+            out.put_json("allowed_mentions", v);
+        }
+        if let Some(theme) = &self.shared_client_theme {
+            out.put_json("shared_client_theme", format_shared_client_theme(theme));
+        }
+        if let Some(reference) = &self.message_reference {
+            out.put_json("message_reference", reference.to_json());
+        }
+        out.build()
+    }
+
     /// The JSON body of a new message: Discord's keys, the allowed mentions of the client by
     /// default, and the components V2 flag when needed.
     pub(crate) fn to_body(&self, client: &Client) -> Result<Value> {
