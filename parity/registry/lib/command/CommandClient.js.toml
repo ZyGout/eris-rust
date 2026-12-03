@@ -38,6 +38,7 @@ string = "a string prefix is returned when the message starts with it, false oth
 array = "an array gives its first matching prefix"
 empty-prefix = "an empty prefix matches but is falsy, so it never triggers commands (Eris behavior kept)"
 unsupported = "another prefix type throws \"Unsupported prefix format | <prefix>\""
+uncached-channel = "Eris uses the guild prefix only for a cached guild channel; the Rust port reads the guild from the message, so the guild prefix applies in every channel of the guild (divergence noted in PLAN.md)"
 
 [[fn]]
 id = "js:lib/command/CommandClient.js#CommandClient.onMessageCreate"

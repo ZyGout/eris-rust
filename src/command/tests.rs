@@ -42,6 +42,13 @@ impl Bot {
         Arc::new(Message::new(&guild_message_json(author, content), self.client()))
     }
 
+    /// A message of `author` in channel 250 of guild 100, a channel missing from the cache.
+    pub fn uncached_channel_message(&self, author: u64, content: &str) -> Arc<Message> {
+        let mut data = guild_message_json(author, content);
+        data["channel_id"] = json!("250");
+        Arc::new(Message::new(&data, self.client()))
+    }
+
     /// A direct message of carol (user 12) in channel 400.
     pub fn dm_message(&self, content: &str) -> Arc<Message> {
         Arc::new(Message::new(

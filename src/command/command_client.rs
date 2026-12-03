@@ -247,12 +247,13 @@ impl CommandClient {
         self.state().pre_ready
     }
 
-    /// The prefix a message starts with (Eris's `checkPrefix`): the guild's prefix replaces the
-    /// global one; `<@!` mentions compare as `<@`; with several prefixes, the first that matches.
-    /// An empty prefix matches every message, but the client never runs a command for it (Eris
-    /// treats it as false).
+    /// The prefix a message starts with (Eris's `checkPrefix`): the prefix of the message's guild
+    /// replaces the global one, even when the channel is not cached (Eris needs it cached); `<@!`
+    /// mentions compare as `<@`; with several prefixes, the first that matches. An empty prefix
+    /// matches every message, but the client never runs a command for it (Eris treats it as
+    /// false).
     pub fn check_prefix(&self, msg: &Message) -> Option<String> {
-        let guild = guild_channel(msg).map(|(_, guild)| guild);
+        let guild = msg.guild_id;
         let prefixes = {
             let state = self.state();
             guild

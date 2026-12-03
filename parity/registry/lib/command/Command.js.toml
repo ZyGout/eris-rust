@@ -65,6 +65,7 @@ read = true
 summary = "Whether a message is excluded from the cooldown."
 [fn.cases]
 excluded = "its channel id, author id or guild id is in the matching exclusion list"
+uncached-channel = "Eris checks the guild only for a cached guild channel; the Rust port reads the guild from the message (divergence noted in PLAN.md)"
 
 [[fn]]
 id = "js:lib/command/Command.js#Command.executeCommand"
@@ -96,6 +97,7 @@ no-member = "a guild message without member (webhook) counts as having no role (
 guild-only = "outside a guild, a guildOnly command fails"
 pass = "otherwise passes"
 role-names-uncached = "a role of the member missing from the guild cache makes Eris throw a TypeError; the Rust port leaves it out of the names (divergence noted in PLAN.md)"
+uncached-channel = "Eris takes a guild message whose channel is not cached (no guilds intent, a thread missing from the cache) for a direct message, so dmOnly, the permissions and the roles are not checked and anyone may run a restricted command; the Rust port reads the guild from the message and fails a permission requirement it cannot compute, and a role requirement since such a message has no member; security (divergence noted in PLAN.md)"
 
 [[fn]]
 id = "js:lib/command/Command.js#Command.process"

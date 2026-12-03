@@ -594,12 +594,13 @@ impl Command {
     }
 
     /// Whether a message is excluded from the cooldown (Eris's `cooldownExclusionCheck`): its
-    /// channel, author or guild is in the matching exclusion list.
+    /// channel, author or guild is in the matching exclusion list. The guild is the message's,
+    /// cached channel or not.
     pub fn cooldown_exclusion_check(&self, msg: &Message) -> bool {
         let ex = &self.0.cooldown_exclusions;
         ex.channel_ids.contains(&msg.channel_id)
             || ex.user_ids.contains(&author_id(msg))
-            || guild_channel(msg).is_some_and(|(_, guild)| ex.guild_ids.contains(&guild))
+            || msg.guild_id.is_some_and(|guild| ex.guild_ids.contains(&guild))
     }
 
     /// Runs the command once the checks passed (Eris's `executeCommand`): the `postCheck` hook
@@ -631,8 +632,10 @@ impl Command {
     }
 
     /// Whether the author meets the requirements (Eris's `permissionCheck`): the custom check,
-    /// the users, then in a guild channel `dm_only`, the permissions, the role ids and the role
-    /// names; outside one, `guild_only`.
+    /// the users, then for a guild message `dm_only`, the permissions, the role ids and the role
+    /// names; for a direct message, `guild_only`. A guild message whose channel is not cached
+    /// fails a permission requirement (Eris skips it), and the names of roles that are not cached
+    /// are unknown.
     pub async fn permission_check(&self, msg: &CommandMessage) -> Result<bool> {
         let req = &self.0.requirements;
         if let Some(custom) = &req.custom
@@ -646,13 +649,20 @@ impl Command {
                 return Ok(false);
             }
         }
-        if let Some((channel, guild_id)) = guild_channel(msg) {
+        // The guild comes from the message itself: Eris takes a message whose channel is not
+        // cached for a direct message and skips the guild requirements, which would let anyone
+        // run a command restricted by permissions or roles.
+        if let Some(guild_id) = msg.guild_id {
             if self.0.dm_only {
                 return Ok(false);
             }
             if let Some(permissions) = &req.permissions {
                 let required = permissions.resolve(msg).await?;
                 if !required.is_empty() {
+                    // Without the cached channel the permissions cannot be computed: refuse.
+                    let Some((channel, _)) = guild_channel(msg) else {
+                        return Ok(false);
+                    };
                     let permissions = channel.permissions_of(author_id(msg))?;
                     if required.keys().any(|p| !permissions.has(p.as_str())) {
                         return Ok(false);

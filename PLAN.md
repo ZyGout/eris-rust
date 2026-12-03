@@ -11,7 +11,7 @@ This document was the stop point before any crate code was written. Everything a
 |---|---|---|
 | Inventory, extracted by AST (TypeScript compiler API 5.9.3 from the source's `node_modules`) | `tools/extract/extract.js` → `parity/inventory.json`, 17,635 entries with stable ids | done |
 | Manual review list of the inventory (what the script cannot resolve statically) | 111 items, each with a status in `parity/review.toml` | done: all 111 `covered`, each pointing to the registry cases that specify it |
-| Behavior registry, function by function | `parity/registry/lib/**/*.js.toml`: 79 files, 1,007 functions and 454 nested callbacks, timers and handlers, 3,508 edge cases (5 added with the command framework, for divergences found while porting it) | done: every function read in full, 0 problems in the coverage check |
+| Behavior registry, function by function | `parity/registry/lib/**/*.js.toml`: 79 files, 1,007 functions and 454 nested callbacks, timers and handlers, 3,511 edge cases (8 added with the command framework, for divergences found while porting it) | done: every function read in full, 0 problems in the coverage check |
 | Exclusions (deprecated, browser, ETF only) | `parity/excluded.toml`, one line per item with its reason | done: 511 entries and 75 registry cases, plus 17 deprecated-flagged entries kept with one behavior excluded |
 | Voice feasibility study | section 7, `tools/voice-probe` | done: 19 of 19 checks pass on Windows |
 
@@ -222,7 +222,7 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 122 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix A: 125 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
 - **Appendix B: 85 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
@@ -359,7 +359,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-122 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+125 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -381,13 +381,16 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.getRESTGuildRoles` | `response` | resolves with a Role per role, built without guild (Eris roles then throw on iconURL; the Rust roles keep the guild id and the client) |
 | `Client.js` | `Client.validateDiscoverySearchTerm` | `query` | ?term=<term> appended with encodeURI (not component encoding), so &, =, # and / in the term pass as is: a term can add query parameters or cut the URL; the Rust port encodes it as a URI component, so it stays one query value; security |
 | `Client.js` | `Client._formatCommand` | `other-types-name` | user and message command names are not lowercased or checked (Rust: an edit gives the type of the command in kind, which only picks the name rules and is not sent, and ApplicationCommand::edit fills it from the command, where Eris checks the new name of a user or message command as a chat input name) |
+| `command/Command.js` | `Command.cooldownExclusionCheck` | `uncached-channel` | Eris checks the guild only for a cached guild channel; the Rust port reads the guild from the message |
 | `command/Command.js` | `Command.permissionCheck` | `role-names-validation` | Eris checks the member's names instead of the requirement, so a non-array requirement is iterated as is; the Rust requirement is a list, or a function giving one, so it is always checked as a list |
 | `command/Command.js` | `Command.permissionCheck` | `no-member` | a guild message without member (webhook) counts as having no role (Eris throws a TypeError) |
 | `command/Command.js` | `Command.permissionCheck` | `role-names-uncached` | a role of the member missing from the guild cache makes Eris throw a TypeError; the Rust port leaves it out of the names |
+| `command/Command.js` | `Command.permissionCheck` | `uncached-channel` | Eris takes a guild message whose channel is not cached (no guilds intent, a thread missing from the cache) for a direct message, so dmOnly, the permissions and the roles are not checked and anyone may run a restricted command; the Rust port reads the guild from the message and fails a permission requirement it cannot compute, and a role requirement since such a message has no member; security |
 | `command/Command.js` | `Command.process` | `fire-and-forget` | deletions and check replies are not awaited; Eris leaves their failures unhandled, the Rust port emits them as error |
 | `command/Command.js` | `Command.process` | `prototype-names` | Eris looks subcommands up in plain objects, so a first argument such as constructor or toString finds an Object.prototype function and the command fails with a TypeError; the Rust port runs the command itself |
 | `command/Command.js` | `Command.registerSubcommand` | `duplicate-lowercase` | Eris checks duplicates before lowercasing, so a case-insensitive label can replace an existing lowercase subcommand; the Rust port rejects it |
 | `command/Command.js` | `Command.unregisterSubcommand` | `alias-of-removed-subcommand` | an alias whose subcommand was already unregistered makes Eris throw a TypeError; the Rust port removes the alias mapping |
+| `command/CommandClient.js` | `CommandClient.checkPrefix` | `uncached-channel` | Eris uses the guild prefix only for a cached guild channel; the Rust port reads the guild from the message, so the guild prefix applies in every channel of the guild |
 | `command/CommandClient.js` | `CommandClient.onMessageCreate` | `button-reactions-unawaited` | button reactions are added without waiting; Eris leaves a failure unhandled, the Rust port emits it as error |
 | `command/CommandClient.js` | `CommandClient.onMessageCreate` | `error-hooks` | a postExecution or postCommand hook that throws in the error path makes Eris's handler reject unhandled; the Rust port emits the error as error |
 | `command/CommandClient.js` | `CommandClient.registerCommand` | `partial-aliases` | Eris maps the aliases one by one, so an invalid alias leaves the earlier ones mapped to a command that is not registered; the Rust port validates every alias first |

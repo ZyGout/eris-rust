@@ -395,7 +395,7 @@ async fn cooldown_check() {
     assert!(c.users_on_cooldown().is_empty());
 }
 
-// parity: Command.cooldownExclusionCheck:excluded
+// parity: Command.cooldownExclusionCheck:excluded, Command.cooldownExclusionCheck:uncached-channel
 #[tokio::test]
 async fn cooldown_exclusion_check() {
     let b = bot().await;
@@ -429,6 +429,8 @@ async fn cooldown_exclusion_check() {
         ..Default::default()
     });
     assert!(guild.cooldown_exclusion_check(&msg));
+    // The guild is the message's, even in a channel missing from the cache.
+    assert!(guild.cooldown_exclusion_check(&b.uncached_channel_message(10, "!x")));
     // A direct message has no guild.
     assert!(!guild.cooldown_exclusion_check(&b.dm_message("!x")));
 }
@@ -603,6 +605,60 @@ async fn permission_check() {
         ..Default::default()
     });
     assert!(check(empty, webhook).await);
+}
+
+// parity: Command.permissionCheck:uncached-channel
+#[tokio::test]
+async fn guild_requirements_without_cached_channel() {
+    let b = bot().await;
+    let msg = |author: u64| CommandMessage::new(b.uncached_channel_message(author, "!x"), "!");
+    assert_eq!(msg(10).guild_id, Some(GuildId::new(100)));
+    assert!(msg(10).channel().is_none());
+    let with = |options: CommandOptions| echo("x", options);
+    let check = |c: Command, m: CommandMessage| async move { c.permission_check(&m).await.unwrap() };
+    // Still a guild message: dm_only fails, guild_only passes.
+    assert!(check(echo("x", CommandOptions::default()), msg(11)).await);
+    let dm_only = with(CommandOptions {
+        dm_only: Some(true),
+        ..Default::default()
+    });
+    assert!(!check(dm_only, msg(10)).await);
+    let guild_only = with(CommandOptions {
+        guild_only: Some(true),
+        ..Default::default()
+    });
+    assert!(check(guild_only, msg(10)).await);
+    // Permissions cannot be computed without the channel: refused, even for alice, who has them in
+    // channel 200 (Eris skips the check and lets anyone in).
+    let perms = with(CommandOptions {
+        requirements: Some(CommandRequirements {
+            permissions: Some(IndexMap::from([("sendMessages".to_string(), true)]).into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    });
+    assert!(check(perms.clone(), b.command_message(10, "!x")).await);
+    assert!(!check(perms, msg(10)).await);
+    // The message has no member without its channel (as in Eris), so its roles are unknown and a
+    // role requirement fails too.
+    assert!(msg(10).member.is_none());
+    let roles = with(CommandOptions {
+        requirements: Some(CommandRequirements {
+            role_ids: Some(vec![RoleId::new(120)].into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    });
+    assert!(check(roles.clone(), b.command_message(10, "!x")).await);
+    assert!(!check(roles, msg(10)).await);
+    let names = with(CommandOptions {
+        requirements: Some(CommandRequirements {
+            role_names: Some(vec!["Admins".to_string()].into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    });
+    assert!(!check(names, msg(10)).await);
 }
 
 /// A command whose hooks log their calls, answering with its arguments.

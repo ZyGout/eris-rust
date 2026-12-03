@@ -209,7 +209,7 @@ async fn listeners() {
     assert_eq!(edits[0].json()["content"], "edited");
 }
 
-// parity: CommandClient.checkPrefix:guild-prefix, CommandClient.checkPrefix:mention-normalized, CommandClient.checkPrefix:string, CommandClient.checkPrefix:array, CommandClient.checkPrefix:empty-prefix, CommandClient.checkPrefix:unsupported
+// parity: CommandClient.checkPrefix:guild-prefix, CommandClient.checkPrefix:mention-normalized, CommandClient.checkPrefix:string, CommandClient.checkPrefix:array, CommandClient.checkPrefix:empty-prefix, CommandClient.checkPrefix:unsupported, CommandClient.checkPrefix:uncached-channel
 #[tokio::test]
 async fn check_prefix() {
     let b = bot_with(CommandClientOptions {
@@ -231,6 +231,11 @@ async fn check_prefix() {
     assert_eq!(b.cc.check_prefix(&b.guild_message(10, "??ping")).as_deref(), Some("?"));
     assert_eq!(b.cc.check_prefix(&b.guild_message(10, "<@1> ping")), None);
     assert_eq!(b.cc.check_prefix(&b.dm_message("<@1> ping")).as_deref(), Some("<@1> "));
+    // The guild is the message's, even in a channel missing from the cache.
+    assert_eq!(
+        b.cc.check_prefix(&b.uncached_channel_message(10, "??ping")).as_deref(),
+        Some("?")
+    );
     // An array gives its first match.
     b.cc.register_guild_prefix(GuildId::new(100), vec!["!", "!!"]);
     assert_eq!(b.cc.check_prefix(&b.guild_message(10, "!!ping")).as_deref(), Some("!"));
