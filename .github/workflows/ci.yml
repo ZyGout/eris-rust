@@ -26,6 +26,12 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: FFmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
       - name: Format
         run: cargo fmt --all -- --check
       - name: Clippy (all features)
@@ -34,6 +40,8 @@ jobs:
         run: cargo clippy --workspace --all-targets --no-default-features -- -D warnings
       - name: Clippy (command)
         run: cargo clippy --workspace --all-targets --features command -- -D warnings
+      - name: Clippy (voice)
+        run: cargo clippy --workspace --all-targets --features voice -- -D warnings
       - name: Docs
         run: cargo doc --workspace --no-deps --all-features
         env:
@@ -46,5 +54,37 @@ jobs:
         run: cargo test --workspace --features command
       - name: Tests (compression)
         run: cargo test --workspace --features compression
+      - name: Tests (voice)
+        run: cargo test --workspace --features voice
       - name: Parity
         run: cargo xtask parity
+
+  voice-probe:
+    name: voice probe (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/voice-probe
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: FFmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - name: The Node packages Eris loads for voice
+        shell: bash
+        run: npm install --no-save --prefix "$RUNNER_TEMP/eris-deps" @snazzah/davey@0.2.0 @stablelib/xchacha20poly1305@1.0.1
+      - name: Interop checks against Node and FFmpeg
+        working-directory: tools/voice-probe
+        shell: bash
+        run: ERIS_NODE_MODULES="$RUNNER_TEMP/eris-deps/node_modules" cargo run --release

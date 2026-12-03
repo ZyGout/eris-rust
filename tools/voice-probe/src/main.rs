@@ -462,7 +462,8 @@ async fn tls_and_zlib() {
 }
 
 fn which(name: &str) -> PathBuf {
-    let out = Command::new("where").arg(name).output().unwrap();
+    let finder = if cfg!(windows) { "where" } else { "which" };
+    let out = Command::new(finder).arg(name).output().unwrap();
     PathBuf::from(String::from_utf8_lossy(&out.stdout).lines().next().expect(name).trim())
 }
 
