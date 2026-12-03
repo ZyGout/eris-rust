@@ -8,6 +8,15 @@ use davey::{DaveSession, ProposalsOperationType};
 use serde_json::json;
 
 use super::{Ctx, VoiceConnectionEvent, recognized_users};
+
+/// Runs a DAVE call on data from the voice server: a panic of the MLS decoder on malformed data
+/// (its debug assertions) becomes an error instead of ending the socket task.
+pub(crate) fn guarded<T, E: std::fmt::Display>(f: impl FnOnce() -> Result<T, E>) -> Result<T, String> {
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+        Ok(result) => result.map_err(|e| e.to_string()),
+        Err(_) => Err("malformed MLS message".to_string()),
+    }
+}
 use crate::constants::VoiceOpcode;
 use crate::error::Error;
 
@@ -187,7 +196,7 @@ impl Ctx<'_> {
             let external = message[3..].to_vec();
             self.st.dave_external_sender = Some(external.clone());
             if let Some(session) = self.st.dave_session.as_mut() {
-                match session.set_external_sender(&external) {
+                match guarded(|| session.set_external_sender(&external)) {
                     Ok(()) => self.debug("Set DAVE MLS external sender"),
                     Err(e) => self.warn(format!("Failed to set DAVE MLS external sender: {e}")),
                 }
@@ -209,7 +218,7 @@ impl Ctx<'_> {
                     ProposalsOperationType::APPEND
                 };
                 let session = self.st.dave_session.as_mut().expect("checked");
-                match session.process_proposals(operation, &message[4..], Some(&recognized)) {
+                match guarded(|| session.process_proposals(operation, &message[4..], Some(&recognized))) {
                     Ok(Some(result)) => {
                         let mut data = result.commit;
                         if let Some(welcome) = result.welcome {
@@ -241,12 +250,9 @@ impl Ctx<'_> {
                 let recognized = recognized_users(&self.st);
                 let session = self.st.dave_session.as_mut().expect("checked");
                 let processed = if welcome {
-                    session
-                        .process_welcome(&message[5..], Some(&recognized))
-                        .map(|()| true)
-                        .map_err(|e| e.to_string())
+                    guarded(|| session.process_welcome(&message[5..], Some(&recognized))).map(|()| true)
                 } else {
-                    session.process_commit(&message[5..]).map_err(|e| e.to_string())
+                    guarded(|| session.process_commit(&message[5..]))
                 };
                 match processed {
                     Ok(false) => {

@@ -262,6 +262,8 @@ pub(crate) struct Connected {
     pub socket: MockSocket,
     pub client: SocketAddr,
     pub events: tokio::sync::mpsc::UnboundedReceiver<Arc<VoiceConnectionEvent>>,
+    /// The events until `ready`.
+    pub seen: Vec<Arc<VoiceConnectionEvent>>,
 }
 
 pub(crate) async fn connected_with(
@@ -275,13 +277,19 @@ pub(crate) async fn connected_with(
     vc.connect(server.data());
     let mut socket = server.accept().await;
     let (_, client) = server.handshake(&mut socket, mode, dave_version).await;
-    until(&mut events, |e| matches!(e, VoiceConnectionEvent::Ready).then_some(())).await;
+    let mut seen = Vec::new();
+    until(&mut events, |e| {
+        seen.push(Arc::new(e.clone()));
+        matches!(e, VoiceConnectionEvent::Ready).then_some(())
+    })
+    .await;
     Connected {
         server,
         vc,
         socket,
         client,
         events,
+        seen,
     }
 }
 
@@ -347,4 +355,24 @@ pub(crate) fn binary(sequence: u16, op: u8, payload: &[u8]) -> Vec<u8> {
     m.push(op);
     m.extend_from_slice(payload);
     m
+}
+
+/// Splits the payload of DAVE_MLS_COMMIT_WELCOME into the commit and the welcome.
+pub(crate) fn split_commit_welcome(data: &[u8]) -> (Vec<u8>, Option<Vec<u8>>) {
+    use openmls::prelude::tls_codec::Deserialize as _;
+    let mut cursor = data;
+    MlsMessageIn::tls_deserialize(&mut cursor).expect("a commit");
+    let commit_len = data.len() - cursor.len();
+    let welcome = (!cursor.is_empty()).then(|| cursor.to_vec());
+    (data[..commit_len].to_vec(), welcome)
+}
+
+/// The binary messages (hex decoded) a socket received, in order, skipping JSON ones.
+pub(crate) async fn recv_binary(socket: &mut MockSocket) -> Vec<u8> {
+    loop {
+        let p = socket.recv().await;
+        if let Some(h) = p.get("binary").and_then(Value::as_str) {
+            return unhex(h);
+        }
+    }
 }

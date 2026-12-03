@@ -2,5 +2,6 @@
 
 mod basics;
 mod connect;
+mod dave;
 mod lifecycle;
 mod media;

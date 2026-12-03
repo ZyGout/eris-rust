@@ -462,7 +462,7 @@ impl Ctx<'_> {
         }
         let user = user?;
         if active || session.can_passthrough(user.get()) {
-            match session.decrypt(user.get(), MediaType::AUDIO, &data) {
+            match super::dave::guarded(|| session.decrypt(user.get(), MediaType::AUDIO, &data)) {
                 Ok(plain) => {
                     if !self.st.dave_decryption_failures.is_empty() {
                         self.st.dave_decryption_failures.remove(&user);
@@ -472,7 +472,7 @@ impl Ctx<'_> {
                     Some(plain)
                 }
                 Err(e) => {
-                    self.dave_decrypt_failed(user, &e.to_string(), active);
+                    self.dave_decrypt_failed(user, &e, active);
                     None
                 }
             }
