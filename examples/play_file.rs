@@ -1,0 +1,148 @@
+//! `!play <file>` joins the author's voice channel and plays a file from the `music` folder
+//! (Eris's `examples/playFile.js`).
+//!
+//! ```sh
+//! DISCORD_TOKEN=... cargo run --example play_file --features voice
+//! ```
+//!
+//! FFmpeg must be on the `PATH` to play anything that is not already Opus in an Ogg, WebM or DCA
+//! container. `MESSAGE_CONTENT` is privileged: turn on "Message Content Intent" on your
+//! application's Bot page first.
+//!
+//! Unlike Eris's example, which plays whatever path or URL it is given, this one only plays
+//! files of `MUSIC_DIR` (default `music`): otherwise anyone in the server could make the bot read
+//! any file it can access, or fetch any URL.
+
+use std::path::{Path, PathBuf};
+
+use eris_rust::constants::Intents;
+use eris_rust::events::Event;
+use eris_rust::structures::message::Message;
+use eris_rust::voice::{AudioSource, JoinVoiceChannelOptions, PlayOptions, VoiceConnectionEvent};
+use eris_rust::{Client, ClientOptions};
+
+const PLAY_COMMAND: &str = "!play";
+
+#[tokio::main]
+async fn main() -> eris_rust::Result<()> {
+    let token = std::env::var("DISCORD_TOKEN").expect("set DISCORD_TOKEN to your bot's token");
+    let client = Client::new(
+        format!("Bot {token}"),
+        ClientOptions {
+            intents: (Intents::GUILDS
+                | Intents::GUILD_MESSAGES
+                | Intents::GUILD_VOICE_STATES
+                | Intents::MESSAGE_CONTENT)
+                .into(),
+            ..ClientOptions::default()
+        },
+    )?;
+    let mut events = client.subscribe();
+    client.connect().await?;
+
+    while let Some(event) = events.recv().await {
+        match &*event {
+            Event::Ready => println!("Ready!"),
+            Event::Error { error, .. } => eprintln!("{error}"),
+            Event::MessageCreate { message } if message.content.starts_with(PLAY_COMMAND) => {
+                let client = client.clone();
+                let message = message.clone();
+                tokio::spawn(async move {
+                    if let Err(err) = play(&client, &message).await {
+                        eprintln!("{err}");
+                    }
+                });
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+async fn play(client: &Client, message: &Message) -> eris_rust::Result<()> {
+    let channel = message.channel_id;
+    let Some(name) = message
+        .content
+        .strip_prefix(PLAY_COMMAND)
+        .and_then(|rest| rest.strip_prefix(' '))
+    else {
+        client
+            .create_message(channel, "Please specify a filename.", None)
+            .await?;
+        return Ok(());
+    };
+    let Some(member) = message.member.as_ref().filter(|_| message.guild_id.is_some()) else {
+        client
+            .create_message(channel, "This command can only be run in a server.", None)
+            .await?;
+        return Ok(());
+    };
+    let Some(voice_channel) = member.voice_state().channel_id else {
+        client
+            .create_message(channel, "You are not in a voice channel.", None)
+            .await?;
+        return Ok(());
+    };
+    let Some(path) = music_file(name) else {
+        client
+            .create_message(channel, "No such file in the music folder.", None)
+            .await?;
+        return Ok(());
+    };
+
+    // Join the user's voice channel
+    let connection = match client
+        .join_voice_channel(voice_channel, JoinVoiceChannelOptions::default())
+        .await
+    {
+        Ok(connection) => connection,
+        Err(err) => {
+            client
+                .create_message(channel, format!("Error joining voice channel: {err}"), None)
+                .await?;
+            return Err(err);
+        }
+    };
+    if connection.playing() {
+        connection.stop_playing(); // Stop playing if the connection is playing something
+    }
+    let mut voice_events = connection.subscribe();
+    connection.play(
+        AudioSource::from(path.to_string_lossy().into_owned()),
+        PlayOptions::default(),
+    )?;
+    client
+        .create_message(channel, format!("Now playing **{name}**"), None)
+        .await?;
+
+    // Say when the file has finished playing
+    while let Some(event) = voice_events.recv().await {
+        match &*event {
+            VoiceConnectionEvent::End => {
+                client
+                    .create_message(channel, format!("Finished **{name}**"), None)
+                    .await?;
+                break;
+            }
+            VoiceConnectionEvent::Error(err) => {
+                client
+                    .create_message(channel, format!("Playback failed: {err}"), None)
+                    .await?;
+                break;
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+/// The file of the music folder with this name: a plain file name, without directories.
+fn music_file(name: &str) -> Option<PathBuf> {
+    let plain = Path::new(name).file_name().is_some_and(|file| file == name);
+    if !plain {
+        return None;
+    }
+    let dir = std::env::var("MUSIC_DIR").unwrap_or_else(|_| "music".to_string());
+    let path = Path::new(&dir).join(name);
+    path.is_file().then_some(path)
+}

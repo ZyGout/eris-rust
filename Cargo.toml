@@ -53,6 +53,19 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["ring",
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 webpki-roots = "1"
 
+# The examples of Eris's `examples/`; each one says how to run it.
+[[example]]
+name = "basic_commands"
+required-features = ["command"]
+
+[[example]]
+name = "reaction_buttons"
+required-features = ["command"]
+
+[[example]]
+name = "play_file"
+required-features = ["voice"]
+
 [dev-dependencies]
 hyper = { version = "1", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["server", "http1", "tokio"] }
