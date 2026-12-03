@@ -6,11 +6,13 @@
 //! ```
 //!
 //! It creates, reads, edits and deletes a global command and a command of the bot's first guild.
-//! With `DISCORD_INTERACTIVE=1` it then waits (5 minutes at most) for someone to use
+//! With `DISCORD_INTERACTIVE=1` it then waits (5 minutes by default) for someone to use
 //! `/eris-rust-check` in that guild: it suggests values while the option is typed, answers with
-//! a button and a select menu, opens a modal when the button is pressed, and reports what the
-//! modal held. The guild command is deleted at the end.
+//! a button, opens a modal when the button is pressed, and reports what the modal held
+//! (`DISCORD_INTERACTIVE_WAIT` sets the first wait, in seconds). The guild command is deleted at
+//! the end, even when the interactive part fails.
 
+use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -29,6 +31,7 @@ use eris_rust::types::component::{
     TextDisplay, TextInput,
 };
 use eris_rust::{Client, ClientOptions};
+use futures_util::FutureExt;
 use tokio::sync::mpsc::UnboundedReceiver;
 
 const NAME: &str = "eris-rust-check";
@@ -167,19 +170,34 @@ async fn commands_and_interactions() {
     guild.delete_command(user.id).await.expect("user command deleted");
     eprintln!("guild commands: bulk overwrite, edit, get, list, delete");
 
-    if std::env::var("DISCORD_INTERACTIVE").as_deref() == Ok("1") {
-        interactive(&mut events).await;
-    }
+    // The command is deleted even when the interactive part fails.
+    let outcome = if std::env::var("DISCORD_INTERACTIVE").as_deref() == Ok("1") {
+        AssertUnwindSafe(interactive(&mut events)).catch_unwind().await
+    } else {
+        Ok(())
+    };
     guild.delete_command(command.id).await.expect("guild command deleted");
     assert!(guild.get_commands(None).await.expect("guild commands").is_empty());
     eprintln!("guild command deleted");
     client.disconnect(Default::default());
+    if let Err(panic) = outcome {
+        std::panic::resume_unwind(panic);
+    }
+}
+
+/// How long to wait for someone to use the command (`DISCORD_INTERACTIVE_WAIT`, in seconds; 300
+/// by default).
+fn first_wait() -> u64 {
+    std::env::var("DISCORD_INTERACTIVE_WAIT")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(300)
 }
 
 /// Waits for someone to use the command, then answers it, its button and its modal.
 async fn interactive(events: &mut UnboundedReceiver<Arc<Event>>) {
     eprintln!("WAITING: use /{NAME} in the guild (type in `topic` to see suggestions)");
-    let command = until(events, 300, |e| match e {
+    let command = until(events, first_wait(), |e| match e {
         Event::InteractionCreate { interaction } => match &**interaction {
             Interaction::Autocomplete(a) => {
                 let typed = a
