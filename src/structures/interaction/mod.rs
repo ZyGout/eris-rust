@@ -54,7 +54,9 @@ pub struct InteractionBase {
     pub kind: InteractionType,
     /// Always 1.
     pub version: u64,
-    acknowledged: AtomicBool,
+    /// Shared by every clone: a copy of an interaction is the same interaction, so an answer
+    /// through one copy counts for all of them (Eris has one object).
+    acknowledged: Arc<AtomicBool>,
     /// The bot's permissions in the channel.
     pub app_permissions: Option<Permission>,
     /// The largest attachment the response may have, in bytes.
@@ -81,7 +83,7 @@ impl Clone for InteractionBase {
             token: self.token.clone(),
             kind: self.kind,
             version: self.version,
-            acknowledged: AtomicBool::new(self.acknowledged()),
+            acknowledged: Arc::clone(&self.acknowledged),
             app_permissions: self.app_permissions,
             attachment_size_limit: self.attachment_size_limit,
             authorizing_integration_owners: self.authorizing_integration_owners,
@@ -125,7 +127,7 @@ impl InteractionBase {
             token: json::string(data, "token").unwrap_or_default(),
             kind: InteractionType::from_value(json::uint(data, "type").unwrap_or(0)),
             version: json::uint(data, "version").unwrap_or(0),
-            acknowledged: AtomicBool::new(false),
+            acknowledged: Arc::new(AtomicBool::new(false)),
             app_permissions: data.get("app_permissions").map(Permission::from_json),
             attachment_size_limit: json::uint(data, "attachment_size_limit"),
             authorizing_integration_owners: AuthorizingIntegrationOwners {

@@ -53,8 +53,10 @@ async fn common_fields() {
         (ping.guild_locale.as_deref(), ping.locale.as_deref()),
         (Some("de"), Some("fr"))
     );
+    let copy = ping.clone();
     ping.update();
     assert!(ping.acknowledged());
+    assert!(copy.acknowledged(), "a clone shares the acknowledged flag");
     assert_eq!(ping.to_string(), "[PingInteraction 1]");
 
     let bare = PingInteraction::new(&payload(1), &c);
