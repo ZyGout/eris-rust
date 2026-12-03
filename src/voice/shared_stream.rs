@@ -1,0 +1,461 @@
+//! `SharedStream`: one audio source played to several voice connections at once (Eris's
+//! `SharedStream`).
+
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::time::Duration;
+
+use indexmap::IndexMap;
+use tokio::task::JoinHandle;
+
+use super::emitter::Emitter;
+use super::piper::{AudioSource, Piper, PiperEvent, PlayOptions};
+use super::voice_connection::{
+    BITRATE, CHANNELS, ConverterCommand, FRAME_DURATION, FRAME_SIZE, PlaybackState, SAMPLING_RATE, VoiceConnection,
+    VoiceConnectionEvent, now,
+};
+use crate::error::{Error, Result};
+use crate::id::GuildId;
+use crate::util::opus::create_opus;
+
+/// An event of a [`SharedStream`].
+#[derive(Debug, Clone)]
+pub enum SharedStreamEvent {
+    /// The player failed (Eris's `error`), or a source could not be encoded.
+    Error(Arc<Error>),
+    /// A stream started playing.
+    Start,
+    /// The stream ended or was stopped.
+    End,
+}
+
+/// The frame timer: dropping it cancels it.
+struct SendTimer {
+    id: u64,
+    handle: JoinHandle<()>,
+}
+
+impl Drop for SendTimer {
+    fn drop(&mut self) {
+        self.handle.abort();
+    }
+}
+
+struct Member {
+    connection: VoiceConnection,
+    /// The hook that gives a connection the speaking state once ready.
+    ready_hook: Option<u64>,
+}
+
+struct StreamState {
+    connections: IndexMap<GuildId, Member>,
+    ended: bool,
+    playing: bool,
+    speaking: bool,
+    current: Option<PlaybackState>,
+    timer: Option<SendTimer>,
+    next_timer: u64,
+}
+
+struct StreamInner {
+    me: Weak<StreamInner>,
+    piper: Piper,
+    events: Emitter<SharedStreamEvent>,
+    state: Mutex<StreamState>,
+}
+
+/// One audio source played to several voice connections at once (Eris's `SharedStream`).
+/// Cloning gives a handle to the same stream.
+#[derive(Clone)]
+pub struct SharedStream {
+    inner: Arc<StreamInner>,
+}
+
+impl fmt::Debug for SharedStream {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let st = self.state();
+        f.debug_struct("SharedStream")
+            .field("connections", &st.connections.keys().collect::<Vec<_>>())
+            .field("ended", &st.ended)
+            .field("playing", &st.playing)
+            .field("speaking", &st.speaking)
+            .field("current", &st.current)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Default for SharedStream {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// What a frame tick does once the stream's lock is released.
+enum Tick {
+    Stop,
+    Frame {
+        connections: Vec<VoiceConnection>,
+        timestamps: u32,
+        speaking: Option<bool>,
+        packet: Option<Vec<u8>>,
+    },
+}
+
+impl SharedStream {
+    /// A stream with its own player and Opus encoder (48 kHz stereo, 64 kbit/s), using the
+    /// converter of the machine; the player's errors are the stream's.
+    pub fn new() -> Self {
+        let converter = ConverterCommand::get();
+        let piper = Piper::new(
+            converter.cmd.clone(),
+            Arc::new(|| create_opus(SAMPLING_RATE, CHANNELS, BITRATE)),
+        );
+        if !converter.libopus {
+            piper.set_libopus(false);
+        }
+        let inner = Arc::new_cyclic(|me| StreamInner {
+            me: me.clone(),
+            piper,
+            events: Emitter::default(),
+            state: Mutex::new(StreamState {
+                connections: IndexMap::new(),
+                ended: true,
+                playing: false,
+                speaking: false,
+                current: None,
+                timer: None,
+                next_timer: 0,
+            }),
+        });
+        let weak = Arc::downgrade(&inner);
+        inner.piper.events().on(move |event| {
+            if let (PiperEvent::Error(e), Some(stream)) = (event, weak.upgrade()) {
+                stream.events.emit(SharedStreamEvent::Error(Arc::clone(e)));
+            }
+        });
+        Self { inner }
+    }
+
+    fn state(&self) -> MutexGuard<'_, StreamState> {
+        self.inner.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The events.
+    pub fn events(&self) -> &Emitter<SharedStreamEvent> {
+        &self.inner.events
+    }
+
+    /// A stream of the events.
+    pub fn subscribe(&self) -> tokio::sync::mpsc::UnboundedReceiver<Arc<SharedStreamEvent>> {
+        self.inner.events.subscribe()
+    }
+
+    /// The player.
+    pub fn piper(&self) -> &Piper {
+        &self.inner.piper
+    }
+
+    /// The sampling rate (48000).
+    pub fn sampling_rate(&self) -> u32 {
+        SAMPLING_RATE
+    }
+
+    /// The frame duration in milliseconds (20).
+    pub fn frame_duration(&self) -> u32 {
+        FRAME_DURATION
+    }
+
+    /// The channel count (2).
+    pub fn channels(&self) -> usize {
+        CHANNELS
+    }
+
+    /// The bitrate (64000).
+    pub fn bitrate(&self) -> i32 {
+        BITRATE
+    }
+
+    /// The connections the stream plays to.
+    pub fn voice_connections(&self) -> Vec<VoiceConnection> {
+        self.state()
+            .connections
+            .values()
+            .map(|m| m.connection.clone())
+            .collect()
+    }
+
+    /// Whether the stream ended.
+    pub fn ended(&self) -> bool {
+        self.state().ended
+    }
+
+    /// Whether a stream is playing.
+    pub fn playing(&self) -> bool {
+        self.state().playing
+    }
+
+    /// Whether the stream is speaking.
+    pub fn speaking(&self) -> bool {
+        self.state().speaking
+    }
+
+    /// The current playback.
+    pub fn current(&self) -> Option<PlaybackState> {
+        self.state().current.clone()
+    }
+
+    /// The volume of the inline volume transformer (Eris's `volume`).
+    pub fn volume(&self) -> f64 {
+        self.inner.piper.volume_level()
+    }
+
+    /// Adds a connection (Eris's `add`; a connection of a guild already in the stream is kept):
+    /// a ready connection gets the stream's speaking state at once, another one once ready.
+    pub fn add(&self, connection: VoiceConnection) -> VoiceConnection {
+        let (connection, hooked) = {
+            let mut st = self.state();
+            let member = st.connections.entry(connection.id()).or_insert(Member {
+                connection,
+                ready_hook: None,
+            });
+            (member.connection.clone(), member.ready_hook.is_some())
+        };
+        if connection.ready() {
+            connection.set_speaking(u32::from(self.speaking()), 0);
+        } else if !hooked {
+            let weak = self.inner.me.clone();
+            let target = connection.clone();
+            let fired = std::sync::atomic::AtomicBool::new(false);
+            let hook = connection.events().on(move |event| {
+                if !matches!(event, VoiceConnectionEvent::Ready)
+                    || fired.swap(true, std::sync::atomic::Ordering::SeqCst)
+                {
+                    return;
+                }
+                if let Some(inner) = weak.upgrade() {
+                    let speaking = SharedStream { inner }.speaking();
+                    target.set_speaking(u32::from(speaking), 0);
+                }
+            });
+            if let Some(member) = self.state().connections.get_mut(&connection.id()) {
+                member.ready_hook = Some(hook);
+            }
+        }
+        connection
+    }
+
+    fn unhook(member: Member) {
+        if let Some(hook) = member.ready_hook {
+            member.connection.events().off(hook);
+        }
+    }
+
+    /// Removes a connection (Eris's `remove`) and returns it.
+    pub fn remove(&self, connection: &VoiceConnection) -> Option<VoiceConnection> {
+        let member = self.state().connections.shift_remove(&connection.id())?;
+        let connection = member.connection.clone();
+        Self::unhook(member);
+        Some(connection)
+    }
+
+    /// Plays a resource to every connection (Eris's `play`); a source the player cannot encode
+    /// emits `error` "Unable to encode source".
+    pub fn play(&self, source: AudioSource, options: PlayOptions) {
+        let options = options.resolved(SAMPLING_RATE, FRAME_DURATION, CHANNELS);
+        if !self.inner.piper.encode(source, &options) {
+            self.inner.events.emit(SharedStreamEvent::Error(Arc::new(Error::Voice(
+                "Unable to encode source".into(),
+            ))));
+            return;
+        }
+        {
+            let mut st = self.state();
+            st.ended = false;
+            st.current = Some(PlaybackState {
+                options,
+                ..PlaybackState::default()
+            });
+            st.playing = true;
+        }
+        self.inner.events.emit(SharedStreamEvent::Start);
+        self.send_next();
+    }
+
+    /// Sets the speaking state of the stream and of every connection, when it changes (Eris's
+    /// `setSpeaking`).
+    pub fn set_speaking(&self, value: bool) {
+        let connections = {
+            let mut st = self.state();
+            if st.speaking == value {
+                return;
+            }
+            st.speaking = value;
+            st.connections
+                .values()
+                .map(|m| m.connection.clone())
+                .collect::<Vec<_>>()
+        };
+        for connection in connections {
+            connection.set_speaking(u32::from(value), 0);
+        }
+    }
+
+    /// Sets the volume, when the stream plays with inline volume (Eris's `setVolume`).
+    pub fn set_volume(&self, volume: f64) -> Result<()> {
+        self.inner.piper.set_volume(volume)
+    }
+
+    /// Stops the playback (Eris's `stopPlaying`); nothing when it already ended.
+    pub fn stop_playing(&self) {
+        {
+            let mut st = self.state();
+            if st.ended {
+                return;
+            }
+            st.ended = true;
+            st.timer = None;
+            st.current = None;
+            st.playing = false;
+        }
+        self.inner.piper.stop(None, None);
+        self.inner.piper.reset_packets();
+        self.set_speaking(false);
+        self.inner.events.emit(SharedStreamEvent::End);
+    }
+
+    /// Eris's `_incrementSequences`: every connection's RTP sequence advances by one.
+    pub(crate) fn increment_sequences(connections: &[VoiceConnection]) {
+        for connection in connections {
+            connection.increment_sequence();
+        }
+    }
+
+    /// Eris's `_incrementTimestamps`: every connection's RTP timestamp advances.
+    pub(crate) fn increment_timestamps(connections: &[VoiceConnection], samples: u32) {
+        for connection in connections {
+            connection.increment_timestamp(samples);
+        }
+    }
+
+    fn schedule(&self, st: &mut StreamState, delay: u64) {
+        st.next_timer += 1;
+        let id = st.next_timer;
+        let weak = self.inner.me.clone();
+        let deadline = tokio::time::Instant::now() + Duration::from_millis(delay);
+        let handle = tokio::spawn(async move {
+            tokio::time::sleep_until(deadline).await;
+            if let Some(inner) = weak.upgrade() {
+                SharedStream { inner }.fire(id);
+            }
+        });
+        st.timer = Some(SendTimer { id, handle });
+    }
+
+    fn fire(&self, id: u64) {
+        {
+            let mut st = self.state();
+            if st.timer.as_ref().is_none_or(|t| t.id != id) {
+                return;
+            }
+            // This runs in the timer's task, which completes without awaiting again.
+            st.timer = None;
+        }
+        self.send_next();
+    }
+
+    /// Eris's `_send`: advances every connection's counters, then sends the next packet to the
+    /// ready connections, waits for data, or ends the playback.
+    pub(crate) fn send_next(&self) {
+        let piper = &self.inner.piper;
+        let tick = {
+            let mut st = self.state();
+            if st.current.is_none() {
+                return;
+            }
+            if !piper.encoding() && piper.data_packet_count() == 0 {
+                Tick::Stop
+            } else {
+                let connections: Vec<VoiceConnection> = st.connections.values().map(|m| m.connection.clone()).collect();
+                let current = st.current.as_mut().expect("checked");
+                let duration = i64::from(current.options.frame_duration.unwrap_or(FRAME_DURATION));
+                let frame_size = current.options.frame_size.unwrap_or(FRAME_SIZE);
+                let timeout = current.options.voice_data_timeout.unwrap_or(2000);
+                let mut timestamps = u32::try_from(frame_size).unwrap_or(0);
+                let packet = piper.get_data_packet();
+                current.buffer.clone_from(&packet);
+                let mut speaking = None;
+                let mut stop = false;
+                let mut wait = None;
+                if packet.is_some() {
+                    if current.start_time == 0 {
+                        current.start_time = now();
+                    }
+                    if current.buffering_ticks > 0 {
+                        current.buffering_ticks = 0;
+                        speaking = Some(true);
+                    }
+                } else {
+                    #[allow(clippy::cast_precision_loss)]
+                    let waiting =
+                        timeout == -1 || (current.buffering_ticks as f64) < timeout as f64 / (4 * duration) as f64;
+                    if !waiting {
+                        stop = true;
+                    } else {
+                        current.buffering_ticks += 1;
+                        if current.buffering_ticks == 1 {
+                            speaking = Some(false);
+                        } else {
+                            current.paused_time += 4 * duration;
+                            timestamps = timestamps.wrapping_add(u32::try_from(3 * frame_size).unwrap_or(0));
+                            wait = Some(u64::try_from(4 * duration).unwrap_or(0));
+                        }
+                    }
+                }
+                if stop {
+                    Self::increment_timestamps(&connections, timestamps);
+                    Self::increment_sequences(&connections);
+                    Tick::Stop
+                } else {
+                    if wait.is_none() {
+                        current.play_time += duration;
+                    }
+                    let delay = wait.unwrap_or_else(|| {
+                        let due = current.start_time + current.paused_time + current.play_time - now();
+                        u64::try_from(due.max(0)).unwrap_or(0)
+                    });
+                    self.schedule(&mut st, delay);
+                    Tick::Frame {
+                        connections,
+                        timestamps,
+                        speaking,
+                        packet: if wait.is_some() { None } else { packet },
+                    }
+                }
+            }
+        };
+        match tick {
+            Tick::Stop => self.stop_playing(),
+            Tick::Frame {
+                connections,
+                timestamps,
+                speaking,
+                packet,
+            } => {
+                // The counters advance on every tick, before the frame is sent.
+                Self::increment_timestamps(&connections, timestamps);
+                Self::increment_sequences(&connections);
+                if let Some(value) = speaking {
+                    self.set_speaking(value);
+                }
+                if let Some(packet) = packet {
+                    for connection in connections.iter().filter(|c| c.ready()) {
+                        connection.send_frame(&packet);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

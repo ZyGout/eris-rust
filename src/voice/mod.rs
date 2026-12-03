@@ -4,6 +4,7 @@
 
 pub mod emitter;
 pub mod piper;
+pub mod shared_stream;
 pub mod streams;
 #[cfg(test)]
 pub(crate) mod test_support;
@@ -12,6 +13,7 @@ pub mod voice_connection_manager;
 pub mod voice_data_stream;
 
 pub use piper::{AudioFormat, AudioSource, Piper, PiperEvent, PlayOptions};
+pub use shared_stream::{SharedStream, SharedStreamEvent};
 pub use voice_connection::{
     ConverterCommand, EncryptionMode, PlaybackState, VoiceConnectData, VoiceConnection, VoiceConnectionEvent,
     VoiceConnectionOptions,
