@@ -9,6 +9,10 @@ use crate::error::{Error, Result};
 /// The track type of audio tracks.
 const TRACKTYPE_AUDIO: u8 = 2;
 
+/// The largest element whose content is kept to be read; larger ones, and every unknown
+/// element, are skipped without being buffered.
+const MAX_LEAF_SIZE: u64 = 1024 * 1024;
+
 /// Whether the reader expects an element id or its content.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum State {
@@ -98,6 +102,8 @@ pub struct WebmOpusTransformer {
     /// Bytes consumed so far.
     total: u64,
     remainder: Vec<u8>,
+    /// Bytes of the current element still to skip.
+    skipping: Option<u64>,
     parsing_track: Option<WebmTrack>,
     first_audio_track: Option<WebmTrack>,
     codec_data: Option<OpusCodecData>,
@@ -138,6 +144,7 @@ impl WebmOpusTransformer {
             state: State::Tag,
             total: 0,
             remainder: Vec::new(),
+            skipping: None,
             parsing_track: None,
             first_audio_track: None,
             codec_data: None,
@@ -227,16 +234,37 @@ impl WebmOpusTransformer {
             self.state = State::Tag;
             return Ok(true);
         }
-        let size = usize::try_from(tag.size).unwrap_or(usize::MAX);
-        if buf.len() - *index < size {
-            return Ok(false);
+        if self.skipping.is_none() && (tag.kind == TagType::Unknown || tag.size > MAX_LEAF_SIZE) {
+            if tag.kind != TagType::Unknown {
+                out.debug
+                    .push(format!("Skipped a {} element of {} bytes", tag.name, tag.size));
+            }
+            self.skipping = Some(tag.size);
         }
-        let data = buf[*index..*index + size].to_vec();
-        *index += size;
-        self.total += tag.size;
-        self.state = State::Tag;
-        self.tag_stack.pop();
-        self.process(Event::Tag, &tag, &data, out)?;
+        if let Some(remaining) = self.skipping {
+            let available = (buf.len() - *index) as u64;
+            let taken = remaining.min(available);
+            *index += usize::try_from(taken).expect("at most the buffer length");
+            self.total += taken;
+            if taken < remaining {
+                self.skipping = Some(remaining - taken);
+                return Ok(false);
+            }
+            self.skipping = None;
+            self.state = State::Tag;
+            self.tag_stack.pop();
+        } else {
+            let size = usize::try_from(tag.size).expect("at most MAX_LEAF_SIZE");
+            if buf.len() - *index < size {
+                return Ok(false);
+            }
+            let data = buf[*index..*index + size].to_vec();
+            *index += size;
+            self.total += tag.size;
+            self.state = State::Tag;
+            self.tag_stack.pop();
+            self.process(Event::Tag, &tag, &data, out)?;
+        }
         while let Some(top) = self.tag_stack.last() {
             // An unknown size closes as soon as a child ends (Eris behavior).
             if top.end.is_some_and(|end| self.total < end) {
@@ -248,23 +276,23 @@ impl WebmOpusTransformer {
         Ok(true)
     }
 
-    /// Reads an element id and size (Eris's `readTag`); `false` when more data is needed.
-    fn read_tag(&mut self, buf: &[u8], index: &mut usize, out: &mut TransformOutput) -> bool {
+    /// Reads an element id and size (Eris's `readTag`); `false` when more data is needed. An
+    /// invalid integer is reported as debug, then fails the stream (Eris keeps the bytes and
+    /// stalls, buffering the rest of the stream).
+    fn read_tag(&mut self, buf: &[u8], index: &mut usize, out: &mut TransformOutput) -> Result<bool> {
+        let invalid = |out: &mut TransformOutput, debug: String| {
+            out.debug.push(debug.clone());
+            Err(Error::Voice(debug.trim_start_matches("Error: ").to_string()))
+        };
         let tag_size = match vint_length(buf, *index) {
             Ok(Some(n)) => n,
-            Ok(None) => return false,
-            Err(debug) => {
-                out.debug.push(debug);
-                return false;
-            }
+            Ok(None) => return Ok(false),
+            Err(debug) => return invalid(out, debug),
         };
         let size_length = match vint_length(buf, *index + tag_size) {
             Ok(Some(n)) => n,
-            Ok(None) => return false,
-            Err(debug) => {
-                out.debug.push(debug);
-                return false;
-            }
+            Ok(None) => return Ok(false),
+            Err(debug) => return invalid(out, debug),
         };
         let id = &buf[*index..*index + tag_size];
         let (name, kind) = schema(id).unwrap_or(("unknown", TagType::Unknown));
@@ -287,7 +315,7 @@ impl WebmOpusTransformer {
             end,
             size: value,
         });
-        true
+        Ok(true)
     }
 }
 
@@ -301,7 +329,7 @@ impl Transformer for WebmOpusTransformer {
         buf.extend_from_slice(chunk);
         let mut index = 0;
         while index < buf.len() {
-            if self.state == State::Tag && !self.read_tag(&buf, &mut index, out) {
+            if self.state == State::Tag && !self.read_tag(&buf, &mut index, out)? {
                 break;
             }
             if self.state == State::Content && !self.read_content(&buf, &mut index, out)? {
@@ -398,8 +426,9 @@ mod tests {
     fn errors() {
         let mut t = WebmOpusTransformer::default();
         let mut out = TransformOutput::default();
-        t.transform(&[0x00, 0x01, 0x02], &mut out).unwrap();
+        let err = t.transform(&[0x00, 0x01, 0x02], &mut out).unwrap_err();
         assert_eq!(out.debug, vec!["Error: VInt length 9 | 000102"]);
+        assert_eq!(err.to_string(), "VInt length 9 | 000102");
         // A codec other than Opus.
         let mut t = WebmOpusTransformer::default();
         let err = t
@@ -423,7 +452,7 @@ mod tests {
         assert!(out.packets.is_empty());
     }
 
-    // parity: WebmOpusTransformer.readTag:unknown-size, WebmOpusTransformer.readTag:large-size, WebmOpusTransformer.readContent:unknown-size-close
+    // parity: WebmOpusTransformer.readTag:unknown-size, WebmOpusTransformer.readTag:large-size, WebmOpusTransformer.readContent:unknown-size-close, WebmOpusTransformer.readContent:skip
     #[test]
     fn sizes() {
         // An unknown size in 1-byte form (0xFF) opens a live master.
@@ -448,7 +477,21 @@ mod tests {
             kind: Some(2),
         });
         let mut out = TransformOutput::default();
+        for piece in data.chunks(64 * 1024) {
+            t.transform(piece, &mut out).unwrap();
+            // Skipped content is not buffered.
+            assert!(t.remainder.len() < 64 * 1024);
+        }
+        assert_eq!(out.packets, vec![b"live".to_vec()]);
+        assert!(out.debug.is_empty());
+        // A known element larger than 1 MiB is skipped too, with a debug message.
+        let mut huge = vec![0x81, 0, 0, 0x80];
+        huge.resize(2 * 1024 * 1024, 7);
+        let mut data = element(&[0xA3], &huge, 4);
+        data.extend(element(&[0xA3], &block, 1));
+        let mut out = TransformOutput::default();
         t.transform(&data, &mut out).unwrap();
         assert_eq!(out.packets, vec![b"live".to_vec()]);
+        assert_eq!(out.debug, vec!["Skipped a SimpleBlock element of 2097152 bytes"]);
     }
 }

@@ -4,6 +4,9 @@
 use super::base_transformer::{BaseTransformer, Step, TransformOutput, Transformer, TransformerOptions};
 use crate::error::{Error, Result};
 
+/// The largest DCA1 metadata accepted (it is kept until complete).
+const MAX_METADATA_SIZE: usize = 1024 * 1024;
+
 /// The demuxer of DCA files.
 #[derive(Debug)]
 pub struct DcaOpusTransformer {
@@ -76,7 +79,9 @@ impl Transformer for DcaOpusTransformer {
                 }
                 let length = i32::from_le_bytes([buf[4], buf[5], buf[6], buf[7]]);
                 let length = usize::try_from(length)
-                    .map_err(|_| Error::Voice(format!("Invalid DCA metadata length: {length}")))?;
+                    .ok()
+                    .filter(|n| *n <= MAX_METADATA_SIZE)
+                    .ok_or_else(|| Error::Voice(format!("Invalid DCA metadata length: {length}")))?;
                 if buf.len() < 8 + length {
                     self.remainder = buf;
                     return Ok(Step::Next);
@@ -151,7 +156,7 @@ mod tests {
         assert!(steps.contains(&Step::Held));
     }
 
-    // parity: DCAOpusTransformer._transform:unsupported-version, DCAOpusTransformer.process:negative-length, DCAOpusTransformer._transform:negative-metadata-length
+    // parity: DCAOpusTransformer._transform:unsupported-version, DCAOpusTransformer.process:negative-length, DCAOpusTransformer._transform:metadata-length
     #[test]
     fn errors() {
         let mut t = DcaOpusTransformer::default();
@@ -167,5 +172,11 @@ mod tests {
         data.extend_from_slice(&(-5i32).to_le_bytes());
         let err = t.transform(&data, &mut TransformOutput::default()).unwrap_err();
         assert_eq!(err.to_string(), "Invalid DCA metadata length: -5");
+        // Metadata of more than 1 MiB is refused instead of buffered.
+        let mut t = DcaOpusTransformer::default();
+        let mut data = b"DCA1".to_vec();
+        data.extend_from_slice(&(2 * 1024 * 1024i32).to_le_bytes());
+        let err = t.transform(&data, &mut TransformOutput::default()).unwrap_err();
+        assert_eq!(err.to_string(), "Invalid DCA metadata length: 2097152");
     }
 }

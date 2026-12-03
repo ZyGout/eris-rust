@@ -4,6 +4,10 @@
 use super::base_transformer::{BaseTransformer, Step, TransformOutput, Transformer, TransformerOptions};
 use crate::error::{Error, Result};
 
+/// The largest packet kept across pages; a larger one is dropped (an Opus audio packet is far
+/// smaller, only a tags packet with pictures may be larger).
+const MAX_PENDING: usize = 1024 * 1024;
+
 /// The demuxer of Ogg Opus streams.
 #[derive(Debug)]
 pub struct OggOpusTransformer {
@@ -15,6 +19,8 @@ pub struct OggOpusTransformer {
     head: Option<String>,
     /// The start of a packet continued on the next page.
     pending: Vec<u8>,
+    /// Whether the packet continued across pages outgrew [`MAX_PENDING`] (it is dropped).
+    overflow: bool,
 }
 
 impl Default for OggOpusTransformer {
@@ -40,6 +46,7 @@ impl OggOpusTransformer {
             bitstream: None,
             head: None,
             pending: Vec::new(),
+            overflow: false,
         }
     }
 
@@ -62,7 +69,7 @@ impl OggOpusTransformer {
         }
         let type_flag = buf[*index + 5];
         let continued = type_flag & 1 != 0;
-        if continued && self.pending.is_empty() && type_flag == 1 {
+        if continued && self.pending.is_empty() && !self.overflow && type_flag == 1 {
             return Err(Error::Voice("OGG continued page not supported".to_string()));
         }
         let bitstream = u32::from_be_bytes([buf[*index + 14], buf[*index + 15], buf[*index + 16], buf[*index + 17]]);
@@ -95,25 +102,40 @@ impl OggOpusTransformer {
         if !continued {
             // A packet left unfinished by the previous page is lost.
             self.pending.clear();
+            self.overflow = false;
         }
         let mut first = true;
         for segment in segments {
             let mut packet = buf[*index..*index + segment].to_vec();
             *index += segment;
-            if first && continued && !self.pending.is_empty() {
+            if first && continued && (!self.pending.is_empty() || self.overflow) {
                 let mut joined = std::mem::take(&mut self.pending);
                 joined.extend_from_slice(&packet);
                 packet = joined;
+                if std::mem::take(&mut self.overflow) || packet.len() > MAX_PENDING {
+                    out.debug
+                        .push(format!("Dropped an Ogg packet larger than {MAX_PENDING} bytes"));
+                    first = false;
+                    continue;
+                }
             }
             first = false;
             self.packet(packet, bitstream, out);
         }
         if trailing > 0 {
             let part = &buf[*index..*index + trailing];
-            if first && continued {
-                self.pending.extend_from_slice(part);
-            } else {
-                self.pending = part.to_vec();
+            if !(first && continued) {
+                self.pending.clear();
+                self.overflow = false;
+            }
+            if !self.overflow {
+                if self.pending.len() + part.len() > MAX_PENDING {
+                    // Too large to be an audio packet: its bytes are not kept.
+                    self.pending.clear();
+                    self.overflow = true;
+                } else {
+                    self.pending.extend_from_slice(part);
+                }
             }
             *index += trailing;
         }
@@ -275,7 +297,7 @@ pub(crate) mod tests {
         assert!(out.packets.is_empty());
     }
 
-    // parity: OggOpusTransformer.process:spanning-packet
+    // parity: OggOpusTransformer.process:spanning-packet, OggOpusTransformer.process:max-packet
     #[test]
     fn joins_packets_spanning_pages() {
         let mut t = OggOpusTransformer::default();
@@ -286,6 +308,23 @@ pub(crate) mod tests {
         stream.extend(page(1, 5, &[45, 2], &[&long[255..], b"ok".as_slice()].concat()));
         let (out, _) = run(&mut t, &[&stream]);
         assert_eq!(out.packets, vec![long, b"ok".to_vec()]);
+        // A packet spanning pages past 1 MiB is dropped, without being kept.
+        let mut t = OggOpusTransformer::default();
+        let mut stream = packets_page(5, &[&opus_head()]);
+        let full = vec![255u8; 255];
+        let chunk = vec![1u8; 255 * 255];
+        stream.extend(page(0, 5, &full, &chunk));
+        for _ in 0..20 {
+            stream.extend(page(1, 5, &full, &chunk));
+        }
+        stream.extend(page(1, 5, &[3, 2], b"endok"));
+        let (out, _) = run(&mut t, &[&stream]);
+        assert!(t.pending.len() <= MAX_PENDING);
+        assert_eq!(out.packets, vec![b"ok".to_vec()]);
+        assert_eq!(
+            out.debug.last().unwrap(),
+            "Dropped an Ogg packet larger than 1048576 bytes"
+        );
     }
 
     // parity: OggOpusTransformer._final:no-opus, OggOpusTransformer._final:end
