@@ -11,6 +11,7 @@ use crate::structures::channel::AnyChannel;
 use crate::structures::message::Message;
 use crate::structures::thread_member::ThreadMember;
 use crate::types::channel::AutoArchiveDuration;
+use crate::types::component::Component;
 use crate::util::json::{self, JsonOut};
 use crate::util::time::to_iso8601;
 
@@ -40,8 +41,8 @@ pub struct ForumThreadMessage {
     pub allowed_mentions: Option<AllowedMentions>,
     /// Attachments (raw).
     pub attachments: Option<Vec<PartialAttachment>>,
-    /// Components (raw; typed with the interactions milestone).
-    pub components: Option<Vec<Value>>,
+    /// Components.
+    pub components: Option<Vec<Component>>,
     /// Text.
     pub content: Option<String>,
     /// Embeds.

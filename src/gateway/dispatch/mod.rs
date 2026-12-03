@@ -18,6 +18,7 @@ use crate::gateway::shard::Core;
 use crate::id::{ChannelId, GuildId, MessageId, UserId};
 use crate::structures::channel::AnyChannel;
 use crate::structures::guild::Guild;
+use crate::structures::interaction::Interaction;
 use crate::structures::member::MemberCtx;
 use crate::structures::user::User;
 use crate::util::json;
@@ -89,8 +90,9 @@ impl Core<'_> {
             "GUILD_SCHEDULED_EVENT_DELETE" => self.guild_scheduled_event_delete(d),
             "GUILD_SCHEDULED_EVENT_USER_ADD" => self.guild_scheduled_event_user(d, true),
             "GUILD_SCHEDULED_EVENT_USER_REMOVE" => self.guild_scheduled_event_user(d, false),
-            // Interactions land with the interactions milestone.
-            "INTERACTION_CREATE" => {}
+            "INTERACTION_CREATE" => self.emit(Event::InteractionCreate {
+                interaction: Arc::new(Interaction::from_payload(d, self.client)),
+            }),
             "APPLICATION_COMMAND_PERMISSIONS_UPDATE" => self.emit(Event::ApplicationCommandPermissionsUpdate {
                 guild_application_command_permissions: d.clone(),
             }),

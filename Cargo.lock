@@ -142,6 +142,7 @@ dependencies = [
  "hyper-rustls",
  "hyper-util",
  "indexmap",
+ "regex",
  "regex-lite",
  "rustls",
  "serde",

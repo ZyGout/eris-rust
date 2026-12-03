@@ -7,6 +7,7 @@ use super::*;
 use crate::client::rest::test_support::mock;
 use crate::rest::FileContent;
 use crate::test_util::MockServer;
+use crate::types::component::Component;
 
 fn message(id: &str) -> Value {
     json!({ "id": id, "channel_id": "10", "content": "sent", "author": { "id": "5", "username": "bot", "discriminator": "0" } })
@@ -133,7 +134,7 @@ async fn create_message_with_every_option() {
             description: Some("alt".into()),
             ..PartialAttachment::default()
         }]),
-        components: Some(vec![json!({ "type": 10, "content": "v2" })]),
+        components: Some(vec![Component::from_value(json!({ "type": 10, "content": "v2" }))]),
         content: Some("hi".into()),
         embeds: Some(vec![EmbedOptions {
             title: Some("T".into()),

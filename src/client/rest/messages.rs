@@ -10,6 +10,7 @@ use crate::error::{Error, Result};
 use crate::id::{AttachmentId, ChannelId, GuildId, MessageId, RoleId, StickerId, UserId};
 use crate::rest::{RequestFiles, endpoints};
 use crate::structures::message::Message;
+use crate::types::component::Component;
 use crate::types::message::{PollAnswer, PollMedia};
 use crate::util::json::JsonOut;
 use crate::util::uri::{decode_uri_component, encode_uri_component};
@@ -314,8 +315,8 @@ pub struct AdvancedMessageContent {
     pub allowed_mentions: Option<AllowedMentions>,
     /// Attachments to keep or describe (`PartialAttachment`).
     pub attachments: Option<Vec<PartialAttachment>>,
-    /// Components (raw; typed with the interactions milestone).
-    pub components: Option<Vec<Value>>,
+    /// Components.
+    pub components: Option<Vec<Component>>,
     /// Text.
     pub content: Option<String>,
     /// Embeds.

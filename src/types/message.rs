@@ -261,9 +261,9 @@ pub struct Embed {
     /// Embed flags.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub flags: Option<EmbedFlags>,
-    /// Components of the embed (raw; typed with the interactions milestone).
+    /// Components of the embed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub components: Option<Vec<Value>>,
+    pub components: Option<Vec<crate::types::component::Component>>,
     /// Fields this version does not know, kept as received.
     #[serde(flatten)]
     pub extra: Map<String, Value>,

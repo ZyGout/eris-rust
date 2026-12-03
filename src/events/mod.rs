@@ -21,6 +21,7 @@ use crate::structures::guild::Guild;
 use crate::structures::guild_audit_log_entry::GuildAuditLogEntry;
 use crate::structures::guild_integration::GuildIntegration;
 use crate::structures::guild_scheduled_event::GuildScheduledEvent;
+use crate::structures::interaction::Interaction;
 use crate::structures::invite::Invite;
 use crate::structures::member::Member;
 use crate::structures::message::Message;
@@ -358,6 +359,12 @@ pub enum Event {
         guild: PossiblyUncached<Guild>,
         /// The integration.
         integration: Arc<GuildIntegration>,
+    },
+    /// An interaction was created (Eris's `interactionCreate`): a command, a component, an
+    /// autocomplete request, a modal submission, a ping, or an interaction of an unknown type.
+    InteractionCreate {
+        /// The interaction.
+        interaction: Arc<Interaction>,
     },
     /// An invite was created (Eris's `inviteCreate`).
     InviteCreate {

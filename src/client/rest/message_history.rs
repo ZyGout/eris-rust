@@ -14,6 +14,7 @@ use crate::structures::channel::AnyChannel;
 use crate::structures::message::Message;
 use crate::structures::thread_member::ThreadMember;
 use crate::structures::user::User;
+use crate::types::component::Component;
 use crate::util::json::{self, JsonOut};
 use crate::util::latency::now_ms;
 
@@ -28,8 +29,8 @@ pub struct AdvancedMessageContentEdit {
     pub allowed_mentions: Option<AllowedMentions>,
     /// Attachments to keep.
     pub attachments: Option<Option<Vec<PartialAttachment>>>,
-    /// Components (raw; typed with the interactions milestone).
-    pub components: Option<Option<Vec<Value>>>,
+    /// Components.
+    pub components: Option<Option<Vec<Component>>>,
     /// Text, or `null` to remove it.
     pub content: Option<Option<String>>,
     /// Embeds, or `null` to remove them.

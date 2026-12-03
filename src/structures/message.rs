@@ -16,6 +16,7 @@ use crate::structures::channel::{AnyChannel, Channel};
 use crate::structures::member::{Member, MemberCtx};
 use crate::structures::role::Role;
 use crate::structures::user::User;
+use crate::types::component::Component;
 use crate::types::message::{
     Attachment, AuthorizingIntegrationOwners, Embed, GuildProductPurchase, MessageActivity, MessageApplication,
     MessageCall, MessageMentionChannel, MessagePurchaseNotification, MessageReference, Poll, Reaction,
@@ -213,8 +214,8 @@ structure! {
         pub application_id: Option<ApplicationId>,
         /// Stickers.
         pub sticker_items: Option<Vec<StickerItems>>,
-        /// Components (raw; typed with the interactions milestone).
-        pub components: Option<Vec<Value>>,
+        /// Components.
+        pub components: Option<Vec<Component>>,
         /// The call of a call message.
         pub call: Option<MessageCall>,
         /// Approximate position in a thread.

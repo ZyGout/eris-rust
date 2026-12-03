@@ -7,6 +7,7 @@ use super::*;
 use crate::client::rest::test_support::mock;
 use crate::events::Event;
 use crate::rest::FileContent;
+use crate::types::component::Component;
 
 /// A message id from the moment the tests started, the same for every call.
 fn fresh(n: u64) -> MessageId {
@@ -37,7 +38,9 @@ async fn edit_message() {
     let content = AdvancedMessageContentEdit {
         allowed_mentions: None,
         attachments: Some(None),
-        components: Some(Some(vec![json!({ "type": 17 })])),
+        components: Some(Some(vec![Component::from_value(
+            json!({ "type": 17, "components": [] }),
+        )])),
         content: Some(None),
         embeds: Some(Some(vec![])),
         file: None,
@@ -67,7 +70,7 @@ async fn edit_message() {
     );
     assert_eq!(
         r[1].json(),
-        json!({ "content": null, "embeds": [], "flags": 32768, "components": [{ "type": 17 }], "attachments": null, "poll": null,
+        json!({ "content": null, "embeds": [], "flags": 32768, "components": [{ "type": 17, "components": [] }], "attachments": null, "poll": null,
                 "allowed_mentions": { "parse": ["roles", "users"] }, "sticker_ids": [] })
     );
     assert_eq!(

@@ -315,6 +315,20 @@ impl AnyChannel {
         }
     }
 
+    /// The overwrites field, for the kinds that have one (guild channels other than threads).
+    pub(crate) fn permission_overwrites_slot(&mut self) -> Option<&mut Option<Collection<PermissionOverwrite>>> {
+        match self {
+            AnyChannel::Text(c) => Some(&mut c.permission_overwrites),
+            AnyChannel::News(c) => Some(&mut c.permission_overwrites),
+            AnyChannel::Voice(c) => Some(&mut c.permission_overwrites),
+            AnyChannel::Stage(c) => Some(&mut c.permission_overwrites),
+            AnyChannel::Category(c) => Some(&mut c.permission_overwrites),
+            AnyChannel::Forum(c) => Some(&mut c.permission_overwrites),
+            AnyChannel::Media(c) => Some(&mut c.permission_overwrites),
+            _ => None,
+        }
+    }
+
     /// The message cache, for the channels that hold messages.
     pub fn messages(&self) -> Option<&Collection<Message>> {
         match self {

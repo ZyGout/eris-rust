@@ -1,0 +1,53 @@
+{
+  "t": "INTERACTION_CREATE",
+  "s": 42,
+  "op": 0,
+  "d": {
+    "id": "1200",
+    "application_id": "7",
+    "type": 2,
+    "token": "interaction-token",
+    "version": 1,
+    "guild_id": "100",
+    "channel_id": "200",
+    "channel": { "id": "200", "type": 0, "name": "general", "guild_id": "100" },
+    "app_permissions": "2248473465835073",
+    "attachment_size_limit": 26214400,
+    "authorizing_integration_owners": { "0": "100" },
+    "context": 0,
+    "entitlements": [],
+    "guild_locale": "en-US",
+    "locale": "fr",
+    "member": {
+      "user": { "id": "10", "username": "alice", "global_name": "Alice", "discriminator": "0", "avatar": null },
+      "roles": ["110"],
+      "joined_at": "2024-01-01T00:00:00.000Z",
+      "nick": "Ally",
+      "permissions": "2248473465835073"
+    },
+    "data": {
+      "id": "1300",
+      "name": "inspect",
+      "type": 1,
+      "guild_id": "100",
+      "options": [
+        { "name": "who", "type": 6, "value": "12" },
+        { "name": "where", "type": 7, "value": "204" },
+        { "name": "count", "type": 4, "value": 3 }
+      ],
+      "resolved": {
+        "users": { "12": { "id": "12", "username": "carol", "global_name": "Carol", "discriminator": "0", "avatar": null } },
+        "members": { "11": { "roles": [], "joined_at": "2024-01-01T00:00:00.000Z", "nick": "Bobby", "permissions": "0" } },
+        "roles": { "110": { "id": "110", "name": "Mods", "permissions": "8", "position": 1, "color": 255, "hoist": false } },
+        "channels": {
+          "204": { "id": "204", "type": 4, "name": "Category", "permissions": "1024" },
+          "300": { "id": "300", "type": 11, "name": "thread", "parent_id": "200", "permissions": "2048",
+                   "thread_metadata": { "archived": false, "auto_archive_duration": 1440, "archive_timestamp": "2024-01-01T00:00:00.000Z", "locked": false } }
+        },
+        "attachments": {
+          "1400": { "id": "1400", "filename": "a.png", "size": 10, "url": "https://cdn.discordapp.com/a.png", "proxy_url": "https://media.discordapp.net/a.png" }
+        }
+      }
+    }
+  }
+}
