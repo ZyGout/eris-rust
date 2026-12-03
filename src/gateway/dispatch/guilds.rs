@@ -50,8 +50,9 @@ impl Core<'_> {
     }
 
     pub(super) fn guild_delete(&mut self, d: &Value) -> Result<()> {
-        // A voice connection of the guild is left there once voice exists (voice milestone).
         let id: GuildId = json::id(d, "id").unwrap_or_default();
+        #[cfg(feature = "voice")]
+        self.guild_delete_voice(id);
         self.client.inner.guild_shard_map.remove(&id);
         let guild = self.client.guilds().remove(&id);
         if let Some(guild) = &guild {

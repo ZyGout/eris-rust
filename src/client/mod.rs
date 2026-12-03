@@ -2,6 +2,10 @@
 
 mod gateway;
 pub mod rest;
+#[cfg(feature = "voice")]
+mod voice;
+#[cfg(feature = "voice")]
+pub(crate) use voice::VoiceAction;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -350,6 +354,9 @@ pub(crate) struct ClientInner {
     pub(crate) state: Mutex<ClientState>,
     /// The shards.
     pub(crate) shards: ShardManager,
+    /// The voice connections.
+    #[cfg(feature = "voice")]
+    pub(crate) voice_connections: crate::voice::VoiceConnectionManager,
 }
 
 /// The client. Cloning it is cheap: clones share the same connection and cache.
@@ -459,6 +466,8 @@ impl Client {
                 shard_count: AtomicU32::new(shard_count),
                 user: RwLock::new(None),
                 subscribers: RwLock::new(Vec::new()),
+                #[cfg(feature = "voice")]
+                voice_connections: crate::voice::VoiceConnectionManager::new(),
             }),
         };
         for warning in unknown_intents {

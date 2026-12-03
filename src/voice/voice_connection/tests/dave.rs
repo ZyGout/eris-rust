@@ -314,7 +314,7 @@ async fn downgrade_and_upgrade() {
 #[tokio::test]
 async fn binary_failures() {
     // Without session, every binary op but the external sender is ignored; short ones too.
-    let mut c = connected_with(VoiceConnectionOptions::default(), EncryptionMode::Aes256GcmRtpsize, 0).await;
+    let c = connected_with(VoiceConnectionOptions::default(), EncryptionMode::Aes256GcmRtpsize, 0).await;
     c.socket.act(MockAction::Binary(vec![0, 1]));
     c.socket.act(MockAction::Binary(binary(2, 27, &[0, 1, 2])));
     c.socket.act(MockAction::Binary(binary(3, 25, b"sender")));

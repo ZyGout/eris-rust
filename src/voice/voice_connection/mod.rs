@@ -479,6 +479,8 @@ impl Ctx<'_> {
             self.st.timestamp = 0;
             self.st.sequence = 0;
             self.close_udp();
+            // A final disconnect cancels a pending reconnect (Eris reconnects 500 ms later).
+            self.st.retry_timer = None;
         }
         if let Some(ws) = self.st.ws.take() {
             if reconnecting {

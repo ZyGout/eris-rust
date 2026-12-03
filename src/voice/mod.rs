@@ -8,6 +8,7 @@ pub mod streams;
 #[cfg(test)]
 pub(crate) mod test_support;
 pub mod voice_connection;
+pub mod voice_connection_manager;
 pub mod voice_data_stream;
 
 pub use piper::{AudioFormat, AudioSource, Piper, PiperEvent, PlayOptions};
@@ -15,4 +16,5 @@ pub use voice_connection::{
     ConverterCommand, EncryptionMode, PlaybackState, VoiceConnectData, VoiceConnection, VoiceConnectionEvent,
     VoiceConnectionOptions,
 };
+pub use voice_connection_manager::{JoinVoiceChannelOptions, VoiceConnectionManager, VoiceServerUpdateData};
 pub use voice_data_stream::{VoiceData, VoiceDataStream, VoiceDataType};

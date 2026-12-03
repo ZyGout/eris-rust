@@ -62,6 +62,8 @@ pub(crate) trait WsListener: Send + Sync + 'static {
 
 enum Command {
     Send(String),
+    /// Only the voice connections send binary messages.
+    #[cfg_attr(not(feature = "voice"), allow(dead_code))]
     SendBinary(Vec<u8>),
     Close(u16, String),
     Terminate,
@@ -98,6 +100,7 @@ impl WsHandle {
     }
 
     /// Sends a binary message (ignored unless the socket is open).
+    #[cfg_attr(not(feature = "voice"), allow(dead_code))]
     pub fn send_binary(&self, data: Vec<u8>) {
         if self.ready_state() == OPEN {
             let _ = self.tx.send(Command::SendBinary(data));

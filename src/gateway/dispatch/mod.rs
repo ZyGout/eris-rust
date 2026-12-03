@@ -7,6 +7,8 @@ pub(crate) mod members;
 mod messages;
 mod misc;
 mod threads;
+#[cfg(feature = "voice")]
+mod voice;
 
 use std::sync::Arc;
 
@@ -69,7 +71,10 @@ impl Core<'_> {
             "CHANNEL_DELETE" => self.channel_delete(d, packet),
             "GUILD_MEMBERS_CHUNK" => self.guild_members_chunk(d)?,
             "RESUMED" | "READY" => self.ready_event(t, d)?,
-            // The voice connections land with the voice milestone.
+            #[cfg(feature = "voice")]
+            "VOICE_SERVER_UPDATE" => self.voice_server_update(d),
+            // Without the voice feature, there is no voice connection to give it to.
+            #[cfg(not(feature = "voice"))]
             "VOICE_SERVER_UPDATE" => {}
             "USER_UPDATE" => self.user_update(d)?,
             "GUILD_EMOJIS_UPDATE" => self.guild_emojis_update(d),

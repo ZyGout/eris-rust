@@ -116,6 +116,13 @@ impl Guild {
             .await
     }
 
+    /// Leaves the voice channel of the guild and closes its voice connection (Eris's
+    /// `leaveVoiceChannel`, through [`Client::close_voice_connection`](crate::Client::close_voice_connection)).
+    #[cfg(feature = "voice")]
+    pub fn leave_voice_channel(&self) -> Result<()> {
+        self.client.require()?.close_voice_connection(self.id)
+    }
+
     /// Fetches a voice state (Eris's `getVoiceState`; the bot's when `user_id` is `None`).
     pub async fn get_voice_state(&self, user_id: Option<UserId>) -> Result<VoiceState> {
         self.client.require()?.get_guild_voice_state(self.id, user_id).await

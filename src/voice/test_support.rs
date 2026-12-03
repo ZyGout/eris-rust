@@ -35,10 +35,6 @@ pub(crate) struct VoiceServer {
     pub udp: Arc<UdpSocket>,
 }
 
-pub(crate) fn hex(data: &[u8]) -> String {
-    data.iter().map(|b| format!("{b:02x}")).collect()
-}
-
 pub(crate) fn unhex(s: &str) -> Vec<u8> {
     (0..s.len())
         .step_by(2)
