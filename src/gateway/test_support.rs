@@ -20,7 +20,7 @@ pub(crate) enum MockAction {
     /// Sends a text frame.
     Send(String),
     /// Sends a binary frame.
-    #[cfg_attr(not(feature = "compression"), allow(dead_code))]
+    #[cfg_attr(not(any(feature = "compression", feature = "voice")), allow(dead_code))]
     Binary(Vec<u8>),
     /// Starts the closing handshake with a code and reason.
     Close(u16, String),
@@ -130,6 +130,11 @@ async fn serve(stream: tokio::net::TcpStream, sockets: mpsc::UnboundedSender<Moc
                         let _ = in_tx.send(v);
                     }
                 }
+                Some(Ok(Message::Binary(b))) => {
+                    // Binary messages (the DAVE opcodes of the voice gateway) arrive as their hex.
+                    let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
+                    let _ = in_tx.send(json!({ "binary": hex }));
+                }
                 Some(Ok(Message::Close(frame))) => {
                     if let Some(tx) = closed_tx.take() {
                         let _ = tx.send(frame.map(|f| (u16::from(f.code), f.reason.as_str().to_string())));
@@ -178,6 +183,12 @@ impl MockGateway {
     /// The gateway URL of this server, as `Client::connect` builds it.
     pub fn url(&self) -> String {
         format!("ws://127.0.0.1:{}/?v=10&encoding=json", self.port)
+    }
+
+    /// The port the server listens on.
+    #[cfg_attr(not(feature = "voice"), allow(dead_code))]
+    pub fn port(&self) -> u16 {
+        self.port
     }
 
     /// The next connection (fails after 5 seconds).
