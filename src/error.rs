@@ -31,6 +31,9 @@ pub enum Error {
     /// gateway command; the message is Eris's (`Authentication failed`,
     /// `Connection timeout`...).
     Gateway(GatewayError),
+    /// A voice error: a connection, playback or encoding failure; the message is Eris's (`Voice
+    /// connection timeout`, `Already encoding`...).
+    Voice(String),
     /// An error raised by the application's own code, such as a command generator, a hook or a
     /// requirement of the command framework (Eris passes on whatever such code throws).
     Custom(Box<dyn std::error::Error + Send + Sync>),
@@ -85,7 +88,7 @@ impl fmt::Display for Error {
             Error::Io(e) => write!(f, "I/O error: {e}"),
             Error::Http(e) => e.fmt(f),
             Error::Rest(e) => e.fmt(f),
-            Error::Timeout(message) | Error::Request(message) => f.write_str(message),
+            Error::Timeout(message) | Error::Request(message) | Error::Voice(message) => f.write_str(message),
             Error::Gateway(e) => e.fmt(f),
             Error::Custom(e) => e.fmt(f),
         }

@@ -24,10 +24,15 @@ default = []
 compression = []
 # The prefix command framework (`CommandClient` and `Command`).
 command = []
+# Voice connections: playback (FFmpeg, Ogg, WebM, DCA, PCM), receive, transport encryption and DAVE.
+voice = ["dep:davey", "dep:opus-pure", "dep:aes-gcm", "dep:chacha20poly1305", "tokio/process", "tokio/io-util"]
 
 [dependencies]
+aes-gcm = { version = "0.11", optional = true }
 bitflags = "2"
 bytes = "1"
+chacha20poly1305 = { version = "0.11", optional = true }
+davey = { version = "0.2", optional = true }
 fastrand = "2"
 flate2 = "1"
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
@@ -37,6 +42,7 @@ hyper = { version = "1", features = ["client", "http1"] }
 hyper-rustls = { version = "0.27", default-features = false, features = ["ring", "webpki-roots", "http1", "tls12"] }
 hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
 indexmap = { version = "2", features = ["serde"] }
+opus-pure = { version = "0.2.6", optional = true }
 regex = { version = "1", default-features = false, features = ["std", "unicode-gencat", "unicode-script"] }
 regex-lite = "0.1"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
@@ -51,3 +57,7 @@ webpki-roots = "1"
 hyper = { version = "1", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["server", "http1", "tokio"] }
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "test-util"] }
+# The voice server's external sender in the DAVE tests (the MLS library davey uses).
+openmls = "0.8.1"
+openmls_basic_credential = "0.5"
+openmls_rust_crypto = "0.5"

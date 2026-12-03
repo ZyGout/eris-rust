@@ -1,0 +1,305 @@
+//! `OggOpusTransformer`: splits an Ogg Opus stream into Opus packets (Eris's
+//! `OggOpusTransformer`).
+
+use super::base_transformer::{BaseTransformer, Step, TransformOutput, Transformer, TransformerOptions};
+use crate::error::{Error, Result};
+
+/// The demuxer of Ogg Opus streams.
+#[derive(Debug)]
+pub struct OggOpusTransformer {
+    base: BaseTransformer,
+    remainder: Vec<u8>,
+    /// The serial number of the Opus logical stream, once its head is seen.
+    bitstream: Option<u32>,
+    /// The Opus head packet, as text (Eris's `head`).
+    head: Option<String>,
+    /// The start of a packet continued on the next page.
+    pending: Vec<u8>,
+}
+
+impl Default for OggOpusTransformer {
+    fn default() -> Self {
+        Self::new(TransformerOptions::default())
+    }
+}
+
+/// What reading one page gave.
+enum Page {
+    /// More data is needed.
+    NeedMore,
+    /// The page was read.
+    Read,
+}
+
+impl OggOpusTransformer {
+    /// A demuxer with no remainder, no stream and no head yet.
+    pub fn new(options: TransformerOptions) -> Self {
+        Self {
+            base: BaseTransformer::new(options),
+            remainder: Vec::new(),
+            bitstream: None,
+            head: None,
+            pending: Vec::new(),
+        }
+    }
+
+    /// The Opus head packet, as text, once seen.
+    pub fn head(&self) -> Option<&str> {
+        self.head.as_deref()
+    }
+
+    /// Reads one page (Eris's `process`).
+    fn process(&mut self, buf: &[u8], index: &mut usize, out: &mut TransformOutput) -> Result<Page> {
+        if buf.len() - *index <= 26 {
+            return Ok(Page::NeedMore);
+        }
+        let magic = &buf[*index..*index + 4];
+        if magic != b"OggS" {
+            return Err(Error::Voice(format!(
+                "Invalid OGG magic string: {}",
+                String::from_utf8_lossy(magic)
+            )));
+        }
+        let type_flag = buf[*index + 5];
+        let continued = type_flag & 1 != 0;
+        if continued && self.pending.is_empty() && type_flag == 1 {
+            return Err(Error::Voice("OGG continued page not supported".to_string()));
+        }
+        let bitstream = u32::from_be_bytes([buf[*index + 14], buf[*index + 15], buf[*index + 16], buf[*index + 17]]);
+        *index += 26;
+        let segment_count = usize::from(buf[*index]);
+        if buf.len() - *index - 1 < segment_count {
+            return Ok(Page::NeedMore);
+        }
+        // Packet sizes from the lacing values: 255 extends a packet, a smaller value ends it; a
+        // trailing run of 255 is a packet continued on the next page.
+        let mut segments = Vec::new();
+        let mut size = 0usize;
+        let mut total = 0usize;
+        for i in 0..segment_count {
+            let byte = usize::from(buf[*index + 1 + i]);
+            if byte < 255 {
+                segments.push(size + byte);
+                size = 0;
+            } else {
+                size += byte;
+            }
+            total += byte;
+        }
+        let trailing = size;
+        let body = *index + 1 + segment_count;
+        if buf.len() - body < total {
+            return Ok(Page::NeedMore);
+        }
+        *index = body;
+        if !continued {
+            // A packet left unfinished by the previous page is lost.
+            self.pending.clear();
+        }
+        let mut first = true;
+        for segment in segments {
+            let mut packet = buf[*index..*index + segment].to_vec();
+            *index += segment;
+            if first && continued && !self.pending.is_empty() {
+                let mut joined = std::mem::take(&mut self.pending);
+                joined.extend_from_slice(&packet);
+                packet = joined;
+            }
+            first = false;
+            self.packet(packet, bitstream, out);
+        }
+        if trailing > 0 {
+            let part = &buf[*index..*index + trailing];
+            if first && continued {
+                self.pending.extend_from_slice(part);
+            } else {
+                self.pending = part.to_vec();
+            }
+            *index += trailing;
+        }
+        Ok(Page::Read)
+    }
+
+    /// Handles one complete packet of a page.
+    fn packet(&mut self, packet: Vec<u8>, bitstream: u32, out: &mut TransformOutput) {
+        let tag = String::from_utf8_lossy(&packet[..packet.len().min(8)]).into_owned();
+        if self.head.is_some() {
+            if tag == "OpusTags" {
+                out.debug.push(String::from_utf8_lossy(&packet).into_owned());
+            } else if Some(bitstream) == self.bitstream {
+                out.packets.push(packet);
+            }
+        } else if tag == "OpusHead" {
+            self.bitstream = Some(bitstream);
+            let head = String::from_utf8_lossy(&packet).into_owned();
+            out.debug.push(head.clone());
+            self.head = Some(head);
+        } else {
+            out.debug.push(format!("Invalid codec: {tag}"));
+        }
+    }
+}
+
+impl Transformer for OggOpusTransformer {
+    fn base(&self) -> &BaseTransformer {
+        &self.base
+    }
+
+    fn transform(&mut self, chunk: &[u8], out: &mut TransformOutput) -> Result<Step> {
+        let mut buf = std::mem::take(&mut self.remainder);
+        buf.extend_from_slice(chunk);
+        let mut index = 0;
+        while index < buf.len() {
+            let offset = index;
+            match self.process(&buf, &mut index, out)? {
+                Page::Read => {}
+                Page::NeedMore => {
+                    self.remainder = buf[offset..].to_vec();
+                    return Ok(Step::Next);
+                }
+            }
+        }
+        Ok(Step::Held)
+    }
+
+    fn finish(&mut self, _out: &mut TransformOutput) -> Result<()> {
+        if self.bitstream.is_none() {
+            return Err(Error::Voice("No Opus stream was found".to_string()));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+
+    /// An Ogg page: header type, serial number and packets (each split into lacing values).
+    pub(crate) fn page(type_flag: u8, serial: u32, lacing: &[u8], body: &[u8]) -> Vec<u8> {
+        let mut p = b"OggS".to_vec();
+        p.push(0);
+        p.push(type_flag);
+        p.extend_from_slice(&[0; 8]);
+        p.extend_from_slice(&serial.to_be_bytes());
+        p.extend_from_slice(&[0; 8]);
+        p.push(u8::try_from(lacing.len()).unwrap());
+        p.extend_from_slice(lacing);
+        p.extend_from_slice(body);
+        p
+    }
+
+    /// A page holding whole packets.
+    pub(crate) fn packets_page(serial: u32, packets: &[&[u8]]) -> Vec<u8> {
+        let mut lacing = Vec::new();
+        let mut body = Vec::new();
+        for p in packets {
+            let mut n = p.len();
+            while n >= 255 {
+                lacing.push(255);
+                n -= 255;
+            }
+            lacing.push(u8::try_from(n).unwrap());
+            body.extend_from_slice(p);
+        }
+        page(0, serial, &lacing, &body)
+    }
+
+    pub(crate) fn opus_head() -> Vec<u8> {
+        let mut h = b"OpusHead".to_vec();
+        h.extend_from_slice(&[1, 2, 0x38, 0x01, 0x80, 0xBB, 0, 0, 0, 0, 0]);
+        h
+    }
+
+    fn run(t: &mut OggOpusTransformer, chunks: &[&[u8]]) -> (TransformOutput, Vec<Step>) {
+        let mut out = TransformOutput::default();
+        let steps = chunks.iter().map(|c| t.transform(c, &mut out).unwrap()).collect();
+        (out, steps)
+    }
+
+    // parity: OggOpusTransformer.constructor:state, OggOpusTransformer.process:head, OggOpusTransformer.process:tags, OggOpusTransformer.process:packets, OggOpusTransformer.process:lacing, OggOpusTransformer._transform:complete
+    #[test]
+    fn demuxes_opus_packets() {
+        let mut t = OggOpusTransformer::default();
+        assert!(t.head().is_none());
+        let big = vec![7u8; 300];
+        let mut stream = packets_page(5, &[&opus_head()]);
+        stream.extend(packets_page(5, &[b"OpusTags\x00\x00"]));
+        stream.extend(packets_page(5, &[b"aaa", &big]));
+        // Another logical stream is ignored.
+        stream.extend(packets_page(9, &[b"zzz"]));
+        let (out, steps) = run(&mut t, &[&stream]);
+        assert_eq!(steps, vec![Step::Held]);
+        assert_eq!(out.packets, vec![b"aaa".to_vec(), big]);
+        assert!(out.debug[0].starts_with("OpusHead"));
+        assert!(out.debug[1].starts_with("OpusTags"));
+        assert!(t.head().unwrap().starts_with("OpusHead"));
+        assert!(t.finish(&mut TransformOutput::default()).is_ok());
+    }
+
+    // parity: OggOpusTransformer.process:need-header, OggOpusTransformer.process:need-segments, OggOpusTransformer.process:need-body, OggOpusTransformer._transform:remainder, OggOpusTransformer._transform:incomplete
+    #[test]
+    fn waits_for_whole_pages() {
+        let mut stream = packets_page(5, &[&opus_head()]);
+        stream.extend(packets_page(5, &[b"one", b"two"]));
+        // Fed byte by byte, every cut point (header, segment table, body) waits for more.
+        let mut t = OggOpusTransformer::default();
+        let mut out = TransformOutput::default();
+        let mut steps = Vec::new();
+        for b in &stream {
+            steps.push(t.transform(std::slice::from_ref(b), &mut out).unwrap());
+        }
+        assert_eq!(out.packets, vec![b"one".to_vec(), b"two".to_vec()]);
+        assert_eq!(steps.iter().filter(|s| **s == Step::Held).count(), 2);
+        assert_eq!(*steps.last().unwrap(), Step::Held);
+        assert_eq!(steps[0], Step::Next);
+    }
+
+    // parity: OggOpusTransformer.process:magic, OggOpusTransformer.process:continued-page, OggOpusTransformer.process:invalid-codec, OggOpusTransformer._transform:error
+    #[test]
+    fn errors() {
+        let mut t = OggOpusTransformer::default();
+        let mut bad = packets_page(5, &[b"x"]);
+        bad[..4].copy_from_slice(b"OggX");
+        let err = t.transform(&bad, &mut TransformOutput::default()).unwrap_err();
+        assert_eq!(err.to_string(), "Invalid OGG magic string: OggX");
+        let mut t = OggOpusTransformer::default();
+        let err = t
+            .transform(&page(1, 5, &[3], b"abc"), &mut TransformOutput::default())
+            .unwrap_err();
+        assert_eq!(err.to_string(), "OGG continued page not supported");
+        // Before the head, other packets are reported as invalid codecs.
+        let mut t = OggOpusTransformer::default();
+        let mut out = TransformOutput::default();
+        t.transform(&packets_page(5, &[b"Vorbis!!data"]), &mut out).unwrap();
+        assert_eq!(out.debug, vec!["Invalid codec: Vorbis!!"]);
+        assert!(out.packets.is_empty());
+    }
+
+    // parity: OggOpusTransformer.process:spanning-packet
+    #[test]
+    fn joins_packets_spanning_pages() {
+        let mut t = OggOpusTransformer::default();
+        let mut stream = packets_page(5, &[&opus_head()]);
+        let long: Vec<u8> = (0..300u32).map(|i| u8::try_from(i % 251).unwrap()).collect();
+        // The first page ends inside the packet (a lacing value of 255), the next one continues it.
+        stream.extend(page(0, 5, &[255], &long[..255]));
+        stream.extend(page(1, 5, &[45, 2], &[&long[255..], b"ok".as_slice()].concat()));
+        let (out, _) = run(&mut t, &[&stream]);
+        assert_eq!(out.packets, vec![long, b"ok".to_vec()]);
+    }
+
+    // parity: OggOpusTransformer._final:no-opus, OggOpusTransformer._final:end
+    #[test]
+    fn final_check() {
+        let mut t = OggOpusTransformer::default();
+        assert_eq!(
+            t.finish(&mut TransformOutput::default()).unwrap_err().to_string(),
+            "No Opus stream was found"
+        );
+        let mut t = OggOpusTransformer::default();
+        t.transform(&packets_page(0, &[&opus_head()]), &mut TransformOutput::default())
+            .unwrap();
+        // A serial number of 0 is a stream like any other.
+        assert!(t.finish(&mut TransformOutput::default()).is_ok());
+    }
+}
