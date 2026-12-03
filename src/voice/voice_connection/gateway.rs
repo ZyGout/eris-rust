@@ -149,7 +149,12 @@ impl Ctx<'_> {
             }
         };
         if self.vc.events.has_listeners() {
-            self.debug(format!("Rec: {packet}"));
+            // The session key is never printed (Eris prints it).
+            let mut shown = packet.clone();
+            if let Some(key) = shown.get_mut("d").and_then(|d| d.get_mut("secret_key")) {
+                *key = Value::String("[REDACTED]".into());
+            }
+            self.debug(format!("Rec: {shown}"));
         }
         if let Some(seq) = packet.get("seq").and_then(Value::as_i64) {
             self.st.ws_sequence = seq;

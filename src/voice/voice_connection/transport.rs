@@ -63,8 +63,8 @@ pub(crate) fn is_silence_frame(frame: &[u8]) -> bool {
 
 impl VoiceConnection {
     /// A datagram of a UDP socket arrived.
-    pub(crate) fn on_udp_message(&self, generation: u64, data: &[u8]) {
-        self.run(|ctx| ctx.on_udp_message(generation, data));
+    pub(crate) fn on_udp_message(&self, generation: u64, from: SocketAddr, data: &[u8]) {
+        self.run(|ctx| ctx.on_udp_message(generation, from, data));
     }
 
     /// A UDP socket failed.
@@ -127,8 +127,8 @@ impl Ctx<'_> {
             let mut buf = vec![0u8; 4096];
             loop {
                 match reader.recv_from(&mut buf).await {
-                    Ok((n, _)) => match weak.upgrade() {
-                        Some(vc) => VoiceConnection { inner: vc }.on_udp_message(generation, &buf[..n]),
+                    Ok((n, from)) => match weak.upgrade() {
+                        Some(vc) => VoiceConnection { inner: vc }.on_udp_message(generation, from, &buf[..n]),
                         None => return,
                     },
                     // An ICMP "port unreachable" (Windows) or a spurious wake-up: keep reading.
@@ -170,11 +170,21 @@ impl Ctx<'_> {
         self.send_udp_packet(&request);
     }
 
-    fn on_udp_message(&mut self, generation: u64, data: &[u8]) {
+    fn on_udp_message(&mut self, generation: u64, from: SocketAddr, data: &[u8]) {
+        let ssrc = self.st.ssrc.unwrap_or(0);
         let Some(udp) = self.st.udp.as_mut().filter(|u| u.generation == generation) else {
             return;
         };
-        if std::mem::replace(&mut udp.discovering, false) {
+        // Only the voice server is heard (Eris takes any datagram).
+        if from != udp.target {
+            return;
+        }
+        if udp.discovering {
+            // The answer: type 2, length 70, our SSRC; anything else is not it.
+            if data.len() != 74 || data[0..4] != [0, 2, 0, 70] || data[4..8] != ssrc.to_be_bytes() {
+                return;
+            }
+            udp.discovering = false;
             let mode = udp.selected_mode;
             self.ip_discovered(data, mode);
         }
@@ -274,11 +284,12 @@ impl Ctx<'_> {
         }
         let mut frame = frame.to_vec();
         let e2ee = self.st.dave_protocol_version != 0 && !self.st.dave_downgraded;
-        if e2ee
-            && !is_silence_frame(&frame)
-            && let Some(session) = self.st.dave_session.as_mut()
-        {
-            // Frames are dropped until they can be encrypted, never to leak unencrypted audio.
+        if e2ee && !is_silence_frame(&frame) {
+            // Frames are dropped until they can be encrypted, never to leak unencrypted audio
+            // (Eris sends them unencrypted when the call expects DAVE but has no session).
+            let Some(session) = self.st.dave_session.as_mut() else {
+                return;
+            };
             if !session.is_ready() || !session.can_encrypt() {
                 return;
             }
@@ -362,6 +373,9 @@ impl Ctx<'_> {
                 Some(d) => data = d,
                 None => return,
             }
+        } else if self.st.dave_protocol_version != 0 && !self.st.dave_downgraded && is_dave_frame(&data) {
+            // End-to-end encrypted without a session: the frame cannot be read.
+            return;
         }
         let timestamp = u32::from_be_bytes([msg[4], msg[5], msg[6], msg[7]]);
         let sequence = u16::from_be_bytes([msg[2], msg[3]]);

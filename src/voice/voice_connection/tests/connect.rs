@@ -42,7 +42,7 @@ fn errors(events: &[std::sync::Arc<VoiceConnectionEvent>]) -> Vec<String> {
         .collect()
 }
 
-// parity: VoiceConnection.connect:connecting, VoiceConnection.connect:channel, VoiceConnection.connect:endpoint, VoiceConnection.connect:debug-connection, VoiceConnection.connect:open, VoiceConnection.connect:open-identify, VoiceConnection.connect:json, VoiceConnection.connect:sequence, VoiceConnection.connect:ready-ssrc, VoiceConnection.connect:ready-mode, VoiceConnection.connect:ready-session, VoiceConnection.connect:ready-socket, VoiceConnection.connect:ip-discovery, VoiceConnection.connect:ip-discovery-answer, VoiceConnection.connect:session-description, VoiceConnection.connect:session-dave, VoiceConnection.connect:session-ready, VoiceConnection.connect:hello
+// parity: VoiceConnection.connect:connecting, VoiceConnection.connect:channel, VoiceConnection.connect:endpoint, VoiceConnection.connect:debug-connection, VoiceConnection.connect:open, VoiceConnection.connect:open-identify, VoiceConnection.connect:json, VoiceConnection.connect:sequence, VoiceConnection.connect:ready-ssrc, VoiceConnection.connect:ready-mode, VoiceConnection.connect:ready-session, VoiceConnection.connect:ready-socket, VoiceConnection.connect:ip-discovery, VoiceConnection.connect:ip-discovery-answer, VoiceConnection.connect:session-description, VoiceConnection.connect:session-dave, VoiceConnection.connect:session-ready, VoiceConnection.connect:hello, VoiceConnection.connect:debug-secret
 #[tokio::test]
 async fn handshake() {
     let server = VoiceServer::start().await;
@@ -121,6 +121,12 @@ async fn handshake() {
             .any(|d| d.starts_with(&format!("Discovered IP: 127.0.0.1:{} (00020046", client.port())))
     );
     assert!(debug.iter().any(|d| d.starts_with("Rec: ")));
+    // The session key is never printed.
+    let description = debug
+        .iter()
+        .find(|d| d.starts_with("Rec: {\"op\":4"))
+        .expect("SESSION_DESCRIPTION");
+    assert!(description.contains("\"secret_key\":\"[REDACTED]\""), "{description}");
     let _ = KEY;
 }
 
