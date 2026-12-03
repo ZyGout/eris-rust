@@ -11,6 +11,13 @@
 //! shared stream, moves to the second channel and plays again, then leaves. The channels are
 //! deleted at the end, even when a check fails, and the ones an interrupted run left are deleted
 //! first. Nothing is played in a channel other people may be in.
+//!
+//! Alone in an end-to-end encrypted call, the bot's DAVE group stays pending: Discord forms it
+//! when another member joins. Until then the audio frames are dropped rather than sent
+//! unencrypted, as Eris does, so nobody hears them. With `DISCORD_INTERACTIVE=1`, the run waits
+//! after joining (5 minutes by default, `DISCORD_INTERACTIVE_WAIT` seconds) for someone to join
+//! the first channel. It then checks that the group forms (voice privacy code), receives that
+//! person's voice, decrypted and decoded, while they talk, and plays a tone they should hear.
 #![cfg(feature = "voice")]
 
 use std::panic::AssertUnwindSafe;
@@ -23,7 +30,7 @@ use eris_rust::events::Event;
 use eris_rust::id::{ChannelId, GuildId};
 use eris_rust::voice::{
     AudioFormat, AudioSource, JoinVoiceChannelOptions, PlayOptions, SharedStream, SharedStreamEvent, VoiceConnection,
-    VoiceConnectionEvent,
+    VoiceConnectionEvent, VoiceDataType,
 };
 use eris_rust::{Client, ClientOptions};
 use futures_util::FutureExt;
@@ -99,11 +106,11 @@ fn lavfi_tone(seconds: u32) -> (AudioSource, PlayOptions) {
     )
 }
 
-/// Waits until the connection is ready and, when the call is end-to-end encrypted, until its
-/// DAVE session can encrypt (the voice privacy code exists then).
+/// Waits until the connection is ready and, when the call is end-to-end encrypted, has a DAVE
+/// session. Its group only forms once another member is in the call.
 async fn settled(vc: &VoiceConnection) {
     for _ in 0..100 {
-        if vc.ready() && (vc.dave_protocol_version() == 0 || vc.voice_privacy_code().is_some()) {
+        if vc.ready() && (vc.dave_protocol_version() == 0 || vc.has_dave_session()) {
             return;
         }
         tokio::time::sleep(Duration::from_millis(100)).await;
@@ -113,6 +120,88 @@ async fn settled(vc: &VoiceConnection) {
         vc.ready(),
         vc.dave_protocol_version()
     );
+}
+
+/// Waits until the DAVE group of an end-to-end encrypted call has formed; returns the voice
+/// privacy code.
+async fn group_formed(vc: &VoiceConnection, secs: u64) -> String {
+    for _ in 0..secs * 10 {
+        if let Some(code) = vc.voice_privacy_code() {
+            return code;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    panic!("no DAVE group after {secs} s");
+}
+
+/// How long to wait for someone to join (`DISCORD_INTERACTIVE_WAIT`, in seconds; 300 by default).
+fn interactive_wait() -> u64 {
+    std::env::var("DISCORD_INTERACTIVE_WAIT")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(300)
+}
+
+/// With someone in the call: the DAVE group, their voice received, a tone for them.
+async fn with_someone(
+    client: &Client,
+    events: &mut UnboundedReceiver<Arc<Event>>,
+    vc: &VoiceConnection,
+    channel: ChannelId,
+) {
+    let bot = client.user().expect("the bot user").id;
+    let name = client
+        .get_channel(channel)
+        .and_then(|c| c.name().map(str::to_string))
+        .unwrap_or_default();
+    let wait = interactive_wait();
+    eprintln!("waiting {wait} s for someone to join the voice channel {name}");
+    let person = until(events, wait, |e| match e {
+        Event::VoiceChannelJoin { member, new_channel } if member.id != bot && new_channel.id() == channel => {
+            Some(member.id)
+        }
+        _ => None,
+    })
+    .await;
+    eprintln!("{person} joined");
+    if vc.dave_protocol_version() != 0 {
+        let code = group_formed(vc, 30).await;
+        eprintln!("DAVE group formed; voice privacy code {code}");
+        let verification = vc
+            .get_verification_code(person)
+            .expect("a verification code for the member");
+        eprintln!("verification code of {person}: {verification}");
+    }
+
+    // Their voice: received, decrypted (transport, then DAVE) and decoded to PCM.
+    let mut voice = vc.receive(VoiceDataType::Pcm).subscribe();
+    eprintln!("talk now: waiting for 2 s of voice");
+    let mut frames = 0;
+    let mut loud = 0;
+    until(&mut voice, 60, |data| {
+        if data.user_id == Some(person) {
+            frames += 1;
+            if data
+                .data
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .any(|s| i16::from_le_bytes(*s).unsigned_abs() > 500)
+            {
+                loud += 1;
+            }
+        }
+        (frames >= 100).then_some(())
+    })
+    .await;
+    eprintln!("received {frames} frames of voice from {person}, {loud} of them above the silence");
+    assert!(loud > 0, "decoded voice, not silence or noise");
+
+    // A tone they should hear, end-to-end encrypted.
+    eprintln!("playing a 3 s tone: it should be heard in the channel");
+    let (source, options) = lavfi_tone(3);
+    let frames = play(vc, source, options).await;
+    assert!(frames >= 140);
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -187,8 +276,21 @@ async fn a_bot_joins_plays_moves_and_leaves() {
 }
 
 async fn checks(client: &Client, events: &mut UnboundedReceiver<Arc<Event>>, guild: GuildId, channels: &[ChannelId]) {
-    // Join: VOICE_STATE_UPDATE and VOICE_SERVER_UPDATE, then the voice gateway and UDP.
+    // Join: VOICE_STATE_UPDATE and VOICE_SERVER_UPDATE, then the voice gateway and UDP. The
+    // connection is logged from its creation (VOICE_SERVER_UPDATE), before its gateway opens.
     let started = std::time::Instant::now();
+    let watcher = {
+        let manager = client.voice_connections().clone();
+        tokio::spawn(async move {
+            loop {
+                if let Some(vc) = manager.get(guild) {
+                    log_events(&vc);
+                    return;
+                }
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+        })
+    };
     let vc = tokio::time::timeout(
         Duration::from_secs(20),
         client.join_voice_channel(channels[0], JoinVoiceChannelOptions::default()),
@@ -196,7 +298,7 @@ async fn checks(client: &Client, events: &mut UnboundedReceiver<Arc<Event>>, gui
     .await
     .expect("joined in time")
     .expect("joined");
-    log_events(&vc);
+    watcher.await.expect("the connection was logged");
     eprintln!(
         "joined in {:?}: mode {:?}, endpoint {:?}, DAVE protocol {}",
         started.elapsed(),
@@ -209,7 +311,10 @@ async fn checks(client: &Client, events: &mut UnboundedReceiver<Arc<Event>>, gui
     assert_eq!(client.voice_connections().get(guild).map(|c| c.id()), Some(guild));
     settled(&vc).await;
     if vc.dave_protocol_version() != 0 {
-        eprintln!("end-to-end encrypted; voice privacy code {:?}", vc.voice_privacy_code());
+        eprintln!("end-to-end encrypted; DAVE group pending until someone else joins");
+    }
+    if std::env::var("DISCORD_INTERACTIVE").as_deref() == Ok("1") {
+        with_someone(client, events, &vc, channels[0]).await;
     }
 
     // Through FFmpeg, then PCM encoded in Rust.
