@@ -66,6 +66,18 @@ structure! {
         pub flags: Option<MemberFlags>,
     }
     client;
+    seen;
+}
+
+/// The bits of [`Member`]'s received keys.
+mod seen {
+    pub const ACTIVITIES: u8 = 0;
+    pub const AVATAR: u8 = 1;
+    pub const COMMUNICATION_DISABLED_UNTIL: u8 = 2;
+    pub const JOINED_AT: u8 = 3;
+    pub const PENDING: u8 = 4;
+    pub const PREMIUM_SINCE: u8 = 5;
+    pub const STATUS: u8 = 6;
 }
 
 display_id!(Member);
@@ -143,6 +155,7 @@ impl Member {
             communication_disabled_until: None,
             flags: None,
             client: ctx.client.handle(),
+            seen: json::Seen::default(),
         };
         member.update(data, ctx);
         Ok(member)
@@ -174,6 +187,17 @@ impl Member {
             if let Some(member) = data.get("member") {
                 data = member;
             }
+        }
+        for (bit, key) in [
+            (seen::ACTIVITIES, "activities"),
+            (seen::AVATAR, "avatar"),
+            (seen::COMMUNICATION_DISABLED_UNTIL, "communication_disabled_until"),
+            (seen::JOINED_AT, "joined_at"),
+            (seen::PENDING, "pending"),
+            (seen::PREMIUM_SINCE, "premium_since"),
+            (seen::STATUS, "status"),
+        ] {
+            self.seen.note(bit, data, key);
         }
         if json::has(data, "status") {
             self.status = data.get("status").and_then(Value::as_str).map(Status::from);
@@ -401,18 +425,29 @@ impl Member {
 }
 
 impl ToJson for Member {
+    /// Eris assigns `nick` and `roles` in the constructor; the other properties exist once a
+    /// payload had their key (`null` included). `banner` is the guild banner or the user's, which
+    /// exists once the user received one.
     fn to_json(&self) -> Value {
+        let s = self.seen;
+        let user_banner = self
+            .user()
+            .is_some_and(|u| u.seen.has(crate::structures::user::seen::BANNER));
         JsonOut::with_id(self.id.get())
-            .opt("activities", self.activities.as_ref())
-            .put("avatar", &self.avatar)
-            .opt("banner", self.banner().as_ref())
-            .put("communicationDisabledUntil", &self.communication_disabled_until)
-            .put("joinedAt", &self.joined_at)
-            .put("nick", &self.nick)
-            .opt("pending", self.pending.as_ref())
-            .put("premiumSince", &self.premium_since)
+            .seen("activities", self.activities.as_ref(), s.has(seen::ACTIVITIES))
+            .seen("avatar", self.avatar.as_ref(), s.has(seen::AVATAR))
+            .seen("banner", self.banner().as_ref(), user_banner)
+            .seen(
+                "communicationDisabledUntil",
+                self.communication_disabled_until.as_ref(),
+                s.has(seen::COMMUNICATION_DISABLED_UNTIL),
+            )
+            .seen("joinedAt", self.joined_at.as_ref(), s.has(seen::JOINED_AT))
+            .or_null("nick", self.nick.as_ref())
+            .seen("pending", self.pending.as_ref(), s.has(seen::PENDING))
+            .seen("premiumSince", self.premium_since.as_ref(), s.has(seen::PREMIUM_SINCE))
             .put("roles", &self.roles)
-            .opt("status", self.status.as_ref())
+            .seen("status", self.status.as_ref(), s.has(seen::STATUS))
             .put_json("user", self.user().map_or(Value::Null, |u| u.to_json()))
             .put_json("voiceState", self.voice_state().to_json())
             .build()

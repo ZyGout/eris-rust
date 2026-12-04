@@ -423,4 +423,10 @@ async fn dm_channels() {
     let cached = c.get_dm_channel(UserId::new(2)).await.unwrap();
     assert_eq!(cached.base.id, ChannelId::new(40));
     assert_eq!(server.requests().len(), 1, "no request for a cached DM");
+    // Eris's recipients are the users of client.users: an update of the user shows there.
+    c.users()
+        .update(&json!({ "id": "2", "username": "renamed", "discriminator": "0" }), &c)
+        .unwrap();
+    let dm = c.dm_channels().get(&ChannelId::new(40)).unwrap();
+    assert_eq!(dm.recipients.get(&UserId::new(2)).unwrap().username, "renamed");
 }

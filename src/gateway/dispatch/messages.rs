@@ -170,7 +170,9 @@ impl Core<'_> {
             && let Some(data) = json::non_null(d, "member")
         {
             let data = with(data, "id", d.get("user_id").cloned().unwrap_or(Value::Null));
-            member = Some(guild.members.update(&data, self.member_ctx(&guild))?);
+            let updated = guild.members.update(&data, self.member_ctx(&guild))?;
+            guild.sync_voice_member(&updated);
+            member = Some(updated);
         }
         let emoji = d.get("emoji").cloned().unwrap_or(Value::Null);
         let burst = d.get("burst").is_some_and(json::is_truthy);

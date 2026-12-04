@@ -186,6 +186,54 @@ fn subclasses_implement_the_interfaces_of_their_parents() {
     pinnable::<PrivateThreadChannel>();
 }
 
+#[test]
+fn json_forms_write_received_keys_only() {
+    let c = client();
+    let json_of = |data: Value| AnyChannel::from_payload(&data, &c).to_json();
+    // A partial text channel: Eris assigns topic, parentID and permissionOverwrites only when
+    // the payload has them.
+    let text = json_of(json!({ "id": "1", "type": 0, "guild_id": GUILD, "name": "t" }));
+    for key in ["topic", "parentID", "permissionOverwrites", "position", "nsfw"] {
+        assert!(text.get(key).is_none(), "{key}");
+    }
+    assert_eq!(text["lastMessageID"], Value::Null, "always assigned (|| null)");
+    let text = json_of(json!({ "id": "1", "type": 0, "guild_id": GUILD, "topic": null, "parent_id": null }));
+    assert_eq!(
+        (text["topic"].clone(), text["parentID"].clone()),
+        (Value::Null, Value::Null)
+    );
+    // A voice channel keeps a received null rtc_region, status and voice_start_time.
+    let voice = json_of(
+        json!({ "id": "2", "type": 2, "guild_id": GUILD, "rtc_region": null, "status": null, "voice_start_time": null }),
+    );
+    for key in ["rtcRegion", "status", "voiceStartTime"] {
+        assert_eq!(voice[key], Value::Null, "{key}");
+    }
+    assert!(voice.get("bitrate").is_none() && voice.get("permissionOverwrites").is_none());
+    // A forum channel keeps the null defaults of its payload.
+    let forum = json_of(
+        json!({ "id": "3", "type": 15, "guild_id": GUILD, "topic": null, "default_reaction_emoji": null,
+                                "default_sort_order": null, "default_forum_layout": null }),
+    );
+    for key in [
+        "topic",
+        "defaultReactionEmoji",
+        "defaultSortOrder",
+        "defaultForumLayout",
+    ] {
+        assert_eq!(forum[key], Value::Null, "{key}");
+    }
+    // A thread the bot has not joined, without owner: no member and no ownerID.
+    let thread = json_of(json!({ "id": "4", "type": 11, "guild_id": GUILD, "parent_id": "10" }));
+    assert!(thread.get("member").is_none() && thread.get("ownerID").is_none());
+    // DM and group channels copy their keys as received.
+    let dm = json_of(json!({ "id": "5", "type": 1 }));
+    assert!(dm.get("lastMessageID").is_none());
+    let group = json_of(json!({ "id": "6", "type": 3, "icon": null }));
+    assert_eq!(group["icon"], Value::Null);
+    assert!(group.get("applicationID").is_none() && group.get("managed").is_none());
+}
+
 // parity: GuildChannel.constructor:guild-from-cache, GuildChannel.constructor:guild-uncached, GuildChannel.update:partial, GuildChannel.update:parent-null, GuildChannel.toJSON:props
 #[test]
 fn guild_channel_fields() {

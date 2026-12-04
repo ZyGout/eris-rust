@@ -176,6 +176,46 @@ fn activities_that_do_not_fit_the_type_are_kept() {
     assert_eq!(odd.extra["state"], "s");
 }
 
+#[test]
+fn json_forms_write_received_keys_only() {
+    let (c, g) = setup();
+    // Eris's User assigns each property only when the payload has the key, null included.
+    let partial = crate::structures::user::User::new(&json!({ "id": "7", "avatar": null }), &c);
+    let j = partial.to_json();
+    assert_eq!(j["avatar"], Value::Null);
+    for key in ["username", "discriminator", "globalName", "banner", "publicFlags"] {
+        assert!(j.get(key).is_none(), "{key}");
+    }
+    let me = crate::structures::extended_user::ExtendedUser::new(
+        &json!({ "id": "8", "username": "bot", "discriminator": "0", "email": null }),
+        &c,
+    );
+    assert_eq!(me.to_json()["email"], Value::Null);
+    assert!(me.to_json().get("locale").is_none());
+    // A member from a presence: nick and roles always, the rest once received.
+    let m = Member::new(&json!({ "user": user("9"), "status": "online" }), ctx(&c, &g)).unwrap();
+    let j = m.to_json();
+    assert_eq!((j["nick"].clone(), j["roles"].clone()), (Value::Null, json!([])));
+    for key in [
+        "avatar",
+        "joinedAt",
+        "premiumSince",
+        "communicationDisabledUntil",
+        "pending",
+    ] {
+        assert!(j.get(key).is_none(), "{key}");
+    }
+    let m = Member::new(
+        &json!({ "user": user("10"), "roles": [], "joined_at": null, "avatar": null, "communication_disabled_until": null }),
+        ctx(&c, &g),
+    )
+    .unwrap();
+    let j = m.to_json();
+    for key in ["avatar", "joinedAt", "communicationDisabledUntil"] {
+        assert_eq!(j[key], Value::Null, "{key}");
+    }
+}
+
 // parity: Member.update:user-updated, Member.update:user-null-update
 #[test]
 fn update_with_a_nested_user() {

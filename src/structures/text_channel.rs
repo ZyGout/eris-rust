@@ -78,17 +78,19 @@ impl TextChannel {
 
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
         self.base.json_fields(out, Some(self.last_pin_timestamp));
-        out.opt(
+        out.seen(
             "defaultAutoArchiveDuration",
             self.default_auto_archive_duration.as_ref(),
+            self.received("defaultAutoArchiveDuration"),
         )
-        .opt("nsfw", self.nsfw.as_ref())
-        .put_json(
+        .seen("nsfw", self.nsfw.as_ref(), self.received("nsfw"))
+        .seen(
             "permissionOverwrites",
-            self.permission_overwrites.as_ref().map_or(Value::Null, ToJson::to_json),
+            self.permission_overwrites.as_ref().map(ToJson::to_json).as_ref(),
+            self.received("permissionOverwrites"),
         )
-        .opt("position", self.position.as_ref())
-        .put("topic", &self.topic);
+        .seen("position", self.position.as_ref(), self.received("position"))
+        .seen("topic", self.topic.as_ref(), self.received("topic"));
     }
 }
 

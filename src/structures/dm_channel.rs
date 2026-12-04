@@ -53,6 +53,7 @@ impl DmChannel {
     /// Applies a partial payload: `last_pin_timestamp` is read on every update (a payload
     /// without it sets it to `None`), as in Eris.
     pub fn update(&mut self, data: &Value) {
+        self.base.note(data);
         self.last_pin_timestamp = json::timestamp(data, "last_pin_timestamp");
     }
 }
@@ -61,7 +62,11 @@ impl ToJson for DmChannel {
     fn to_json(&self) -> Value {
         JsonOut::with_id(self.id.get())
             .opt("type", crate::structures::channel::type_json(self.kind).as_ref())
-            .put("lastMessageID", &self.last_message_id)
+            .seen(
+                "lastMessageID",
+                self.last_message_id.as_ref(),
+                self.received("lastMessageID"),
+            )
             .put("lastPinTimestamp", &self.last_pin_timestamp)
             .put_json("messages", self.messages.to_json())
             .put_json("recipients", self.recipients.to_json())

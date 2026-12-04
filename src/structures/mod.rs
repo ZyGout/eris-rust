@@ -16,12 +16,35 @@ macro_rules! structure {
             $( $(#[$fmeta:meta])* pub $field:ident : $ty:ty, )*
         }
         client;
+        seen;
+    ) => {
+        structure!(@client
+            $(#[$meta])* $name { $( $(#[$fmeta])* $field: $ty, )* }
+            {
+                /// Which payload keys the structure has received (see [`Seen`](crate::util::json::Seen)).
+                pub(crate) seen: $crate::util::json::Seen,
+            }
+        );
+    };
+    (
+        $(#[$meta:meta])*
+        pub struct $name:ident {
+            $( $(#[$fmeta:meta])* pub $field:ident : $ty:ty, )*
+        }
+        client;
+    ) => {
+        structure!(@client $(#[$meta])* $name { $( $(#[$fmeta])* $field: $ty, )* } {});
+    };
+    (@client
+        $(#[$meta:meta])* $name:ident { $( $(#[$fmeta:meta])* $field:ident : $ty:ty, )* }
+        { $($extra:tt)* }
     ) => {
         $(#[$meta])*
         #[derive(Clone)]
         pub struct $name {
             $( $(#[$fmeta])* pub $field: $ty, )*
             pub(crate) client: $crate::client::ClientRef,
+            $($extra)*
         }
 
         impl $name {

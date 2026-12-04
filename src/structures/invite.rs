@@ -138,7 +138,11 @@ structure! {
         pub target_user: Option<Arc<User>>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included).
+const SEEN: &[json::SeenKey] = &[("channel", "channel", false)];
 
 impl std::fmt::Display for Invite {
     /// `[Invite code]`.
@@ -226,6 +230,7 @@ impl Invite {
             target_type: json::uint(data, "target_type").map(InviteTargetType::from_value),
             target_user: json::non_null(data, "target_user").and_then(|u| client.users().update(u, client).ok()),
             client: client.handle(),
+            seen: json::Seen::default(),
         }
     }
 
@@ -257,6 +262,8 @@ impl ToJson for Invite {
             Some(InviteChannel::Partial(p)) => serde_json::to_value(p).unwrap_or(Value::Null),
             None => Value::Null,
         };
+        // `data.channel` as received: null when received as null, left out when absent.
+        let channel_received = self.channel.is_some() || self.seen.has_json(SEEN, "channel");
         let guild = match &self.guild {
             Some(InviteGuild::Cached(g)) => g.to_json(),
             Some(InviteGuild::Built(g)) => g.to_json(),
@@ -264,7 +271,7 @@ impl ToJson for Invite {
             None => Value::Null,
         };
         let mut out = JsonOut::new();
-        out.put_json("channel", channel)
+        out.seen("channel", channel_received.then_some(&channel), false)
             .put("code", &self.code)
             .put("createdAt", &self.created_at());
         out.opt("flags", self.flags.as_ref());

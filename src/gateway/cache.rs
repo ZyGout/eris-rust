@@ -36,6 +36,22 @@ impl AnyChannel {
         })
     }
 
+    /// The channel with a message cache of its own, empty (same limit). A channel kept inside a
+    /// message (resolved channels, a thread) must not share the cache that holds the message:
+    /// the two would keep each other alive, an `Arc` cycle that is never freed. Eris keeps the
+    /// cached channel there, which its garbage collector frees.
+    pub(crate) fn without_messages(mut self) -> Self {
+        match &mut self {
+            AnyChannel::Dm(c) => c.messages = crate::util::collection::Collection::new(c.messages.limit()),
+            other => {
+                if let Some(t) = other.textable_mut() {
+                    t.messages = crate::util::collection::Collection::new(t.messages.limit());
+                }
+            }
+        }
+        self
+    }
+
     /// The thread fields, mutable.
     pub(crate) fn thread_mut(&mut self) -> Option<&mut ThreadChannel> {
         match self {

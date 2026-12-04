@@ -43,9 +43,13 @@ pub trait ToJson {
     fn to_json(&self) -> Value;
 }
 
+/// What runs after an item is changed in place (see [`Collection::on_update`]).
+type UpdateHook<V> = Arc<dyn Fn(&Arc<V>) + Send + Sync>;
+
 struct Inner<V: Cached> {
     map: IndexMap<V::Key, Arc<V>>,
     limit: Option<usize>,
+    on_update: Option<UpdateHook<V>>,
 }
 
 /// A map from id to structure, in insertion order (Eris's `Collection`).
@@ -54,7 +58,9 @@ struct Inner<V: Cached> {
 /// an update replaces an item with an updated copy, so a snapshot held elsewhere never changes
 /// under its holder. Locks are taken only inside these methods and never held across an
 /// `.await` or a callback: the callbacks of [`Collection::find`] and friends run on a snapshot
-/// of the items, so they may use the collection themselves.
+/// of the items, so they may use the collection themselves. The one exception is the closure of
+/// [`Collection::modify`], which changes the item in place and so runs with the collection
+/// locked: it must not use the same collection.
 pub struct Collection<V: Cached> {
     inner: Arc<RwLock<Inner<V>>>,
 }
@@ -94,6 +100,7 @@ impl<V: Cached> Collection<V> {
             inner: Arc::new(RwLock::new(Inner {
                 map: IndexMap::new(),
                 limit,
+                on_update: None,
             })),
         }
     }
@@ -175,9 +182,12 @@ impl<V: Cached> Collection<V> {
         item
     }
 
-    /// Stores an item, replacing an existing one with the same id in place (`Map.set`).
+    /// Stores an item, replacing an existing one with the same id in place (`Map.set`, which
+    /// Eris's `Collection` inherits: the limit does not apply and nothing is evicted).
     pub fn set(&self, item: V) -> Arc<V> {
-        self.add(item, true)
+        let item = Arc::new(item);
+        self.write().map.insert(item.key(), Arc::clone(&item));
+        item
     }
 
     /// Removes the item with this id and returns it (`None` when absent: Eris returns `null`).
@@ -191,12 +201,29 @@ impl<V: Cached> Collection<V> {
     }
 
     /// Changes the item with this id in place (a copy replaces it when a snapshot is held
-    /// elsewhere) and returns the updated item; `None` when absent.
+    /// elsewhere) and returns the updated item; `None` when absent. `f` runs with the collection
+    /// locked, so the change cannot interleave with another one: it must not use this
+    /// collection (doing so would deadlock).
     pub fn modify(&self, key: &V::Key, f: impl FnOnce(&mut V)) -> Option<Arc<V>> {
-        let mut inner = self.write();
-        let slot = inner.map.get_mut(key)?;
-        f(Arc::make_mut(slot));
-        Some(Arc::clone(slot))
+        let (updated, hook) = {
+            let mut inner = self.write();
+            let hook = inner.on_update.clone();
+            let slot = inner.map.get_mut(key)?;
+            f(Arc::make_mut(slot));
+            (Arc::clone(slot), hook)
+        };
+        if let Some(hook) = hook {
+            hook(&updated);
+        }
+        Some(updated)
+    }
+
+    /// Runs `hook` after every in-place change of an item ([`Collection::modify`] and the
+    /// updates built on it), with the lock released. Eris's structures are shared objects, so a
+    /// change shows wherever they are referenced; the client uses this to refresh the copies
+    /// other structures keep.
+    pub(crate) fn on_update(&self, hook: impl Fn(&Arc<V>) + Send + Sync + 'static) {
+        self.write().on_update = Some(Arc::new(hook));
     }
 
     /// Whether every item satisfies the predicate (`true` when empty); stops at the first
@@ -271,7 +298,27 @@ impl<V: FromPayload> Collection<V> {
         if let Some(updated) = self.modify(&key, |item| item.apply(data, ctx)) {
             return Ok(updated);
         }
-        self.add_raw(data, ctx, false)
+        if self.limit() == Some(0) {
+            return Ok(Arc::new(V::build(data, ctx)?));
+        }
+        // Built without the lock (building may use other collections). Another task may add the
+        // same item meanwhile: that one is then updated with this payload instead of being kept
+        // as is, so no payload is lost.
+        let built = V::build(data, ctx)?;
+        {
+            let mut inner = self.write();
+            if !inner.map.contains_key(&key) {
+                let item = Arc::new(built);
+                inner.map.insert(key, Arc::clone(&item));
+                Self::evict(&mut inner);
+                return Ok(item);
+            }
+        }
+        match self.modify(&key, |item| item.apply(data, ctx)) {
+            Some(updated) => Ok(updated),
+            // Removed again meanwhile: the structure is built without being stored.
+            None => Ok(Arc::new(V::build(data, ctx)?)),
+        }
     }
 }
 
@@ -515,5 +562,39 @@ mod tests {
             false
         });
         assert_eq!(c.len(), 2);
+    }
+
+    #[test]
+    fn set_is_map_set() {
+        // Map.set ignores Eris's limit: it stores and evicts nothing.
+        let none: Collection<Item> = Collection::new(Some(0));
+        none.set(item(1, "a"));
+        assert!(none.has(&1));
+        let one: Collection<Item> = Collection::new(Some(1));
+        one.add(item(1, "a"), false);
+        one.set(item(2, "b"));
+        assert_eq!(one.keys(), vec![1, 2]);
+        one.set(item(1, "c"));
+        assert_eq!(
+            (one.keys(), one.get(&1).unwrap().name.clone()),
+            (vec![1, 2], "c".to_string())
+        );
+    }
+
+    #[test]
+    fn the_update_hook_runs_after_in_place_changes_unlocked() {
+        let c: Collection<Item> = Collection::new(None);
+        let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let (log, other) = (Arc::clone(&seen), c.clone());
+        c.on_update(move |item| {
+            // The lock is released: the hook may read the collection.
+            assert!(other.has(&item.id));
+            log.lock().unwrap().push(item.name.clone());
+        });
+        c.add(item(1, "a"), false);
+        assert!(seen.lock().unwrap().is_empty(), "adding is no in-place change");
+        c.modify(&1, |i| i.name = "b".into());
+        c.update(&json!({ "id": 1, "name": "c" }), "").unwrap();
+        assert_eq!(*seen.lock().unwrap(), vec!["b".to_string(), "c".to_string()]);
     }
 }

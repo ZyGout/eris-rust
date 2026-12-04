@@ -43,17 +43,20 @@ pub struct RoleTags {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub integration_id: Option<IntegrationId>,
     /// Whether this is the booster role.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub premium_subscriber: bool,
     /// The subscription listing of a subscription role.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subscription_listing_id: Option<SkuId>,
     /// Whether the role can be purchased.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub available_for_purchase: bool,
     /// Whether the role is a linked role.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub guild_connections: bool,
+    /// The other tags Discord sends, kept as received (Eris keeps the whole object).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, Value>,
 }
 
 impl RoleTags {
@@ -67,6 +70,25 @@ impl RoleTags {
             subscription_listing_id: json::id(data, "subscription_listing_id"),
             available_for_purchase: flag("available_for_purchase"),
             guild_connections: flag("guild_connections"),
+            extra: data
+                .as_object()
+                .map(|o| {
+                    o.iter()
+                        .filter(|(k, _)| {
+                            ![
+                                "bot_id",
+                                "integration_id",
+                                "premium_subscriber",
+                                "subscription_listing_id",
+                                "available_for_purchase",
+                                "guild_connections",
+                            ]
+                            .contains(&k.as_str())
+                        })
+                        .map(|(k, v)| (k.clone(), v.clone()))
+                        .collect()
+                })
+                .unwrap_or_default(),
         }
     }
 }

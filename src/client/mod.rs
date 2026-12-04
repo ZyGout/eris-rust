@@ -458,6 +458,18 @@ impl Client {
                 voice_connections: crate::voice::VoiceConnectionManager::new(),
             }),
         };
+        // Eris's DM channels hold the very User objects of client.users, so a user update shows
+        // in their recipients; the channels here hold copies, refreshed on each user update.
+        let weak = Arc::downgrade(&client.inner);
+        client.inner.users.on_update(move |user| {
+            let Some(inner) = weak.upgrade() else { return };
+            if let Some(channel_id) = inner.dm_channel_map.get(&user.id)
+                && let Some(channel) = inner.dm_channels.get(&channel_id)
+                && channel.recipients.has(&user.id)
+            {
+                channel.recipients.set((**user).clone());
+            }
+        });
         for warning in unknown_intents {
             client.warn(warning);
         }

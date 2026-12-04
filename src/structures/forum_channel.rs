@@ -44,7 +44,11 @@ impl ToJson for ForumChannel {
     fn to_json(&self) -> Value {
         let mut out = JsonOut::with_id(self.id.get());
         self.base.json_fields(&mut out);
-        out.opt("defaultForumLayout", self.default_forum_layout.as_ref())
-            .build()
+        out.seen(
+            "defaultForumLayout",
+            self.default_forum_layout.as_ref(),
+            self.received("defaultForumLayout"),
+        )
+        .build()
     }
 }

@@ -84,14 +84,22 @@ impl ToJson for GroupChannel {
     fn to_json(&self) -> Value {
         JsonOut::with_id(self.id.get())
             .opt("type", crate::structures::channel::type_json(self.kind).as_ref())
-            .put("applicationID", &self.application_id)
+            .seen(
+                "applicationID",
+                self.application_id.as_ref(),
+                self.received("applicationID"),
+            )
             .put("flags", &self.flags)
-            .put("icon", &self.icon)
-            .put("lastMessageID", &self.last_message_id)
+            .seen("icon", self.icon.as_ref(), self.received("icon"))
+            .seen(
+                "lastMessageID",
+                self.last_message_id.as_ref(),
+                self.received("lastMessageID"),
+            )
             .put("lastPinTimestamp", &self.last_pin_timestamp)
-            .put("managed", &self.managed)
-            .put("name", &self.name)
-            .put("ownerID", &self.owner_id)
+            .seen("managed", self.managed.as_ref(), self.received("managed"))
+            .seen("name", self.name.as_ref(), self.received("name"))
+            .seen("ownerID", self.owner_id.as_ref(), self.received("ownerID"))
             .put_json("recipients", self.recipients.to_json())
             .build()
     }

@@ -467,6 +467,16 @@ fn update_resolved() {
     assert_eq!((role.name.as_str(), role.guild_id), ("picked", GuildId::new(100)));
     let channels = r.channels.unwrap();
     assert!(matches!(&channels[0], AnyChannel::Text(_)), "the cached channel");
+    // The copy has a message cache of its own: sharing the channel's cache would let a cached
+    // message keep its channel's cache alive (an Arc cycle).
+    let cached = c.get_channel(ChannelId::new(12)).unwrap();
+    let probe = guild_message(&c, json!({ "id": "777", "channel_id": "12" }));
+    cached.messages().unwrap().add(probe, false);
+    assert!(channels[0].messages().unwrap().is_empty());
+    assert_eq!(
+        channels[0].messages().unwrap().limit(),
+        cached.messages().unwrap().limit()
+    );
     assert!(
         matches!(&channels[1], AnyChannel::Unknown(ch) if ch.id == ChannelId::new(88)),
         "a generic channel"

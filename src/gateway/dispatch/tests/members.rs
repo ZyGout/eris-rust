@@ -302,6 +302,24 @@ async fn voice_state_update() {
     assert!(!w.channel(201).voice_members().unwrap().has(&UserId::new(11)));
 }
 
+#[tokio::test]
+async fn voice_members_follow_member_updates() {
+    // Eris's voice channel holds the very Member of guild.members: its updates show there.
+    let mut w = world();
+    let in_voice = |w: &World| w.channel(201).voice_members().unwrap().get(&UserId::new(11)).unwrap();
+    assert!(in_voice(&w).nick.is_none());
+    w.dispatch(
+        "GUILD_MEMBER_UPDATE",
+        json!({ "guild_id": "100", "user": { "id": "11", "username": "u11", "discriminator": "0" }, "roles": [], "nick": "talker" }),
+    );
+    assert_eq!(in_voice(&w).nick.as_deref(), Some("talker"));
+    w.dispatch(
+        "PRESENCE_UPDATE",
+        json!({ "guild_id": "100", "user": { "id": "11" }, "status": "dnd", "activities": [], "client_status": {} }),
+    );
+    assert_eq!(in_voice(&w).status, Some(crate::types::presence::Status::Dnd));
+}
+
 // parity: Shard.wsEvent:VOICE_STATE_UPDATE-join, Shard.wsEvent:VOICE_STATE_UPDATE-leave, Shard.wsEvent:VOICE_STATE_UPDATE-same-channel, Shard.wsEvent:VOICE_STATE_UPDATE-state-same, Shard.wsEvent:VOICE_STATE_UPDATE-old-not-voice, Shard.wsEvent:VOICE_STATE_UPDATE-new-not-voice
 #[tokio::test]
 async fn voice_channel_moves() {

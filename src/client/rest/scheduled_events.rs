@@ -396,7 +396,9 @@ impl Client {
                                 client: self,
                                 guild: Some((g.id, &g.voice_states)),
                             };
-                            g.members.update(&member, ctx)?
+                            let member = g.members.update(&member, ctx)?;
+                            g.sync_voice_member(&member);
+                            member
                         }
                         None => {
                             let mut member = Member::new(

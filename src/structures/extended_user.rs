@@ -56,6 +56,16 @@ impl ExtendedUser {
     /// Applies a partial payload: the user fields, then the account fields present.
     pub fn update(&mut self, data: &Value) {
         self.base.update(data);
+        for (bit, key) in [
+            (EMAIL, "email"),
+            (VERIFIED, "verified"),
+            (FLAGS, "flags"),
+            (LOCALE, "locale"),
+            (MFA_ENABLED, "mfa_enabled"),
+            (PREMIUM_TYPE, "premium_type"),
+        ] {
+            self.base.seen.note(bit, data, key);
+        }
         if json::has(data, "email") {
             self.email = json::string(data, "email");
         }
@@ -77,18 +87,28 @@ impl ExtendedUser {
     }
 }
 
+// The bits of the account fields in the base user's received keys (the user's own use 0 to 9).
+const EMAIL: u8 = 10;
+const VERIFIED: u8 = 11;
+const FLAGS: u8 = 12;
+const LOCALE: u8 = 13;
+const MFA_ENABLED: u8 = 14;
+const PREMIUM_TYPE: u8 = 15;
+
 impl ToJson for ExtendedUser {
     /// The user form plus `email`, `flags`, `locale`, `mfaEnabled`, `premiumType` and
-    /// `verified`.
+    /// `verified`, each written once received, `null` included (Discord sends `email: null`
+    /// for bots).
     fn to_json(&self) -> Value {
         let mut out = JsonOut::with_id(self.id.get());
         self.base.json_fields(&mut out);
-        out.opt("email", self.email.as_ref())
-            .opt("flags", self.flags.as_ref())
-            .opt("locale", self.locale.as_ref())
-            .opt("mfaEnabled", self.mfa_enabled.as_ref())
-            .opt("premiumType", self.premium_type.as_ref())
-            .opt("verified", self.verified.as_ref())
+        let s = self.base.seen;
+        out.seen("email", self.email.as_ref(), s.has(EMAIL))
+            .seen("flags", self.flags.as_ref(), s.has(FLAGS))
+            .seen("locale", self.locale.as_ref(), s.has(LOCALE))
+            .seen("mfaEnabled", self.mfa_enabled.as_ref(), s.has(MFA_ENABLED))
+            .seen("premiumType", self.premium_type.as_ref(), s.has(PREMIUM_TYPE))
+            .seen("verified", self.verified.as_ref(), s.has(VERIFIED))
             .build()
     }
 }

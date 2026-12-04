@@ -406,13 +406,15 @@ impl Message {
                         if let Some(o) = member.as_object_mut() {
                             o.insert("id".into(), Value::String(user.id.to_string()));
                         }
-                        let _ = g.members.update(
+                        if let Ok(member) = g.members.update(
                             &member,
                             MemberCtx {
                                 client,
                                 guild: Some((g.id, &g.voice_states)),
                             },
-                        );
+                        ) {
+                            g.sync_voice_member(&member);
+                        }
                     }
                     Some(user)
                 })
@@ -537,6 +539,7 @@ impl Message {
                             guild: Some((g.id, &g.voice_states)),
                         },
                     ) {
+                        g.sync_voice_member(&member);
                         c.set((*member).clone());
                     }
                 }
@@ -558,6 +561,7 @@ impl Message {
                             id.parse()
                                 .ok()
                                 .and_then(|id| client.get_channel(id))
+                                .map(AnyChannel::without_messages)
                                 .unwrap_or_else(|| AnyChannel::Unknown(Channel::new(ch, client)))
                         })
                         .collect(),
@@ -590,7 +594,7 @@ impl Message {
                 // The thread can leave the cache between the lookup and the update (another shard
                 // task handles THREAD_DELETE), so a failed update falls back to the payload.
                 (Some(g), Some(i)) => match g.threads.modify(&i, |t| t.update(thread)) {
-                    Some(t) => AnyChannel::from((*t).clone()),
+                    Some(t) => AnyChannel::from((*t).clone()).without_messages(),
                     None => AnyChannel::from_payload(thread, client),
                 },
                 _ => AnyChannel::from_payload(thread, client),

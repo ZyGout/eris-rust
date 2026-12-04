@@ -285,7 +285,10 @@ impl InteractionBase {
             guild: Some((guild.id, &guild.voice_states)),
         };
         match guild.members.update(&member, ctx) {
-            Ok(member) => Some(member),
+            Ok(member) => {
+                guild.sync_voice_member(&member);
+                Some(member)
+            }
             Err(e) => {
                 client.warn(format!("Could not resolve the member of {self}: {e}"));
                 None

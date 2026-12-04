@@ -76,6 +76,53 @@ pub(crate) fn typed<T: DeserializeOwned>(data: &Value, key: &str) -> Option<T> {
         .and_then(|v| T::deserialize(v).ok())
 }
 
+/// Which keys of its payloads a structure has received, one bit per property (numbered by the
+/// structure). Eris assigns many properties only when the payload has the key
+/// (`if (data.x !== undefined) this.x = data.x`), keeping a `null`; `toJSON` then writes the
+/// property, `null` included, once it was received, and leaves it out before. An `Option` field
+/// cannot tell a received `null` from a key never received: this can.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct Seen(u64);
+
+impl Seen {
+    /// Records the key of `bit` as received when the payload has it (a property, once assigned,
+    /// stays defined).
+    pub(crate) fn note(&mut self, bit: u8, data: &Value, key: &str) {
+        if has(data, key) {
+            self.0 |= 1 << bit;
+        }
+    }
+
+    /// Whether the key of `bit` was received.
+    pub(crate) fn has(self, bit: u8) -> bool {
+        self.0 & (1 << bit) != 0
+    }
+
+    /// Records the received keys of a table of `(JSON name, payload key, constructor only)`,
+    /// where an entry's bit is its position. Out of the constructor, the keys Eris reads only
+    /// in its constructor are skipped.
+    pub(crate) fn note_table(&mut self, data: &Value, table: &[SeenKey], constructing: bool) {
+        for (bit, (_, key, constructor_only)) in table.iter().enumerate() {
+            if constructing || !constructor_only {
+                self.note(bit as u8, data, key);
+            }
+        }
+    }
+
+    /// Whether the property with this JSON name in `table` was received (under any of its
+    /// payload keys).
+    pub(crate) fn has_json(self, table: &[SeenKey], json: &str) -> bool {
+        table
+            .iter()
+            .enumerate()
+            .any(|(bit, (name, _, _))| *name == json && self.has(bit as u8))
+    }
+}
+
+/// An entry of a [`Seen`] table: the JSON name of the property, the payload key that assigns
+/// it, and whether Eris reads it only in the constructor.
+pub(crate) type SeenKey = (&'static str, &'static str, bool);
+
 /// The JSON form of a structure, built like Eris's `Base.toJSON`: `id` and `createdAt` first
 /// when the id is set, then the listed properties, skipping the absent ones.
 pub(crate) struct JsonOut(Map<String, Value>);
@@ -115,6 +162,25 @@ impl JsonOut {
             self.put(key, v);
         }
         self
+    }
+
+    /// Adds a property that exists once received: the value, `null` when it was received as
+    /// `null` (`None`), skipped when it was never received.
+    pub(crate) fn seen<T: Serialize>(&mut self, key: &str, value: Option<&T>, received: bool) -> &mut Self {
+        match value {
+            Some(v) => self.put(key, v),
+            None if received => self.put_json(key, Value::Null),
+            None => self,
+        }
+    }
+
+    /// Adds a property that always exists in Eris (assigned `null` when the payload lacks it):
+    /// the value, or `null`.
+    pub(crate) fn or_null<T: Serialize>(&mut self, key: &str, value: Option<&T>) -> &mut Self {
+        match value {
+            Some(v) => self.put(key, v),
+            None => self.put_json(key, Value::Null),
+        }
     }
 
     /// Adds a nullable property: skipped when absent, `null` for `Some(None)`.

@@ -62,6 +62,7 @@ impl GuildChannel {
 
     /// Applies a partial payload (`type`, `name`, `parent_id`, `flags`).
     pub fn update(&mut self, data: &Value) {
+        self.base.note(data);
         if let Some(kind) = json::uint(data, "type") {
             self.base.kind = kind.into();
         }
@@ -83,9 +84,9 @@ impl GuildChannel {
 
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
         out.opt("type", crate::structures::channel::type_json(self.kind).as_ref())
-            .opt("flags", self.flags.as_ref())
-            .put("name", &self.name)
-            .put("parentID", &self.parent_id);
+            .seen("flags", self.flags.as_ref(), self.received("flags"))
+            .seen("name", self.received("name").then_some(&self.name), false)
+            .seen("parentID", self.parent_id.as_ref(), self.received("parentID"));
     }
 }
 

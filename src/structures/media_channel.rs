@@ -123,27 +123,50 @@ impl MediaChannel {
 
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
         self.base.json_fields(out);
-        out.opt("availableTags", self.available_tags.as_ref())
-            .opt(
-                "defaultAutoArchiveDuration",
-                self.default_auto_archive_duration.as_ref(),
-            )
-            .opt("defaultReactionEmoji", self.default_reaction_emoji.as_ref())
-            .opt("defaultSortOrder", self.default_sort_order.as_ref())
-            .opt("defaultTagSetting", self.default_tag_setting.as_ref())
-            .opt(
-                "defaultThreadRateLimitPerUser",
-                self.default_thread_rate_limit_per_user.as_ref(),
-            )
-            .put("lastMessageID", &self.last_message_id)
-            .opt("nsfw", self.nsfw.as_ref())
-            .put_json(
-                "permissionOverwrites",
-                self.permission_overwrites.as_ref().map_or(Value::Null, ToJson::to_json),
-            )
-            .opt("position", self.position.as_ref())
-            .opt("rateLimitPerUser", self.rate_limit_per_user.as_ref())
-            .opt("topic", self.topic.as_ref());
+        out.seen(
+            "availableTags",
+            self.available_tags.as_ref(),
+            self.received("availableTags"),
+        )
+        .seen(
+            "defaultAutoArchiveDuration",
+            self.default_auto_archive_duration.as_ref(),
+            self.received("defaultAutoArchiveDuration"),
+        )
+        .seen(
+            "defaultReactionEmoji",
+            self.default_reaction_emoji.as_ref(),
+            self.received("defaultReactionEmoji"),
+        )
+        .seen(
+            "defaultSortOrder",
+            self.default_sort_order.as_ref(),
+            self.received("defaultSortOrder"),
+        )
+        .seen(
+            "defaultTagSetting",
+            self.default_tag_setting.as_ref(),
+            self.received("defaultTagSetting"),
+        )
+        .seen(
+            "defaultThreadRateLimitPerUser",
+            self.default_thread_rate_limit_per_user.as_ref(),
+            self.received("defaultThreadRateLimitPerUser"),
+        )
+        .put("lastMessageID", &self.last_message_id)
+        .seen("nsfw", self.nsfw.as_ref(), self.received("nsfw"))
+        .seen(
+            "permissionOverwrites",
+            self.permission_overwrites.as_ref().map(ToJson::to_json).as_ref(),
+            self.received("permissionOverwrites"),
+        )
+        .seen("position", self.position.as_ref(), self.received("position"))
+        .seen(
+            "rateLimitPerUser",
+            self.rate_limit_per_user.as_ref(),
+            self.received("rateLimitPerUser"),
+        )
+        .seen("topic", self.topic.as_ref(), self.received("topic"));
     }
 }
 

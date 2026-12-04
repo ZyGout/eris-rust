@@ -35,7 +35,49 @@ structure! {
         pub kind: ChannelType,
     }
     client;
+    seen;
 }
+
+/// The channel properties Eris assigns only when a payload has their key (`null` included),
+/// for every kind: each kind's JSON form writes its own once received.
+const SEEN: &[json::SeenKey] = &[
+    ("type", "type", false),
+    ("name", "name", false),
+    ("parentID", "parent_id", false),
+    ("flags", "flags", false),
+    ("position", "position", false),
+    ("permissionOverwrites", "permission_overwrites", false),
+    ("nsfw", "nsfw", false),
+    ("topic", "topic", false),
+    ("rateLimitPerUser", "rate_limit_per_user", false),
+    ("defaultAutoArchiveDuration", "default_auto_archive_duration", false),
+    ("bitrate", "bitrate", false),
+    ("userLimit", "user_limit", false),
+    ("rtcRegion", "rtc_region", false),
+    ("videoQualityMode", "video_quality_mode", false),
+    ("status", "status", false),
+    ("voiceStartTime", "voice_start_time", false),
+    ("availableTags", "available_tags", false),
+    ("defaultReactionEmoji", "default_reaction_emoji", false),
+    ("defaultSortOrder", "default_sort_order", false),
+    ("defaultTagSetting", "default_tag_setting", false),
+    (
+        "defaultThreadRateLimitPerUser",
+        "default_thread_rate_limit_per_user",
+        false,
+    ),
+    ("defaultForumLayout", "default_forum_layout", false),
+    ("ownerID", "owner_id", false),
+    ("messageCount", "message_count", false),
+    ("memberCount", "member_count", false),
+    ("threadMetadata", "thread_metadata", false),
+    ("totalMessageSent", "total_message_sent", false),
+    ("member", "member", false),
+    ("lastMessageID", "last_message_id", false),
+    ("applicationID", "application_id", false),
+    ("icon", "icon", false),
+    ("managed", "managed", false),
+];
 
 display_id!(Channel);
 
@@ -46,11 +88,24 @@ impl Channel {
     }
 
     pub(crate) fn with_handle(data: &Value, client: ClientRef) -> Self {
-        Self {
+        let mut channel = Self {
             id: json::id(data, "id").unwrap_or_default(),
             kind: ChannelType::from_value(json::uint(data, "type").unwrap_or(u64::MAX)),
             client,
-        }
+            seen: json::Seen::default(),
+        };
+        channel.note(data);
+        channel
+    }
+
+    /// Records the keys of a payload the channel received (called by each kind's update).
+    pub(crate) fn note(&mut self, data: &Value) {
+        self.seen.note_table(data, SEEN, false);
+    }
+
+    /// Whether the property with this JSON name was received.
+    pub(crate) fn received(&self, json: &str) -> bool {
+        self.seen.has_json(SEEN, json)
     }
 
     /// The channel mention, `<#id>`.

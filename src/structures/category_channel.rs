@@ -63,11 +63,12 @@ impl ToJson for CategoryChannel {
     fn to_json(&self) -> Value {
         let mut out = JsonOut::with_id(self.id.get());
         self.base.json_fields(&mut out);
-        out.put_json(
+        out.seen(
             "permissionOverwrites",
-            self.permission_overwrites.as_ref().map_or(Value::Null, ToJson::to_json),
+            self.permission_overwrites.as_ref().map(ToJson::to_json).as_ref(),
+            self.received("permissionOverwrites"),
         )
-        .opt("position", self.position.as_ref())
+        .seen("position", self.position.as_ref(), self.received("position"))
         .build()
     }
 }

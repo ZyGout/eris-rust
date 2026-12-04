@@ -148,6 +148,7 @@ structure! {
         pub incidents_data: Option<GuildIncidentData>,
     }
     client;
+    seen;
 }
 
 display_id!(Guild);
@@ -228,7 +229,9 @@ impl Guild {
             safety_alerts_channel_id: None,
             incidents_data: None,
             client: client.handle(),
+            seen: json::Seen::default(),
         };
+        guild.seen.note_table(data, SEEN, true);
         let list = |key: &str| data.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
         let id_value = Value::String(id.to_string());
         for role in list("roles") {
@@ -314,6 +317,7 @@ impl Guild {
 
     /// Applies a partial payload (also used by `GUILD_UPDATE`).
     pub fn update(&mut self, data: &Value) {
+        self.seen.note_table(data, SEEN, false);
         if let Some(name) = json::string(data, "name") {
             self.name = name;
         }
@@ -536,60 +540,174 @@ impl Guild {
     }
 }
 
+impl Guild {
+    /// Refreshes the copy of a member kept in the members of its voice channel. Eris's voice
+    /// channels hold the very `Member` object of `guild.members`, so every update of the member
+    /// shows there; the channel here holds a copy, refreshed after each update of the member.
+    pub(crate) fn sync_voice_member(&self, member: &std::sync::Arc<Member>) {
+        let Some(channel_id) = self.voice_states.get(&member.id).and_then(|s| s.channel_id) else {
+            return;
+        };
+        if let Some(channel) = self.channels.get(&channel_id)
+            && let Some(voice_members) = channel.voice_members()
+            && voice_members.has(&member.id)
+        {
+            voice_members.set((**member).clone());
+        }
+    }
+}
+
+/// The properties Eris assigns only when a payload has their key (`null` included), with the
+/// keys read only by its constructor.
+const SEEN: &[json::SeenKey] = &[
+    ("afkChannelID", "afk_channel_id", false),
+    ("afkTimeout", "afk_timeout", false),
+    ("applicationID", "application_id", true),
+    ("approximateMemberCount", "approximate_member_count", true),
+    ("approximatePresenceCount", "approximate_presence_count", true),
+    ("autoRemoved", "auto_removed", true),
+    ("banner", "banner", false),
+    ("categories", "categories", true),
+    ("defaultNotifications", "default_message_notifications", false),
+    ("description", "description", false),
+    ("discoverySplash", "discovery_splash", false),
+    ("emojiCount", "emoji_count", true),
+    ("emojis", "emojis", false),
+    ("explicitContentFilter", "explicit_content_filter", false),
+    ("features", "features", false),
+    ("icon", "icon", false),
+    ("icon", "icon_hash", false),
+    ("incidentsData", "incidents_data", false),
+    ("keywords", "keywords", true),
+    ("large", "large", false),
+    ("maxMembers", "max_members", false),
+    ("maxPresences", "max_presences", false),
+    ("maxVideoChannelUsers", "max_video_channel_users", false),
+    ("memberCount", "member_count", true),
+    ("mfaLevel", "mfa_level", false),
+    ("name", "name", false),
+    ("ownerID", "owner_id", false),
+    ("preferredLocale", "preferred_locale", false),
+    ("premiumProgressBarEnabled", "premium_progress_bar_enabled", false),
+    ("premiumSubscriptionCount", "premium_subscription_count", false),
+    ("premiumTier", "premium_tier", false),
+    // primaryCategory is set with primaryCategoryID, from the same key.
+    ("primaryCategory", "primary_category_id", true),
+    ("primaryCategoryID", "primary_category_id", true),
+    ("publicUpdatesChannelID", "public_updates_channel_id", false),
+    ("rulesChannelID", "rules_channel_id", false),
+    ("splash", "splash", false),
+    ("stickers", "stickers", false),
+    ("systemChannelFlags", "system_channel_flags", false),
+    ("systemChannelID", "system_channel_id", false),
+    ("vanityURL", "vanity_url_code", false),
+    ("verificationLevel", "verification_level", false),
+    ("welcomeScreen", "welcome_screen", false),
+    ("widgetChannelID", "widget_channel_id", true),
+    ("widgetEnabled", "widget_enabled", true),
+];
+
 impl ToJson for Guild {
-    /// Eris's form. Collections serialize as objects keyed by id.
+    /// Eris's form. Collections serialize as objects keyed by id. `unavailable` and `joinedAt`
+    /// always exist (an unparseable date is `null`); the other properties once received, `null`
+    /// included.
     fn to_json(&self) -> Value {
+        let r = |key: &str| self.seen.has_json(SEEN, key);
         JsonOut::with_id(self.id.get())
-            .put("afkChannelID", &self.afk_channel_id)
-            .opt("afkTimeout", self.afk_timeout.as_ref())
-            .opt("applicationID", self.application_id.as_ref())
-            .opt("approximateMemberCount", self.approximate_member_count.as_ref())
-            .opt("approximatePresenceCount", self.approximate_presence_count.as_ref())
+            .seen("afkChannelID", self.afk_channel_id.as_ref(), r("afkChannelID"))
+            .seen("afkTimeout", self.afk_timeout.as_ref(), r("afkTimeout"))
+            .seen("applicationID", self.application_id.as_ref(), r("applicationID"))
+            .seen(
+                "approximateMemberCount",
+                self.approximate_member_count.as_ref(),
+                r("approximateMemberCount"),
+            )
+            .seen(
+                "approximatePresenceCount",
+                self.approximate_presence_count.as_ref(),
+                r("approximatePresenceCount"),
+            )
             .put_json("autoModerationRules", self.auto_moderation_rules.to_json())
-            .opt("autoRemoved", self.auto_removed.as_ref())
-            .put("banner", &self.banner)
-            .opt("categories", self.categories.as_ref())
+            .seen("autoRemoved", self.auto_removed.as_ref(), r("autoRemoved"))
+            .seen("banner", self.banner.as_ref(), r("banner"))
+            .seen("categories", self.categories.as_ref(), r("categories"))
             .put_json("channels", self.channels.to_json())
-            .opt("defaultNotifications", self.default_notifications.as_ref())
-            .put("description", &self.description)
-            .put("discoverySplash", &self.discovery_splash)
-            .opt("emojiCount", self.emoji_count.as_ref())
-            .put("emojis", &self.emojis)
-            .opt("explicitContentFilter", self.explicit_content_filter.as_ref())
-            .put("features", &self.features)
-            .put("icon", &self.icon)
-            .put("incidentsData", &self.incidents_data)
-            .opt("joinedAt", self.joined_at.as_ref())
-            .opt("keywords", self.keywords.as_ref())
-            .opt("large", self.large.as_ref())
-            .opt("maxMembers", self.max_members.as_ref())
-            .opt("maxPresences", self.max_presences.as_ref())
-            .opt("maxVideoChannelUsers", self.max_video_channel_users.as_ref())
-            .opt("memberCount", self.member_count.as_ref())
+            .seen(
+                "defaultNotifications",
+                self.default_notifications.as_ref(),
+                r("defaultNotifications"),
+            )
+            .seen("description", self.description.as_ref(), r("description"))
+            .seen("discoverySplash", self.discovery_splash.as_ref(), r("discoverySplash"))
+            .seen("emojiCount", self.emoji_count.as_ref(), r("emojiCount"))
+            .seen("emojis", r("emojis").then_some(&self.emojis), false)
+            .seen(
+                "explicitContentFilter",
+                self.explicit_content_filter.as_ref(),
+                r("explicitContentFilter"),
+            )
+            .seen("features", r("features").then_some(&self.features), false)
+            .seen("icon", self.icon.as_ref(), r("icon"))
+            .seen("incidentsData", self.incidents_data.as_ref(), r("incidentsData"))
+            .or_null("joinedAt", self.joined_at.as_ref())
+            .seen("keywords", self.keywords.as_ref(), r("keywords"))
+            .seen("large", self.large.as_ref(), r("large"))
+            .seen("maxMembers", self.max_members.as_ref(), r("maxMembers"))
+            .seen("maxPresences", self.max_presences.as_ref(), r("maxPresences"))
+            .seen(
+                "maxVideoChannelUsers",
+                self.max_video_channel_users.as_ref(),
+                r("maxVideoChannelUsers"),
+            )
+            .seen("memberCount", self.member_count.as_ref(), r("memberCount"))
             .put_json("members", self.members.to_json())
-            .opt("mfaLevel", self.mfa_level.as_ref())
-            .put("name", &self.name)
-            .opt("ownerID", self.owner_id.as_ref())
-            .opt("preferredLocale", self.preferred_locale.as_ref())
-            .opt("premiumProgressBarEnabled", self.premium_progress_bar_enabled.as_ref())
-            .opt("premiumSubscriptionCount", self.premium_subscription_count.as_ref())
-            .opt("premiumTier", self.premium_tier.as_ref())
-            .opt("primaryCategory", self.primary_category.as_ref())
-            .opt("primaryCategoryID", self.primary_category_id.as_ref())
-            .put("publicUpdatesChannelID", &self.public_updates_channel_id)
+            .seen("mfaLevel", self.mfa_level.as_ref(), r("mfaLevel"))
+            .seen("name", r("name").then_some(&self.name), false)
+            .seen("ownerID", self.owner_id.as_ref(), r("ownerID"))
+            .seen("preferredLocale", self.preferred_locale.as_ref(), r("preferredLocale"))
+            .seen(
+                "premiumProgressBarEnabled",
+                self.premium_progress_bar_enabled.as_ref(),
+                r("premiumProgressBarEnabled"),
+            )
+            .seen(
+                "premiumSubscriptionCount",
+                self.premium_subscription_count.as_ref(),
+                r("premiumSubscriptionCount"),
+            )
+            .seen("premiumTier", self.premium_tier.as_ref(), r("premiumTier"))
+            .seen("primaryCategory", self.primary_category.as_ref(), r("primaryCategory"))
+            .seen(
+                "primaryCategoryID",
+                self.primary_category_id.as_ref(),
+                r("primaryCategoryID"),
+            )
+            .seen(
+                "publicUpdatesChannelID",
+                self.public_updates_channel_id.as_ref(),
+                r("publicUpdatesChannelID"),
+            )
             .put_json("roles", self.roles.to_json())
-            .put("rulesChannelID", &self.rules_channel_id)
-            .put("splash", &self.splash)
-            .put("stickers", &self.stickers)
-            .put("systemChannelFlags", &self.system_channel_flags)
-            .put("systemChannelID", &self.system_channel_id)
+            .seen("rulesChannelID", self.rules_channel_id.as_ref(), r("rulesChannelID"))
+            .seen("splash", self.splash.as_ref(), r("splash"))
+            .seen("stickers", r("stickers").then_some(&self.stickers), false)
+            .seen(
+                "systemChannelFlags",
+                self.system_channel_flags.as_ref(),
+                r("systemChannelFlags"),
+            )
+            .seen("systemChannelID", self.system_channel_id.as_ref(), r("systemChannelID"))
             .put("unavailable", &self.unavailable)
-            .put("vanityURL", &self.vanity_url)
-            .opt("verificationLevel", self.verification_level.as_ref())
+            .seen("vanityURL", self.vanity_url.as_ref(), r("vanityURL"))
+            .seen(
+                "verificationLevel",
+                self.verification_level.as_ref(),
+                r("verificationLevel"),
+            )
             .put_json("voiceStates", self.voice_states.to_json())
-            .opt("welcomeScreen", self.welcome_screen.as_ref())
-            .opt("widgetChannelID", self.widget_channel_id.as_ref())
-            .opt("widgetEnabled", self.widget_enabled.as_ref())
+            .seen("welcomeScreen", self.welcome_screen.as_ref(), r("welcomeScreen"))
+            .seen("widgetChannelID", self.widget_channel_id.as_ref(), r("widgetChannelID"))
+            .seen("widgetEnabled", self.widget_enabled.as_ref(), r("widgetEnabled"))
             .build()
     }
 }

@@ -33,7 +33,15 @@ structure! {
         pub status: Option<SubscriptionStatus>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included).
+const SEEN: &[json::SeenKey] = &[
+    ("canceledAt", "canceled_at", false),
+    ("country", "country", false),
+    ("renewalSKUIDs", "renewal_sku_ids", false),
+];
 
 display_id!(Subscription);
 
@@ -52,6 +60,7 @@ impl Subscription {
             sku_ids: None,
             status: None,
             client: client.handle(),
+            seen: json::Seen::default(),
         };
         s.update(data);
         s
@@ -59,6 +68,7 @@ impl Subscription {
 
     /// Applies a partial payload.
     pub fn update(&mut self, data: &Value) {
+        self.seen.note_table(data, SEEN, false);
         if json::has(data, "canceled_at") {
             self.canceled_at = json::timestamp(data, "canceled_at");
         }
@@ -89,12 +99,20 @@ impl Subscription {
 impl ToJson for Subscription {
     fn to_json(&self) -> Value {
         JsonOut::with_id(self.id.get())
-            .opt("canceledAt", self.canceled_at.as_ref())
-            .opt("country", self.country.as_ref())
+            .seen(
+                "canceledAt",
+                self.canceled_at.as_ref(),
+                self.seen.has_json(SEEN, "canceledAt"),
+            )
+            .seen("country", self.country.as_ref(), self.seen.has_json(SEEN, "country"))
             .opt("currentPeriodEnd", self.current_period_end.as_ref())
             .opt("currentPeriodStart", self.current_period_start.as_ref())
             .opt("entitlementIDs", self.entitlement_ids.as_ref())
-            .opt("renewalSKUIDs", self.renewal_sku_ids.as_ref())
+            .seen(
+                "renewalSKUIDs",
+                self.renewal_sku_ids.as_ref(),
+                self.seen.has_json(SEEN, "renewalSKUIDs"),
+            )
             .opt("skuIDs", self.sku_ids.as_ref())
             .opt("status", self.status.as_ref())
             .opt("userID", self.user_id.as_ref())

@@ -244,8 +244,11 @@ fn invite_dates_json_and_string() {
     assert_eq!((broken.created_at(), broken.expires_at()), (None, None));
     let j = i.to_json();
     assert!(j.get("id").is_none() && j.get("revoked").is_none());
+    // Eris copies data.channel as is: no channel key, no channel property.
+    assert!(j.get("channel").is_none());
+    let null_channel = Invite::new(&json!({ "code": "n", "channel": null }), &c);
+    assert_eq!(null_channel.to_json()["channel"], Value::Null);
     for key in [
-        "channel",
         "code",
         "createdAt",
         "flags",

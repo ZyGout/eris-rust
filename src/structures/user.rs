@@ -43,6 +43,21 @@ structure! {
         pub primary_guild: Option<PrimaryGuild>,
     }
     client;
+    seen;
+}
+
+/// The bits of [`User`]'s received keys (`ExtendedUser` uses 10 and up).
+pub(crate) mod seen {
+    pub const AVATAR: u8 = 0;
+    pub const USERNAME: u8 = 1;
+    pub const GLOBAL_NAME: u8 = 2;
+    pub const DISCRIMINATOR: u8 = 3;
+    pub const PUBLIC_FLAGS: u8 = 4;
+    pub const BANNER: u8 = 5;
+    pub const ACCENT_COLOR: u8 = 6;
+    pub const AVATAR_DECORATION_DATA: u8 = 7;
+    pub const COLLECTIBLES: u8 = 8;
+    pub const PRIMARY_GUILD: u8 = 9;
 }
 
 display_id!(User);
@@ -69,6 +84,7 @@ impl User {
             collectibles: None,
             primary_guild: None,
             client,
+            seen: json::Seen::default(),
         };
         user.update(data);
         user
@@ -76,6 +92,20 @@ impl User {
 
     /// Applies a partial payload: each field changes only when the payload has it.
     pub fn update(&mut self, data: &Value) {
+        for (bit, key) in [
+            (seen::AVATAR, "avatar"),
+            (seen::USERNAME, "username"),
+            (seen::GLOBAL_NAME, "global_name"),
+            (seen::DISCRIMINATOR, "discriminator"),
+            (seen::PUBLIC_FLAGS, "public_flags"),
+            (seen::BANNER, "banner"),
+            (seen::ACCENT_COLOR, "accent_color"),
+            (seen::AVATAR_DECORATION_DATA, "avatar_decoration_data"),
+            (seen::COLLECTIBLES, "collectibles"),
+            (seen::PRIMARY_GUILD, "primary_guild"),
+        ] {
+            self.seen.note(bit, data, key);
+        }
         if json::has(data, "avatar") {
             self.avatar = json::string(data, "avatar");
         }
@@ -237,19 +267,30 @@ impl User {
         )))
     }
 
+    /// Eris assigns each property only when a payload has its key (keeping a `null`), so a key
+    /// is written once received, `null` included, and left out before.
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
-        out.opt("accentColor", self.accent_color.as_ref())
-            .opt("avatar", self.avatar.as_ref())
-            .opt("avatarDecorationData", self.avatar_decoration_data.as_ref())
-            .opt("banner", self.banner.as_ref())
+        let s = self.seen;
+        out.seen("accentColor", self.accent_color.as_ref(), s.has(seen::ACCENT_COLOR))
+            .seen("avatar", self.avatar.as_ref(), s.has(seen::AVATAR))
+            .seen(
+                "avatarDecorationData",
+                self.avatar_decoration_data.as_ref(),
+                s.has(seen::AVATAR_DECORATION_DATA),
+            )
+            .seen("banner", self.banner.as_ref(), s.has(seen::BANNER))
             .put("bot", &self.bot)
-            .opt("collectibles", self.collectibles.as_ref())
-            .put("discriminator", &self.discriminator)
-            .opt("globalName", self.global_name.as_ref())
-            .opt("primaryGuild", self.primary_guild.as_ref())
-            .opt("publicFlags", self.public_flags.as_ref())
+            .seen("collectibles", self.collectibles.as_ref(), s.has(seen::COLLECTIBLES))
+            .seen(
+                "discriminator",
+                s.has(seen::DISCRIMINATOR).then_some(&self.discriminator),
+                false,
+            )
+            .seen("globalName", self.global_name.as_ref(), s.has(seen::GLOBAL_NAME))
+            .seen("primaryGuild", self.primary_guild.as_ref(), s.has(seen::PRIMARY_GUILD))
+            .seen("publicFlags", self.public_flags.as_ref(), s.has(seen::PUBLIC_FLAGS))
             .put("system", &self.system)
-            .put("username", &self.username);
+            .seen("username", s.has(seen::USERNAME).then_some(&self.username), false);
     }
 }
 

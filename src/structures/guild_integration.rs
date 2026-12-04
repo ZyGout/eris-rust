@@ -155,7 +155,7 @@ impl ToJson for GuildIntegration {
             .opt("syncedAt", self.synced_at.as_ref())
             .opt("syncing", self.syncing.as_ref())
             .opt("type", self.kind.as_ref())
-            .put_json("user", self.user.as_ref().map_or(Value::Null, |u| u.to_json()))
+            .opt("user", self.user.as_ref().map(|u| u.to_json()).as_ref())
             .build()
     }
 }

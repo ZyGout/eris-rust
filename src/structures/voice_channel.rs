@@ -104,19 +104,28 @@ impl VoiceChannel {
 
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
         self.base.json_fields(out, self.last_pin_timestamp);
-        out.opt("bitrate", self.bitrate.as_ref())
-            .opt("nsfw", self.nsfw.as_ref())
-            .put_json(
+        out.seen("bitrate", self.bitrate.as_ref(), self.received("bitrate"))
+            .seen("nsfw", self.nsfw.as_ref(), self.received("nsfw"))
+            .seen(
                 "permissionOverwrites",
-                self.permission_overwrites.as_ref().map_or(Value::Null, ToJson::to_json),
+                self.permission_overwrites.as_ref().map(ToJson::to_json).as_ref(),
+                self.received("permissionOverwrites"),
             )
-            .opt("position", self.position.as_ref())
-            .opt("rtcRegion", self.rtc_region.as_ref())
-            .opt("status", self.status.as_ref())
-            .opt("userLimit", self.user_limit.as_ref())
-            .opt("videoQualityMode", self.video_quality_mode.as_ref())
+            .seen("position", self.position.as_ref(), self.received("position"))
+            .seen("rtcRegion", self.rtc_region.as_ref(), self.received("rtcRegion"))
+            .seen("status", self.status.as_ref(), self.received("status"))
+            .seen("userLimit", self.user_limit.as_ref(), self.received("userLimit"))
+            .seen(
+                "videoQualityMode",
+                self.video_quality_mode.as_ref(),
+                self.received("videoQualityMode"),
+            )
             .put_json("voiceMembers", self.voice_members.to_json())
-            .opt("voiceStartTime", self.voice_start_time.as_ref());
+            .seen(
+                "voiceStartTime",
+                self.voice_start_time.as_ref(),
+                self.received("voiceStartTime"),
+            );
     }
 }
 

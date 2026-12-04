@@ -834,3 +834,54 @@ fn generic_json_conversions() {
     let s = Sku::new(&json!({ "id": "1", "name": "n" }), &c);
     assert_eq!(s.to_json()["name"], "n");
 }
+
+#[test]
+fn json_forms_write_received_keys_only() {
+    let c = client();
+    // Keys received as null are written as null...
+    let role = crate::structures::role::Role::new(
+        &json!({ "id": "1", "name": "r", "permissions": "0", "icon": null, "unicode_emoji": null,
+                 "tags": { "premium_subscriber": null, "future_tag": 1 } }),
+        GuildId::new(100),
+        &c,
+    );
+    let j = role.to_json();
+    assert_eq!(
+        (j["icon"].clone(), j["unicodeEmoji"].clone()),
+        (Value::Null, Value::Null)
+    );
+    assert_eq!(
+        j["tags"],
+        json!({ "premium_subscriber": true, "future_tag": 1 }),
+        "only the tags sent"
+    );
+    let event = GuildScheduledEvent::new(
+        &json!({ "id": "2", "guild_id": "100", "channel_id": null, "description": null, "entity_id": null, "entity_metadata": null }),
+        &c,
+    );
+    let j = event.to_json();
+    for key in ["channel", "description", "entityID", "entityMetadata"] {
+        assert_eq!(j[key], Value::Null, "{key}");
+    }
+    let entitlement = Entitlement::new(
+        &json!({ "id": "3", "sku_id": "4", "application_id": "5", "type": 8, "ends_at": null, "starts_at": null }),
+        &c,
+    );
+    let j = entitlement.to_json();
+    assert_eq!((j["endsAt"].clone(), j["startsAt"].clone()), (Value::Null, Value::Null));
+    assert!(j.get("gifterUserID").is_none());
+    let subscription = Subscription::new(&json!({ "id": "6", "user_id": "7", "canceled_at": null }), &c);
+    assert_eq!(subscription.to_json()["canceledAt"], Value::Null);
+    assert!(subscription.to_json().get("country").is_none());
+    // ...and keys never received are left out.
+    let event = GuildScheduledEvent::new(&json!({ "id": "8", "guild_id": "100" }), &c);
+    assert!(event.to_json().get("channel").is_none() && event.to_json().get("description").is_none());
+    let integration = GuildIntegration::new(&json!({ "id": "9", "type": "discord" }), GuildId::new(100), &c);
+    assert!(integration.to_json().get("user").is_none());
+    let member = ThreadMember::new(
+        &json!({ "user_id": "10", "join_timestamp": "2021-01-01T00:00:00Z" }),
+        &c,
+    );
+    let j = member.to_json();
+    assert!(j.get("guildMember").is_none() && j.get("threadID").is_none());
+}

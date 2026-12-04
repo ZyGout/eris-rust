@@ -46,7 +46,11 @@ structure! {
         pub flags: Option<RoleFlags>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included).
+const SEEN: &[json::SeenKey] = &[("icon", "icon", false), ("unicodeEmoji", "unicode_emoji", false)];
 
 display_id!(Role);
 
@@ -74,6 +78,7 @@ impl Role {
             unicode_emoji: None,
             flags: None,
             client: client.handle(),
+            seen: json::Seen::default(),
         };
         role.update(data);
         role
@@ -81,6 +86,7 @@ impl Role {
 
     /// Applies a partial payload: each field changes only when the payload has it.
     pub fn update(&mut self, data: &Value) {
+        self.seen.note_table(data, SEEN, false);
         if let Some(name) = json::string(data, "name") {
             self.name = name;
         }
@@ -147,14 +153,18 @@ impl ToJson for Role {
             .put("color", &self.color)
             .opt("colors", self.colors.as_ref())
             .put("hoist", &self.hoist)
-            .opt("icon", self.icon.as_ref())
+            .seen("icon", self.icon.as_ref(), self.seen.has_json(SEEN, "icon"))
             .put("managed", &self.managed)
             .put("mentionable", &self.mentionable)
             .put("name", &self.name)
             .put_json("permissions", self.permissions.to_json())
             .put("position", &self.position)
             .opt("tags", self.tags.as_ref())
-            .opt("unicodeEmoji", self.unicode_emoji.as_ref())
+            .seen(
+                "unicodeEmoji",
+                self.unicode_emoji.as_ref(),
+                self.seen.has_json(SEEN, "unicodeEmoji"),
+            )
             .build()
     }
 }

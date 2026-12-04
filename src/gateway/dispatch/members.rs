@@ -113,6 +113,7 @@ impl Core<'_> {
         let full = user.get("username").is_some_and(json::is_truthy);
         if (old_presence.is_none() && full) || old_presence.is_some() {
             let other = guild.members.update(d, self.member_ctx(&guild))?;
+            guild.sync_voice_member(&other);
             self.emit(Event::PresenceUpdate { other, old_presence });
         }
         Ok(())
@@ -124,7 +125,9 @@ impl Core<'_> {
             && let Some(data) = json::non_null(d, "member")
         {
             let data = with(data, "id", d.get("user_id").cloned().unwrap_or(Value::Null));
-            member = Some(guild.members.update(&data, self.member_ctx(&guild))?);
+            let updated = guild.members.update(&data, self.member_ctx(&guild))?;
+            guild.sync_voice_member(&updated);
+            member = Some(updated);
         }
         if self.has_listeners() {
             self.emit(Event::TypingStart {
@@ -172,6 +175,7 @@ impl Core<'_> {
         *d = with(d, "id", id_value(uid));
         let old_member = guild.members.get(&uid).map(|m| OldMember::of(&m));
         let member = guild.members.update(d, self.member_ctx(&guild))?;
+        guild.sync_voice_member(&member);
         self.emit(Event::GuildMemberUpdate {
             guild,
             member,
@@ -236,7 +240,9 @@ impl Core<'_> {
         }
         for presence in d.get("presences").and_then(Value::as_array).into_iter().flatten() {
             if let Some(uid) = presence.get("user").and_then(|u| json::id::<UserId>(u, "id")) {
-                guild.members.modify(&uid, |m| m.update(presence, ctx));
+                if let Some(member) = guild.members.modify(&uid, |m| m.update(presence, ctx)) {
+                    guild.sync_voice_member(&member);
+                }
             }
         }
         let nonce = json::string(d, "nonce").unwrap_or_default();
@@ -303,6 +309,8 @@ impl Core<'_> {
         let Some(member) = guild.members.modify(&uid, |m| m.update(d, ctx)) else {
             return Ok(());
         };
+        // Same channel (mute, deaf...): the copy in the channel's voice members follows.
+        guild.sync_voice_member(&member);
         let new_channel_id: Option<ChannelId> = json::id(d, "channel_id");
         if old_channel_id != new_channel_id {
             let mut old_channel = None;

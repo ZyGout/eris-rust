@@ -318,7 +318,7 @@ impl ToJson for GuildAuditLogEntry {
             out.put_json("role", r);
         }
         out.opt("targetID", self.target_id.as_ref())
-            .put_json("user", self.user.as_ref().map_or(Value::Null, |u| u.to_json()))
+            .opt("user", self.user.as_ref().map(|u| u.to_json()).as_ref())
             .build()
     }
 }
