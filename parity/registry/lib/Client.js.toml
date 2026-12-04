@@ -1445,7 +1445,7 @@ summary = "Edits a stage instance."
 [fn.nested]
 "call:then#1" = "builds a StageInstance from the response"
 [fn.cases]
-body = "options sent as given (topic, privacy_level)"
+body = "options sent as given (topic, and privacyLevel as index.d.ts's StageInstanceOptions name it, which Discord ignores, so Eris cannot change the privacy level; the Rust port sends privacy_level, as createStageInstance does, divergence noted in PLAN.md)"
 response = "resolves with a StageInstance"
 endpoint = "PATCH STAGE_INSTANCE = /stage-instances/{channelID} (auth)"
 

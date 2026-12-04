@@ -204,17 +204,25 @@ fn subclasses_implement_the_interfaces_of_their_parents() {
     use crate::structures::private_thread_channel::PrivateThreadChannel;
     use crate::structures::public_thread_channel::PublicThreadChannel;
     use crate::structures::stage_channel::StageChannel;
-    fn invitable<T: Invitable + Permissionable>() {}
-    fn pinnable<T: Pinnable>() {}
+    // Compiles only when the type implements the traits.
+    fn invitable<T: Invitable + Permissionable>() -> &'static str {
+        std::any::type_name::<T>()
+    }
+    fn pinnable<T: Pinnable>() -> &'static str {
+        std::any::type_name::<T>()
+    }
     // index.d.ts: NewsChannel extends TextChannel, StageChannel extends VoiceChannel,
     // ForumChannel extends MediaChannel, the threads extend ThreadChannel.
-    invitable::<NewsChannel>();
-    pinnable::<NewsChannel>();
-    invitable::<StageChannel>();
-    invitable::<ForumChannel>();
-    pinnable::<NewsThreadChannel>();
-    pinnable::<PublicThreadChannel>();
-    pinnable::<PrivateThreadChannel>();
+    let checked = [
+        invitable::<NewsChannel>(),
+        pinnable::<NewsChannel>(),
+        invitable::<StageChannel>(),
+        invitable::<ForumChannel>(),
+        pinnable::<NewsThreadChannel>(),
+        pinnable::<PublicThreadChannel>(),
+        pinnable::<PrivateThreadChannel>(),
+    ];
+    assert!(checked.iter().all(|name| name.contains("Channel")));
 }
 
 #[test]

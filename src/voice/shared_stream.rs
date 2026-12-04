@@ -247,6 +247,9 @@ impl SharedStream {
         }
         // The hook is registered before readiness is read, so a connection turning ready on its
         // own task in between still gets the speaking state (twice at worst, the same value).
+        // It runs once the connection's ready handling is done: the stream's state comes after
+        // the connection's own SPEAKING 0, so a stream that plays keeps speaking (Eris sends them
+        // in the other order, and its connection ends silent).
         // Weak handles: the hook lives in the connection, which must not keep itself alive.
         let weak = self.inner.me.clone();
         let target = Arc::downgrade(&connection.inner);

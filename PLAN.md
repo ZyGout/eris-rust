@@ -225,8 +225,8 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 128 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
-- **Appendix B: 102 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
+- **Appendix A: 136 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix B: 104 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
 ### 8.10 Porting conventions (as built)
@@ -373,7 +373,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-128 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+136 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -381,8 +381,10 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.createThread` | `reason-with-file` | with a file, reason stays inside payload_json, so Eris sends no X-Audit-Log-Reason header and the reason is lost; the Rust port sends the header in both cases |
 | `Client.js` | `Client.editChannel` | `body` | applied_tags, archived, auto_archive_duration, available_tags, bitrate, default_auto_archive_duration, default_forum_layout, default_reaction_emoji, default_sort_order, default_tag_setting, default_thread_rate_limit_per_user, flags, icon, invitable, locked, name, nsfw, parent_id, position, rate_limit_per_user, rtc_region, topic, user_limit, video_quality_mode, permission_overwrites from the camelCase options; index.d.ts also declares type (EditNewsChannelOptions.type, to turn a text channel into an announcement channel or back), which Eris leaves out, while the Rust port sends it |
 | `Client.js` | `Client.editChannelPosition` | `guild-not-cached` | Eris throws a TypeError when the channel's guild is not cached; the Rust port returns an error |
+| `Client.js` | `Client.editGuildMember` | `response` | resolves with a Member bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work) |
 | `Client.js` | `Client.editGuildWelcomeScreen` | `welcome-channels-absent` | Eris throws a TypeError when welcomeChannels is absent; the Rust port omits welcome_channels |
 | `Client.js` | `Client.editRolePosition` | `guild-not-cached` | Eris throws a TypeError when the guild is not cached; the Rust port returns an error |
+| `Client.js` | `Client.editStageInstance` | `body` | options sent as given (topic, and privacyLevel as index.d.ts's StageInstanceOptions name it, which Discord ignores, so Eris cannot change the privacy level; the Rust port sends privacy_level, as createStageInstance does) |
 | `Client.js` | `Client.executeSlackWebhook` | `query-format` | Eris appends "?" + "&wait=true..." (a leading & after ?); the Rust port builds ?wait=true&thread_id=<id> (equivalent query) |
 | `Client.js` | `Client.executeWebhook` | `query-format` | Eris appends "?" + "&wait=true..." (a leading & after ?); the Rust port builds the same parameters without the empty one |
 | `Client.js` | `Client.getGuildAuditLog` | `threads` | threads are merged into the cached guild's thread collection; Eris throws a TypeError when the guild is not cached, the Rust port builds them with Channel.from instead |
@@ -391,10 +393,16 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `Client.js` | `Client.getGuildScheduledEventUsers` | `member` | an entry member gets id = user id and is merged into the cached guild's members, or built as a standalone Member when the guild is not cached; Eris builds the member before caching the user, so in a cached guild a member whose user is not cached yet rejects with "User associated with Member not found", while the Rust port caches the user first |
 | `Client.js` | `Client.getGuildSoundboardSounds` | `response` | resolves with a SoundboardSound per sound (Discord wraps them in { items }; Eris maps the response directly, the Rust port reads items) |
 | `Client.js` | `Client.getPruneCount` | `include-roles-format` | Eris passes includeRoles as an array, which the query builder repeats per id; Discord documents a comma-delimited list, which the Rust port sends |
+| `Client.js` | `Client.getRESTGuildMember` | `response` | resolves with a Member bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work) |
+| `Client.js` | `Client.getRESTGuildMembers` | `response` | resolves with a Member per member, bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work) |
 | `Client.js` | `Client.getRESTGuildRole` | `rust-guild-id` | the Rust Role keeps the requested guild id |
 | `Client.js` | `Client.getRESTGuildRoles` | `response` | resolves with a Role per role, built without guild (Eris roles then throw on iconURL; the Rust roles keep the guild id and the client) |
+| `Client.js` | `Client.getSelfGuildMember` | `response` | resolves with a Member bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work) |
+| `Client.js` | `Client.searchGuildMembers` | `response` | resolves with a Member per member, bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work) |
 | `Client.js` | `Client.validateDiscoverySearchTerm` | `query` | ?term=<term> appended with encodeURI (not component encoding), so &, =, # and / in the term pass as is: a term can add query parameters or cut the URL; the Rust port encodes it as a URI component, so it stays one query value; security |
 | `Client.js` | `Client._formatCommand` | `other-types-name` | user and message command names are not lowercased or checked (Rust: an edit gives the type of the command in kind, which only picks the name rules and is not sent, and ApplicationCommand::edit fills it from the command, where Eris checks the new name of a user or message command as a chat input name) |
+| `command/Command.js` | `Command.constructor` | `button-array` | an array response picks one of its strings or functions at random, a function called with no argument; any other item throws "Invalid reaction button response generator (index <button>:<item>)" (Rust: a function of the list gets the message, arguments and user like a single function, its type needs them) |
+| `command/Command.js` | `Command.constructor` | `generator-array` | an array generator picks one of its strings or functions at random, a function called with no argument; any other item throws "Invalid command response generator (index <i>)" (Rust: a function of the list gets the message and arguments like a single function, its type needs them) |
 | `command/Command.js` | `Command.cooldownExclusionCheck` | `uncached-channel` | Eris checks the guild only for a cached guild channel; the Rust port reads the guild from the message |
 | `command/Command.js` | `Command.permissionCheck` | `role-names-validation` | Eris checks the member's names instead of the requirement, so a non-array requirement is iterated as is; the Rust requirement is a list, or a function giving one, so it is always checked as a list |
 | `command/Command.js` | `Command.permissionCheck` | `no-member` | a guild message without member (webhook) counts as having no role (Eris throws a TypeError) |
@@ -508,7 +516,7 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix B. Other Rust-side notes in the registry
 
-102 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
+104 cases where the registry states how a JavaScript mechanism maps to Rust (an Option for undefined, Debug for util.inspect, an argument taken by value, a cargo feature for an optional package), plus small crash fixes. Listed so nothing Rust-specific is hidden in the registry.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
@@ -561,6 +569,8 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 | `gateway/Shard.js` | `Shard.identify` | `compress-missing` | with compress but no zlib implementation, emits error "pako/zlib-sync not found, cannot decompress data" and stops (Rust: the compression feature is compiled in, so this cannot happen) |
 | `gateway/Shard.js` | `Shard._onWSMessage` | `fragments` | fragmented messages are concatenated (Rust: the WebSocket library joins the fragments of a message) |
 | `gateway/Shard.js` | `Shard.[util.inspect.custom]` | `debug` | same output as Base inspection (Rust: Debug implementation without the token) |
+| `rest/RequestHandler.js` | `RequestHandler.request` | `multipart-file-array` | an array of files is attached as files[0], files[1]...; entries without file data (undefined or an empty string) are skipped but keep their index, while an empty Buffer is attached (Rust: a file always holds bytes, and 0 bytes are attached as an empty part) |
+| `rest/RequestHandler.js` | `RequestHandler.request` | `multipart-invalid` | a file object without file data (undefined or an empty string) rejects with Error('Invalid file object'); an empty Buffer is a file (Rust: a file always holds bytes, so the error cannot happen and 0 bytes are sent as an empty part) |
 | `rest/RequestHandler.js` | `RequestHandler.request` | `query-dates-iso` | Date values are sent as ISO strings without URI-encoding (Rust: there is no Date value; a time is passed as its ISO string, which is URI-encoded like every string (':' becomes %3A), the same value once decoded) |
 | `rest/RequestHandler.js` | `RequestHandler.request` | `https-target` | the request goes to https://<domain><baseURL><url> with the configured agent (Rust: the agent is an HttpAgent: TCP keep-alive, idle connections kept, connect timeout and extra root certificates of the hyper client) |
 | `structures/AutoModerationRule.js` | `AutoModerationRule.update` | `trigger-metadata-mutates` | Eris renames the keys in the raw payload object itself (mutation); the Rust port deserializes into a typed struct, without side effect |
