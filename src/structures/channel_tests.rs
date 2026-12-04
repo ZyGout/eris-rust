@@ -123,6 +123,37 @@ fn from_falls_back_and_warns_on_unknown_types() {
     assert!(warnings[0].starts_with("Unknown guild text channel type: 99\n{"));
     assert!(warnings[1].starts_with("Unknown guild channel type: 98\n{"));
     assert!(warnings[2].starts_with("Unknown channel type: 97\n{"));
+    // Without a numeric type, the warning writes the type as JavaScript does and the JSON form
+    // has no type (Eris keeps undefined, which toJSON skips).
+    let untyped = AnyChannel::from_payload(&json!({ "id": "4" }), &c);
+    let nulled = AnyChannel::from_payload(&json!({ "id": "5", "type": null }), &c);
+    let warnings = drain(&mut rx);
+    assert!(
+        warnings[0].starts_with("Unknown channel type: undefined\n{"),
+        "{warnings:?}"
+    );
+    assert!(warnings[1].starts_with("Unknown channel type: null\n{"), "{warnings:?}");
+    assert_eq!(untyped.to_json(), json!({ "id": "4", "createdAt": 1420070400000u64 }));
+    assert!(nulled.to_json().get("type").is_none());
+}
+
+#[test]
+fn threads_from_channel_payloads_warn_on_unknown_types() {
+    let c = client();
+    let mut rx = c.subscribe();
+    let thread = AnyThreadChannel::from_channel_payload(
+        &json!({ "id": "1", "type": 99, "guild_id": GUILD, "last_message_id": null }),
+        &c,
+    );
+    assert!(matches!(thread, AnyThreadChannel::Public(_)));
+    let known = AnyThreadChannel::from_channel_payload(&json!({ "id": "2", "type": 12, "guild_id": GUILD }), &c);
+    assert!(matches!(known, AnyThreadChannel::Private(_)));
+    let warnings = drain(&mut rx);
+    assert_eq!(warnings.len(), 1);
+    assert!(warnings[0].starts_with("Unknown guild text channel type: 99\n{"));
+    // The collection builder (THREAD_LIST_SYNC, REST merges) builds Eris's ThreadChannel silently.
+    let _ = AnyThreadChannel::from_payload(&json!({ "id": "3", "type": 99, "guild_id": GUILD }), &c);
+    assert!(drain(&mut rx).is_empty());
 }
 
 // parity: Channel.constructor:id-type, Channel.get:mention:format, Channel.toJSON:props

@@ -486,8 +486,9 @@ async fn multipart_uploads() {
         t.contains("name=\"files[0]\"; filename=\"a.png\"\r\nContent-Type: image/png\r\n\r\nA"),
         "{t}"
     );
+    // A 0-byte file is an empty part (Eris attaches an empty Buffer).
     assert!(
-        !t.contains("files[1]") && t.contains("name=\"files[2]\"; filename=\"c.json\""),
+        t.contains("name=\"files[1]\"; filename=\"empty.txt\"") && t.contains("name=\"files[2]\"; filename=\"c.json\""),
         "{t}"
     );
     assert!(
@@ -519,12 +520,15 @@ async fn multipart_uploads() {
         .await
         .unwrap();
     assert!(server.requests()[3].text().contains("name=\"files[0]\""));
-    let err = h
-        .request(RestRequest::new("POST", "/x").file(Some(RequestFiles::One(file("none", b"")))))
+    // An empty Buffer is a file for Eris: 0 bytes are sent as an empty part.
+    h.request(RestRequest::new("POST", "/x").file(Some(RequestFiles::One(file("empty.txt", b"")))))
         .await
-        .unwrap_err();
-    assert_eq!(err.to_string(), "Invalid file object");
-    assert_eq!(server.requests().len(), 4, "nothing sent");
+        .unwrap();
+    assert!(
+        server.requests()[4]
+            .text()
+            .contains("name=\"files[0]\"; filename=\"empty.txt\"")
+    );
 }
 
 // parity: RequestHandler.request:latency-compensation, RequestHandler.request:raw-rest-event, RequestHandler.request:debug-each-response
@@ -790,6 +794,79 @@ async fn timeouts() {
     assert_eq!(err.to_string(), "Request timed out (>100ms) on GET /slow");
 }
 
+/// A server that answers every request with a chunked JSON body, `delay_ms` before the head and
+/// between each of the `chunks` chunks.
+async fn slow_server(delay_ms: u64, chunks: usize) -> u16 {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    tokio::spawn(async move {
+        while let Ok((mut socket, _)) = listener.accept().await {
+            tokio::spawn(async move {
+                let mut buf = vec![0u8; 4096];
+                let _ = socket.read(&mut buf).await;
+                let pause = || tokio::time::sleep(std::time::Duration::from_millis(delay_ms));
+                pause().await;
+                let head = "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ntransfer-encoding: chunked\r\n\r\n";
+                let _ = socket.write_all(head.as_bytes()).await;
+                let _ = socket.write_all(b"1\r\n[\r\n").await;
+                for i in 0..chunks {
+                    pause().await;
+                    let part = if i == 0 { "1".to_string() } else { ",1".to_string() };
+                    let _ = socket
+                        .write_all(format!("{:x}\r\n{part}\r\n", part.len()).as_bytes())
+                        .await;
+                }
+                let _ = socket.write_all(b"1\r\n]\r\n0\r\n\r\n").await;
+            });
+        }
+    });
+    port
+}
+
+fn client_on(port: u16, request_timeout: u64) -> crate::Client {
+    crate::Client::new(
+        "Bot t",
+        crate::ClientOptions {
+            rest: RestOptions {
+                domain: format!("http://127.0.0.1:{port}"),
+                request_timeout,
+                ..RestOptions::default()
+            },
+            ..crate::ClientOptions::default()
+        },
+    )
+    .unwrap()
+}
+
+#[tokio::test]
+async fn the_timeout_counts_time_without_activity() {
+    // Six steps of 80 ms (480 ms in all) under a 200 ms timeout: Node's socket timeout only
+    // fires after 200 ms without anything moving, so the request succeeds.
+    let port = slow_server(80, 5).await;
+    let answer = client_on(port, 200)
+        .request_handler()
+        .request(get("/slow"))
+        .await
+        .unwrap();
+    assert_eq!(answer, serde_json::json!([1, 1, 1, 1, 1]));
+    // A 300 ms silence fails it.
+    let port = slow_server(300, 1).await;
+    let err = client_on(port, 200)
+        .request_handler()
+        .request(get("/slow"))
+        .await
+        .unwrap_err();
+    assert_eq!(err.to_string(), "Request timed out (>200ms) on GET /slow");
+    // 0 disables the timeout, as socket.setTimeout(0) does.
+    let answer = client_on(port, 0)
+        .request_handler()
+        .request(get("/slow"))
+        .await
+        .unwrap();
+    assert_eq!(answer, serde_json::json!([1]));
+}
+
 // parity: RequestHandler.request:https-target
 #[tokio::test]
 async fn an_agent_configures_the_connections() {
@@ -820,5 +897,47 @@ async fn an_agent_configures_the_connections() {
             .get("agent")
             .is_none(),
         "no agent by default"
+    );
+}
+
+#[tokio::test]
+async fn errors_carry_the_servers_reason_phrase() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    // Cloudflare's 520 has no standard phrase: Node's statusMessage is the one sent.
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    tokio::spawn(async move {
+        while let Ok((mut socket, _)) = listener.accept().await {
+            let mut buf = vec![0u8; 4096];
+            let _ = socket.read(&mut buf).await;
+            let _ = socket
+                .write_all(b"HTTP/1.1 520 Origin Error\r\ncontent-length: 2\r\nconnection: close\r\n\r\n{}")
+                .await;
+        }
+    });
+    let c = client_on(port, 2000);
+    let err = c.request_handler().request(get("/x")).await.unwrap_err();
+    assert!(err.to_string().contains("520 Origin Error on GET /api/v10/x"), "{err}");
+}
+
+#[tokio::test]
+async fn a_given_content_type_is_replaced_not_doubled() {
+    let server = MockServer::start().await;
+    let c = client_for(&server);
+    server.respond_json(serde_json::json!({}));
+    let mut request = RestRequest::new("POST", "/x").body(serde_json::json!({ "a": 1 }));
+    request
+        .options
+        .headers
+        .push(("content-type".into(), "text/plain".into()));
+    c.request_handler().request(request).await.unwrap();
+    let sent = server.single();
+    assert_eq!(sent.header("content-type"), Some("application/json"));
+    assert_eq!(
+        sent.headers
+            .iter()
+            .filter(|(k, _)| k.eq_ignore_ascii_case("content-type"))
+            .count(),
+        1
     );
 }

@@ -73,14 +73,22 @@ impl fmt::Debug for SequentialBucket {
     }
 }
 
-/// The handle a job calls when its request is over, so the bucket goes on.
-pub struct Done(Arc<SequentialBucket>);
+/// The handle a job calls when its request is over, so the bucket goes on. Dropping it without
+/// calling it (a request future cancelled, or a panic while it ran) lets the bucket go on too, so
+/// a route is never blocked for good.
+pub struct Done(Option<Arc<SequentialBucket>>);
 
 impl Done {
     /// Lets the bucket run its next request (Eris's callback given to queued functions).
-    pub fn call(self) {
+    pub fn call(mut self) {
+        if let Some(bucket) = self.0.take() {
+            Self::release(&bucket);
+        }
+    }
+
+    fn release(bucket: &Arc<SequentialBucket>) {
         let more = {
-            let mut s = self.0.lock();
+            let mut s = bucket.lock();
             if s.queue.is_empty() {
                 s.set_processing(Processing::Idle);
                 false
@@ -89,7 +97,15 @@ impl Done {
             }
         };
         if more {
-            self.0.check(true);
+            bucket.check(true);
+        }
+    }
+}
+
+impl Drop for Done {
+    fn drop(&mut self) {
+        if let Some(bucket) = self.0.take() {
+            Self::release(&bucket);
         }
     }
 }
@@ -163,7 +179,7 @@ impl SequentialBucket {
             self.next_job(&mut s, override_, offset)
         };
         if let Some(job) = job {
-            job(Done(Arc::clone(self)));
+            job(Done(Some(Arc::clone(self))));
         }
     }
 
@@ -201,7 +217,7 @@ impl SequentialBucket {
                     me.next_job(&mut s, true, offset)
                 };
                 if let Some(job) = job {
-                    job(Done(Arc::clone(&me)));
+                    job(Done(Some(Arc::clone(&me))));
                 }
             });
             s.set_processing(Processing::Waiting { id, timer });
@@ -281,6 +297,19 @@ mod tests {
         held.lock().unwrap().take().unwrap().call();
         assert!(!b.processing(), "idle once the queue is empty");
         assert_eq!(b.state().remaining, 3);
+        // A job that drops its handle (its request cancelled or panicked) does not block the
+        // bucket: the next job runs.
+        for _ in 0..2 {
+            let ran = Arc::clone(&ran);
+            b.queue(
+                Box::new(move |done: Done| {
+                    ran.fetch_add(1, Ordering::SeqCst);
+                    drop(done);
+                }),
+                false,
+            );
+        }
+        assert_eq!((ran.load(Ordering::SeqCst), b.queued(), b.processing()), (4, 0, false));
     }
 
     // parity: SequentialBucket.queue:short-unshift

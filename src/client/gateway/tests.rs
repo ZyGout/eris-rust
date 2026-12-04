@@ -548,7 +548,11 @@ fn client_forms() {
     )
     .unwrap();
     let ws = with_headers.to_json()["options"]["ws"].clone();
-    assert_eq!(ws, json!({ "headers": ["Proxy-Authorization"] }), "header values stay out");
+    assert_eq!(
+        ws,
+        json!({ "headers": ["Proxy-Authorization"] }),
+        "header values stay out"
+    );
     assert_eq!(options["shardConcurrency"], "auto");
     assert_eq!(options["maxReconnectAttempts"], Value::Null, "Infinity");
     assert_eq!(options["allowedMentions"]["parse"], json!(["roles", "users"]));

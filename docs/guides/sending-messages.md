@@ -30,7 +30,9 @@ It returns the sent [`Message`](crate::structures::message::Message). Text chann
 and DMs also have a shortcut: `channel.create_message(...)`.
 
 Every content type of the crate has a `Default`: set the fields you need and end with
-`..Default::default()`, as Eris's objects leave out the keys you don't set.
+`..Default::default()`. The optional fields you leave unset are not sent, as Eris leaves out
+the keys you don't set; a field `index.d.ts` requires (a poll's `duration`, for example) is
+always sent, so give it a value.
 
 ## Embeds
 
@@ -238,7 +240,7 @@ let answer = |answer: &str| PollAnswer {
 let poll = PollCreateOptions {
     question: text("Next game night?"),
     answers: vec![answer("Friday"), answer("Saturday")],
-    duration: 24, // hours
+    duration: 24, // hours: always sent, so set it
     allow_multiselect: false,
     ..PollCreateOptions::default()
 };

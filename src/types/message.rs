@@ -439,12 +439,17 @@ pub struct PollMedia {
 /// An answer of a poll (`PollAnswer`).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct PollAnswer {
-    /// Id of the answer.
-    #[serde(default)]
+    /// Id of the answer, given by Discord (from 1); 0 when sending a new poll, which is then
+    /// sent without it.
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub answer_id: u64,
     /// Text and emoji.
     #[serde(default)]
     pub poll_media: PollMedia,
+}
+
+fn is_zero(n: &u64) -> bool {
+    *n == 0
 }
 
 /// The votes of an answer (`PollAnswerCount`).

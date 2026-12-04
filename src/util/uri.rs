@@ -22,8 +22,12 @@ pub fn decode_uri_component(s: &str) -> Option<String> {
     let mut i = 0;
     while i < bytes.len() {
         if bytes[i] == b'%' {
-            let hex = std::str::from_utf8(bytes.get(i + 1..i + 3)?).ok()?;
-            out.push(u8::from_str_radix(hex, 16).ok()?);
+            // Two hex digits exactly: from_str_radix would also take a sign (`%+5`).
+            let hex = bytes.get(i + 1..i + 3)?;
+            if !hex.iter().all(u8::is_ascii_hexdigit) {
+                return None;
+            }
+            out.push(u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok()?);
             i += 3;
         } else {
             out.push(bytes[i]);
@@ -36,6 +40,15 @@ pub fn decode_uri_component(s: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn decoding_needs_two_hex_digits() {
+        // decodeURIComponent throws URIError on these.
+        assert_eq!(decode_uri_component("refund50%+5"), None);
+        assert_eq!(decode_uri_component("%-1"), None);
+        assert_eq!(decode_uri_component("%4"), None);
+        assert_eq!(decode_uri_component("a%20b").as_deref(), Some("a b"));
+    }
 
     #[test]
     fn encodes_like_javascript() {

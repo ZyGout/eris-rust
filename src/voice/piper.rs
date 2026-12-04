@@ -9,8 +9,7 @@ use std::collections::VecDeque;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use bytes::Bytes;
-use http_body_util::{BodyExt, Full};
+use http_body_util::BodyExt;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::AbortHandle;
@@ -734,7 +733,7 @@ async fn open(input: ByteInput) -> Result<Box<dyn AsyncRead + Send + Unpin>> {
 async fn http_reader(url: &str) -> Result<Box<dyn AsyncRead + Send + Unpin>> {
     let client = HttpAgent::build(None);
     let request = hyper::Request::get(url)
-        .body(Full::new(Bytes::new()))
+        .body(crate::rest::request_handler::ActiveBody::empty())
         .map_err(|e| Error::Request(format!("Invalid URL {url}: {e}")))?;
     let response = client
         .request(request)

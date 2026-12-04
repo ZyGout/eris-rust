@@ -211,21 +211,12 @@ impl AnyThreadChannel {
             let raw = type_text(data);
             if json::non_null(data, "guild_id").is_some_and(json::is_truthy) {
                 if json::has(data, "last_message_id") {
-                    client.warn(format!(
-                        "Unknown guild text channel type: {raw}
-{data}"
-                    ));
+                    client.warn(format!("Unknown guild text channel type: {raw}\n{data}"));
                 } else {
-                    client.warn(format!(
-                        "Unknown guild channel type: {raw}
-{data}"
-                    ));
+                    client.warn(format!("Unknown guild channel type: {raw}\n{data}"));
                 }
             } else {
-                client.warn(format!(
-                    "Unknown channel type: {raw}
-{data}"
-                ));
+                client.warn(format!("Unknown channel type: {raw}\n{data}"));
             }
         }
         Self::from_payload(data, client)

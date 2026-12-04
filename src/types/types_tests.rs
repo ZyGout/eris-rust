@@ -1072,3 +1072,20 @@ fn guild_creation_types_and_integration_options() {
         round_trip(json!({ "enableEmoticons": "true", "expireBehavior": "0", "expireGracePeriod": "7" }));
     assert_eq!(options.expire_grace_period.as_deref(), Some("7"));
 }
+
+#[test]
+fn a_new_poll_answer_has_no_id() {
+    use crate::types::message::{PollAnswer, PollMedia};
+    let answer = PollAnswer {
+        poll_media: PollMedia {
+            text: Some("Friday".into()),
+            ..PollMedia::default()
+        },
+        ..PollAnswer::default()
+    };
+    // Discord gives the ids (from 1): a new answer is sent without one.
+    assert!(serde_json::to_value(&answer).unwrap().get("answer_id").is_none());
+    let read: PollAnswer =
+        serde_json::from_value(serde_json::json!({ "answer_id": 2, "poll_media": { "text": "x" } })).unwrap();
+    assert_eq!(serde_json::to_value(&read).unwrap()["answer_id"], 2);
+}
