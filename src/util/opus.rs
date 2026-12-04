@@ -73,7 +73,15 @@ pub fn create_opus(sampling_rate: u32, channels: usize, bitrate: i32) -> Result<
         i32::try_from(sampling_rate).map_err(|_| Error::Voice(format!("Invalid sampling rate: {sampling_rate}")))?;
     let mut encoder = OpusEncoder::new(rate, channels, Application::Audio)
         .map_err(|e| Error::Voice(format!("Opus encoder failed: {e}")))?;
-    encoder.bitrate_bps = bitrate;
+    // libopus's sentinels, which Eris's encoders take: OPUS_BITRATE_MAX (-1) is the highest
+    // rate (the encoder clamps it), OPUS_AUTO (-1000) lets the encoder decide; any other rate
+    // of 0 or less is refused at once (libopus fails), not frame after frame.
+    match bitrate {
+        -1 => encoder.bitrate_bps = i32::MAX,
+        -1000 => {}
+        b if b <= 0 => return Err(Error::Voice(format!("Invalid bitrate: {b}"))),
+        b => encoder.bitrate_bps = b,
+    }
     Ok(Opus {
         encoder,
         decoder: None,
@@ -115,5 +123,10 @@ mod tests {
         // The codec is compiled in: only invalid parameters fail.
         assert!(create_opus(44100, 2, 64000).is_err());
         assert!(create_opus(48000, 3, 64000).is_err());
+        // The sentinels of libopus; another rate of 0 or less is refused.
+        assert!(create_opus(48000, 2, -1).is_ok() && create_opus(48000, 2, -1000).is_ok());
+        assert!(create_opus(48000, 2, 0).is_err() && create_opus(48000, 2, -5).is_err());
+        let mut max = create_opus(48000, 2, -1).unwrap();
+        assert!(max.encode(&tone(960), 960).is_ok());
     }
 }

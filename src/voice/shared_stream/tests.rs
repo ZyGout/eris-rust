@@ -305,3 +305,15 @@ async fn a_connection_added_again_after_its_ready_hook_fired_is_hooked_again() {
     stream.add(vc.clone());
     assert!(hooked(&stream), "a new hook for the next ready");
 }
+
+#[test]
+fn the_bitrate_is_settable() {
+    // Eris's bitrate is a writable property, read when the next encoder is made.
+    let stream = SharedStream::new();
+    assert_eq!(stream.bitrate(), 64000);
+    stream.set_bitrate(96000);
+    assert_eq!(stream.bitrate(), 96000);
+    let vc = crate::voice::test_support::connection(crate::voice::VoiceConnectionOptions::default());
+    vc.set_bitrate(-1);
+    assert_eq!(vc.bitrate(), -1);
+}

@@ -286,4 +286,10 @@ async fn add_keeps_the_existing_connection() {
     let second = manager.add(connection(VoiceConnectionOptions::default()));
     assert!(first == second);
     assert_eq!(manager.len(), 1);
+    // The Collection methods Eris's manager inherits.
+    assert!(manager.has(guild()) && manager.keys() == vec![guild()]);
+    assert!(manager.find(|c| c.id() == guild()).is_some());
+    assert_eq!(manager.filter(|c| c.ready()).len(), 0);
+    assert!(manager.remove(guild()).is_some_and(|c| c == first));
+    assert!(manager.is_empty() && manager.remove(guild()).is_none());
 }

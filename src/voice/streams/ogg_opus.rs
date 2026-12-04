@@ -17,10 +17,10 @@ pub struct OggOpusTransformer {
     bitstream: Option<u32>,
     /// The Opus head packet, as text (Eris's `head`).
     head: Option<String>,
-    /// The start of a packet continued on the next page.
-    pending: Vec<u8>,
-    /// Whether the packet continued across pages outgrew [`MAX_PENDING`] (it is dropped).
-    overflow: bool,
+    /// Per stream serial: the start of a packet continued on the next page of that stream, and
+    /// whether it outgrew [`MAX_PENDING`] (it is then dropped). Each stream of a file keeps its
+    /// own, so the pages of two streams are never joined.
+    pending: std::collections::HashMap<u32, (Vec<u8>, bool)>,
 }
 
 impl Default for OggOpusTransformer {
@@ -45,8 +45,7 @@ impl OggOpusTransformer {
             remainder: Vec::new(),
             bitstream: None,
             head: None,
-            pending: Vec::new(),
-            overflow: false,
+            pending: std::collections::HashMap::new(),
         }
     }
 
@@ -69,10 +68,14 @@ impl OggOpusTransformer {
         }
         let type_flag = buf[*index + 5];
         let continued = type_flag & 1 != 0;
-        if continued && self.pending.is_empty() && !self.overflow && type_flag == 1 {
+        let bitstream = u32::from_be_bytes([buf[*index + 14], buf[*index + 15], buf[*index + 16], buf[*index + 17]]);
+        let has_pending = self
+            .pending
+            .get(&bitstream)
+            .is_some_and(|(pending, overflow)| !pending.is_empty() || *overflow);
+        if continued && !has_pending && type_flag == 1 {
             return Err(Error::Voice("OGG continued page not supported".to_string()));
         }
-        let bitstream = u32::from_be_bytes([buf[*index + 14], buf[*index + 15], buf[*index + 16], buf[*index + 17]]);
         *index += 26;
         let segment_count = usize::from(buf[*index]);
         if buf.len() - *index - 1 < segment_count {
@@ -99,20 +102,21 @@ impl OggOpusTransformer {
             return Ok(Page::NeedMore);
         }
         *index = body;
+        let (mut pending, mut overflow) = self.pending.remove(&bitstream).unwrap_or_default();
         if !continued {
-            // A packet left unfinished by the previous page is lost.
-            self.pending.clear();
-            self.overflow = false;
+            // A packet left unfinished by the previous page of this stream is lost.
+            pending.clear();
+            overflow = false;
         }
         let mut first = true;
         for segment in segments {
             let mut packet = buf[*index..*index + segment].to_vec();
             *index += segment;
-            if first && continued && (!self.pending.is_empty() || self.overflow) {
-                let mut joined = std::mem::take(&mut self.pending);
+            if first && continued && (!pending.is_empty() || overflow) {
+                let mut joined = std::mem::take(&mut pending);
                 joined.extend_from_slice(&packet);
                 packet = joined;
-                if std::mem::take(&mut self.overflow) || packet.len() > MAX_PENDING {
+                if std::mem::take(&mut overflow) || packet.len() > MAX_PENDING {
                     out.debug
                         .push(format!("Dropped an Ogg packet larger than {MAX_PENDING} bytes"));
                     first = false;
@@ -125,19 +129,22 @@ impl OggOpusTransformer {
         if trailing > 0 {
             let part = &buf[*index..*index + trailing];
             if !(first && continued) {
-                self.pending.clear();
-                self.overflow = false;
+                pending.clear();
+                overflow = false;
             }
-            if !self.overflow {
-                if self.pending.len() + part.len() > MAX_PENDING {
+            if !overflow {
+                if pending.len() + part.len() > MAX_PENDING {
                     // Too large to be an audio packet: its bytes are not kept.
-                    self.pending.clear();
-                    self.overflow = true;
+                    pending.clear();
+                    overflow = true;
                 } else {
-                    self.pending.extend_from_slice(part);
+                    pending.extend_from_slice(part);
                 }
             }
             *index += trailing;
+        }
+        if !pending.is_empty() || overflow {
+            self.pending.insert(bitstream, (pending, overflow));
         }
         Ok(Page::Read)
     }
@@ -238,6 +245,21 @@ pub(crate) mod tests {
         (out, steps)
     }
 
+    #[test]
+    fn each_stream_keeps_its_own_continued_packet() {
+        // Stream 5 starts a packet of 300 bytes (255 + 45) that continues on its next page;
+        // a page of stream 9 comes in between and must neither clear nor extend it.
+        let mut t = OggOpusTransformer::default();
+        let mut stream = packets_page(5, &[&opus_head()]);
+        stream.extend(page(0, 5, &[255], &[1u8; 255]));
+        stream.extend(packets_page(9, &[b"other"]));
+        stream.extend(page(1, 5, &[45, 3], &[[2u8; 45].as_slice(), b"end"].concat()));
+        let (out, _) = run(&mut t, &[&stream]);
+        let mut joined = vec![1u8; 255];
+        joined.extend_from_slice(&[2u8; 45]);
+        assert_eq!(out.packets, vec![joined, b"end".to_vec()]);
+    }
+
     // parity: OggOpusTransformer.constructor:state, OggOpusTransformer.process:head, OggOpusTransformer.process:tags, OggOpusTransformer.process:packets, OggOpusTransformer.process:lacing, OggOpusTransformer._transform:complete
     #[test]
     fn demuxes_opus_packets() {
@@ -319,7 +341,7 @@ pub(crate) mod tests {
         }
         stream.extend(page(1, 5, &[3, 2], b"endok"));
         let (out, _) = run(&mut t, &[&stream]);
-        assert!(t.pending.len() <= MAX_PENDING);
+        assert!(t.pending.values().all(|(p, _)| p.len() <= MAX_PENDING));
         assert_eq!(out.packets, vec![b"ok".to_vec()]);
         assert_eq!(
             out.debug.last().unwrap(),

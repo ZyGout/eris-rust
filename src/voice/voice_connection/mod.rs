@@ -315,6 +315,8 @@ pub(crate) struct VcInner {
     pub events: Emitter<VoiceConnectionEvent>,
     /// The voice server is reached with `ws://` (tests).
     pub insecure: AtomicBool,
+    /// The Opus bitrate of the next encoder (Eris's `bitrate`, read when an encoder is made).
+    pub bitrate: Arc<std::sync::atomic::AtomicI32>,
 }
 
 /// A connection to a voice server (Eris's `VoiceConnection`). Cloning gives a handle to the same
@@ -338,9 +340,10 @@ pub(crate) struct Ctx<'a> {
     pub out: Vec<VoiceConnectionEvent>,
     /// Received voice to deliver to the receive streams.
     pub data: Vec<(VoiceDataStream, VoiceData)>,
-    /// Whether the player stops once the lock is released (its events reach hooks at once,
-    /// and a hook may call back into the connection).
-    pub stop_piper: bool,
+    /// The pipeline the player stops once the lock is released (its events reach hooks at
+    /// once, and a hook may call back into the connection): the one current when the playback
+    /// stopped, so a playback started meanwhile on another thread is left alone.
+    pub stop_piper: Option<u64>,
 }
 
 impl Ctx<'_> {
@@ -572,11 +575,13 @@ impl VoiceConnection {
             state: Mutex::new(VcState::new()),
             events: Emitter::default(),
             insecure: AtomicBool::new(false),
+            bitrate: Arc::new(std::sync::atomic::AtomicI32::new(BITRATE)),
         });
         if let Some(converter) = converter {
+            let bitrate = Arc::clone(&inner.bitrate);
             let piper = Piper::new(
                 converter.cmd.clone(),
-                Arc::new(|| create_opus(SAMPLING_RATE, CHANNELS, BITRATE)),
+                Arc::new(move || create_opus(SAMPLING_RATE, CHANNELS, bitrate.load(Ordering::Relaxed))),
             );
             if !converter.libopus {
                 piper.set_libopus(false);
@@ -599,7 +604,7 @@ impl VoiceConnection {
             st: self.inner.state.lock().unwrap_or_else(PoisonError::into_inner),
             out: Vec::new(),
             data: Vec::new(),
-            stop_piper: false,
+            stop_piper: None,
         };
         let result = f(&mut ctx);
         let Ctx {
@@ -610,9 +615,11 @@ impl VoiceConnection {
             ..
         } = ctx;
         drop(st);
-        if stop_piper && let Some(piper) = self.piper() {
-            piper.stop(None, None);
-            piper.reset_packets();
+        if let Some(generation) = stop_piper
+            && let Some(piper) = self.piper()
+        {
+            piper.stop(None, Some(generation));
+            piper.reset_packets_of(generation);
         }
         for event in out {
             self.inner.events.emit(event);
@@ -718,9 +725,15 @@ impl VoiceConnection {
         FRAME_SIZE * CHANNELS * 2
     }
 
-    /// The Opus bitrate (64000).
+    /// The Opus bitrate of the next playback (Eris's `bitrate`, 64000 by default).
     pub fn bitrate(&self) -> i32 {
-        BITRATE
+        self.inner.bitrate.load(Ordering::Relaxed)
+    }
+
+    /// Sets the Opus bitrate (Eris's writable `bitrate`): the encoder of the next playback uses
+    /// it; -1 is the highest rate and -1000 lets the encoder decide, as in libopus.
+    pub fn set_bitrate(&self, bitrate: i32) {
+        self.inner.bitrate.store(bitrate, Ordering::Relaxed);
     }
 
     /// Whether the connection plays a shared stream.

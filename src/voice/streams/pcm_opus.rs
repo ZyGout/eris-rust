@@ -33,14 +33,26 @@ impl fmt::Debug for PcmOpusOptions {
     }
 }
 
-/// The PCM encoder.
-#[derive(Debug)]
+/// The PCM encoder. Its `Debug` leaves out the buffered PCM bytes (Eris's inspect skips its
+/// `_remainder`).
 pub struct PcmOpusTransformer {
     base: BaseTransformer,
     opus: Opus,
     frame_size: usize,
     pcm_size: usize,
     remainder: Vec<u8>,
+}
+
+impl std::fmt::Debug for PcmOpusTransformer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PcmOpusTransformer")
+            .field("base", &self.base)
+            .field("opus", &self.opus)
+            .field("frame_size", &self.frame_size)
+            .field("pcm_size", &self.pcm_size)
+            .field("remainder_len", &self.remainder.len())
+            .finish()
+    }
 }
 
 impl PcmOpusTransformer {

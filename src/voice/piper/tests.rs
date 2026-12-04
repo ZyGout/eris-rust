@@ -201,7 +201,10 @@ async fn plays_ogg() {
 async fn plays_dca_webm_and_packets() {
     let piper = Piper::new(None, factory());
     let mut events = piper.events().subscribe();
-    let mut dca = 3i16.to_le_bytes().to_vec();
+    // A zero-length frame comes out of the demuxer empty: Node drops that push, so does the
+    // pipeline.
+    let mut dca = 0i16.to_le_bytes().to_vec();
+    dca.extend_from_slice(&3i16.to_le_bytes());
     dca.extend_from_slice(b"abc");
     assert!(piper.encode(reader(vec![dca]), &opts(Some(AudioFormat::Dca))));
     until_stop(&mut events).await;

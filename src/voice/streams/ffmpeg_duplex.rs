@@ -35,7 +35,6 @@ pub struct FfmpegExit {
 
 struct Running {
     kill: Option<oneshot::Sender<()>>,
-    exit: Option<oneshot::Receiver<FfmpegExit>>,
 }
 
 /// An FFmpeg process with its input and output.
@@ -46,6 +45,9 @@ pub struct FfmpegDuplex {
     stdin: Option<ChildStdin>,
     stdout: Option<ChildStdout>,
     running: Arc<Mutex<Option<Running>>>,
+    /// The exit of the running process, kept here while awaited, so a cancelled `wait` loses
+    /// nothing.
+    exit_rx: Option<oneshot::Receiver<FfmpegExit>>,
     exit: Option<FfmpegExit>,
     encoding: Option<String>,
 }
@@ -77,6 +79,7 @@ impl FfmpegDuplex {
             stdin: None,
             stdout: None,
             running: Arc::new(Mutex::new(None)),
+            exit_rx: None,
             exit: None,
             encoding: None,
         }
@@ -100,8 +103,19 @@ impl FfmpegDuplex {
     }
 
     /// Starts the process with its arguments (Eris's `spawn`). A spawn failure (FFmpeg not found)
-    /// is returned with its reason. The process is killed if the duplex is dropped.
+    /// is returned with its reason. The process is killed if the duplex is dropped. A duplex
+    /// runs one process at a time: a spawn while the previous one runs is refused (the halves
+    /// and the exit of one duplex cannot belong to two processes).
     pub fn spawn(&mut self, args: &[String]) -> Result<&mut Self> {
+        let running = self
+            .running
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .as_ref()
+            .is_some_and(|r| r.kill.is_some());
+        if running {
+            return Err(Error::Voice(format!("{} is already running", self.command)));
+        }
         let mut child = Command::new(&self.command)
             .args(args)
             .stdin(Stdio::piped())
@@ -115,10 +129,9 @@ impl FfmpegDuplex {
         let mut stderr = child.stderr.take();
         let (kill_tx, kill_rx) = oneshot::channel::<()>();
         let (exit_tx, exit_rx) = oneshot::channel();
-        *self.running.lock().unwrap_or_else(PoisonError::into_inner) = Some(Running {
-            kill: Some(kill_tx),
-            exit: Some(exit_rx),
-        });
+        *self.running.lock().unwrap_or_else(PoisonError::into_inner) = Some(Running { kill: Some(kill_tx) });
+        self.exit_rx = Some(exit_rx);
+        self.exit = None;
         let running = Arc::clone(&self.running);
         tokio::spawn(async move {
             let collect = async {
@@ -164,7 +177,9 @@ impl FfmpegDuplex {
     }
 
     /// Stops the process (Eris's `kill`): it is terminated at once (`SIGKILL` on Unix,
-    /// `TerminateProcess` on Windows). Does nothing before `spawn` or after the exit.
+    /// `TerminateProcess` on Windows), where Eris sends `SIGTERM` and `SIGKILL` 2 seconds later
+    /// (tokio's child offers no other signal; FFmpeg's output is discarded anyway). Does nothing
+    /// before `spawn` or after the exit.
     pub fn kill(&mut self) {
         let kill = self
             .running
@@ -189,7 +204,8 @@ impl FfmpegDuplex {
     }
 
     /// Writes input to the process (Eris's `write`). A failure (the process stopped reading) is
-    /// ignored, as Eris ignores the errors of stdin.
+    /// ignored, as Eris ignores the errors of stdin. Before `spawn`, nothing is kept (Eris
+    /// buffers it): spawn first.
     pub async fn write(&mut self, chunk: &[u8]) {
         if let Some(stdin) = &mut self.stdin
             && stdin.write_all(chunk).await.is_err()
@@ -239,19 +255,17 @@ impl FfmpegDuplex {
     }
 
     /// Waits for the process to exit and reports it: `Ok` for an exit code of 0 or a kill, an
-    /// error `Command failed: <stderr>` otherwise (Eris emits it as `error`, then `close`).
+    /// error `Command failed: <stderr>` otherwise (Eris emits it as `error`, then `close`; the
+    /// code, signal and `killed` it attaches to the error are in [`FfmpegDuplex::exit`]).
     pub async fn wait(&mut self) -> Result<()> {
         if self.exit.is_none() {
-            let rx = self
-                .running
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .as_mut()
-                .and_then(|r| r.exit.take());
-            let Some(rx) = rx else {
+            let Some(rx) = self.exit_rx.as_mut() else {
                 return Ok(());
             };
-            self.exit = rx.await.ok();
+            // Awaited in place: if this future is dropped, the next wait still gets the exit.
+            let exit = rx.await.ok();
+            self.exit_rx = None;
+            self.exit = exit;
         }
         match &self.exit {
             Some(exit) if !exit.killed && (exit.code != Some(0) || exit.signal.is_some()) => {
@@ -355,6 +369,32 @@ pub(crate) mod tests {
         assert!(err.to_string().starts_with("Command failed: boom"), "{err}");
         let exit = d.exit().unwrap();
         assert_eq!((exit.code, exit.killed), (Some(3), false));
+    }
+
+    #[tokio::test]
+    async fn a_cancelled_wait_loses_nothing_and_one_process_runs_at_a_time() {
+        let (cmd, args) = sleeper();
+        let mut d = FfmpegDuplex::create(cmd.clone(), &args, &FfmpegOptions::default()).unwrap();
+        // A second spawn while the first runs is refused.
+        assert!(d.spawn(&args).is_err());
+        // A wait cut short keeps the exit for the next one.
+        let cut = tokio::time::timeout(std::time::Duration::from_millis(50), d.wait()).await;
+        assert!(cut.is_err(), "still running");
+        d.kill();
+        assert!(d.wait().await.is_ok());
+        assert!(d.exit().unwrap().killed);
+        // Once it exited, the duplex can run another process, whose exit is its own.
+        let (fcmd, fargs) = failing();
+        d.command = fcmd;
+        d.spawn(&fargs).unwrap();
+        assert!(
+            d.wait()
+                .await
+                .unwrap_err()
+                .to_string()
+                .starts_with("Command failed: boom")
+        );
+        assert!(!d.exit().unwrap().killed);
     }
 
     // parity: FFmpegDuplex.spawn:killed, FFmpegDuplex.spawn:kill

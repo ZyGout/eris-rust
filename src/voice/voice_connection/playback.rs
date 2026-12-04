@@ -175,8 +175,9 @@ impl Ctx<'_> {
         self.st.ended = true;
         self.st.send_timer = None;
         self.st.current = None;
-        // The player stops (and drops its packets) once the lock is released.
-        self.stop_piper = true;
+        // The player stops (and drops its packets) once the lock is released: the pipeline current
+        // now, not one a play on another thread starts meanwhile.
+        self.stop_piper = Some(self.piper().map_or(0, |p| p.generation()));
         if self.st.secret.is_some() {
             for _ in 0..5 {
                 self.send_audio_frame(&SILENCE_FRAME, FRAME_SIZE);

@@ -162,6 +162,32 @@ impl VoiceConnectionManager {
         self.state().connections.is_empty()
     }
 
+    /// Whether a guild has a connection (Eris's manager is a `Collection`: `has`).
+    pub fn has(&self, guild_id: GuildId) -> bool {
+        self.state().connections.contains_key(&guild_id)
+    }
+
+    /// The guilds with a connection (`keys`).
+    pub fn keys(&self) -> Vec<GuildId> {
+        self.state().connections.keys().copied().collect()
+    }
+
+    /// Takes a connection out of the manager without disconnecting it (`remove`); `leave`
+    /// disconnects and removes.
+    pub fn remove(&self, guild_id: GuildId) -> Option<VoiceConnection> {
+        self.state().connections.shift_remove(&guild_id)
+    }
+
+    /// The first connection that satisfies the predicate (`find`).
+    pub fn find(&self, mut f: impl FnMut(&VoiceConnection) -> bool) -> Option<VoiceConnection> {
+        self.values().into_iter().find(|c| f(c))
+    }
+
+    /// The connections that satisfy the predicate (`filter`).
+    pub fn filter(&self, mut f: impl FnMut(&VoiceConnection) -> bool) -> Vec<VoiceConnection> {
+        self.values().into_iter().filter(|c| f(c)).collect()
+    }
+
     /// The guilds with a pending join, and the channel each waits for.
     pub fn pending_guilds(&self) -> Vec<(GuildId, ChannelId)> {
         self.state().pending.iter().map(|(g, p)| (*g, p.channel_id)).collect()

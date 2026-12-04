@@ -64,6 +64,8 @@ struct StreamInner {
     piper: Piper,
     events: Emitter<SharedStreamEvent>,
     state: Mutex<StreamState>,
+    /// The Opus bitrate of the next encoder (Eris's `bitrate`).
+    bitrate: Arc<std::sync::atomic::AtomicI32>,
 }
 
 /// One audio source played to several voice connections at once (Eris's `SharedStream`).
@@ -110,9 +112,17 @@ impl SharedStream {
     /// converter of the machine; the player's errors are the stream's.
     pub fn new() -> Self {
         let converter = ConverterCommand::get();
+        let bitrate = Arc::new(std::sync::atomic::AtomicI32::new(BITRATE));
+        let encoder_bitrate = Arc::clone(&bitrate);
         let piper = Piper::new(
             converter.cmd.clone(),
-            Arc::new(|| create_opus(SAMPLING_RATE, CHANNELS, BITRATE)),
+            Arc::new(move || {
+                create_opus(
+                    SAMPLING_RATE,
+                    CHANNELS,
+                    encoder_bitrate.load(std::sync::atomic::Ordering::Relaxed),
+                )
+            }),
         );
         if !converter.libopus {
             piper.set_libopus(false);
@@ -120,6 +130,7 @@ impl SharedStream {
         let inner = Arc::new_cyclic(|me| StreamInner {
             me: me.clone(),
             piper,
+            bitrate,
             events: Emitter::default(),
             state: Mutex::new(StreamState {
                 connections: IndexMap::new(),
@@ -175,9 +186,15 @@ impl SharedStream {
         CHANNELS
     }
 
-    /// The bitrate (64000).
+    /// The Opus bitrate of the next playback (Eris's `bitrate`, 64000 by default).
     pub fn bitrate(&self) -> i32 {
-        BITRATE
+        self.inner.bitrate.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Sets the Opus bitrate (Eris's writable `bitrate`): the encoder of the next playback uses
+    /// it; -1 is the highest rate and -1000 lets the encoder decide, as in libopus.
+    pub fn set_bitrate(&self, bitrate: i32) {
+        self.inner.bitrate.store(bitrate, std::sync::atomic::Ordering::Relaxed);
     }
 
     /// The connections the stream plays to.
