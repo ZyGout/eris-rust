@@ -43,6 +43,11 @@ pub struct Bucket {
     pub reserved_tokens: u64,
     latency_ref: Arc<Mutex<LatencyRef>>,
     state: Mutex<State>,
+    /// Held while callbacks run: Eris runs them in queue order on its one thread, so two checks
+    /// on two threads must not interleave theirs. A check that finds it held asks the running
+    /// one for another round.
+    running: Mutex<()>,
+    recheck: std::sync::atomic::AtomicBool,
 }
 
 impl fmt::Debug for Bucket {
@@ -56,6 +61,7 @@ impl fmt::Debug for Bucket {
             .field("last_reset", &s.last_reset)
             .field("tokens", &s.tokens)
             .field("last_send", &s.last_send)
+            .field("latency", &self.latency())
             .finish()
     }
 }
@@ -77,7 +83,14 @@ impl Bucket {
                 timeout: None,
                 queue: VecDeque::new(),
             }),
+            running: Mutex::new(()),
+            recheck: std::sync::atomic::AtomicBool::new(false),
         })
+    }
+
+    /// The latency reference (Eris's `latencyRef`).
+    pub fn latency_ref(&self) -> Arc<Mutex<LatencyRef>> {
+        Arc::clone(&self.latency_ref)
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, State> {
@@ -118,8 +131,26 @@ impl Bucket {
         self.check();
     }
 
-    /// Runs the callbacks the tokens allow, then re-arms a timer when callbacks remain.
+    /// Runs the callbacks the tokens allow, then re-arms a timer when callbacks remain. The
+    /// callbacks run in queue order, one check at a time.
     pub fn check(self: &Arc<Self>) {
+        use std::sync::atomic::Ordering;
+        let Ok(_running) = self.running.try_lock() else {
+            // Another check runs callbacks (or this is a callback checking again): it takes
+            // one more round once done.
+            self.recheck.store(true, Ordering::SeqCst);
+            return;
+        };
+        loop {
+            self.recheck.store(false, Ordering::SeqCst);
+            self.check_once();
+            if !self.recheck.load(Ordering::SeqCst) {
+                break;
+            }
+        }
+    }
+
+    fn check_once(self: &Arc<Self>) {
         let latency = self.latency();
         let mut run_now = Vec::new();
         {
@@ -197,7 +228,7 @@ mod tests {
         assert_eq!((b.tokens(), b.last_reset(), b.last_send()), (0, 0, 0));
         assert_eq!(
             format!("{b:?}"),
-            "Bucket { token_limit: 5, interval: 1000, reserved_tokens: 0, last_reset: 0, tokens: 0, last_send: 0 }"
+            "Bucket { token_limit: 5, interval: 1000, reserved_tokens: 0, last_reset: 0, tokens: 0, last_send: 0, latency: 0 }"
         );
     }
 
@@ -266,5 +297,38 @@ mod tests {
         assert!(b.last_send() > now_ms());
         tokio::time::sleep(Duration::from_millis(150)).await;
         assert_eq!(*log.lock().unwrap(), vec![1, 2]);
+    }
+}
+
+#[cfg(test)]
+mod ordering_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[tokio::test]
+    async fn a_callback_that_queues_again_neither_deadlocks_nor_loses_it() {
+        // Callbacks run one check at a time; a callback queueing another (a check from inside)
+        // asks the running check for another round instead of waiting for itself.
+        let b = Bucket::new(10, 1000, BucketOptions::default());
+        let order = Arc::new(Mutex::new(Vec::new()));
+        let ran = Arc::new(AtomicUsize::new(0));
+        let (inner_b, inner_order, inner_ran) = (Arc::clone(&b), Arc::clone(&order), Arc::clone(&ran));
+        b.queue(
+            Box::new(move || {
+                inner_order.lock().unwrap().push(1);
+                inner_ran.fetch_add(1, Ordering::SeqCst);
+                let (o, r) = (Arc::clone(&inner_order), Arc::clone(&inner_ran));
+                inner_b.queue(
+                    Box::new(move || {
+                        o.lock().unwrap().push(2);
+                        r.fetch_add(1, Ordering::SeqCst);
+                    }),
+                    false,
+                );
+            }),
+            false,
+        );
+        assert_eq!(ran.load(Ordering::SeqCst), 2);
+        assert_eq!(*order.lock().unwrap(), vec![1, 2]);
     }
 }

@@ -69,6 +69,10 @@ impl fmt::Debug for SequentialBucket {
             .field("reset", &s.counters.reset)
             .field("processing", &!matches!(s.processing, Processing::Idle))
             .field("last", &s.counters.last)
+            .field(
+                "latency_ref",
+                &*self.latency_ref.lock().unwrap_or_else(PoisonError::into_inner),
+            )
             .finish()
     }
 }
@@ -111,6 +115,29 @@ impl Drop for Done {
 }
 
 impl SequentialBucket {
+    /// The latency reference (Eris's `latencyRef`).
+    pub fn latency_ref(&self) -> Arc<Mutex<LatencyRef>> {
+        Arc::clone(&self.latency_ref)
+    }
+
+    /// The JSON form of the bucket as Eris's handler writes it: its counters, whether it is
+    /// processing, and its latency reference.
+    pub fn to_json(&self) -> serde_json::Value {
+        let (counters, processing) = {
+            let s = self.lock();
+            (s.counters, !matches!(s.processing, Processing::Idle))
+        };
+        let latency_ref = self.latency_ref.lock().unwrap_or_else(PoisonError::into_inner).clone();
+        serde_json::json!({
+            "limit": counters.limit,
+            "remaining": counters.remaining,
+            "reset": counters.reset,
+            "processing": processing,
+            "latencyRef": latency_ref,
+            "last": counters.last,
+        })
+    }
+
     /// A bucket with `limit` requests per interval, spaced by the latency of `latency_ref`
     /// (Eris's default reference has a latency of 0).
     pub fn new(limit: u64, latency_ref: Option<Arc<Mutex<LatencyRef>>>) -> Arc<Self> {
@@ -118,7 +145,7 @@ impl SequentialBucket {
             state: Mutex::new(State {
                 counters: BucketState {
                     limit,
-                    remaining: limit as i64,
+                    remaining: i64::try_from(limit).unwrap_or(i64::MAX),
                     reset: 0,
                     last: 0,
                 },
@@ -196,7 +223,7 @@ impl SequentialBucket {
         let now = now_ms();
         if s.counters.reset == 0 || s.counters.reset < now - offset {
             s.counters.reset = now - offset;
-            s.counters.remaining = s.counters.limit as i64;
+            s.counters.remaining = i64::try_from(s.counters.limit).unwrap_or(i64::MAX);
         }
         s.counters.last = now;
         if s.counters.remaining <= 0 {
@@ -362,10 +389,37 @@ mod tests {
     #[tokio::test]
     async fn debug_shows_public_fields() {
         let b = SequentialBucket::new(2, None);
-        assert_eq!(
-            format!("{b:?}"),
-            "SequentialBucket { limit: 2, remaining: 2, reset: 0, processing: false, last: 0 }"
+        // Eris's latencyRef is a public property, shown too.
+        assert!(
+            format!("{b:?}").starts_with(
+                "SequentialBucket { limit: 2, remaining: 2, reset: 0, processing: false, last: 0, latency_ref: LatencyRef { latency: 0,"
+            ),
+            "{b:?}"
         );
+        assert_eq!(b.latency_ref().lock().unwrap().latency, 0);
+        let json = b.to_json();
+        assert_eq!(
+            (json["processing"].clone(), json["latencyRef"]["latency"].clone()),
+            (false.into(), 0.into())
+        );
+        // A limit too large for remaining saturates instead of going negative (which would hang
+        // the route): the refill gives i64::MAX, and the job runs.
+        b.update(|s| {
+            s.limit = u64::MAX;
+            s.remaining = 0;
+            s.reset = 0;
+        });
+        let ran = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let flag = Arc::clone(&ran);
+        b.queue(
+            Box::new(move |done: Done| {
+                flag.store(true, std::sync::atomic::Ordering::SeqCst);
+                done.call();
+            }),
+            false,
+        );
+        assert!(ran.load(std::sync::atomic::Ordering::SeqCst));
+        assert_eq!(b.state().remaining, i64::MAX - 1);
     }
 
     /// Jobs queued from other threads while reset timers fire never run two at a time, and

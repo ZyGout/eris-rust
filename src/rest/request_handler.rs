@@ -417,7 +417,7 @@ impl RequestHandler {
         let ratelimits: Map<String, Value> = self
             .lock_ratelimits()
             .iter()
-            .map(|(k, b)| (k.clone(), serde_json::to_value(b.state()).unwrap_or(Value::Null)))
+            .map(|(k, b)| (k.clone(), b.to_json()))
             .collect();
         serde_json::json!({
             "globalBlock": self.global_block(),
