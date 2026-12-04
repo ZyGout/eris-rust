@@ -542,6 +542,19 @@ pub(crate) fn now() -> i64 {
     crate::util::latency::now_ms()
 }
 
+/// The state of a DAVE session (`VoiceDaveSession` of `index.d.ts`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DaveSessionState {
+    /// Whether frames can be encrypted for the call (the group is formed).
+    pub can_encrypt: bool,
+    /// The DAVE protocol version of the session.
+    pub protocol_version: u16,
+    /// Whether the session is ready.
+    pub ready: bool,
+    /// The voice privacy code, once the group is formed.
+    pub voice_privacy_code: Option<String>,
+}
+
 impl VoiceConnection {
     /// A connection for a guild (Eris's constructor): 48 kHz stereo, 20 ms frames, 64 kbit/s;
     /// an unshared connection gets its own player, whose errors it emits.
@@ -881,6 +894,23 @@ impl VoiceConnection {
         self.st().dave_session.is_some()
     }
 
+    /// The state of the DAVE session (Eris's `daveSession`, `VoiceDaveSession` of `index.d.ts`),
+    /// `None` when the call is not end-to-end encrypted. Until it `can_encrypt`, the frames
+    /// sent are dropped.
+    pub fn dave_session(&self) -> Option<DaveSessionState> {
+        let st = self.st();
+        let session = st.dave_session.as_ref()?;
+        Some(DaveSessionState {
+            can_encrypt: session.can_encrypt(),
+            protocol_version: session.protocol_version().get(),
+            ready: session.is_ready(),
+            voice_privacy_code: session
+                .voice_privacy_code()
+                .filter(|c| !c.is_empty())
+                .map(str::to_string),
+        })
+    }
+
     /// The users that decoders exist for (Eris's `opus` map).
     pub fn decoder_users(&self) -> Vec<Option<UserId>> {
         self.st().decoders.keys().copied().collect()
@@ -917,15 +947,25 @@ impl VoiceConnection {
     }
 
     /// The verification code of a user in the end-to-end encrypted call (Eris's
-    /// `getVerificationCode`).
-    pub fn get_verification_code(&self, user_id: UserId) -> Result<String> {
-        let st = self.st();
-        let Some(session) = st.dave_session.as_ref() else {
-            return Err(Error::Voice("The call is not end-to-end encrypted".into()));
+    /// `getVerificationCode`, which returns a promise). The key derivation (scrypt) is slow: it
+    /// runs on a blocking thread, without the connection's lock, so playback and receive go on.
+    pub async fn get_verification_code(&self, user_id: UserId) -> Result<String> {
+        let fingerprints = {
+            let st = self.st();
+            let Some(session) = st.dave_session.as_ref() else {
+                return Err(Error::Voice("The call is not end-to-end encrypted".into()));
+            };
+            session
+                .get_key_fingerprint_pair(0, user_id.get())
+                .map_err(|e| Error::Voice(e.to_string()))?
         };
-        session
-            .get_verification_code(user_id.get())
-            .map_err(|e| Error::Voice(e.to_string()))
+        tokio::task::spawn_blocking(move || {
+            let output =
+                davey::pairwise_fingerprints_internal(fingerprints).map_err(|e| Error::Voice(e.to_string()))?;
+            davey::generate_displayable_code_internal(&output, 45, 5).map_err(|e| Error::Voice(e.to_string()))
+        })
+        .await
+        .map_err(|e| Error::Voice(e.to_string()))?
     }
 
     /// Connects with a voice server update (Eris's `connect`).
@@ -996,6 +1036,9 @@ impl VoiceConnection {
                 "pausedTimestamp": c.paused_timestamp,
                 "pausedTime": c.paused_time,
                 "bufferingTicks": c.buffering_ticks,
+                "options": c.options.to_json(),
+                // A Buffer is written by JSON.stringify as { type: "Buffer", data: [...] }.
+                "buffer": c.buffer.as_ref().map(|b| json!({ "type": "Buffer", "data": b })),
             })),
             "daveProtocolVersion": st.dave_protocol_version,
             "id": self.inner.id,

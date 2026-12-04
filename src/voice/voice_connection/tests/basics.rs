@@ -134,8 +134,10 @@ async fn forms() {
     assert!(format!("{vc:?}").starts_with("VoiceConnection { id: GuildId(100)"));
     assert_eq!(vc.volume(), Some(1.0));
     assert_eq!(vc.voice_privacy_code(), None);
+    assert!(vc.dave_session().is_none());
     assert_eq!(
         vc.get_verification_code(crate::id::UserId::new(2))
+            .await
             .unwrap_err()
             .to_string(),
         "The call is not end-to-end encrypted"

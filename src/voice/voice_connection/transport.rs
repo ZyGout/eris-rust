@@ -244,15 +244,29 @@ impl Ctx<'_> {
         self.st.udp = None;
     }
 
-    /// Eris's `sendUDPPacket`.
+    /// Eris's `sendUDPPacket`: Eris catches what `send` throws (an invalid address or argument)
+    /// and emits it as `error`, but passes no callback, so Node's dgram drops a failed delivery
+    /// (unreachable network, refused, full buffer) without an event; it would otherwise fire for
+    /// every frame of a playback during an outage.
     pub(crate) fn send_udp_packet(&mut self, packet: &[u8]) {
+        use std::io::ErrorKind as K;
         let Some(udp) = &self.st.udp else {
             return;
         };
         match udp.sender.send_to(packet, udp.target) {
             Ok(_) => {}
-            // The send buffer is full: the datagram is dropped, as UDP may.
-            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    K::WouldBlock
+                        | K::Interrupted
+                        | K::TimedOut
+                        | K::ConnectionRefused
+                        | K::ConnectionReset
+                        | K::NetworkUnreachable
+                        | K::HostUnreachable
+                        | K::NetworkDown
+                ) => {}
             Err(e) => self.error(e.into()),
         }
     }

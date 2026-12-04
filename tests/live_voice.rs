@@ -169,6 +169,7 @@ async fn with_someone(
         eprintln!("DAVE group formed; voice privacy code {code}");
         let verification = vc
             .get_verification_code(person)
+            .await
             .expect("a verification code for the member");
         eprintln!("verification code of {person}: {verification}");
     }

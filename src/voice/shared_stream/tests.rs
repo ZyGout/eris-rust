@@ -280,3 +280,28 @@ async fn buffering() {
     assert!(!stream.speaking() && stream.ended());
     drop(tx);
 }
+
+#[tokio::test]
+async fn a_connection_added_again_after_its_ready_hook_fired_is_hooked_again() {
+    // Eris registers a once("ready") listener on every add of a connection that is not ready.
+    let stream = SharedStream::new();
+    let vc = crate::voice::test_support::connection(crate::voice::VoiceConnectionOptions {
+        shared: true,
+        ..Default::default()
+    });
+    assert!(!vc.ready());
+    stream.add(vc.clone());
+    let hooked = |s: &SharedStream| {
+        s.state()
+            .connections
+            .get(&GuildId::new(GUILD))
+            .unwrap()
+            .ready_hook
+            .is_some()
+    };
+    assert!(hooked(&stream));
+    vc.events().emit(VoiceConnectionEvent::Ready);
+    assert!(!hooked(&stream), "the spent hook is forgotten");
+    stream.add(vc.clone());
+    assert!(hooked(&stream), "a new hook for the next ready");
+}

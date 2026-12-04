@@ -124,8 +124,9 @@ radio.play(AudioSource::from("https://example.com/stream.mp3"), PlayOptions::def
 
 A call is encrypted end to end as soon as two members are in it. Alone in a channel, the bot's
 DAVE group waits for someone to join, and its audio frames are dropped rather than sent
-unencrypted. `connection.voice_privacy_code()` gives the code Discord shows in the call panel,
-and `connection.get_verification_code(user_id)` the code to compare with one member.
+unencrypted. `connection.dave_session()` tells whether the group can encrypt yet,
+`connection.voice_privacy_code()` gives the code Discord shows in the call panel, and
+`connection.get_verification_code(user_id).await` the code to compare with one member.
 
 ## Troubleshooting
 

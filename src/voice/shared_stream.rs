@@ -55,6 +55,8 @@ struct StreamState {
     current: Option<PlaybackState>,
     timer: Option<SendTimer>,
     next_timer: u64,
+    /// Changes with each play and stop: a tick acts only on the playback it was computed for.
+    playback: u64,
 }
 
 struct StreamInner {
@@ -92,8 +94,10 @@ impl Default for SharedStream {
 
 /// What a frame tick does once the stream's lock is released.
 enum Tick {
-    Stop,
+    Stop(u64),
     Frame {
+        playback: u64,
+        delay: u64,
         connections: Vec<VoiceConnection>,
         timestamps: u32,
         speaking: Option<bool>,
@@ -125,6 +129,7 @@ impl SharedStream {
                 current: None,
                 timer: None,
                 next_timer: 0,
+                playback: 0,
             }),
         });
         let weak = Arc::downgrade(&inner);
@@ -220,25 +225,44 @@ impl SharedStream {
             });
             (member.connection.clone(), member.ready_hook.is_some())
         };
-        if connection.ready() {
-            connection.set_speaking(u32::from(self.speaking()), 0);
-        } else if !hooked {
-            // Weak handles: the hook lives in the connection, which must not keep itself alive.
-            let weak = self.inner.me.clone();
-            let target = Arc::downgrade(&connection.inner);
-            let hook = connection.events().once(move |event| {
-                if !matches!(event, VoiceConnectionEvent::Ready) {
-                    return false;
-                }
-                if let (Some(inner), Some(target)) = (weak.upgrade(), target.upgrade()) {
-                    let speaking = SharedStream { inner }.speaking();
-                    VoiceConnection { inner: target }.set_speaking(u32::from(speaking), 0);
-                }
-                true
-            });
-            if let Some(member) = self.state().connections.get_mut(&connection.id()) {
-                member.ready_hook = Some(hook);
+        if hooked {
+            return connection;
+        }
+        // The hook is registered before readiness is read, so a connection turning ready on its
+        // own task in between still gets the speaking state (twice at worst, the same value).
+        // Weak handles: the hook lives in the connection, which must not keep itself alive.
+        let weak = self.inner.me.clone();
+        let target = Arc::downgrade(&connection.inner);
+        let id = connection.id();
+        let hook = connection.events().once(move |event| {
+            if !matches!(event, VoiceConnectionEvent::Ready) {
+                return false;
             }
+            if let Some(inner) = weak.upgrade() {
+                let stream = SharedStream { inner };
+                // Spent: a later add of this connection, not ready again, hooks anew (Eris
+                // registers a once listener on every add).
+                if let Some(member) = stream.state().connections.get_mut(&id) {
+                    member.ready_hook = None;
+                }
+                if let Some(target) = target.upgrade() {
+                    VoiceConnection { inner: target }.set_speaking(u32::from(stream.speaking()), 0);
+                }
+            }
+            true
+        });
+        // Stored before readiness is read: the hook, if it fires from now on, clears it.
+        if let Some(member) = self.state().connections.get_mut(&id) {
+            member.ready_hook = Some(hook);
+        }
+        if connection.ready() {
+            connection.events().off(hook);
+            if let Some(member) = self.state().connections.get_mut(&id)
+                && member.ready_hook == Some(hook)
+            {
+                member.ready_hook = None;
+            }
+            connection.set_speaking(u32::from(self.speaking()), 0);
         }
         connection
     }
@@ -275,6 +299,10 @@ impl SharedStream {
                 ..PlaybackState::default()
             });
             st.playing = true;
+            st.playback += 1;
+            // A tick of an earlier playback, if one is pending, is cancelled: this one starts
+            // its own.
+            st.timer = None;
         }
         self.inner.events.emit(SharedStreamEvent::Start);
         self.send_next();
@@ -306,11 +334,18 @@ impl SharedStream {
 
     /// Stops the playback (Eris's `stopPlaying`); nothing when it already ended.
     pub fn stop_playing(&self) {
+        self.stop_playback(None);
+    }
+
+    /// Stops the playback, only if it is still `playback` when one is given (a tick that found
+    /// the end must not stop a playback started meanwhile).
+    fn stop_playback(&self, playback: Option<u64>) {
         {
             let mut st = self.state();
-            if st.ended {
+            if st.ended || playback.is_some_and(|p| p != st.playback) {
                 return;
             }
+            st.playback += 1;
             st.ended = true;
             st.timer = None;
             st.current = None;
@@ -371,8 +406,9 @@ impl SharedStream {
             if st.current.is_none() {
                 return;
             }
+            let playback = st.playback;
             if !piper.encoding() && piper.data_packet_count() == 0 {
-                Tick::Stop
+                Tick::Stop(playback)
             } else {
                 let connections: Vec<VoiceConnection> = st.connections.values().map(|m| m.connection.clone()).collect();
                 let current = st.current.as_mut().expect("checked");
@@ -413,7 +449,7 @@ impl SharedStream {
                 if stop {
                     Self::increment_timestamps(&connections, timestamps);
                     Self::increment_sequences(&connections);
-                    Tick::Stop
+                    Tick::Stop(playback)
                 } else {
                     if wait.is_none() {
                         current.play_time += duration;
@@ -422,8 +458,9 @@ impl SharedStream {
                         let due = current.start_time + current.paused_time + current.play_time - now();
                         u64::try_from(due.max(0)).unwrap_or(0)
                     });
-                    self.schedule(&mut st, delay);
                     Tick::Frame {
+                        playback,
+                        delay,
                         connections,
                         timestamps,
                         speaking,
@@ -433,8 +470,10 @@ impl SharedStream {
             }
         };
         match tick {
-            Tick::Stop => self.stop_playing(),
+            Tick::Stop(playback) => self.stop_playback(Some(playback)),
             Tick::Frame {
+                playback,
+                delay,
                 connections,
                 timestamps,
                 speaking,
@@ -450,6 +489,13 @@ impl SharedStream {
                     for connection in connections.iter().filter(|c| c.ready()) {
                         connection.send_frame(&packet);
                     }
+                }
+                // The next tick is scheduled once this one is done, as Eris's _send schedules
+                // itself last: two ticks never overlap. Not for a playback stopped or replaced
+                // meanwhile.
+                let mut st = self.state();
+                if st.current.is_some() && st.playback == playback && st.timer.is_none() {
+                    self.schedule(&mut st, delay);
                 }
             }
         }

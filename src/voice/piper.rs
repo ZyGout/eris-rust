@@ -100,7 +100,36 @@ pub struct PlayOptions {
     pub voice_data_timeout: Option<i64>,
 }
 
+impl AudioFormat {
+    /// Eris's name of the format (`"dca"`, `"ogg"`, `"webm"`, `"pcm"`, `"opusPackets"`).
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Dca => "dca",
+            Self::Ogg => "ogg",
+            Self::Webm => "webm",
+            Self::Pcm => "pcm",
+            Self::OpusPackets => "opusPackets",
+            Self::Unknown(name) => name,
+        }
+    }
+}
+
 impl PlayOptions {
+    /// Eris's `current.options` in a connection's JSON form.
+    pub(crate) fn to_json(&self) -> serde_json::Value {
+        serde_json::json!({
+            "format": self.format.as_ref().map(AudioFormat::as_str),
+            "voiceDataTimeout": self.voice_data_timeout,
+            "inlineVolume": self.inline_volume,
+            "inputArgs": self.input_args,
+            "encoderArgs": self.encoder_args,
+            "samplingRate": self.sampling_rate,
+            "frameDuration": self.frame_duration,
+            "frameSize": self.frame_size,
+            "pcmSize": self.pcm_size,
+        })
+    }
+
     /// The options with Eris's defaults for a sampling rate, frame duration and channel count.
     pub(crate) fn resolved(mut self, sampling_rate: u32, frame_duration: u32, channels: usize) -> Self {
         self.voice_data_timeout = Some(self.voice_data_timeout.unwrap_or(2000));

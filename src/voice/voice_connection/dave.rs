@@ -60,8 +60,10 @@ impl Ctx<'_> {
             let Some(session) = self.st.dave_session.as_mut() else {
                 return;
             };
+            // `try { setExternalSender } catch {}`: the stored bytes came from the voice server,
+            // so a decoder panic on them is caught too.
             if let Some(external) = external {
-                let _ = session.set_external_sender(&external);
+                let _ = guarded(|| session.set_external_sender(&external));
             }
             // When upgrading, unencrypted frames are still received until the transition runs.
             if downgraded {

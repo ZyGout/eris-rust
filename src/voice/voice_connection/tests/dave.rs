@@ -115,8 +115,8 @@ async fn audio(server: &VoiceServer) -> Vec<u8> {
     }
 }
 
-fn verification(vc: &VoiceConnection) -> String {
-    vc.get_verification_code(UserId::new(PEER)).unwrap()
+async fn verification(vc: &VoiceConnection) -> String {
+    vc.get_verification_code(UserId::new(PEER)).await.unwrap()
 }
 
 // parity: VoiceConnection.connect:session-dave, VoiceConnection._reinitDaveSession:create, VoiceConnection._reinitDaveSession:key-package, VoiceConnection._handleBinaryMessage:header, VoiceConnection._handleBinaryMessage:external-sender, VoiceConnection._handleBinaryMessage:proposals, VoiceConnection._handleBinaryMessage:commit-welcome, VoiceConnection._handleBinaryMessage:commit-prepare, VoiceConnection.connect:dave-execute-transition, VoiceConnection._executeDaveTransition:execute, VoiceConnection._executeDaveTransition:version, VoiceConnection._executeDaveTransition:done, VoiceConnection._recognizedUsers:users, VoiceConnection._isDaveActive:active, VoiceConnection._sendAudioFrame:dave, VoiceConnection._onUDPMessage:dave, VoiceConnection._daveDecrypt:decrypt, VoiceConnection.getVerificationCode:code, VoiceConnection.get:voicePrivacyCode:code
@@ -165,7 +165,10 @@ async fn encrypted_call() {
         .unwrap();
     assert_eq!(got.data, b"peer audio");
     // Verification codes and the privacy code match the other member's.
-    assert_eq!(verification(&c.vc), peer.get_verification_code(BOT).unwrap());
+    assert_eq!(verification(&c.vc).await, peer.get_verification_code(BOT).unwrap());
+    let state = c.vc.dave_session().expect("a DAVE session");
+    assert!(state.ready && state.can_encrypt && state.protocol_version == 1);
+    assert_eq!(state.voice_privacy_code, c.vc.voice_privacy_code());
     assert_eq!(c.vc.voice_privacy_code().as_deref(), peer.voice_privacy_code());
     assert!(c.vc.voice_privacy_code().is_some());
 }
@@ -530,8 +533,8 @@ async fn members_join_and_leave() {
     );
     // Verification codes: the third member's matches, the revoked peer has none.
     assert_eq!(
-        c.vc.get_verification_code(UserId::new(THIRD)).unwrap(),
+        c.vc.get_verification_code(UserId::new(THIRD)).await.unwrap(),
         third.get_verification_code(BOT).unwrap()
     );
-    assert!(c.vc.get_verification_code(UserId::new(PEER)).is_err());
+    assert!(c.vc.get_verification_code(UserId::new(PEER)).await.is_err());
 }
