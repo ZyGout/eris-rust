@@ -191,8 +191,14 @@ async fn run(
     // its request when it is closed while connecting: the socket and the task end.
     let connected = tokio::select! {
         result = handshake => result,
-        () = abandoned(&mut rx) => {
+        closed = abandoned(&mut rx) => {
             state.store(CLOSED, Ordering::SeqCst);
+            // `ws` aborts the handshake with this error, which reaches the shard's error
+            // listener (Eris keeps it on a socket it closes).
+            if closed {
+                let error = GatewayError::new("WebSocket was closed before the connection was established");
+                report(&listener, |l| l.on_error(generation, Error::Gateway(error)));
+            }
             report(&listener, |l| l.on_close(generation, Some(1006), String::new()));
             return;
         }
@@ -230,7 +236,7 @@ async fn run(
                 Some(Err(error)) => {
                     state.store(CLOSED, Ordering::SeqCst);
                     let (code, reason) = close_frame.take().unwrap_or((1006, String::new()));
-                    if code == 1006 {
+                    if code == 1006 && reported_by_ws(&error) {
                         report(&listener, |l| l.on_error(generation, Error::Gateway(GatewayError::new(error.to_string()))));
                     }
                     report(&listener, |l| l.on_close(generation, Some(code), reason));
@@ -244,15 +250,13 @@ async fn run(
                 }
             },
             command = rx.recv() => match command {
+                // Eris sends without a callback: a failed send is not reported, the socket's close
+                // follows.
                 Some(Command::Send(text)) => {
-                    if let Err(error) = socket.send(Message::Text(text.into())).await {
-                        report(&listener, |l| l.on_error(generation, Error::Gateway(GatewayError::new(error.to_string()))));
-                    }
+                    let _ = socket.send(Message::Text(text.into())).await;
                 }
                 Some(Command::SendBinary(data)) => {
-                    if let Err(error) = socket.send(Message::Binary(data.into())).await {
-                        report(&listener, |l| l.on_error(generation, Error::Gateway(GatewayError::new(error.to_string()))));
-                    }
+                    let _ = socket.send(Message::Binary(data.into())).await;
                 }
                 Some(Command::Close(code, reason)) => {
                     let frame = CloseFrame {
@@ -281,13 +285,29 @@ async fn run(
 
 /// Resolves once the handle asks to close or terminate, or is dropped (nothing can be sent
 /// before the socket is open).
-async fn abandoned(rx: &mut mpsc::UnboundedReceiver<Command>) {
+/// Waits until the handshake is abandoned: `true` for a close or a terminate, `false` when the
+/// handle is dropped.
+async fn abandoned(rx: &mut mpsc::UnboundedReceiver<Command>) -> bool {
     loop {
         match rx.recv().await {
             Some(Command::Send(_) | Command::SendBinary(_)) => {}
-            Some(Command::Close(..) | Command::Terminate) | None => return,
+            Some(Command::Close(..) | Command::Terminate) => return true,
+            None => return false,
         }
     }
+}
+
+/// Whether `ws` reports this stream error as an `error` event. After the handshake it does not
+/// for a socket error or an end of stream without a close frame: it only destroys the socket and
+/// closes with 1006 (the shard then reports "Connection reset by peer"). It does for an invalid
+/// frame.
+fn reported_by_ws(error: &tokio_tungstenite::tungstenite::Error) -> bool {
+    use tokio_tungstenite::tungstenite::Error as E;
+    use tokio_tungstenite::tungstenite::error::ProtocolError;
+    !matches!(
+        error,
+        E::Io(_) | E::ConnectionClosed | E::AlreadyClosed | E::Protocol(ProtocolError::ResetWithoutClosingHandshake)
+    )
 }
 
 type Socket = tokio_tungstenite::WebSocketStream<Stream>;

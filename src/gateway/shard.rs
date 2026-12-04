@@ -951,6 +951,7 @@ impl Core<'_> {
             "compress": options.compress(),
             "large_threshold": options.large_threshold,
             "intents": self.intents().bits(),
+            // browser and device name the library: Eris sends "Eris", this crate its own name.
             "properties": {
                 "os": platform(),
                 "browser": "eris-rust",
@@ -1051,7 +1052,13 @@ impl Core<'_> {
                 let d = packet.get("d").cloned().unwrap_or(Value::Null);
                 let interval = d.get("heartbeat_interval").and_then(Value::as_f64).unwrap_or(0.0);
                 if interval > 0.0 {
-                    let ms = interval as u64;
+                    // setInterval clamps a delay below 1 ms or above 2^31 - 1 ms to 1 ms: no
+                    // value can make a zero or overflowing period.
+                    let ms = if (1.0..=2_147_483_647.0).contains(&interval) {
+                        interval as u64
+                    } else {
+                        1
+                    };
                     self.st.heartbeat_interval = Some(self.interval(ms));
                     self.st.heartbeat_interval_ms = Some(ms);
                 }
@@ -1491,8 +1498,10 @@ impl RawPacket {
 }
 
 impl Shard {
-    /// A shard of the client, hard-reset (Eris's constructor).
-    pub(crate) fn new(id: u32, client: &Client) -> Self {
+    /// A shard of the client, hard-reset (Eris's constructor, public in `index.d.ts`). The
+    /// client creates its shards itself ([`Client::connect`](crate::Client::connect)); a shard
+    /// made here is not in its shard manager until added to it.
+    pub fn new(id: u32, client: &Client) -> Self {
         let inner = Arc::new_cyclic(|me| ShardInner {
             id,
             client: client.handle(),

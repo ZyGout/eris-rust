@@ -47,6 +47,10 @@ pub struct ShardManager {
     buckets: Mutex<BTreeMap<u32, i64>>,
     connect_queue: Mutex<Vec<Shard>>,
     connect_timeout: Mutex<Option<tokio::task::JoinHandle<()>>>,
+    /// Held while `try_connect` runs: Eris's single thread runs it to completion, so two calls
+    /// never interleave. A call that finds it held asks for one more round instead.
+    trying: Mutex<()>,
+    try_again: std::sync::atomic::AtomicBool,
 }
 
 impl fmt::Debug for ShardManager {
@@ -88,6 +92,8 @@ impl ShardManager {
             buckets: Mutex::new(BTreeMap::new()),
             connect_queue: Mutex::new(Vec::new()),
             connect_timeout: Mutex::new(None),
+            trying: Mutex::new(()),
+            try_again: std::sync::atomic::AtomicBool::new(false),
         }
     }
 
@@ -149,6 +155,21 @@ impl ShardManager {
     /// while another of its bucket is connecting. The rest is tried again 500 ms later (Eris's
     /// `tryConnect`; Eris skips the shard after each one it connects, this checks them all).
     pub fn try_connect(&self) {
+        use std::sync::atomic::Ordering;
+        let Ok(_running) = self.trying.try_lock() else {
+            self.try_again.store(true, Ordering::SeqCst);
+            return;
+        };
+        loop {
+            self.try_again.store(false, Ordering::SeqCst);
+            self.try_connect_once();
+            if !self.try_again.load(Ordering::SeqCst) {
+                break;
+            }
+        }
+    }
+
+    fn try_connect_once(&self) {
         let queue = lock(&self.connect_queue).clone();
         if queue.is_empty() {
             return;
@@ -201,9 +222,18 @@ impl ShardManager {
         self.shards.every(Shard::ready)
     }
 
-    fn client_turns_ready(client: &Client) {
+    /// The client turns ready once every shard is: checked and set under the client's state
+    /// lock, so two shards turning ready together emit `Ready` once (Eris's single thread runs
+    /// each listener to completion).
+    fn try_turn_ready(&self, client: &Client) {
+        if !self.all_ready() {
+            return;
+        }
         {
             let mut state = client.state();
+            if state.ready {
+                return;
+            }
             state.ready = true;
             state.start_time = now_ms();
         }
@@ -213,19 +243,13 @@ impl ShardManager {
     /// A shard turned ready (Eris's `ready` listener of `spawn`).
     pub(crate) fn on_shard_ready(&self, client: &Client, id: u32) {
         client.emit(Event::ShardReady { shard_id: id });
-        if client.ready() || !self.all_ready() {
-            return;
-        }
-        Self::client_turns_ready(client);
+        self.try_turn_ready(client);
     }
 
     /// A shard resumed (Eris's `resume` listener of `spawn`).
     pub(crate) fn on_shard_resume(&self, client: &Client, id: u32) {
         client.emit(Event::ShardResume { shard_id: id });
-        if client.ready() || !self.all_ready() {
-            return;
-        }
-        Self::client_turns_ready(client);
+        self.try_turn_ready(client);
     }
 
     /// A shard disconnected (Eris's `disconnect` listener of `spawn`).
