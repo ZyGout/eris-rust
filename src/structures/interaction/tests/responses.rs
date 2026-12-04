@@ -223,6 +223,10 @@ async fn check_messages<T: Messages>(make: fn(&Client) -> T) {
         text.contains("name=\"payload_json\"") && text.contains("\"flags\":64") && !text.contains("allowed_mentions"),
         "{text}"
     );
+    // A response that only carries a file still has data, as Eris's createMessage({}, file).
+    make(&c).message(InteractionContent::default(), file()).await.unwrap();
+    let text = server.requests()[4].text();
+    assert!(text.contains("\"data\":{"), "{text}");
 }
 
 /// `defer`: a deferred response with flags 0 by default; a second answer fails.

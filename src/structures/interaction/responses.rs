@@ -92,7 +92,9 @@ impl InteractionBase {
         if self.acknowledged() {
             return self.followup(content, file, first).await.map(Some);
         }
-        let data = (!content.is_empty())
+        // Eris sends `data: content` whenever content is given: with files, an empty content is
+        // `data: {}`, which a file-only response needs.
+        let data = (!content.is_empty() || file.is_some())
             .then(|| self.with_allowed_mentions(content))
             .transpose()?
             .map(InteractionCallbackData::Content);
@@ -193,7 +195,9 @@ impl InteractionBase {
                 .await
                 .map(Some);
         }
-        let data = (!content.is_empty())
+        // Eris sends `data: content` whenever content is given: with files, an empty content is
+        // `data: {}`, which a file-only response needs.
+        let data = (!content.is_empty() || file.is_some())
             .then(|| self.with_allowed_mentions(content))
             .transpose()?
             .map(InteractionCallbackData::Content);
