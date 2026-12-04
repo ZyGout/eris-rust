@@ -60,6 +60,32 @@ pub struct BulkBanMembersResponse {
     pub failed_users: Vec<UserId>,
 }
 
+/// The member [`Client::edit_guild_member`] edits: a member by id, or the bot itself (`"@me"`
+/// in Eris). Only the bot's own member, edited as `Me`, can change its guild `avatar`, `banner`
+/// and `bio`, and it changes its nickname with the `CHANGE_NICKNAME` permission.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MemberTarget {
+    /// A member, by user id.
+    Id(UserId),
+    /// The bot's own member (`/members/@me`).
+    Me,
+}
+
+impl From<UserId> for MemberTarget {
+    fn from(id: UserId) -> Self {
+        MemberTarget::Id(id)
+    }
+}
+
+impl std::fmt::Display for MemberTarget {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            MemberTarget::Id(id) => id.fmt(f),
+            MemberTarget::Me => f.write_str("@me"),
+        }
+    }
+}
+
 /// Options of [`Client::edit_guild_member`] (`MemberOptions`). `Some(None)` sends `null`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MemberOptions {
@@ -265,10 +291,11 @@ impl Client {
     pub async fn edit_guild_member(
         &self,
         guild_id: GuildId,
-        member_id: UserId,
+        member_id: impl Into<MemberTarget>,
         options: MemberOptions,
         reason: Option<&str>,
     ) -> Result<Member> {
+        let member_id = member_id.into();
         let roles = options.roles.map(|roles| {
             let mut unique: Vec<RoleId> = Vec::with_capacity(roles.len());
             for r in roles {
@@ -343,7 +370,8 @@ impl Client {
         let query = JsonOut::new()
             .opt("after", options.after.as_ref())
             .opt("before", options.before.as_ref())
-            .opt("limit", options.limit.map(|l| l.min(1000)).filter(|l| *l > 0).as_ref())
+            // `limit && Math.min(limit, 1000)`: 0 is sent as 0.
+            .opt("limit", options.limit.map(|l| l.min(1000)).as_ref())
             .build();
         let answer = self
             .call("GET", endpoints::guild_bans(guild_id))

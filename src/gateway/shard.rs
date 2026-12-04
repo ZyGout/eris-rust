@@ -1814,8 +1814,8 @@ impl Shard {
     /// Eris's `toJSON` (the token is never included).
     pub fn to_json(&self) -> Value {
         let session = self.session_id();
-        let (ready, connecting, status) = (self.ready(), self.connecting(), self.status());
-        self.state(|s| {
+        let (ready, connecting, status, id) = (self.ready(), self.connecting(), self.status(), self.id());
+        let mut out = self.state(|s| {
             json!({
                 "connectAttempts": s.connect_attempts,
                 "connecting": connecting,
@@ -1834,7 +1834,21 @@ impl Shard {
                 "sessionID": session,
                 "status": status.as_str(),
             })
-        })
+        });
+        // Base.toJSON writes the id first when it is truthy (every shard but 0), and skips the
+        // trace until a HELLO sets it.
+        let mut map = serde_json::Map::new();
+        if id != 0 {
+            map.insert("id".into(), json!(id));
+        }
+        if let Some(fields) = out.as_object_mut() {
+            for (key, value) in std::mem::take(fields) {
+                if !(key == "discordServerTrace" && value.is_null()) {
+                    map.insert(key, value);
+                }
+            }
+        }
+        Value::Object(map)
     }
 }
 

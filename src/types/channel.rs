@@ -72,7 +72,9 @@ pub struct DefaultReactionEmoji {
 /// A tag of a forum or media channel, as Discord sends it (`ForumTag`).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct ForumTag {
-    /// Id of the tag.
+    /// Id of the tag; leave it 0 for a new tag, which is then sent without id (Discord only
+    /// needs a name).
+    #[serde(skip_serializing_if = "Snowflake::is_zero")]
     pub id: Snowflake,
     /// Name of the tag.
     #[serde(default)]

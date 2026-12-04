@@ -325,7 +325,7 @@ async fn welcome_screen() {
     let got = c.get_guild_welcome_screen(GuildId::new(1)).await.unwrap();
     assert_eq!(got.welcome_channels.unwrap()[0].channel_id, Some(ChannelId::new(10)));
     let options = WelcomeScreenOptions {
-        description: Some("hi".into()),
+        description: Some(Some("hi".into())),
         enabled: Some(true),
         welcome_channels: Some(vec![WelcomeChannel {
             channel_id: Some(ChannelId::new(10)),
@@ -358,6 +358,17 @@ async fn welcome_screen() {
         json!({ "enabled": false }),
         "no welcome_channels when absent"
     );
+    // Eris documents the description as nullable: null clears it.
+    c.edit_guild_welcome_screen(
+        GuildId::new(1),
+        WelcomeScreenOptions {
+            description: Some(None),
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(server.requests()[3].json(), json!({ "description": null }));
 }
 
 // parity: Client.getGuildOnboarding:response, Client.getGuildOnboarding:endpoint, Client.editGuildOnboarding:body, Client.editGuildOnboarding:reason, Client.editGuildOnboarding:eris-extra-keys, Client.editGuildOnboarding:response, Client.editGuildOnboarding:endpoint, endpoint:GUILD_ONBOARDING

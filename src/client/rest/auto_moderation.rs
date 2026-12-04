@@ -58,6 +58,9 @@ pub struct AutoModerationEditOptions {
     pub reason: Option<String>,
     /// Settings of the trigger.
     pub trigger_metadata: Option<AutoModerationTriggerMetadata>,
+    /// What triggers the rule. Eris documents and sends it on edit too; Discord only accepts a
+    /// trigger type when the rule is created.
+    pub trigger_type: Option<AutoModerationTriggerType>,
 }
 
 /// The edit options (`EditAutoModerationRuleOptions`).
@@ -95,10 +98,7 @@ fn format_trigger_metadata(m: &AutoModerationTriggerMetadata) -> Value {
 
 /// The fields of a rule with Discord's keys (Eris's `_formatAutoModerationRule`); the reason goes
 /// to the audit log header.
-pub(crate) fn format_auto_moderation_rule(
-    rule: &AutoModerationEditOptions,
-    trigger_type: Option<AutoModerationTriggerType>,
-) -> Value {
+pub(crate) fn format_auto_moderation_rule(rule: &AutoModerationEditOptions) -> Value {
     let actions: Option<Vec<Value>> = rule
         .actions
         .as_ref()
@@ -114,12 +114,12 @@ pub(crate) fn format_auto_moderation_rule(
             "trigger_metadata",
             rule.trigger_metadata.as_ref().map(format_trigger_metadata).as_ref(),
         )
-        .opt("trigger_type", trigger_type.as_ref())
+        .opt("trigger_type", rule.trigger_type.as_ref())
         .build()
 }
 
 impl From<AutoModerationCreateOptions> for AutoModerationEditOptions {
-    /// The create options as edit options (without the trigger type).
+    /// The create options as edit options.
     fn from(rule: AutoModerationCreateOptions) -> Self {
         Self {
             actions: Some(rule.actions),
@@ -130,6 +130,7 @@ impl From<AutoModerationCreateOptions> for AutoModerationEditOptions {
             name: Some(rule.name),
             reason: rule.reason,
             trigger_metadata: rule.trigger_metadata,
+            trigger_type: Some(rule.trigger_type),
         }
     }
 }
@@ -141,9 +142,8 @@ impl Client {
         guild_id: GuildId,
         rule: AutoModerationCreateOptions,
     ) -> Result<AutoModerationRule> {
-        let trigger_type = rule.trigger_type;
         let rule = AutoModerationEditOptions::from(rule);
-        let body = format_auto_moderation_rule(&rule, Some(trigger_type));
+        let body = format_auto_moderation_rule(&rule);
         let answer = self
             .call("POST", endpoints::auto_moderation_rules(guild_id))
             .body(body)
@@ -160,7 +160,7 @@ impl Client {
         rule_id: AutoModerationRuleId,
         options: AutoModerationEditOptions,
     ) -> Result<AutoModerationRule> {
-        let body = format_auto_moderation_rule(&options, None);
+        let body = format_auto_moderation_rule(&options);
         let answer = self
             .call("PATCH", endpoints::auto_moderation_rule(guild_id, rule_id))
             .body(body)

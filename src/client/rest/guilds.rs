@@ -132,8 +132,8 @@ pub struct GetRestGuildsOptions {
 /// Options of [`Client::edit_guild_welcome_screen`] (`WelcomeScreenOptions`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct WelcomeScreenOptions {
-    /// Description.
-    pub description: Option<String>,
+    /// Description (`Some(None)` sends `null`, which clears it).
+    pub description: Option<Option<String>>,
     /// Whether the welcome screen is enabled.
     pub enabled: Option<bool>,
     /// Channels shown.
@@ -384,7 +384,7 @@ impl Client {
                 .collect::<Vec<_>>()
         });
         let body = JsonOut::new()
-            .opt("description", options.description.as_ref())
+            .nullable("description", &options.description)
             .opt("enabled", options.enabled.as_ref())
             .opt("welcome_channels", channels.as_ref())
             .build();

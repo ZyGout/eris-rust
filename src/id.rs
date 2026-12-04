@@ -27,6 +27,11 @@ macro_rules! snowflakes {
                 self.0
             }
 
+            /// Whether the id is 0, the value of an id not set yet.
+            pub const fn is_zero(&self) -> bool {
+                self.0 == 0
+            }
+
             /// Unix timestamp in milliseconds at which the id was created (`Base.getCreatedAt`).
             pub const fn created_at(self) -> u64 {
                 Base::get_created_at(self.0)

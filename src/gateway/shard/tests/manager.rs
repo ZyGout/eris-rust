@@ -27,7 +27,7 @@ async fn a_new_manager_is_empty() {
     assert_eq!(shards.to_string(), "[ShardManager 0]");
     assert_eq!(
         shards.to_json(),
-        json!({ "buckets": {}, "connectQueue": [], "connectTimeout": false, "options": { "concurrency": 16 } })
+        json!({ "buckets": [], "connectQueue": [], "connectTimeout": null, "options": { "concurrency": 16 } })
     );
 }
 

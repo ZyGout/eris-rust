@@ -4,7 +4,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use serde_json::json;
+use serde_json::{Value, json};
 
 use crate::client::{Client, ClientOptions, IntentName, IntentsOption, MaxShards, ReconnectDelay, ShardConcurrency};
 use crate::constants::Intents;
@@ -85,6 +85,11 @@ async fn connect_with_automatic_sharding() {
     assert!(url.starts_with("wss://gateway.discord.gg/?v=10&encoding=json"));
     assert_eq!(url.ends_with("&compress=zlib-stream"), cfg!(feature = "compression"));
     assert_eq!(client.token(), "Bot t", "the bot gateway prefixes the token");
+    // Eris replaces maxShards with the count: a later connect keeps it, and the range of shards,
+    // whatever Discord now recommends (here, with automatic concurrency, the bot gateway again).
+    server.respond_json(json!({ "url": "wss://gateway.discord.gg", "shards": 7, "session_start_limit": { "total": 1, "remaining": 1, "reset_after": 0, "max_concurrency": 1 } }));
+    let _ = client.connect().await;
+    assert_eq!((client.max_shards(), client.state().last_shard_id), (3, Some(2)));
 }
 
 // parity: Client.connect:invalid-response, Client.connect:auto-shards-missing, Client.connect:no-retry-autoreconnect
@@ -246,6 +251,32 @@ fn constructor_checks_and_state() {
     .unwrap();
     assert_eq!(c.state().last_shard_id, Some(2));
     assert!(!c.bot());
+    // maxShards 0: Eris's last shard is -1, so no shard is spawned.
+    let none = Client::new(
+        "t",
+        ClientOptions {
+            max_shards: MaxShards::Count(0),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(none.state().last_shard_id, None);
+    // The default allowed mentions are checked by the constructor, as Eris formats them there.
+    let roles = (1..=101).map(crate::id::RoleId::new).collect();
+    let refused = Client::new(
+        "t",
+        ClientOptions {
+            allowed_mentions: crate::client::rest::messages::AllowedMentions {
+                roles: Some(crate::client::rest::messages::MentionTargets::Only(roles)),
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    );
+    assert_eq!(
+        refused.unwrap_err().to_string(),
+        "Allowed role mentions cannot exceed 100."
+    );
     let c = Client::new(
         "Bot t",
         ClientOptions {
@@ -493,6 +524,32 @@ fn client_forms() {
         assert!(json.get(never).is_none());
     }
     assert_eq!(json["presence"]["status"], "offline");
+    // Every option of Eris's this.options, maxShards still "auto" before connect.
+    let options = &json["options"];
+    assert_eq!(options["maxShards"], 1);
+    let auto = Client::new(
+        "Bot t",
+        ClientOptions {
+            max_shards: MaxShards::Auto,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(auto.to_json()["options"]["maxShards"], "auto");
+    assert_eq!(options["shardConcurrency"], "auto");
+    assert_eq!(options["maxReconnectAttempts"], Value::Null, "Infinity");
+    assert_eq!(options["allowedMentions"]["parse"], json!(["roles", "users"]));
+    assert_eq!(
+        (options["opusOnly"].clone(), options["seedVoiceConnections"].clone()),
+        (json!(false), json!(false))
+    );
+    assert_eq!(
+        (options["disableEvents"].clone(), options["ws"].clone()),
+        (json!({}), json!({}))
+    );
+    // shards is the shard manager's own form.
+    assert_eq!(json["shards"]["connectQueue"], json!([]));
+    assert_eq!(json["shards"]["options"]["concurrency"], 1);
 }
 
 #[tokio::test]
@@ -503,4 +560,15 @@ async fn events_reach_every_subscriber() {
     client.emit(Event::Ready);
     assert!(matches!(*a.recv().await.unwrap(), Event::Ready));
     assert!(matches!(*b.recv().await.unwrap(), Event::Ready));
+}
+
+#[tokio::test]
+async fn sleep_clamps_like_node_timers() {
+    // A reconnect delay above 2^31 - 1 ms (or not a number) waits 1 ms, as setTimeout does,
+    // instead of overflowing a Duration.
+    let start = std::time::Instant::now();
+    for ms in [f64::MAX, 1e30, f64::NAN, f64::INFINITY, -5.0, 0.0] {
+        crate::client::gateway::sleep(ms).await;
+    }
+    assert!(start.elapsed() < std::time::Duration::from_secs(5));
 }

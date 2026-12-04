@@ -243,16 +243,19 @@ impl ShardManager {
     }
 
     /// Eris's `toJSON`.
+    ///
+    /// As `Base.toJSON` writes them: `buckets` (a `Map`) as the list of its values, the
+    /// timestamps; `connectQueue` as the queued shards' forms; `connectTimeout` `null` when no
+    /// retry is planned (Eris's pending `Timeout` object, which `JSON.stringify` cannot even
+    /// write, is `true` here).
     pub fn to_json(&self) -> Value {
-        let buckets: serde_json::Map<String, Value> = self
-            .buckets()
-            .into_iter()
-            .map(|(k, v)| (k.to_string(), json!(v)))
-            .collect();
+        let buckets: Vec<i64> = self.buckets().into_values().collect();
+        let queue: Vec<Shard> = lock(&self.connect_queue).iter().cloned().collect();
+        let queue: Vec<Value> = queue.iter().map(Shard::to_json).collect();
         json!({
             "buckets": buckets,
-            "connectQueue": self.connect_queue(),
-            "connectTimeout": self.connect_timeout(),
+            "connectQueue": queue,
+            "connectTimeout": if self.connect_timeout() { Value::Bool(true) } else { Value::Null },
             "options": { "concurrency": self.options().concurrency },
         })
     }

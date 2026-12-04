@@ -196,6 +196,25 @@ async fn edit_guild_member() {
         Some(GuildId::new(9)),
         "the guild is not cached, its id is kept"
     );
+    // The bot's own member: Eris's "@me", where Discord applies avatar, banner and bio.
+    server.respond_json(member("9"));
+    c.edit_guild_member(
+        GuildId::new(9),
+        MemberTarget::Me,
+        MemberOptions {
+            bio: Some(Some("hi".into())),
+            ..Default::default()
+        },
+        None,
+    )
+    .await
+    .unwrap();
+    let me = server.requests().last().cloned().unwrap();
+    assert_eq!(
+        (me.method.as_str(), me.path.as_str()),
+        ("PATCH", "/api/v10/guilds/9/members/@me")
+    );
+    assert_eq!(me.json(), json!({ "bio": "hi" }));
 }
 
 // parity: Client.editGuildVoiceState:user-default, Client.editGuildVoiceState:body, Client.editGuildVoiceState:endpoint, Client.getGuildVoiceState:user-default, Client.getGuildVoiceState:response, Client.getGuildVoiceState:endpoint, endpoint:GUILD_VOICE_STATE
@@ -332,6 +351,21 @@ async fn get_guild_bans_pages() {
             ("before".to_string(), "5000".to_string()),
             ("limit".to_string(), "2".to_string())
         ]
+    );
+    // limit 0 is sent as 0, as Eris sends it.
+    server.respond_json(json!([]));
+    c.get_guild_bans(
+        GuildId::new(1),
+        GetGuildBansOptions {
+            limit: Some(0),
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        server.requests().last().unwrap().query(),
+        vec![("limit".to_string(), "0".to_string())]
     );
 }
 

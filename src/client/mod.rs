@@ -275,6 +275,9 @@ pub(crate) struct ClientState {
     pub reconnect_attempts: u32,
     /// The last shard, once known (`lastShardID`, resolved for `maxShards: "auto"` at connect).
     pub last_shard_id: Option<u32>,
+    /// Whether `maxShards: "auto"` was resolved by a connect: Eris then replaces the option with
+    /// the count, so later connects keep it and do not ask Discord again.
+    pub auto_shards_resolved: bool,
 }
 
 /// A map between ids shared by the client (Eris's `channelGuildMap` and friends).
@@ -390,6 +393,9 @@ impl Client {
     /// ignored, with a `warn` event that no subscriber can receive yet (as in Eris, which emits
     /// it from its constructor).
     pub fn new(token: impl Into<String>, options: ClientOptions) -> Result<Self> {
+        // Eris formats the default allowed mentions in its constructor, which throws on more
+        // than 100 roles or users.
+        crate::client::rest::messages::format_allowed_mentions(&options.allowed_mentions)?;
         if !IMAGE_FORMATS.contains(&options.default_image_format.to_lowercase().as_str()) {
             return Err(Error::Invalid(format!(
                 "Invalid default image format: {}",
@@ -413,7 +419,8 @@ impl Client {
         };
         let last_shard_id = match (options.last_shard_id, options.max_shards) {
             (Some(last), _) => Some(last),
-            (None, MaxShards::Count(n)) => Some(n.saturating_sub(1)),
+            // `maxShards - 1`: with 0 shards Eris's last shard is -1 and none is spawned.
+            (None, MaxShards::Count(n)) => n.checked_sub(1),
             (None, MaxShards::Auto) => None,
         };
         let token: String = token.into();
@@ -438,6 +445,7 @@ impl Client {
                     last_reconnect_delay: 0.0,
                     reconnect_attempts: 0,
                     last_shard_id,
+                    auto_shards_resolved: false,
                 }),
                 token: RwLock::new(token),
                 request_handler: RequestHandler::new(ClientRef(weak.clone()), rest),
