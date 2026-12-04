@@ -352,6 +352,12 @@ Generated tests come with the milestones that need them (`cargo xtask gen`, with
    - Re-run the extraction. Then fresh subagents read the code: one per lib/ file, plus the guides and the examples. Each gets only the JavaScript and the Rust, and looks for what the Rust does not do.
    - Fix what they find, and repeat until a pass finds nothing.
    - Then the report: control counts per category, and what ran against real Discord, against mock servers only, or not at all.
+   - As built, pass 1: the extraction gives the same 17,635 entries. 69 auditors (one per part of a lib/ file, 3 for the guides and 2 for the examples) reported 218 findings:
+     - 154 fixed in the code, each with a test, and 17 in the guides and examples;
+     - 29 already deliberate: the registry records them, or now does (the stage instance privacy key, the guild id of REST members);
+     - 16 accepted and documented where the code makes the choice (a library name in IDENTIFY, whole-millisecond Opus frames, SIGKILL without SIGTERM, a subcommand's weak parent...);
+     - 1 out of scope (`getOpenIDUserInfo`, deprecated) and 1 limitation kept: `rest.agent` cannot go through a forward proxy.
+     - The main themes: JSON forms write a key once Eris would have it (`null` included), string forms of every channel and interaction, Eris's single thread kept where tasks run in parallel (shard connections, bucket callbacks, voice pipelines and shared streams), Node's socket timeout and error messages for REST requests, and Node's WebSocket errors for the gateway.
 
 CI (GitHub Actions, `windows-latest` and `ubuntu-latest`):
 
