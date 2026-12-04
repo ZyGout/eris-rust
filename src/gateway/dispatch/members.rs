@@ -239,10 +239,10 @@ impl Core<'_> {
             members.push(guild.members.add_raw(&with(member, "id", uid), ctx, false)?);
         }
         for presence in d.get("presences").and_then(Value::as_array).into_iter().flatten() {
-            if let Some(uid) = presence.get("user").and_then(|u| json::id::<UserId>(u, "id")) {
-                if let Some(member) = guild.members.modify(&uid, |m| m.update(presence, ctx)) {
-                    guild.sync_voice_member(&member);
-                }
+            if let Some(uid) = presence.get("user").and_then(|u| json::id::<UserId>(u, "id"))
+                && let Some(member) = guild.members.modify(&uid, |m| m.update(presence, ctx))
+            {
+                guild.sync_voice_member(&member);
             }
         }
         let nonce = json::string(d, "nonce").unwrap_or_default();
