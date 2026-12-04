@@ -164,7 +164,7 @@ impl IntentsOption {
                 for intent in list {
                     match intent {
                         IntentName::Bits(n) => bits |= Intents::from_bits_retain(*n),
-                        IntentName::Name(name) => match intent_by_name(name) {
+                        IntentName::Name(name) => match Intents::from_eris_name(name) {
                             Some(i) => bits |= i,
                             None => warn(format!("Unknown intent: {name}")),
                         },
@@ -174,18 +174,6 @@ impl IntentsOption {
             }
         }
     }
-}
-
-/// The intent of a `Constants.Intents` name (`"guildMembers"` gives `GUILD_MEMBERS`).
-fn intent_by_name(name: &str) -> Option<Intents> {
-    let mut upper = String::with_capacity(name.len() + 4);
-    for c in name.chars() {
-        if c.is_ascii_uppercase() {
-            upper.push('_');
-        }
-        upper.push(c.to_ascii_uppercase());
-    }
-    Intents::from_name(&upper)
 }
 
 /// The function that says how long [`Client::connect`] waits before its next try to fetch the

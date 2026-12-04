@@ -16,6 +16,7 @@ structure! {
 }
 
 inherits!(StageChannel => VoiceChannel);
+display_id!(StageChannel);
 
 impl StageChannel {
     /// A stage channel from a payload.

@@ -191,7 +191,11 @@ async fn edit_guild_member() {
         .edit_guild_member(GuildId::new(9), UserId::new(3), MemberOptions::default(), None)
         .await
         .unwrap();
-    assert_eq!(lone.guild_id, None, "the guild is not cached");
+    assert_eq!(
+        lone.guild_id,
+        Some(GuildId::new(9)),
+        "the guild is not cached, its id is kept"
+    );
 }
 
 // parity: Client.editGuildVoiceState:user-default, Client.editGuildVoiceState:body, Client.editGuildVoiceState:endpoint, Client.getGuildVoiceState:user-default, Client.getGuildVoiceState:response, Client.getGuildVoiceState:endpoint, endpoint:GUILD_VOICE_STATE
@@ -427,7 +431,7 @@ async fn rest_mode_members() {
         .get_rest_guild_member(GuildId::new(1), UserId::new(2))
         .await
         .unwrap();
-    assert_eq!((m.id, m.guild_id), (UserId::new(2), None));
+    assert_eq!((m.id, m.guild_id), (UserId::new(2), Some(GuildId::new(1))));
     server.respond_json(json!([member("3"), member("4")]));
     let list = rest
         .get_rest_guild_members(

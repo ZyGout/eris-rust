@@ -39,6 +39,7 @@ structure! {
 }
 
 inherits!(GroupChannel => Channel);
+display_id!(GroupChannel);
 
 impl GroupChannel {
     /// A group channel from a payload; its recipients are added to the client user cache.
@@ -82,7 +83,7 @@ impl GroupChannel {
 impl ToJson for GroupChannel {
     fn to_json(&self) -> Value {
         JsonOut::with_id(self.id.get())
-            .put("type", &self.kind)
+            .opt("type", crate::structures::channel::type_json(self.kind).as_ref())
             .put("applicationID", &self.application_id)
             .put("flags", &self.flags)
             .put("icon", &self.icon)

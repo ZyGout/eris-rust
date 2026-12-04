@@ -166,8 +166,13 @@ impl Invite {
             (None, Some(c)) => serde_json::from_value(c.clone()).ok().map(InviteChannel::Partial),
             _ => None,
         };
-        let guild = guild_data.map(|g| match &cached {
-            Some(_) => InviteGuild::Cached(client.guilds().update(g, client).expect("the guild has an id")),
+        // The cached guild is updated in place only if it is still cached: a shard task can remove
+        // it after the lookup above, and the invite's partial guild must not be cached then.
+        let updated = cached
+            .as_ref()
+            .and_then(|c| guild_data.and_then(|g| client.guilds().modify(&c.id, |guild| guild.update(g))));
+        let guild = guild_data.map(|g| match updated {
+            Some(guild) => InviteGuild::Cached(guild),
             None if g.as_object().is_some_and(|o| o.len() != 1) => InviteGuild::Built(Box::new(Guild::new(g, client))),
             None => InviteGuild::Id(guild_id.unwrap_or_default()),
         });

@@ -61,8 +61,26 @@ impl Channel {
 
 impl ToJson for Channel {
     fn to_json(&self) -> Value {
-        JsonOut::with_id(self.id.get()).put("type", &self.kind).build()
+        JsonOut::with_id(self.id.get())
+            .opt("type", type_json(self.kind).as_ref())
+            .build()
     }
+}
+
+/// The `type` of a payload as a JavaScript template literal writes `data.type` (`undefined` when
+/// absent, `null`, or the value).
+pub(crate) fn type_text(data: &Value) -> String {
+    match data.get("type") {
+        None => "undefined".to_string(),
+        Some(Value::String(s)) => s.clone(),
+        Some(v) => v.to_string(),
+    }
+}
+
+/// The channel type for a JSON form: a payload without a numeric `type` has none (Eris keeps
+/// `undefined`, which `toJSON` skips), stored as `Unknown(u64::MAX)`.
+pub(crate) fn type_json(kind: ChannelType) -> Option<ChannelType> {
+    (kind != ChannelType::Unknown(u64::MAX)).then_some(kind)
 }
 
 /// Any channel, by kind (`AnyChannel` of `index.d.ts`, what Eris's `Channel.from` builds).
@@ -128,6 +146,36 @@ impl AnyThreadChannel {
         }
     }
 
+    /// The thread of a payload built by Eris's `Channel.from` (THREAD_CREATE, THREAD_UPDATE of an
+    /// uncached thread, the threads of GUILD_CREATE): a type that is not a thread type emits the
+    /// warning `Channel.from` emits for it, and the thread is built as a public thread.
+    pub(crate) fn from_channel_payload(data: &Value, client: &Client) -> Self {
+        use ChannelType as T;
+        let kind = ChannelType::from_value(json::uint(data, "type").unwrap_or(u64::MAX));
+        if !matches!(kind, T::GuildNewsThread | T::GuildPublicThread | T::GuildPrivateThread) {
+            let raw = type_text(data);
+            if json::non_null(data, "guild_id").is_some_and(json::is_truthy) {
+                if json::has(data, "last_message_id") {
+                    client.warn(format!(
+                        "Unknown guild text channel type: {raw}
+{data}"
+                    ));
+                } else {
+                    client.warn(format!(
+                        "Unknown guild channel type: {raw}
+{data}"
+                    ));
+                }
+            } else {
+                client.warn(format!(
+                    "Unknown channel type: {raw}
+{data}"
+                ));
+            }
+        }
+        Self::from_payload(data, client)
+    }
+
     /// The thread of a payload, by its `type` (public when the type is not a thread type).
     pub fn from_payload(data: &Value, client: &Client) -> Self {
         match ChannelType::from_value(json::uint(data, "type").unwrap_or(0)) {
@@ -143,6 +191,39 @@ impl AnyThreadChannel {
             AnyThreadChannel::News(t) => t.update(data),
             AnyThreadChannel::Public(t) => t.update(data),
             AnyThreadChannel::Private(t) => t.update(data),
+        }
+    }
+}
+
+/// The string form of the channel's class (`[TextChannel id]`...), as Eris's `toString`.
+impl std::fmt::Display for AnyChannel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            AnyChannel::Text(c) => c.fmt(f),
+            AnyChannel::News(c) => c.fmt(f),
+            AnyChannel::Voice(c) => c.fmt(f),
+            AnyChannel::Stage(c) => c.fmt(f),
+            AnyChannel::Category(c) => c.fmt(f),
+            AnyChannel::Forum(c) => c.fmt(f),
+            AnyChannel::Media(c) => c.fmt(f),
+            AnyChannel::NewsThread(c) => c.fmt(f),
+            AnyChannel::PublicThread(c) => c.fmt(f),
+            AnyChannel::PrivateThread(c) => c.fmt(f),
+            AnyChannel::Guild(c) => c.fmt(f),
+            AnyChannel::Dm(c) => c.fmt(f),
+            AnyChannel::Group(c) => c.fmt(f),
+            AnyChannel::Unknown(c) => c.fmt(f),
+        }
+    }
+}
+
+/// The string form of the thread's class (`[PublicThreadChannel id]`...).
+impl std::fmt::Display for AnyThreadChannel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            AnyThreadChannel::News(t) => t.fmt(f),
+            AnyThreadChannel::Public(t) => t.fmt(f),
+            AnyThreadChannel::Private(t) => t.fmt(f),
         }
     }
 }
@@ -191,8 +272,8 @@ impl AnyChannel {
             T::GuildForum => AnyChannel::Forum(ForumChannel::new(data, client)),
             T::GuildMedia => AnyChannel::Media(MediaChannel::new(data, client)),
             T::GuildDirectory | T::GuildServerHub => AnyChannel::Guild(GuildChannel::new(data, client)),
-            kind => {
-                let raw = kind.value();
+            _ => {
+                let raw = type_text(data);
                 if json::non_null(data, "guild_id").is_some_and(json::is_truthy) {
                     if json::has(data, "last_message_id") {
                         client.warn(format!("Unknown guild text channel type: {raw}\n{data}"));

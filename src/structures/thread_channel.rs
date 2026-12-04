@@ -35,6 +35,7 @@ structure! {
 }
 
 inherits!(ThreadChannel => GuildTextableChannel);
+display_id!(ThreadChannel);
 
 impl ThreadChannel {
     /// A thread from a payload.

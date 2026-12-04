@@ -31,6 +31,7 @@ structure! {
 }
 
 inherits!(TextChannel => GuildTextableChannel);
+display_id!(TextChannel);
 
 impl TextChannel {
     /// A text channel from a payload.

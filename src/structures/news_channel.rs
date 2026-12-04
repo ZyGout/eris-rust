@@ -16,6 +16,7 @@ structure! {
 }
 
 inherits!(NewsChannel => TextChannel);
+display_id!(NewsChannel);
 
 impl NewsChannel {
     /// An announcement channel from a payload.

@@ -191,7 +191,7 @@ impl Member {
             self.client_status = serde_json::from_value(merged).ok();
         }
         if json::has(data, "activities") {
-            self.activities = json::typed(data, "activities");
+            self.activities = data.get("activities").and_then(Activity::list_lenient);
         }
         if json::has(data, "premium_since") {
             self.premium_since = json::timestamp(data, "premium_since");

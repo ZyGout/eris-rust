@@ -86,9 +86,12 @@ macro_rules! inherits {
 /// `[Name id]`, the string form of Eris's `Base.toString`.
 macro_rules! display_id {
     ($name:ident) => {
+        display_id!($name = stringify!($name));
+    };
+    ($name:ident = $label:expr) => {
         impl std::fmt::Display for $name {
             fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                write!(f, "[{} {}]", stringify!($name), self.id)
+                write!(f, "[{} {}]", $label, self.id)
             }
         }
     };

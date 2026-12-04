@@ -469,7 +469,7 @@ impl Core<'_> {
                 let voice_start_time = json::has(info, "voice_start_time").then(|| {
                     json::uint(info, "voice_start_time")
                         .filter(|s| *s != 0)
-                        .map(|s| s * 1000)
+                        .map(|s| s.saturating_mul(1000))
                 });
                 client.modify_channel(id, |c| {
                     if let Some(status) = &status {

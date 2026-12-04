@@ -24,7 +24,7 @@ impl Core<'_> {
     }
 
     pub(super) fn thread_create(&mut self, d: &Value) {
-        let thread = AnyThreadChannel::from_payload(d, self.client);
+        let thread = AnyThreadChannel::from_channel_payload(d, self.client);
         let Some(guild) = self.guild_of(d, "guild_id") else {
             self.debug(
                 format!(
@@ -58,7 +58,9 @@ impl Core<'_> {
                 self.debug(format!("Missing guild {} in THREAD_UPDATE", raw(d, "guild_id")), false);
                 return;
             };
-            let thread = guild.threads.add(AnyThreadChannel::from_payload(d, self.client), false);
+            let thread = guild
+                .threads
+                .add(AnyThreadChannel::from_channel_payload(d, self.client), false);
             self.client.inner.thread_guild_map.insert(id, guild.id);
             self.emit(Event::ThreadUpdate {
                 channel: thread,

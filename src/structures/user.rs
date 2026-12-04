@@ -533,7 +533,7 @@ mod tests {
                 "createdAt": Base::get_created_at(80351110224678912),
                 "accentColor": 16711680,
                 "avatar": "8342729096ea3675442027381ff50dfe",
-                "avatarDecorationData": { "asset": "a_fed43ab12698df65902ba06727e20c0e", "sku_id": "1144058844004233369" },
+                "avatarDecorationData": { "asset": "a_fed43ab12698df65902ba06727e20c0e", "sku_id": "1144058844004233369", "expires_at": null },
                 "banner": "06c16474723fe537c283b8efa61a30c8",
                 "bot": false,
                 "collectibles": { "nameplate": { "asset": "nameplates/spell/", "label": "Spell", "palette": "violet", "sku_id": "2247558840304243311" } },

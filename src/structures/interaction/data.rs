@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::constants::{ApplicationCommandOptionType, ApplicationCommandType, ComponentType};
 use crate::id::{AttachmentId, ChannelId, CommandId, GuildId, MessageId, RoleId, Snowflake, UserId};
@@ -126,6 +126,10 @@ pub struct AutocompleteInteractionData {
     /// The guild of a guild command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guild_id: Option<GuildId>,
+    /// The other keys Discord sends (such as `resolved`), kept as received like Eris keeps the
+    /// whole object.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// A component of a submitted modal, with its value (`ModalSubmitInteractionData*Component`).
@@ -134,6 +138,8 @@ pub enum ModalSubmitComponent {
     /// An action row of a legacy modal, holding text inputs
     /// (`ModalSubmitInteractionDataComponents`).
     ActionRow {
+        /// The id of the row.
+        id: Option<u32>,
         /// The text inputs.
         components: Vec<ModalSubmitComponent>,
     },
@@ -218,6 +224,7 @@ impl ModalSubmitComponent {
         let values = || json::typed::<Vec<String>>(v, "values").unwrap_or_default();
         match json::uint(v, "type").map(ComponentType::from_value) {
             Some(ComponentType::ActionRow) => Self::ActionRow {
+                id,
                 components: v
                     .get("components")
                     .and_then(Value::as_array)
@@ -301,7 +308,7 @@ impl ModalSubmitInteractionData {
         fn walk<'a>(list: &'a [ModalSubmitComponent], out: &mut Vec<&'a ModalSubmitComponent>) {
             for c in list {
                 match c {
-                    ModalSubmitComponent::ActionRow { components } => walk(components, out),
+                    ModalSubmitComponent::ActionRow { components, .. } => walk(components, out),
                     ModalSubmitComponent::Label { component, .. } => walk(std::slice::from_ref(component), out),
                     ModalSubmitComponent::TextDisplay { .. } | ModalSubmitComponent::Unknown(_) => {}
                     field => out.push(field),

@@ -22,6 +22,7 @@ structure! {
 }
 
 inherits!(CategoryChannel => GuildChannel);
+display_id!(CategoryChannel);
 
 impl CategoryChannel {
     /// A category from a payload.

@@ -66,6 +66,9 @@ impl AnyChannel {
             AnyChannel::Text(c) => c.last_pin_timestamp,
             AnyChannel::News(c) => c.last_pin_timestamp,
             AnyChannel::Dm(c) => c.last_pin_timestamp,
+            AnyChannel::Group(c) => c.last_pin_timestamp,
+            AnyChannel::Voice(c) => c.last_pin_timestamp.flatten(),
+            AnyChannel::Stage(c) => c.last_pin_timestamp.flatten(),
             other => other.as_thread().and_then(|t| t.last_pin_timestamp),
         }
     }
@@ -75,6 +78,9 @@ impl AnyChannel {
             AnyChannel::Text(c) => c.last_pin_timestamp = timestamp,
             AnyChannel::News(c) => c.base.last_pin_timestamp = timestamp,
             AnyChannel::Dm(c) => c.last_pin_timestamp = timestamp,
+            AnyChannel::Group(c) => c.last_pin_timestamp = timestamp,
+            AnyChannel::Voice(c) => c.last_pin_timestamp = Some(timestamp),
+            AnyChannel::Stage(c) => c.base.last_pin_timestamp = Some(timestamp),
             other => {
                 if let Some(t) = other.thread_mut() {
                     t.last_pin_timestamp = timestamp;

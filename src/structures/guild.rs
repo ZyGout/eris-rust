@@ -240,7 +240,8 @@ impl Guild {
             guild.channels.add(channel, false);
         }
         for thread in list("threads") {
-            let thread = AnyThreadChannel::from_payload(&with_field(&thread, "guild_id", id_value.clone()), client);
+            let thread =
+                AnyThreadChannel::from_channel_payload(&with_field(&thread, "guild_id", id_value.clone()), client);
             client.inner.thread_guild_map.insert(thread.key(), id);
             guild.threads.add(thread, false);
         }

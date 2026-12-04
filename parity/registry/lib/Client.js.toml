@@ -1171,7 +1171,7 @@ summary = "Edits a guild member."
 body = "roles, avatar, banner, bio, nick, mute, deaf, channel_id, communication_disabled_until, flags from the camelCase options"
 roles-dedup = "duplicate role ids are removed, keeping the first occurrence"
 reason = "reason sent as X-Audit-Log-Reason"
-response = "resolves with a Member bound to the cached guild (or without guild when it is not cached)"
+response = "resolves with a Member bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work, divergence noted in PLAN.md)"
 endpoint = "PATCH GUILD_MEMBER = /guilds/{guildID}/members/{memberID} (auth)"
 
 [[fn]]
@@ -2547,7 +2547,7 @@ summary = "Fetches a guild member over REST (REST mode only)."
 "call:then#1" = "builds a Member from the response"
 [fn.cases]
 rest-mode = "without options.restMode, rejects with \"Eris REST mode is not enabled\" without request"
-response = "resolves with a Member bound to the cached guild (or without guild)"
+response = "resolves with a Member bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work, divergence noted in PLAN.md)"
 endpoint = "GET GUILD_MEMBER = /guilds/{guildID}/members/{memberID} (auth)"
 
 [[fn]]
@@ -2564,7 +2564,7 @@ number-options = "a non-object options argument is the limit (legacy form)"
 after-arg = "an after argument, when given, overrides options.after"
 query = "options (limit, after) sent as the query string"
 options-default = "options default to {}"
-response = "resolves with a Member per member, bound to the cached guild (or without guild)"
+response = "resolves with a Member per member, bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work, divergence noted in PLAN.md)"
 endpoint = "GET GUILD_MEMBERS = /guilds/{guildID}/members (auth)"
 
 [[fn]]
@@ -2722,7 +2722,7 @@ summary = "Fetches the current user's member object in a guild."
 [fn.nested]
 "call:then#1" = "builds a Member from the response"
 [fn.cases]
-response = "resolves with a Member bound to the cached guild (or without guild)"
+response = "resolves with a Member bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work, divergence noted in PLAN.md)"
 endpoint = "GET USER_GUILD_MEMBER = /users/{\"@me\"}/guilds/{guildID}/member (auth)"
 
 [[fn]]
@@ -3082,7 +3082,7 @@ summary = "Searches guild members by username or nickname prefix."
 "call:then#1/call:map#1" = "builds one Member"
 [fn.cases]
 query = "query and limit"
-response = "resolves with a Member per member, bound to the cached guild (or without guild)"
+response = "resolves with a Member per member, bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work, divergence noted in PLAN.md)"
 endpoint = "GET GUILD_MEMBERS_SEARCH = /guilds/{guildID}/members/search (auth)"
 
 [[fn]]

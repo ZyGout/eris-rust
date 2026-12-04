@@ -28,6 +28,7 @@ structure! {
 }
 
 inherits!(DmChannel => Channel);
+display_id!(DmChannel = "DMChannel");
 
 impl DmChannel {
     /// A DM channel from a payload; its recipients are added to the client user cache.
@@ -59,7 +60,7 @@ impl DmChannel {
 impl ToJson for DmChannel {
     fn to_json(&self) -> Value {
         JsonOut::with_id(self.id.get())
-            .put("type", &self.kind)
+            .opt("type", crate::structures::channel::type_json(self.kind).as_ref())
             .put("lastMessageID", &self.last_message_id)
             .put("lastPinTimestamp", &self.last_pin_timestamp)
             .put_json("messages", self.messages.to_json())

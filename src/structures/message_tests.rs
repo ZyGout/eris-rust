@@ -419,13 +419,15 @@ fn update_reactions() {
     let mut m = Message::new(
         &json!({ "id": "1", "channel_id": "99", "reactions": [
             { "emoji": { "id": null, "name": "👍" }, "count": 2, "me": true, "me_burst": false, "burst_colors": [], "count_details": { "burst": 0, "normal": 2 } },
-            { "emoji": { "id": "77", "name": "party" }, "count": 1, "me": false, "me_burst": true, "burst_colors": ["#fff"], "count_details": { "burst": 1, "normal": 0 } }
+            { "emoji": { "id": "77", "name": "party" }, "count": 1, "me": false, "me_burst": true, "burst_colors": ["#fff"], "count_details": { "burst": 1, "normal": 0 } },
+            // A deleted custom emoji has a null name: Eris's template literal writes "null".
+            { "emoji": { "id": "78", "name": null }, "count": 1, "me": false, "me_burst": false, "burst_colors": [], "count_details": { "burst": 0, "normal": 1 } }
         ] }),
         &c,
     );
     assert_eq!(
         m.reactions.keys().cloned().collect::<Vec<_>>(),
-        vec!["👍".to_string(), "party:77".to_string()]
+        vec!["👍".to_string(), "party:77".to_string(), "null:78".to_string()]
     );
     assert_eq!((m.reactions["👍"].count, m.reactions["👍"].me), (2, true));
     assert_eq!(
@@ -441,7 +443,7 @@ fn update_reactions() {
         json!({ "burst_colors": ["#fff"], "count": 1, "count_details": { "burst": 1, "normal": 0 }, "me": false, "me_burst": true })
     );
     m.update(&json!({ "reactions": [{ "emoji": { "name": "🔥" }, "count": 1, "me": false, "me_burst": false, "burst_colors": [], "count_details": { "burst": 0, "normal": 1 } }] }), &c);
-    assert_eq!(m.reactions.len(), 3, "merged, nothing removed");
+    assert_eq!(m.reactions.len(), 4, "merged, nothing removed");
 }
 
 // parity: Message.update:resolved-users, Message.update:resolved-members, Message.update:resolved-members-no-guild, Message.update:resolved-roles, Message.update:resolved-channels
@@ -647,6 +649,14 @@ fn interaction_metadata() {
             command.interacted_message_id
         ),
         (Some(UserId::new(6)), None)
+    );
+    // The users are written in their JSON form, as JSON.stringify writes Eris's User objects.
+    let j = serde_json::to_value(&command).unwrap();
+    assert_eq!(j["user"]["id"], "5");
+    assert_eq!(j["targetUser"]["id"], "6");
+    assert_eq!(
+        j["targetUser"]["username"],
+        c.users().get(&UserId::new(6)).unwrap().username
     );
     let bare_command = parse_interaction_metadata(&c, &json!({ "id": "1", "type": 2 }));
     assert_eq!(

@@ -9,11 +9,15 @@ use crate::id::{GuildId, SkuId, UserId};
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct AvatarDecorationData {
     /// Hash of the decoration image.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::util::serde::null_as_default")]
     pub asset: String,
     /// SKU of the decoration.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sku_id: Option<SkuId>,
+    /// The other keys Discord sends (such as `expires_at`), kept as received like Eris keeps the
+    /// whole object.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// The collectibles of a user, as Discord sends them (`UserCollectibles`).
@@ -22,23 +26,29 @@ pub struct UserCollectibles {
     /// The nameplate shown in the member list.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nameplate: Option<UserCollectiblesNameplate>,
+    /// The other collectibles Discord sends, kept as received like Eris keeps the whole object.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// A nameplate collectible (`UserCollectiblesNameplate`).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct UserCollectiblesNameplate {
     /// Path of the nameplate assets (the file name is appended to it).
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::util::serde::null_as_default")]
     pub asset: String,
     /// Label (accessibility text).
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::util::serde::null_as_default")]
     pub label: String,
     /// Background color palette.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::util::serde::null_as_default")]
     pub palette: String,
     /// SKU of the nameplate.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sku_id: Option<SkuId>,
+    /// The other keys Discord sends (such as `expires_at`), kept as received.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// The guild tag a user shows (`PrimaryGuild`), converted by Eris from `primary_guild`.

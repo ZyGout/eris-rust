@@ -42,6 +42,16 @@ pub fn deserialize_u64<'de, D: Deserializer<'de>>(deserializer: D) -> Result<u64
     deserializer.deserialize_any(U64Visitor)
 }
 
+/// Reads a field whose `null` means the default value (an empty string for a `String`); use with
+/// `#[serde(default)]` so an absent key gives the default too.
+pub fn null_as_default<'de, T, D>(deserializer: D) -> Result<T, D::Error>
+where
+    T: serde::Deserialize<'de> + Default,
+    D: Deserializer<'de>,
+{
+    <Option<T> as serde::Deserialize>::deserialize(deserializer).map(Option::unwrap_or_default)
+}
+
 /// Reads a field that can be absent (`None`), `null` (`Some(None)`) or set (`Some(Some(_))`);
 /// use with `#[serde(default)]`.
 pub fn double_option<'de, T, D>(deserializer: D) -> Result<Option<Option<T>>, D::Error>

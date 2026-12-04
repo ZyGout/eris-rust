@@ -148,16 +148,20 @@ pub struct VoiceStateOptions {
 }
 
 impl Client {
-    /// A member built from an answer, bound to the cached guild when there is one.
+    /// A member built from an answer, bound to the cached guild when there is one. It keeps the
+    /// guild id even when the guild is not cached, so its guild avatar and banner URLs and its
+    /// REST methods work (Eris leaves such a member without guild, and they throw).
     pub(crate) fn member_from(&self, guild_id: GuildId, data: &Value) -> Result<Member> {
         let guild = self.guilds().get(&guild_id);
-        Member::new(
+        let mut member = Member::new(
             data,
             MemberCtx {
                 client: self,
                 guild: guild.as_ref().map(|g| (g.id, &g.voice_states)),
             },
-        )
+        )?;
+        member.guild_id = Some(guild_id);
+        Ok(member)
     }
 
     /// Adds a user to a guild with their OAuth2 access token (Eris's `addGuildMember`).

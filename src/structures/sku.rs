@@ -27,7 +27,7 @@ structure! {
     client;
 }
 
-display_id!(Sku);
+display_id!(Sku = "SKU");
 
 impl Sku {
     /// A SKU from a payload.

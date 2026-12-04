@@ -70,6 +70,11 @@ structure! {
 display_id!(GuildIntegration);
 
 impl GuildIntegration {
+    /// The guild, when cached (Eris's `guild` property).
+    pub fn guild(&self) -> Option<std::sync::Arc<crate::structures::guild::Guild>> {
+        self.client.get()?.guilds().get(&self.guild_id)
+    }
+
     /// An integration of a guild from a payload.
     pub fn new(data: &Value, guild_id: GuildId, client: &Client) -> Self {
         let mut i = Self {

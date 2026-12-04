@@ -51,6 +51,11 @@ structure! {
 display_id!(Role);
 
 impl Role {
+    /// The guild, when cached (Eris's `guild` property).
+    pub fn guild(&self) -> Option<std::sync::Arc<crate::structures::guild::Guild>> {
+        self.client.get()?.guilds().get(&self.guild_id)
+    }
+
     /// A role of a guild from a payload.
     pub fn new(data: &Value, guild_id: GuildId, client: &Client) -> Self {
         let mut role = Self {
@@ -199,6 +204,12 @@ mod tests {
         let mut r = Role::new(&data(), GuildId::new(41771983423143937), &c);
         assert_eq!(r.id, RoleId::new(41771983423143936));
         assert_eq!(r.guild_id, GuildId::new(41771983423143937));
+        assert!(r.guild().is_none(), "the guild is not cached");
+        let guild = c
+            .guilds()
+            .add_raw(&serde_json::json!({ "id": "41771983423143937" }), &c, false)
+            .unwrap();
+        assert!(r.guild().is_some_and(|g| std::sync::Arc::ptr_eq(&g, &guild)));
         assert_eq!(r.name, "Moderators");
         assert!(r.mentionable && r.hoist && !r.managed);
         assert_eq!(r.color, 3447003);

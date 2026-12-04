@@ -11,6 +11,7 @@ use crate::constants::{ChannelType, InteractionContextType, InteractionType};
 use crate::id::{ChannelId, GuildId, RoleId, UserId};
 use crate::structures::channel::AnyChannel;
 use crate::structures::interaction::*;
+use crate::util::collection::ToJson;
 
 fn client() -> Client {
     Client::new("Bot t", ClientOptions::default()).expect("valid options")
@@ -92,6 +93,16 @@ async fn from_builds_the_kind_of_the_type() {
         "{warn:?}"
     );
     assert_eq!(kinds[1].id.get(), 1);
+    // Each kind prints its own class name, and its JSON form is Base's { id, createdAt }.
+    assert_eq!(kinds[1].to_string(), "[CommandInteraction 1]");
+    assert_eq!(kinds[4].to_string(), "[ModalSubmitInteraction 1]");
+    for kind in &kinds {
+        assert_eq!(kind.to_json(), json!({ "id": "1", "createdAt": 1420070400000u64 }));
+    }
+    let Interaction::Command(command) = &kinds[1] else {
+        unreachable!()
+    };
+    assert_eq!(command.to_json(), kinds[1].to_json());
 }
 
 // parity: Interaction._resolveChannel:typed-channel, Interaction._resolveChannel:guild-id-filled, Interaction._resolveChannel:overwrites-copied, Interaction._resolveChannel:thread-no-overwrites, Interaction._resolveChannel:dm-without-recipients, Interaction._resolveChannel:permissions, Interaction._resolveChannel:app-permissions

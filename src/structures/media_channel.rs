@@ -47,6 +47,7 @@ structure! {
 }
 
 inherits!(MediaChannel => GuildChannel);
+display_id!(MediaChannel);
 
 impl MediaChannel {
     /// A media channel from a payload.

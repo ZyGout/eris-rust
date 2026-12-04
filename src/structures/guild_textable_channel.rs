@@ -25,6 +25,7 @@ structure! {
 }
 
 inherits!(GuildTextableChannel => GuildChannel);
+display_id!(GuildTextableChannel);
 
 impl GuildTextableChannel {
     /// A textable guild channel from a payload; the message cache holds `message_limit`

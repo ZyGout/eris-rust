@@ -398,13 +398,18 @@ impl Client {
                             };
                             g.members.update(&member, ctx)?
                         }
-                        None => Arc::new(Member::new(
-                            &member,
-                            MemberCtx {
-                                client: self,
-                                guild: None,
-                            },
-                        )?),
+                        None => {
+                            let mut member = Member::new(
+                                &member,
+                                MemberCtx {
+                                    client: self,
+                                    guild: None,
+                                },
+                            )?;
+                            // The guild is not cached, but its id is known: the member keeps it.
+                            member.guild_id = Some(guild_id);
+                            Arc::new(member)
+                        }
                     })
                 }
                 None => None,

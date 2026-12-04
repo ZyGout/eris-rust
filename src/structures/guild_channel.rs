@@ -34,6 +34,7 @@ structure! {
 }
 
 inherits!(GuildChannel => Channel);
+display_id!(GuildChannel);
 
 /// Reads Discord's `permission_overwrites` array into a collection.
 pub(crate) fn read_overwrites(data: &Value) -> Option<Collection<PermissionOverwrite>> {
@@ -81,7 +82,7 @@ impl GuildChannel {
     }
 
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
-        out.put("type", &self.kind)
+        out.opt("type", crate::structures::channel::type_json(self.kind).as_ref())
             .opt("flags", self.flags.as_ref())
             .put("name", &self.name)
             .put("parentID", &self.parent_id);
@@ -100,8 +101,10 @@ pub(crate) fn permissions_of(
     if permission.contains(Permissions::ADMINISTRATOR) {
         return Permission::new(Permissions::ALL, Permissions::empty());
     }
+    // `difference`, not `& !`: bitflags' `!` keeps only the named bits, while Eris's BigInt keeps
+    // every bit, including permissions Discord added after this crate.
     if let Some(o) = overwrites.and_then(|o| o.get(&guild.id.into())) {
-        permission = (permission & !o.deny) | o.allow;
+        permission = permission.difference(o.deny) | o.allow;
     }
     let (mut deny, mut allow) = (Permissions::empty(), Permissions::empty());
     for role in &member.roles {
@@ -110,9 +113,9 @@ pub(crate) fn permissions_of(
             allow |= o.allow;
         }
     }
-    permission = (permission & !deny) | allow;
+    permission = permission.difference(deny) | allow;
     if let Some(o) = overwrites.and_then(|o| o.get(&member.id.into())) {
-        permission = (permission & !o.deny) | o.allow;
+        permission = permission.difference(o.deny) | o.allow;
     }
     Permission::new(permission, Permissions::empty())
 }

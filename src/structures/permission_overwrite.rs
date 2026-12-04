@@ -23,7 +23,14 @@ structure! {
 }
 
 inherits!(PermissionOverwrite => Permission);
-display_id!(PermissionOverwrite);
+
+/// `[PermissionOverwrite +allow -deny]`: Eris's overwrite inherits `Permission.toString`, which
+/// writes the class name and the bits.
+impl std::fmt::Display for PermissionOverwrite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "[PermissionOverwrite +{} -{}]", self.allow.bits(), self.deny.bits())
+    }
+}
 
 impl PermissionOverwrite {
     /// An overwrite from a payload (`id`, `type`, `allow`, `deny`).
@@ -94,6 +101,9 @@ mod tests {
         assert_eq!(j["id"], "80351110224678912");
         o.update(&json!({ "allow": "1" }));
         assert_eq!((o.allow.bits(), o.deny.bits()), (1, 0));
-        assert_eq!(o.to_string(), "[PermissionOverwrite 80351110224678912]");
+        assert_eq!(
+            o.to_string(),
+            format!("[PermissionOverwrite +{} -{}]", o.allow.bits(), o.deny.bits())
+        );
     }
 }

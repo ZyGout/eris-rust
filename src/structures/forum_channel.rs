@@ -19,6 +19,7 @@ structure! {
 }
 
 inherits!(ForumChannel => MediaChannel);
+display_id!(ForumChannel);
 
 impl ForumChannel {
     /// A forum channel from a payload.

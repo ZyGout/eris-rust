@@ -153,7 +153,7 @@ async fn modal_submit_interaction() {
             "guild_id": "100", "channel_id": "200", "member": member("Ally"),
             "message": { "id": "901", "channel_id": "200", "content": "x", "timestamp": "2024-01-01T00:00:00Z" },
             "data": { "custom_id": "form", "resolved": resolved(), "components": [
-                { "type": 1, "components": [{ "type": 4, "custom_id": "legacy", "value": "old style" }] },
+                { "type": 1, "id": 20, "components": [{ "type": 4, "custom_id": "legacy", "value": "old style" }] },
                 { "type": 18, "id": 2, "component": { "type": 4, "id": 3, "custom_id": "name", "value": "Ann" } },
                 { "type": 10, "id": 4 },
                 { "type": 18, "id": 5, "component": { "type": 3, "id": 6, "custom_id": "pick", "values": ["a"] } },
@@ -184,6 +184,10 @@ async fn modal_submit_interaction() {
     assert!(
         matches!(i.data.field("legacy"), Some(ModalSubmitComponent::TextInput { value, .. }) if value == "old style")
     );
+    assert!(matches!(
+        i.data.components[0],
+        ModalSubmitComponent::ActionRow { id: Some(20), .. }
+    ));
     assert!(matches!(
         i.data.field("pick"),
         Some(ModalSubmitComponent::SelectMenu {
@@ -222,10 +226,16 @@ async fn autocomplete_interaction() {
         payload(4),
         json!({
             "guild_id": "100", "channel_id": "200", "member": member("Ally"),
-            "data": { "id": "5", "name": "search", "type": 1, "options": [{ "name": "q", "type": 3, "value": "ru", "focused": true }] },
+            "data": { "id": "5", "name": "search", "type": 1, "options": [{ "name": "q", "type": 3, "value": "ru", "focused": true }],
+                      "resolved": { "users": {} } },
         }),
     );
     let i = AutocompleteInteraction::new(&data, &c);
+    assert_eq!(
+        i.data.as_ref().unwrap().extra["resolved"],
+        json!({ "users": {} }),
+        "kept as received"
+    );
     assert_eq!(i.channel.id().get(), 200);
     assert_eq!(i.guild_id, Some(GuildId::new(100)));
     assert_eq!(i.member.as_ref().unwrap().nick.as_deref(), Some("Ally"));

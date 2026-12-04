@@ -38,13 +38,17 @@ pub struct MessageInteractionMetadata {
     #[serde(rename = "type")]
     pub kind: Option<InteractionType>,
     /// The user who triggered it.
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "Option::is_none", serialize_with = "user_json")]
     pub user: Option<Arc<User>>,
     /// The original response, for followup messages.
     #[serde(rename = "originalResponseMessageID", skip_serializing_if = "Option::is_none")]
     pub original_response_message_id: Option<MessageId>,
     /// The user a user command was run on.
-    #[serde(skip)]
+    #[serde(
+        rename = "targetUser",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "user_json"
+    )]
     pub target_user: Option<Arc<User>>,
     /// The message a message command was run on.
     #[serde(rename = "targetMessageID", skip_serializing_if = "Option::is_none")]
@@ -55,6 +59,14 @@ pub struct MessageInteractionMetadata {
     /// The interaction that opened the modal, for modal submits.
     #[serde(rename = "triggeringInteractionMetadata", skip_serializing_if = "Option::is_none")]
     pub triggering_interaction_metadata: Option<Box<MessageInteractionMetadata>>,
+}
+
+/// A user of the metadata in its JSON form (`User.toJSON`, as `JSON.stringify` writes it in Eris).
+fn user_json<S: serde::Serializer>(user: &Option<Arc<User>>, serializer: S) -> std::result::Result<S::Ok, S::Error> {
+    match user {
+        Some(user) => user.to_json().serialize(serializer),
+        None => serializer.serialize_none(),
+    }
 }
 
 /// Eris's `parseInteractionMetadata`.
@@ -468,11 +480,7 @@ impl Message {
         }
         for r in data.get("reactions").and_then(Value::as_array).into_iter().flatten() {
             let emoji = r.get("emoji").cloned().unwrap_or(Value::Null);
-            let name = json::string(&emoji, "name").unwrap_or_default();
-            let key = match json::uint(&emoji, "id") {
-                Some(id) => format!("{name}:{id}"),
-                None => name,
-            };
+            let key = reaction_key(&emoji);
             if let Ok(reaction) = serde_json::from_value::<Reaction>(r.clone()) {
                 self.reactions.insert(key, Reaction { kind: None, ..reaction });
             }
@@ -579,10 +587,12 @@ impl Message {
                 .and_then(|i| client.thread_guild_id(i))
                 .and_then(|g| client.guilds().get(&g));
             self.thread = Some(Box::new(match (cached, id) {
-                (Some(g), Some(i)) if g.threads.has(&i) => {
-                    let t = g.threads.modify(&i, |t| t.update(thread)).expect("checked above");
-                    AnyChannel::from((*t).clone())
-                }
+                // The thread can leave the cache between the lookup and the update (another shard
+                // task handles THREAD_DELETE), so a failed update falls back to the payload.
+                (Some(g), Some(i)) => match g.threads.modify(&i, |t| t.update(thread)) {
+                    Some(t) => AnyChannel::from((*t).clone()),
+                    None => AnyChannel::from_payload(thread, client),
+                },
                 _ => AnyChannel::from_payload(thread, client),
             }));
         }
@@ -732,5 +742,20 @@ impl FromPayload for Message {
     }
     fn apply(&mut self, data: &Value, client: &Client) {
         self.update(data, client);
+    }
+}
+
+/// The key of a reaction in a message's reactions: `name:id` for a custom emoji, the name for a
+/// unicode one. The name is written like a JavaScript template literal writes it, so a deleted
+/// custom emoji (`name: null`) gives `null:<id>` as in Eris.
+pub(crate) fn reaction_key(emoji: &Value) -> String {
+    let name = match emoji.get("name") {
+        Some(Value::String(name)) => name.as_str(),
+        Some(Value::Null) => "null",
+        Some(_) | None => "undefined",
+    };
+    match json::id::<crate::id::EmojiId>(emoji, "id") {
+        Some(id) => format!("{name}:{id}"),
+        None => name.to_string(),
     }
 }

@@ -138,6 +138,54 @@ fn channel_base() {
     assert_eq!(j["id"], "41771983423143937");
 }
 
+#[test]
+fn every_kind_prints_its_class_name() {
+    let c = client();
+    let names = [
+        (0, "TextChannel"),
+        (1, "DMChannel"),
+        (2, "VoiceChannel"),
+        (3, "GroupChannel"),
+        (4, "CategoryChannel"),
+        (5, "NewsChannel"),
+        (10, "NewsThreadChannel"),
+        (11, "PublicThreadChannel"),
+        (12, "PrivateThreadChannel"),
+        (13, "StageChannel"),
+        (14, "GuildChannel"),
+        (15, "ForumChannel"),
+        (16, "MediaChannel"),
+    ];
+    for (kind, name) in names {
+        let ch = AnyChannel::from_payload(&json!({ "id": "7", "type": kind, "guild_id": GUILD }), &c);
+        assert_eq!(ch.to_string(), format!("[{name} 7]"));
+    }
+    let thread = AnyThreadChannel::from_payload(&json!({ "id": "8", "type": 12, "guild_id": GUILD }), &c);
+    assert_eq!(thread.to_string(), "[PrivateThreadChannel 8]");
+    let unknown = AnyChannel::from_payload(&json!({ "id": "9", "type": 99 }), &c);
+    assert_eq!(unknown.to_string(), "[Channel 9]");
+}
+
+#[test]
+fn subclasses_implement_the_interfaces_of_their_parents() {
+    use crate::structures::channel_rest::{Invitable, Permissionable, Pinnable};
+    use crate::structures::news_thread_channel::NewsThreadChannel;
+    use crate::structures::private_thread_channel::PrivateThreadChannel;
+    use crate::structures::public_thread_channel::PublicThreadChannel;
+    use crate::structures::stage_channel::StageChannel;
+    fn invitable<T: Invitable + Permissionable>() {}
+    fn pinnable<T: Pinnable>() {}
+    // index.d.ts: NewsChannel extends TextChannel, StageChannel extends VoiceChannel,
+    // ForumChannel extends MediaChannel, the threads extend ThreadChannel.
+    invitable::<NewsChannel>();
+    pinnable::<NewsChannel>();
+    invitable::<StageChannel>();
+    invitable::<ForumChannel>();
+    pinnable::<NewsThreadChannel>();
+    pinnable::<PublicThreadChannel>();
+    pinnable::<PrivateThreadChannel>();
+}
+
 // parity: GuildChannel.constructor:guild-from-cache, GuildChannel.constructor:guild-uncached, GuildChannel.update:partial, GuildChannel.update:parent-null, GuildChannel.toJSON:props
 #[test]
 fn guild_channel_fields() {
@@ -187,6 +235,23 @@ fn channel_permissions_follow_the_overwrite_order() {
     assert_eq!(general.permissions_of_member(&member).unwrap(), both);
     assert_eq!(general.permissions_of(UserId::new(4)).unwrap().allow, Permissions::ALL);
     assert!(general.permissions_of(UserId::new(999)).is_err());
+}
+
+#[test]
+fn channel_permissions_keep_bits_without_a_name() {
+    // Bit 60 is no Permissions constant: Eris's BigInt keeps it through the overwrites.
+    let unnamed = 1u64 << 60;
+    let mut data = guild_data();
+    data["roles"][0]["permissions"] = json!((unnamed | 1024).to_string());
+    let c = client();
+    let g = c.guilds().add_raw(&data, &c, false).unwrap();
+    let general = g.channels.get(&ChannelId::new(10)).unwrap();
+    // The @everyone overwrite denies 1024 only.
+    assert_eq!(general.permissions_of(UserId::new(2)).unwrap().allow.bits(), unnamed);
+    assert_eq!(
+        general.permissions_of(UserId::new(3)).unwrap().allow.bits(),
+        unnamed | 1024
+    );
 }
 
 // parity: GuildChannel.permissionsOf:thread-uses-parent, GuildChannel.permissionsOf:missing-parent

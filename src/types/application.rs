@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::constants::{
     ApplicationEventWebhookStatus, ApplicationExplicitContentFilterType, ApplicationFlags, MembershipState,
@@ -194,6 +194,9 @@ pub struct IntegrationApplication {
     /// Name.
     #[serde(default)]
     pub name: String,
+    /// The other keys Discord sends, kept as received (Eris keeps the whole object).
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// How a provisional account signs in (`ProvisionalAccountAuthTypes`).

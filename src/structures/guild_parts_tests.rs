@@ -411,7 +411,7 @@ fn guild_integration() {
         &json!({ "id": "1", "name": "Twitch", "type": "twitch", "enabled": true, "syncing": false, "role_id": "5", "enable_emoticons": false,
                  "expire_behavior": 1, "expire_grace_period": 3, "user": { "id": "4", "username": "u", "discriminator": "0" },
                  "account": { "id": "acc", "name": "Acc" }, "synced_at": "2021-01-01T00:00:00Z", "subscriber_count": 9, "revoked": false,
-                 "application": { "id": "2", "name": "Bot", "description": "d", "icon": null, "bot": { "id": "9", "username": "bot", "discriminator": "0" } }, "scopes": ["bot"] }),
+                 "application": { "id": "2", "name": "Bot", "description": "d", "icon": null, "bot": { "id": "9", "username": "bot", "discriminator": "0" }, "cover_image": "c" }, "scopes": ["bot"] }),
         GuildId::new(100),
         &c,
     );
@@ -437,7 +437,11 @@ fn guild_integration() {
         (i.subscriber_count, i.synced_at.as_deref(), i.revoked),
         (Some(9), Some("2021-01-01T00:00:00Z"), Some(false))
     );
+    assert!(i.guild().is_none(), "guild 100 is not cached");
+    c.guilds().add_raw(&json!({ "id": "100" }), &c, false).unwrap();
+    assert!(i.guild().is_some_and(|g| g.id == i.guild_id), "the cached guild");
     let app = i.application.clone().unwrap();
+    assert_eq!(app.extra["cover_image"], "c", "kept as received");
     assert_eq!(
         (
             app.id.get(),
@@ -801,7 +805,7 @@ fn debug_and_string_forms() {
         d.contains("name: Some(\"n\")") && !d.contains("slug") && !d.contains("client"),
         "{d}"
     );
-    assert_eq!(s.to_string(), "[Sku 1]");
+    assert_eq!(s.to_string(), "[SKU 1]");
 }
 
 // parity: Base.toJSON:scalars-and-null, Base.toJSON:nested-to-json, Base.toJSON:plain-objects, Base.toJSON:iterables-to-array

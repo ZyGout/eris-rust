@@ -322,12 +322,35 @@ fn intent_lists() {
         IntentName::Name("guildMembers".into()),
         IntentName::Bits(1 << 9),
         IntentName::Name("nope".into()),
+        // Only Eris's camelCase names resolve.
+        IntentName::Name("guild_presences".into()),
+        IntentName::Name("GUILD_PRESENCES".into()),
     ]);
     assert_eq!(
         list.resolve(|w| warnings.push(w)),
         Intents::GUILDS | Intents::GUILD_MEMBERS | Intents::GUILD_MESSAGES
     );
-    assert_eq!(warnings, vec!["Unknown intent: nope"]);
+    assert_eq!(
+        warnings,
+        vec![
+            "Unknown intent: nope",
+            "Unknown intent: guild_presences",
+            "Unknown intent: GUILD_PRESENCES"
+        ]
+    );
+    let every = IntentsOption::List(
+        [
+            "allNonPrivileged",
+            "allPrivileged",
+            "all",
+            "guildEmojisAndStickers",
+            "directMessagePolls",
+        ]
+        .into_iter()
+        .map(|n| IntentName::Name(n.into()))
+        .collect(),
+    );
+    assert_eq!(every.resolve(|w| panic!("{w}")), Intents::ALL);
     let c = Client::new(
         "t",
         ClientOptions {

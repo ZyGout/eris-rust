@@ -12,19 +12,9 @@ use crate::events::{
 use crate::gateway::shard::Core;
 use crate::id::{ChannelId, GuildId, MessageId, UserId};
 use crate::structures::channel::AnyChannel;
-use crate::structures::message::Message;
+use crate::structures::message::{Message, reaction_key};
 use crate::types::message::{PartialEmoji, PollAnswerCount, Reaction, ReactionCountDetails};
 use crate::util::json;
-
-/// The key of a reaction in a message's reactions: `name:id` for a custom emoji, the name for a
-/// unicode one.
-pub(crate) fn reaction_key(emoji: &Value) -> String {
-    let name = emoji.get("name").and_then(Value::as_str).unwrap_or("");
-    match json::id::<crate::id::EmojiId>(emoji, "id") {
-        Some(id) => format!("{name}:{id}"),
-        None => name.to_string(),
-    }
-}
 
 impl Core<'_> {
     fn message_of(&self, d: &Value) -> (Option<AnyChannel>, Option<Arc<Message>>) {

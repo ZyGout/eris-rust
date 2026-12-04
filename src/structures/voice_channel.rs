@@ -36,10 +36,15 @@ structure! {
         pub status: Option<String>,
         /// When the current voice session started (Unix milliseconds).
         pub voice_start_time: Option<u64>,
+        /// When the last message of the text chat was pinned (Unix milliseconds): `None` until a
+        /// pin update, `Some(None)` when the last pin was removed. Eris sets `lastPinTimestamp`
+        /// only on a pin update for these channels.
+        pub last_pin_timestamp: Option<Option<u64>>,
     }
 }
 
 inherits!(VoiceChannel => GuildTextableChannel);
+display_id!(VoiceChannel);
 
 impl VoiceChannel {
     /// A voice channel from a payload.
@@ -56,6 +61,7 @@ impl VoiceChannel {
             video_quality_mode: None,
             status: None,
             voice_start_time: None,
+            last_pin_timestamp: None,
         };
         channel.update(data);
         channel
@@ -89,14 +95,15 @@ impl VoiceChannel {
             self.status = json::string(data, "status");
         }
         if json::has(data, "voice_start_time") {
+            // Saturating: a value too large for milliseconds in a u64 must not panic.
             self.voice_start_time = json::uint(data, "voice_start_time")
                 .filter(|s| *s != 0)
-                .map(|s| s * 1000);
+                .map(|s| s.saturating_mul(1000));
         }
     }
 
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
-        self.base.json_fields(out, None);
+        self.base.json_fields(out, self.last_pin_timestamp);
         out.opt("bitrate", self.bitrate.as_ref())
             .opt("nsfw", self.nsfw.as_ref())
             .put_json(
