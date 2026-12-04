@@ -126,7 +126,9 @@ config.register_subcommand(
 # }
 ```
 
-With `args_required`, a command without arguments answers its usage instead of running.
+With `args_required`, a command without arguments does not run: it answers its
+`invalid_usage_message`, by default ``Invalid usage. Do `!help config set` to view proper
+usage.`` (with the prefix and the label filled in).
 
 ## Requirements
 

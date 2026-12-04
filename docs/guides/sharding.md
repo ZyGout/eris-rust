@@ -41,9 +41,11 @@ while let Some(event) = events.recv().await {
     }
 }
 
-let latencies = client
-    .shards()
-    .map(|shard| format!("{}: {:?} ms", shard.id(), shard.latency()));
+// The latency is known once a heartbeat was acknowledged.
+let latencies = client.shards().map(|shard| match shard.latency() {
+    Some(ms) => format!("{}: {ms} ms", shard.id()),
+    None => format!("{}: no heartbeat yet", shard.id()),
+});
 # }
 ```
 

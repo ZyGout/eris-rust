@@ -5,7 +5,8 @@ forms. Both send an interaction when a user uses them.
 
 Every component is a variant of [`Component`](crate::types::component::Component), with
 Discord's fields in snake_case (`custom_id`, `min_values`). The structs of the variants convert
-into it with `.into()`.
+into it with `.into()`, except `SelectMenu`, which five kinds of select menus share: wrap it in
+its variant, such as `Component::StringSelect(...)`.
 
 ## Buttons
 

@@ -34,8 +34,9 @@ match client.create_message(channel_id, "Hello", None).await {
 
 When Discord answers with an HTTP error and no JSON body, such as a `502`, the error is an
 [`Error::Http`](crate::Error::Http) whose `code()` is the HTTP status. The other variants of
-[`Error`](crate::Error) say what failed before Discord answered: a timeout, a lost connection,
-an invalid argument (Eris's thrown errors, with the same messages).
+[`Error`](crate::Error) say what else failed: a timeout, a lost connection, an answer that is
+not valid JSON or ended early, an invalid argument (Eris's thrown errors, with the same
+messages).
 
 Unlike a promise nobody awaits, a `Result` you ignore is a compiler warning: handle it with `?`,
 `match`, or log it.
@@ -76,7 +77,7 @@ use eris_rust::rest::RestOptions;
 let options = ClientOptions {
     rest: RestOptions {
         request_timeout: 30_000, // ms before a request fails with a timeout
-        latency_threshold: 30_000, // average latency that triggers a warning
+        latency_threshold: 30_000, // clock offset (ms) that triggers the "your clock" warning
         ..RestOptions::default()
     },
     ..ClientOptions::default()

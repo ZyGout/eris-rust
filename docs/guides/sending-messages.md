@@ -146,7 +146,8 @@ client.create_message(message.channel_id, reply, None).await?;
 # }
 ```
 
-The replied user is pinged by default. Turn it off with `replied_user: Some(false)` in the
+The replied user is not pinged: the client's default allowed mentions do not include it, and
+Discord does not ping without it. Ping them with `replied_user: Some(true)` in the
 `allowed_mentions` of the message. `MessageReferenceOptions::Forward` forwards a message
 instead.
 
