@@ -223,8 +223,9 @@ impl Client {
         self.state().application = application;
     }
 
-    /// Eris's `toJSON` (the token is never included; `groupChannels`, `notes`,
-    /// `userGuildSettings` and `userSettings` are never set, so never serialized).
+    /// Eris's `toJSON`. The token and the WebSocket header values are never included;
+    /// `groupChannels`, `notes`, `userGuildSettings` and `userSettings` are never set, so never
+    /// serialized.
     pub fn to_json(&self) -> Value {
         // The shards lock their own state and may lock the client's: serialize the shard manager
         // (and its queued shards) first, so the client's state is never held while a shard is
@@ -248,14 +249,11 @@ impl Client {
         if let Some(timeout) = options.ws.handshake_timeout {
             ws.insert("handshakeTimeout".into(), json!(timeout));
         }
+        // The handshake header values can carry credentials (a proxy's authorization): like the
+        // token, they stay out of the JSON form; only their names are written.
         if !options.ws.headers.is_empty() {
-            let headers: serde_json::Map<String, Value> = options
-                .ws
-                .headers
-                .iter()
-                .map(|(k, v)| (k.clone(), Value::String(v.clone())))
-                .collect();
-            ws.insert("headers".into(), Value::Object(headers));
+            let names: Vec<&str> = options.ws.headers.iter().map(|(k, _)| k.as_str()).collect();
+            ws.insert("headers".into(), json!(names));
         }
         // Eris replaces maxShards "auto" with Discord's count at the first connect.
         let max_shards = if options.max_shards == MaxShards::Auto && !state.auto_shards_resolved {

@@ -536,6 +536,19 @@ fn client_forms() {
     )
     .unwrap();
     assert_eq!(auto.to_json()["options"]["maxShards"], "auto");
+    let with_headers = Client::new(
+        "Bot t",
+        ClientOptions {
+            ws: crate::gateway::connection::WsOptions {
+                headers: vec![("Proxy-Authorization".into(), "Basic c2VjcmV0".into())],
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let ws = with_headers.to_json()["options"]["ws"].clone();
+    assert_eq!(ws, json!({ "headers": ["Proxy-Authorization"] }), "header values stay out");
     assert_eq!(options["shardConcurrency"], "auto");
     assert_eq!(options["maxReconnectAttempts"], Value::Null, "Infinity");
     assert_eq!(options["allowedMentions"]["parse"], json!(["roles", "users"]));
