@@ -5,9 +5,9 @@
 //! DISCORD_TOKEN=... cargo run --example play_file --features voice
 //! ```
 //!
-//! FFmpeg must be on the `PATH` to play anything that is not already Opus in an Ogg, WebM or DCA
-//! container. `MESSAGE_CONTENT` is privileged: turn on "Message Content Intent" on your
-//! application's Bot page first.
+//! FFmpeg must be on the `PATH`: the example lets FFmpeg read every file, whatever its format.
+//! `MESSAGE_CONTENT` is privileged: turn on "Message Content Intent" on your application's Bot
+//! page first.
 //!
 //! Unlike Eris's example, which plays whatever path or URL it is given, this one only plays
 //! files of `MUSIC_DIR` (default `music`): otherwise anyone in the server could make the bot read
@@ -61,10 +61,12 @@ async fn main() -> eris_rust::Result<()> {
 
 async fn play(client: &Client, message: &Message) -> eris_rust::Result<()> {
     let channel = message.channel_id;
+    // As in Eris's example, the name starts after "!play" and one more character.
     let Some(name) = message
         .content
-        .strip_prefix(PLAY_COMMAND)
-        .and_then(|rest| rest.strip_prefix(' '))
+        .char_indices()
+        .nth(PLAY_COMMAND.len() + 1)
+        .map(|(at, _)| &message.content[at..])
     else {
         client
             .create_message(channel, "Please specify a filename.", None)
@@ -83,7 +85,7 @@ async fn play(client: &Client, message: &Message) -> eris_rust::Result<()> {
             .await?;
         return Ok(());
     };
-    let Some(path) = music_file(name) else {
+    let Some(path) = music_file(name).await else {
         client
             .create_message(channel, "No such file in the music folder.", None)
             .await?;
@@ -126,9 +128,13 @@ async fn play(client: &Client, message: &Message) -> eris_rust::Result<()> {
             }
             VoiceConnectionEvent::Error(err) => {
                 client
-                    .create_message(channel, format!("Playback failed: {err}"), None)
+                    .create_message(channel, format!("Voice error: {err}"), None)
                     .await?;
-                break;
+                // Some errors do not end the playback (a voice reconnect): wait for its end
+                // unless it stopped.
+                if !connection.playing() {
+                    break;
+                }
             }
             _ => {}
         }
@@ -137,12 +143,13 @@ async fn play(client: &Client, message: &Message) -> eris_rust::Result<()> {
 }
 
 /// The file of the music folder with this name: a plain file name, without directories.
-fn music_file(name: &str) -> Option<PathBuf> {
+async fn music_file(name: &str) -> Option<PathBuf> {
     let plain = Path::new(name).file_name().is_some_and(|file| file == name);
     if !plain {
         return None;
     }
     let dir = std::env::var("MUSIC_DIR").unwrap_or_else(|_| "music".to_string());
     let path = Path::new(&dir).join(name);
-    path.is_file().then_some(path)
+    let file = tokio::fs::metadata(&path).await.is_ok_and(|m| m.is_file());
+    file.then_some(path)
 }

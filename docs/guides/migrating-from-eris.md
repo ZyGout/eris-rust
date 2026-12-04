@@ -170,13 +170,31 @@ them:
 - **Auto moderation.** The auto moderation methods and events return
   [`AutoModerationRule`](crate::structures::auto_moderation_rule::AutoModerationRule)s, and
   `AutoModerationRuleUpdate` carries `{ guild, rule, old_rule }`.
-- **Voice.** `VoiceConnection#sendBuffer` and `sendNonce` are gone, and DAVE end-to-end
-  encryption is required by Discord.
+- **Voice.** `VoiceConnection#sendBuffer` and `sendNonce` are gone: `send_header()` replaces
+  them, and `modes()` is a list (see [Voice](crate::guides::voice)). DAVE end-to-end encryption
+  is required by Discord.
+- **Modal submissions.** The rows of a modal submission can also be labels and text displays:
+  match the [`ModalSubmitComponent`](crate::structures::interaction::ModalSubmitComponent)
+  variants, or use `data.fields()`, which walks the rows and the labels.
 - **Retired guild features**, such as `COMMERCE` and `PRIVATE_THREADS`, are no longer listed.
-- **Renamed constants.** `ComponentTypes.SELECT_MENU` is `StringSelect`, and
-  `ActivityTypes.GAME` is `Playing`. Eris keeps the old names as deprecated aliases; the crate
-  only has the new ones.
-- **New since 0.18:** components V2 messages, modals with labels, file uploads, radio groups and
-  checkboxes; entitlements, SKUs, subscriptions and premium buttons; lobbies and the Social SDK,
-  user-installable apps, entry point commands, message search, recurring scheduled events and
-  every field Discord added since 2024.
+- **Renamed constants and types.** `ComponentTypes.SELECT_MENU` is `StringSelect`, and
+  `ActivityTypes.GAME` is `Playing`. The option types `SelectMenuOptions`,
+  `CreateAutoModerationRuleOptions` and `EditAutoModerationRuleOptions` are
+  [`StringSelectOption`](crate::types::component::StringSelectOption),
+  [`AutoModerationCreateOptions`](crate::client::rest::auto_moderation::AutoModerationCreateOptions)
+  and [`AutoModerationEditOptions`](crate::client::rest::auto_moderation::AutoModerationEditOptions).
+  Eris keeps the old names as deprecated aliases; the crate only has the new ones.
+- **New since 0.18:** components V2 messages, modals with labels, text displays, file uploads,
+  radio groups and checkboxes; entitlements, SKUs, subscriptions and premium buttons; lobbies
+  and the Social SDK, user-installable apps, entry point commands, message search, recurring
+  scheduled events, guild join requests, thread search and every field Discord added since
+  2024.
+- **Fixed since 0.18**, and fixed here too: command localizations and
+  `default_member_permissions` reach Discord, reaction buttons work in DMs, and a request
+  retries a `502` at most 3 times instead of forever.
+
+## Versions
+
+The crate is at 0.1 and not published yet. Like `@zygout/eris` from 0.19.0, a 0.x minor release
+may change the API, a patch release never does, and the release notes list every breaking
+change.

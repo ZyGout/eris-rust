@@ -75,12 +75,15 @@ async fn handle(client: &Client, event: &Event) -> eris_rust::Result<()> {
 /// A container makes this a components V2 message: the library adds the `IS_COMPONENTS_V2`
 /// flag itself, and content and embeds are not allowed.
 async fn profile(command: &CommandInteraction) -> eris_rust::Result<()> {
-    let user = command
+    // A command comes from a member or a user; nothing to show if neither could be read.
+    let Some(user) = command
         .member
         .as_ref()
         .and_then(|member| member.user.clone())
         .or_else(|| command.user.clone())
-        .expect("a command comes from a member or a user");
+    else {
+        return Ok(());
+    };
     let name = user.global_name.as_deref().unwrap_or(&user.username);
     let since = user.id.created_at() / 1000;
     // Text with an image on its right
