@@ -20,6 +20,7 @@ use crate::error::{Error, Result};
 use crate::events::{Event, PossiblyUncached, PossiblyUncachedMessage};
 use crate::id::{ChannelId, GuildId, MessageId, UserId};
 use crate::structures::message::Message;
+use crate::structures::user::User;
 use crate::types::message::PartialEmoji;
 use crate::util::collection::ToJson;
 use crate::util::latency::now_ms;
@@ -82,11 +83,13 @@ impl CommandClient {
         options: ClientOptions,
         command_options: CommandClientOptions,
     ) -> Result<Self> {
-        Ok(Self::from_client(Client::new(token, options)?, command_options))
+        Self::from_client(Client::new(token, options)?, command_options)
     }
 
-    /// A command client around a client already built, otherwise as [`CommandClient::new`].
-    pub fn from_client(client: Client, command_options: CommandClientOptions) -> Self {
+    /// A command client around a client already built, otherwise as [`CommandClient::new`]. It
+    /// fails, as Eris's constructor throws, when the default command options hold a reaction
+    /// button the `help` command cannot be built with.
+    pub fn from_client(client: Client, command_options: CommandClientOptions) -> Result<Self> {
         let events = client.subscribe();
         let help = command_options.default_help_command;
         let this = Self {
@@ -104,7 +107,7 @@ impl CommandClient {
             }),
         };
         let default_invalid_usage = if help {
-            this.register_help_command();
+            this.register_help_command()?;
             "Invalid usage. Do `%prefix%help %label%` to view proper usage."
         } else {
             "Invalid usage."
@@ -124,7 +127,7 @@ impl CommandClient {
         if tokio::runtime::Handle::try_current().is_ok() {
             this.listen();
         }
-        this
+        Ok(this)
     }
 
     fn state(&self) -> MutexGuard<'_, CommandClientState> {
@@ -268,6 +271,41 @@ impl CommandClient {
         }
     }
 
+    /// What Eris's message handler sets on the message for the other `messageCreate` listeners,
+    /// `msg.prefix` and `msg.command`: the prefix and the command of a message this client runs
+    /// as a command (`None` otherwise, Eris's `msg.command = false`). The other subscribers of
+    /// the client's events use it to skip commands, as Eris bots test `msg.command`.
+    pub fn command_of(&self, msg: &Message) -> Option<(String, Command)> {
+        let author = msg.author.clone()?;
+        self.resolve_message(msg, &author)
+            .map(|(prefix, _, command)| (prefix, command))
+    }
+
+    /// The prefix, the arguments and the command of a message, once the bot and bot authors are
+    /// filtered as the options say.
+    fn resolve_message(&self, msg: &Message, author: &User) -> Option<(String, Vec<String>, Command)> {
+        let (ignore_self, ignore_bots, splitter) = {
+            let state = self.state();
+            (
+                state.command_options.ignore_self,
+                state.command_options.ignore_bots,
+                state.command_options.args_splitter.clone(),
+            )
+        };
+        if (ignore_self && Some(author.id) == self.inner.client.user_id()) || (ignore_bots && author.bot) {
+            return None;
+        }
+        let prefix = self.check_prefix(msg).filter(|p| !p.is_empty())?;
+        let content = msg.content.replace("<@!", "<@");
+        let mut args = splitter.split(js_trim(&content[prefix.len()..]));
+        if args.is_empty() {
+            return None;
+        }
+        let label = args.remove(0);
+        let command = self.resolve_command(&label)?;
+        Some((prefix, args, command))
+    }
+
     /// Runs the command a message invokes (Eris's `onMessageCreate`), once the client is ready:
     /// a message without author is reported as `warn`; the bot's own messages and other bots'
     /// are ignored by default; the text after the prefix is split into arguments, the first
@@ -288,27 +326,7 @@ impl CommandClient {
             ));
             return;
         };
-        let (ignore_self, ignore_bots, splitter) = {
-            let state = self.state();
-            (
-                state.command_options.ignore_self,
-                state.command_options.ignore_bots,
-                state.command_options.args_splitter.clone(),
-            )
-        };
-        if (ignore_self && Some(author.id) == client.user_id()) || (ignore_bots && author.bot) {
-            return;
-        }
-        let Some(prefix) = self.check_prefix(&msg).filter(|p| !p.is_empty()) else {
-            return;
-        };
-        let content = msg.content.replace("<@!", "<@");
-        let mut args = splitter.split(js_trim(&content[prefix.len()..]));
-        if args.is_empty() {
-            return;
-        }
-        let label = args.remove(0);
-        let Some(command) = self.resolve_command(&label) else {
+        let Some((prefix, args, command)) = self.resolve_message(&msg, &author) else {
             return;
         };
         let msg = CommandMessage::new(msg, prefix);
@@ -481,7 +499,7 @@ impl CommandClient {
     }
 
     /// Registers the `help` command.
-    fn register_help_command(&self) {
+    fn register_help_command(&self) -> Result<()> {
         let weak = Arc::downgrade(&self.inner);
         let generator = CommandGenerator::function(move |msg, args| {
             let weak = weak.clone();
@@ -499,8 +517,9 @@ impl CommandClient {
             ),
             ..CommandOptions::default()
         };
-        self.register_command("help", generator, options)
-            .expect("help is the first command");
+        // The default command options apply to help too: invalid reaction buttons in them
+        // fail the constructor, as Eris's throws.
+        self.register_command("help", generator, options).map(|_| ())
     }
 
     /// The text of the `help` command: the bot and its commands, or one command and its
@@ -648,6 +667,9 @@ impl CommandClient {
             state.command_aliases.insert(alias, label.clone());
         }
         state.commands.insert(label, command.clone());
+        // Eris keeps them in plain objects: integer labels come first.
+        state.commands.sort_by(|a, _, b, _| super::js_key_order(a, b));
+        state.command_aliases.sort_by(|a, _, b, _| super::js_key_order(a, b));
         Ok(command)
     }
 
@@ -669,6 +691,7 @@ impl CommandClient {
             return Err(Error::Invalid(format!("Alias {alias} already registered")));
         }
         state.command_aliases.insert(alias.clone(), label.clone());
+        state.command_aliases.sort_by(|a, _, b, _| super::js_key_order(a, b));
         let command = state.commands.get(&label).cloned().expect("checked above");
         drop(state);
         command.add_alias(alias);
@@ -679,14 +702,29 @@ impl CommandClient {
     /// bot's mention, at once when a shard is pre-ready, otherwise when the first one is.
     pub fn register_guild_prefix(&self, guild_id: GuildId, prefix: impl Into<Prefix>) {
         let mut prefix = prefix.into();
-        let mention = self.inner.client.user().map(|u| u.mention());
+        // Pre-ready and the bot user are read together, under the lock the first shardPreReady
+        // takes: either the prefix is stored as given and rewritten then, or rewritten here.
         let mut state = self.state();
         if state.pre_ready
-            && let Some(mention) = mention
+            && let Some(user) = self.inner.client.user()
         {
-            prefix.replace_mention(&mention);
+            prefix.replace_mention(&user.mention());
         }
         state.guild_prefixes.insert(guild_id, prefix);
+    }
+
+    /// Removes the prefix of a guild, which then uses the default ones again (Eris's
+    /// `delete bot.guildPrefixes[guildID]`).
+    pub fn remove_guild_prefix(&self, guild_id: GuildId) -> Option<Prefix> {
+        self.state().guild_prefixes.shift_remove(&guild_id)
+    }
+
+    /// Changes the command options while the bot runs, as Eris's `commandOptions` object is
+    /// changed in place: the prefix, `ignore_bots`, `ignore_self`, the default command options
+    /// of the commands registered from then on... A prefix set here is taken as is (Eris
+    /// replaces `@mention` only at the first `shardPreReady`).
+    pub fn edit_command_options(&self, edit: impl FnOnce(&mut CommandClientOptions)) {
+        edit(&mut self.state().command_options);
     }
 
     /// The command of a label or alias (Eris's `resolveCommand`), else of its lowercase form

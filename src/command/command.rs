@@ -498,6 +498,12 @@ impl Command {
         users
     }
 
+    /// How many users have a cooldown timer number.
+    #[cfg(test)]
+    pub(crate) fn timer_numbers(&self) -> usize {
+        self.state().cooldown.as_ref().map_or(0, |c| c.timer_numbers.len())
+    }
+
     /// The attempt count of a user during the cooldown, and whether their timer is kept.
     #[cfg(test)]
     pub(crate) fn cooldown_entry(&self, user: UserId) -> (Option<u64>, bool) {
@@ -588,6 +594,9 @@ impl Command {
                 && c.timer_numbers.get(&user) == Some(&number)
             {
                 c.users.remove(&user);
+                // The number only exists to tell an older timer apart: it goes with the user,
+                // so nothing per user outlives the cooldown (as in Eris without the options).
+                c.timer_numbers.remove(&user);
             }
         })
         .abort_handle()
@@ -605,14 +614,24 @@ impl Command {
 
     /// Runs the command once the checks passed (Eris's `executeCommand`): the `postCheck` hook
     /// (which may replace the message and the arguments), the response, then the
-    /// `postExecution` hook, called before the response is awaited, as in Eris.
+    /// `postExecution` hook, called before the response is awaited, as in Eris. The response
+    /// starts first (polled once, as Eris calls the generator, which runs up to its first
+    /// `await`), and a failing hook does not stop it: it runs to its end, then the hook's error
+    /// is returned (Eris's promise keeps running while `executeCommand` rejects).
     pub async fn execute_command(&self, msg: CommandMessage, args: Vec<String>) -> Result<Option<CommandResponse>> {
         let (msg, args) = self.post_check(msg, args, true).await?;
-        let ret = self.execute(msg.clone(), args.clone());
-        if let Some(hook) = &self.0.hooks.post_execution {
-            hook(&msg, &args, true)?;
-        }
-        ret.await
+        let mut ret = self.execute(msg.clone(), args.clone());
+        let early = std::future::poll_fn(|cx| std::task::Poll::Ready(ret.as_mut().poll(cx))).await;
+        let hooked = match &self.0.hooks.post_execution {
+            Some(hook) => hook(&msg, &args, true),
+            None => Ok(()),
+        };
+        let result = match early {
+            std::task::Poll::Ready(result) => result,
+            std::task::Poll::Pending => ret.await,
+        };
+        hooked?;
+        result
     }
 
     /// Runs the `postCheck` hook, if any, and applies what it replaces.
@@ -833,6 +852,8 @@ impl Command {
         for alias in aliases {
             state.subcommand_aliases.insert(alias, label.clone());
         }
+        state.subcommands.sort_by(|a, _, b, _| super::js_key_order(a, b));
+        state.subcommand_aliases.sort_by(|a, _, b, _| super::js_key_order(a, b));
         Ok(subcommand)
     }
 
@@ -847,6 +868,7 @@ impl Command {
             return Err(Error::Invalid(format!("Alias {label} already registered")));
         }
         state.subcommand_aliases.insert(alias.clone(), label.to_string());
+        state.subcommand_aliases.sort_by(|a, _, b, _| super::js_key_order(a, b));
         drop(state);
         subcommand.add_alias(alias);
         Ok(())

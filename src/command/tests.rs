@@ -181,7 +181,7 @@ pub(crate) async fn bot_with(options: CommandClientOptions) -> Bot {
     let server = MockServer::start().await;
     let client = test_client(&server);
     let events = client.subscribe();
-    let cc = CommandClient::from_client(client, options);
+    let cc = CommandClient::from_client(client, options).unwrap();
     Bot { cc, server, events }
 }
 

@@ -31,8 +31,12 @@
 //! Differences with Eris that come from Rust: the options are typed, so the checks Eris makes on
 //! their JavaScript types (`Invalid command response generator`, `... requirement is not an
 //! array`, `Unsupported prefix format`) cannot fail; the `prefix` and `command` Eris sets on the
-//! message object are carried by a [`CommandMessage`] next to the message; and the functions are
-//! `Send + Sync` closures returning futures.
+//! message object are carried by a [`CommandMessage`] next to the message, and the other
+//! subscribers of the client's events get them with [`CommandClient::command_of`] (to skip
+//! commands, as Eris bots test `msg.command`); the options of a [`Command`] are fixed once it is
+//! built (re-register it to change them), while the client's own options change with
+//! [`CommandClient::edit_command_options`]; and the functions are `Send + Sync` closures
+//! returning futures.
 
 #[allow(clippy::module_inception)]
 pub mod command;
@@ -211,3 +215,16 @@ pub(crate) fn content_json(content: &MessageContent) -> Value {
 
 #[cfg(test)]
 mod tests;
+
+/// The order in which JavaScript lists the keys of a plain object: integer keys (`"1"`, `"10"`)
+/// first, in ascending order, then the other keys in insertion order. Eris keeps commands and
+/// subcommands in plain objects, and the help command and `toJSON` list them in that order.
+pub(crate) fn js_key_order(a: &str, b: &str) -> std::cmp::Ordering {
+    let index = |k: &str| k.parse::<u32>().ok().filter(|n| *n != u32::MAX && n.to_string() == k);
+    match (index(a), index(b)) {
+        (Some(x), Some(y)) => x.cmp(&y),
+        (Some(_), None) => std::cmp::Ordering::Less,
+        (None, Some(_)) => std::cmp::Ordering::Greater,
+        (None, None) => std::cmp::Ordering::Equal,
+    }
+}

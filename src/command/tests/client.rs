@@ -969,3 +969,50 @@ async fn to_json() {
     );
     assert_eq!(json["guildPrefixes"], json!({ "100": ["?", "!"] }));
 }
+
+#[tokio::test]
+async fn other_listeners_can_tell_a_command_message() {
+    // Eris sets msg.prefix and msg.command for the other messageCreate listeners.
+    let b = bot_with(bang()).await;
+    b.cc.register_command("ping", echo(), CommandOptions::default())
+        .unwrap();
+    let client = b.cc.client().clone();
+    let command = Message::new(&super::guild_message_json(10, "!ping a"), &client);
+    let (prefix, found) = b.cc.command_of(&command).expect("a command");
+    assert_eq!((prefix.as_str(), found.label()), ("!", "ping"));
+    let chat = Message::new(&super::guild_message_json(10, "hello"), &client);
+    assert!(b.cc.command_of(&chat).is_none());
+    let unknown = Message::new(&super::guild_message_json(10, "!nope"), &client);
+    assert!(b.cc.command_of(&unknown).is_none());
+}
+
+#[tokio::test]
+async fn options_and_guild_prefixes_change_at_runtime() {
+    let b = bot_with(bang()).await;
+    b.cc.edit_command_options(|o| o.prefix = "?".into());
+    assert_eq!(b.cc.command_options().prefix, Prefix::from("?"));
+    b.cc.register_guild_prefix(GuildId::new(100), "$");
+    assert!(b.cc.guild_prefixes().contains_key(&GuildId::new(100)));
+    assert_eq!(b.cc.remove_guild_prefix(GuildId::new(100)), Some(Prefix::from("$")));
+    assert!(b.cc.guild_prefixes().is_empty());
+}
+
+#[tokio::test]
+async fn invalid_default_buttons_fail_the_constructor() {
+    // Eris's constructor throws while registering help with these defaults; no panic here.
+    let options = CommandClientOptions {
+        prefix: "!".into(),
+        default_command_options: CommandOptions {
+            reaction_buttons: Some(vec![CommandReactionButtonsOptions {
+                emoji: "x".into(),
+                kind: crate::command::ReactionButtonType::Edit,
+                response: None,
+                filter: None,
+            }]),
+            ..CommandOptions::default()
+        },
+        ..CommandClientOptions::default()
+    };
+    let result = CommandClient::new("Bot t", ClientOptions::default(), options);
+    assert!(result.is_err());
+}
