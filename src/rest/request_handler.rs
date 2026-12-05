@@ -806,42 +806,20 @@ impl Call {
             Err(e) => return Outcome::Finished(Err(Error::Request(e.to_string()))),
         };
 
+        // The head first: Eris samples the latency, emits rawREST and checks the clock on Node's
+        // `response` event, before the body streams in.
         let exchange = async {
-            let response = handler.inner.http.request(http_request).await;
-            let response = match response {
+            let response = match handler.inner.http.request(http_request).await {
                 Ok(r) => r,
                 Err(e) => return Err(Error::Request(with_causes(&e))),
             };
-            let latency = now_ms() - started;
             activity.store(now_ms(), Ordering::Relaxed);
-            let (parts, mut body) = response.into_parts();
-            let mut bytes = Vec::new();
-            let mut aborted = false;
-            while let Some(frame) = body.frame().await {
-                activity.store(now_ms(), Ordering::Relaxed);
-                match frame {
-                    Ok(frame) => {
-                        if let Ok(data) = frame.into_data() {
-                            bytes.extend_from_slice(&data);
-                        }
-                    }
-                    Err(_) => {
-                        aborted = true;
-                        break;
-                    }
-                }
-            }
-            let bytes = if aborted {
-                Err(Error::Request(format!("Request aborted by server on {method} {url}")))
-            } else {
-                Ok(Bytes::from(bytes))
-            };
-            Ok((parts, latency, bytes))
+            Ok((response, now_ms() - started))
         };
         // Node's socket timeout: it fires once nothing moved for requestTimeout ms, and 0
         // disables it.
         let timeout_ms = i64::try_from(options.request_timeout).unwrap_or(i64::MAX);
-        let watchdog = async {
+        let watchdog = || async {
             if timeout_ms == 0 {
                 return std::future::pending::<()>().await;
             }
@@ -854,18 +832,20 @@ impl Call {
                 tokio::time::sleep(Duration::from_millis(u64::try_from(wait).unwrap_or(0))).await;
             }
         };
-        let (parts, latency, bytes) = tokio::select! {
+        let timed_out = || {
+            Outcome::Finished(Err(Error::Timeout(format!(
+                "Request timed out (>{}ms) on {method} {url}",
+                options.request_timeout
+            ))))
+        };
+        let (response, latency) = tokio::select! {
             result = exchange => match result {
                 Err(e) => return Outcome::Finished(Err(e)),
                 Ok(v) => v,
             },
-            () = watchdog => {
-                return Outcome::Finished(Err(Error::Timeout(format!(
-                    "Request timed out (>{}ms) on {method} {url}",
-                    options.request_timeout
-                ))));
-            }
+            () = watchdog() => return timed_out(),
         };
+        let (parts, mut incoming) = response.into_parts();
         let header = |name: &str| parts.headers.get(name).and_then(|v| v.to_str().ok());
         let status = parts.status.as_u16();
         // Node's `statusMessage` is the phrase of the status line: hyper keeps a non-standard
@@ -933,9 +913,27 @@ impl Call {
             }
         }
 
-        let bytes = match bytes {
-            Ok(b) => b,
-            Err(e) => return Outcome::Finished(Err(e)),
+        let read = async {
+            let mut bytes = Vec::new();
+            while let Some(frame) = incoming.frame().await {
+                activity.store(now_ms(), Ordering::Relaxed);
+                match frame {
+                    Ok(frame) => {
+                        if let Ok(data) = frame.into_data() {
+                            bytes.extend_from_slice(&data);
+                        }
+                    }
+                    Err(_) => return Err(Error::Request(format!("Request aborted by server on {method} {url}"))),
+                }
+            }
+            Ok(Bytes::from(bytes))
+        };
+        let bytes = tokio::select! {
+            result = read => match result {
+                Ok(b) => b,
+                Err(e) => return Outcome::Finished(Err(e)),
+            },
+            () = watchdog() => return timed_out(),
         };
         let text = match decode_body(&bytes, header("content-encoding")) {
             Ok(t) => t,
@@ -945,13 +943,19 @@ impl Call {
         let now = now_ms();
         let bucket = self.bucket();
         let latency_avg = lock(&handler.inner.latency_ref).latency;
-        if let Some(limit) = header("x-ratelimit-limit") {
+        // Eris skips an empty header and stores `+header` as is: a NaN limit never makes the
+        // bucket wait, and a fractional one lets ceil(limit) requests through per window
+        // (`remaining` counts down while above 0).
+        if let Some(limit) = header("x-ratelimit-limit").filter(|l| !l.is_empty()) {
             let limit = js_number(limit);
             bucket.update(|s| {
-                s.limit = if limit.is_finite() && limit >= 0.0 {
-                    limit as u64
-                } else {
+                s.limit = if limit.is_nan() {
+                    u64::MAX
+                } else if limit <= 0.0 {
                     0
+                } else {
+                    // Saturates: Infinity is u64::MAX.
+                    limit.ceil() as u64
                 }
             });
         }

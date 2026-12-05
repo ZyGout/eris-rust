@@ -1,12 +1,12 @@
 //! `ShardManager`: the shards of the client and their connection queue (Eris's
 //! `ShardManager`).
 
-use std::collections::BTreeMap;
 use std::fmt;
 use std::ops::Deref;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use indexmap::IndexMap;
 use serde_json::{Value, json};
 
 use crate::client::{Client, ClientRef};
@@ -45,7 +45,7 @@ pub struct ShardManager {
     client: ClientRef,
     shards: Collection<Shard>,
     options: Mutex<ShardManagerOptions>,
-    buckets: Mutex<BTreeMap<u32, i64>>,
+    buckets: Mutex<IndexMap<u32, i64>>,
     connect_queue: Mutex<Vec<Shard>>,
     connect_timeout: Mutex<Option<tokio::task::JoinHandle<()>>>,
     /// Eris's single thread runs `try_connect` to completion, so two calls never interleave: a
@@ -89,7 +89,7 @@ impl ShardManager {
             client,
             shards: Collection::new(None),
             options: Mutex::new(options.into()),
-            buckets: Mutex::new(BTreeMap::new()),
+            buckets: Mutex::new(IndexMap::new()),
             connect_queue: Mutex::new(Vec::new()),
             connect_timeout: Mutex::new(None),
             tries: Serial::default(),
@@ -102,8 +102,9 @@ impl ShardManager {
     }
 
     /// When each identify bucket (`id % concurrency`) last connected a shard (Unix
-    /// milliseconds; Eris's `buckets`).
-    pub fn buckets(&self) -> BTreeMap<u32, i64> {
+    /// milliseconds; Eris's `buckets`), in the order the buckets were first used, as Eris's
+    /// `Map`.
+    pub fn buckets(&self) -> IndexMap<u32, i64> {
         lock(&self.buckets).clone()
     }
 
@@ -171,12 +172,19 @@ impl ShardManager {
             if self.shards.some(|s| s.connecting() && self.bucket_of(s.id()) == key) {
                 continue;
             }
+            // Taken out of the queue before connecting: a round works on a copy of the queue,
+            // and a shard that `disconnect` dropped from it meanwhile must not connect.
+            {
+                let mut queue = lock(&self.connect_queue);
+                match queue.iter().position(|s| s.id() == shard.id()) {
+                    Some(at) => {
+                        queue.remove(at);
+                    }
+                    None => continue,
+                }
+            }
             let _ = shard.connect();
             lock(&self.buckets).insert(key, now_ms());
-            let mut queue = lock(&self.connect_queue);
-            if let Some(at) = queue.iter().position(|s| s.id() == shard.id()) {
-                queue.remove(at);
-            }
         }
         let remaining = !lock(&self.connect_queue).is_empty();
         let mut timeout = lock(&self.connect_timeout);

@@ -29,6 +29,13 @@ async fn a_new_manager_is_empty() {
         shards.to_json(),
         json!({ "buckets": [], "connectQueue": [], "connectTimeout": null, "options": { "concurrency": 16 } })
     );
+    // Buckets keep the order they were first used in (Eris's Map), not their key order.
+    shards.set_concurrency(2);
+    shards.ready_packet(1);
+    shards.ready_packet(0);
+    assert_eq!(shards.buckets().keys().copied().collect::<Vec<_>>(), vec![1, 0]);
+    let at = shards.buckets();
+    assert_eq!(shards.to_json()["buckets"], json!([at[&1], at[&0]]));
 }
 
 // parity: ShardManager.tryConnect:empty, ShardManager.tryConnect:bucket-key, ShardManager.tryConnect:bucket-wait, ShardManager.tryConnect:retry-timer, ShardManager.tryConnect:bucket-busy, ShardManager.tryConnect:eris-skip-bug, ShardManager._readyPacketCB:bucket, ShardManager._readyPacketCB:retry

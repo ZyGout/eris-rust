@@ -261,7 +261,20 @@ impl Client {
         } else {
             json!(self.max_shards())
         };
-        json!({
+        // Base.toJSON skips what is still undefined: the application before READY, the gateway
+        // URL before connect, the last shard id while maxShards is an unresolved "auto" (with 0
+        // shards Eris's last shard id is -1).
+        let last_shard_id = match state.last_shard_id {
+            Some(n) => Some(json!(n)),
+            None if options.max_shards == MaxShards::Count(0) => Some(json!(-1)),
+            None => None,
+        };
+        let undefined = (
+            application.is_none(),
+            state.gateway_url.is_none(),
+            last_shard_id.is_none(),
+        );
+        let mut out = json!({
             "application": application,
             "bot": state.bot,
             "channelGuildMap": map(self.inner.channel_guild_map.entries().into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()),
@@ -284,7 +297,7 @@ impl Client {
                 "guildCreateTimeout": options.guild_create_timeout,
                 "intents": self.intents().bits(),
                 "largeThreshold": options.large_threshold,
-                "lastShardID": state.last_shard_id,
+                "lastShardID": last_shard_id,
                 // Infinity (no limit) is written null by JSON.stringify.
                 "maxReconnectAttempts": options.max_reconnect_attempts,
                 "maxResumeAttempts": options.max_resume_attempts,
@@ -311,7 +324,21 @@ impl Client {
             "unavailableGuilds": self.unavailable_guilds().to_json(),
             "users": self.users().to_json(),
             "voiceConnections": self.voice_connections_json(),
-        })
+        });
+        if let Some(o) = out.as_object_mut() {
+            if undefined.0 {
+                o.shift_remove("application");
+            }
+            if undefined.1 {
+                o.shift_remove("gatewayURL");
+            }
+            if undefined.2
+                && let Some(options) = o.get_mut("options").and_then(Value::as_object_mut)
+            {
+                options.shift_remove("lastShardID");
+            }
+        }
+        out
     }
 }
 

@@ -1500,7 +1500,10 @@ impl RawPacket {
 impl Shard {
     /// A shard of the client, hard-reset (Eris's constructor, public in `index.d.ts`). The
     /// client creates its shards itself ([`Client::connect`](crate::Client::connect)); a shard
-    /// made here is not in its shard manager until added to it.
+    /// made here is not in its shard manager until added to it. Unlike Eris, where only the
+    /// shards its manager spawned relay their events, such a shard reports to the client like
+    /// the others: its ready, resume and disconnect events reach the client and count toward
+    /// its ready state.
     pub fn new(id: u32, client: &Client) -> Self {
         let inner = Arc::new_cyclic(|me| ShardInner {
             id,
@@ -1844,11 +1847,16 @@ impl Shard {
                 "status": status.as_str(),
             })
         });
-        // Base.toJSON writes the id first when it is truthy (every shard but 0), and skips the
-        // trace until a HELLO sets it.
+        // Base.toJSON writes the id and createdAt first when the id is truthy (every shard but 0;
+        // createdAt of a small number is the Discord epoch), and skips the trace until a HELLO
+        // sets it.
         let mut map = serde_json::Map::new();
         if id != 0 {
             map.insert("id".into(), json!(id));
+            map.insert(
+                "createdAt".into(),
+                json!(crate::structures::base::Base::get_created_at(u64::from(id))),
+            );
         }
         if let Some(fields) = out.as_object_mut() {
             for (key, value) in std::mem::take(fields) {

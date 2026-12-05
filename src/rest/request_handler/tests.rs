@@ -631,6 +631,31 @@ async fn clock_offset() {
     assert!(warned);
 }
 
+#[tokio::test]
+async fn a_malformed_limit_header_never_blocks_the_route() {
+    // Eris skips an empty header and stores `+header`: NaN never makes the bucket wait, 0.5 lets
+    // one request through per window.
+    let server = MockServer::start().await;
+    let c = client_for(&server);
+    let h = c.request_handler();
+    for (route, value, limit) in [
+        ("/l1", "", 1),
+        ("/l2", "abc", u64::MAX),
+        ("/l3", "0.5", 1),
+        ("/l4", "2.5", 3),
+    ] {
+        server.respond(MockResponse::empty(204).header("x-ratelimit-limit", value));
+        h.request(get(route)).await.unwrap();
+        assert_eq!(h.ratelimit(route).unwrap().state().limit, limit, "{value:?}");
+    }
+    // The NaN route keeps answering.
+    server.respond(MockResponse::empty(204));
+    tokio::time::timeout(std::time::Duration::from_secs(2), h.request(get("/l2")))
+        .await
+        .expect("not blocked")
+        .unwrap();
+}
+
 // parity: RequestHandler.request:ratelimit-limit-header, RequestHandler.request:remaining-header, RequestHandler.request:reset-after, RequestHandler.request:route-reset, RequestHandler.request:reset-absolute, RequestHandler.request:reset-now, RequestHandler.request:missing-headers-debug
 #[tokio::test]
 async fn rate_limit_headers() {
@@ -865,6 +890,36 @@ async fn the_timeout_counts_time_without_activity() {
         .await
         .unwrap();
     assert_eq!(answer, serde_json::json!([1]));
+}
+
+#[tokio::test]
+async fn a_body_that_stalls_after_the_head_still_counts_the_response() {
+    // Eris emits rawREST once the head arrives (Node's `response` event): a timeout while the
+    // body streams only fails the request.
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    tokio::spawn(async move {
+        if let Ok((mut socket, _)) = listener.accept().await {
+            let mut buf = vec![0u8; 4096];
+            let _ = socket.read(&mut buf).await;
+            let head =
+                "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ntransfer-encoding: chunked\r\n\r\n1\r\n[\r\n";
+            let _ = socket.write_all(head.as_bytes()).await;
+            tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+        }
+    });
+    let client = client_on(port, 200);
+    let mut events = client.subscribe();
+    let err = client.request_handler().request(get("/slow")).await.unwrap_err();
+    assert_eq!(err.to_string(), "Request timed out (>200ms) on GET /slow");
+    let mut statuses = Vec::new();
+    while let Ok(event) = events.try_recv() {
+        if let crate::events::Event::RawRest(raw) = &*event {
+            statuses.push(raw.status);
+        }
+    }
+    assert_eq!(statuses, vec![200]);
 }
 
 // parity: RequestHandler.request:https-target

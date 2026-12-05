@@ -498,10 +498,8 @@ fn client_forms() {
     assert_eq!(
         keys,
         vec![
-            "application",
             "bot",
             "channelGuildMap",
-            "gatewayURL",
             "guilds",
             "guildShardMap",
             "lastConnect",
@@ -523,6 +521,22 @@ fn client_forms() {
     for never in ["groupChannels", "notes", "userGuildSettings", "userSettings"] {
         assert!(json.get(never).is_none());
     }
+    // Still undefined before READY and connect, so left out as Base.toJSON does; written once set.
+    assert!(json.get("application").is_none() && json.get("gatewayURL").is_none());
+    client.state().gateway_url = Some("wss://gateway".into());
+    assert_eq!(client.to_json()["gatewayURL"], "wss://gateway");
+    let keys: Vec<String> = client.to_json().as_object().unwrap().keys().cloned().collect();
+    assert_eq!(&keys[..4], ["bot", "channelGuildMap", "gatewayURL", "guilds"]);
+    assert_eq!(json["options"]["lastShardID"], 0);
+    let none = Client::new(
+        "Bot t",
+        ClientOptions {
+            max_shards: MaxShards::Count(0),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(none.to_json()["options"]["lastShardID"], -1, "maxShards - 1");
     assert_eq!(json["presence"]["status"], "offline");
     // Every option of Eris's this.options, maxShards still "auto" before connect.
     let options = &json["options"];
@@ -536,6 +550,10 @@ fn client_forms() {
     )
     .unwrap();
     assert_eq!(auto.to_json()["options"]["maxShards"], "auto");
+    assert!(
+        auto.to_json()["options"].get("lastShardID").is_none(),
+        "undefined until connect"
+    );
     let with_headers = Client::new(
         "Bot t",
         ClientOptions {
