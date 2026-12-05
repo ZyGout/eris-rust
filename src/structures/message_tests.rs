@@ -581,6 +581,7 @@ fn json_form() {
     let m = guild_message(
         &c,
         json!({ "content": "hi", "mentions": [], "mention_roles": [], "nonce": "n", "pinned": false, "tts": false, "position": 1,
+                "attachments": [], "embeds": [],
                 "edited_timestamp": "2021-01-01T00:00:00Z", "webhook_id": "9", "sticker_items": [], "call": { "participants": [] },
                 "activity": { "type": 1 }, "application": { "id": "7", "name": "A" }, "role_subscription_data": { "tier_name": "t" },
                 "shared_client_theme": { "colors": [] }, "poll": { "question": { "text": "q" }, "answers": [], "expiry": null, "allow_multiselect": false, "layout_type": 1 },
@@ -627,6 +628,32 @@ fn json_form() {
     assert_eq!(
         (j["guildID"].clone(), j["type"].clone(), j["member"]["nick"].clone()),
         (json!("100"), json!(0), json!("Auth"))
+    );
+    // What Eris never assigned stays out, and what it received as null is written as null.
+    let bare = Message::new(
+        &json!({ "id": "5", "channel_id": "300", "shared_client_theme": null, "nonce": null, "tts": null,
+                 "message_reference": { "type": 0, "message_id": "4", "channel_id": "300" } }),
+        &c,
+    );
+    let j = bare.to_json();
+    for key in [
+        "author",
+        "attachments",
+        "embeds",
+        "mentions",
+        "mentionEveryone",
+        "roleMentions",
+        "activity",
+        "position",
+    ] {
+        assert!(j.get(key).is_none(), "{key} was never assigned");
+    }
+    for key in ["sharedClientTheme", "nonce", "tts"] {
+        assert_eq!(j.get(key), Some(&Value::Null), "{key}");
+    }
+    assert_eq!(
+        j["messageReference"],
+        json!({ "type": 0, "messageID": "4", "channelID": "300" })
     );
 }
 

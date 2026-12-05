@@ -203,12 +203,12 @@ impl AnyThreadChannel {
     }
 
     /// The thread of a payload built by Eris's `Channel.from` (THREAD_CREATE, THREAD_UPDATE of an
-    /// uncached thread, the threads of GUILD_CREATE): a type that is not a thread type emits the
-    /// warning `Channel.from` emits for it, and the thread is built as a public thread.
+    /// uncached thread, the threads of GUILD_CREATE): a type the library does not know emits the
+    /// warning `Channel.from` emits for it, and a type that is not a thread type is built as a
+    /// public thread.
     pub(crate) fn from_channel_payload(data: &Value, client: &Client) -> Self {
-        use ChannelType as T;
         let kind = ChannelType::from_value(json::uint(data, "type").unwrap_or(u64::MAX));
-        if !matches!(kind, T::GuildNewsThread | T::GuildPublicThread | T::GuildPrivateThread) {
+        if matches!(kind, ChannelType::Unknown(_)) {
             let raw = type_text(data);
             if json::non_null(data, "guild_id").is_some_and(json::is_truthy) {
                 if json::has(data, "last_message_id") {
@@ -546,6 +546,16 @@ impl ToJson for GuildChannel {
     fn to_json(&self) -> Value {
         let mut out = JsonOut::with_id(self.id.get());
         self.json_fields(&mut out);
+        out.build()
+    }
+}
+
+/// Its own form, so it does not fall back to [`GuildChannel`]'s through `Deref`: the message
+/// fields included, `lastPinTimestamp` left out (only its subclasses set it).
+impl ToJson for crate::structures::guild_textable_channel::GuildTextableChannel {
+    fn to_json(&self) -> Value {
+        let mut out = JsonOut::with_id(self.id.get());
+        self.json_fields(&mut out, None);
         out.build()
     }
 }

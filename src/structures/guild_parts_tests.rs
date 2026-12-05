@@ -320,6 +320,11 @@ fn auto_moderation_rule() {
         (r.guild_id, r.creator().map(|u| u.id)),
         (GuildId::new(100), Some(UserId::new(4)))
     );
+    // Eris's `guild`: the cached guild, when there is one.
+    assert_eq!(
+        r.guild().map(|g| g.id),
+        c.guilds().get(&GuildId::new(100)).map(|g| g.id)
+    );
     assert_eq!(
         (r.trigger_type, r.name.as_deref(), r.event_type, r.enabled),
         (

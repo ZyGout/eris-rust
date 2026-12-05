@@ -148,6 +148,12 @@ fn threads_from_channel_payloads_warn_on_unknown_types() {
     assert!(matches!(thread, AnyThreadChannel::Public(_)));
     let known = AnyThreadChannel::from_channel_payload(&json!({ "id": "2", "type": 12, "guild_id": GUILD }), &c);
     assert!(matches!(known, AnyThreadChannel::Private(_)));
+    // A known type that is not a thread type: Channel.from builds its class without warning.
+    let text = AnyThreadChannel::from_channel_payload(
+        &json!({ "id": "4", "type": 0, "guild_id": GUILD, "last_message_id": null }),
+        &c,
+    );
+    assert!(matches!(text, AnyThreadChannel::Public(_)));
     let warnings = drain(&mut rx);
     assert_eq!(warnings.len(), 1);
     assert!(warnings[0].starts_with("Unknown guild text channel type: 99\n{"));
@@ -322,6 +328,14 @@ fn channel_permissions_follow_the_overwrite_order() {
     assert_eq!(general.permissions_of_member(&member).unwrap(), both);
     assert_eq!(general.permissions_of(UserId::new(4)).unwrap().allow, Permissions::ALL);
     assert!(general.permissions_of(UserId::new(999)).is_err());
+    // A directory channel keeps no overwrites: an error (Eris throws), not the guild's permissions.
+    let directory = AnyChannel::from_payload(
+        &json!({ "id": "30", "type": 14, "guild_id": GUILD, "name": "dir" }),
+        &_c,
+    );
+    g.channels.add(directory.clone(), false);
+    let err = directory.permissions_of(UserId::new(3)).unwrap_err();
+    assert!(err.to_string().contains("no permission overwrites"), "{err}");
 }
 
 #[test]
@@ -388,6 +402,13 @@ fn textable_channel_fields() {
         None
     );
     assert_eq!(t.rate_limit_per_user, Some(3));
+    // Its own JSON form: the message fields come with the guild channel ones.
+    let j = t.to_json();
+    assert_eq!(
+        (j["lastMessageID"].clone(), j["rateLimitPerUser"].clone()),
+        (json!("55"), json!(3))
+    );
+    assert!(j.get("lastPinTimestamp").is_none() && j.get("type").is_some(), "{j}");
     t.update(&json!({ "name": "x" }));
     assert_eq!(t.rate_limit_per_user, Some(3));
     t.update(&json!({ "rate_limit_per_user": 0 }));

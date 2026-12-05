@@ -242,7 +242,22 @@ structure! {
         pub thread: Option<Box<AnyChannel>>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included). The
+/// mentions come with `content`; the nonce is read by the constructor only.
+const SEEN: &[json::SeenKey] = &[
+    ("activity", "activity", false),
+    ("application", "application", false),
+    ("attachments", "attachments", false),
+    ("content", "content", false),
+    ("embeds", "embeds", false),
+    ("nonce", "nonce", true),
+    ("position", "position", false),
+    ("sharedClientTheme", "shared_client_theme", false),
+    ("tts", "tts", false),
+];
 
 display_id!(Message);
 
@@ -382,13 +397,16 @@ impl Message {
             shared_client_theme: None,
             thread: None,
             client: client.handle(),
+            seen: json::Seen::default(),
         };
+        message.seen.note_table(data, SEEN, true);
         message.update(data, client);
         message
     }
 
     /// Applies a partial payload (also used by `MESSAGE_UPDATE`).
     pub fn update(&mut self, data: &Value, client: &Client) {
+        self.seen.note_table(data, SEEN, false);
         let guild = self.guild_id.and_then(|g| client.guilds().get(&g));
         let channel_guild = client
             .get_channel(self.channel_id)
@@ -699,32 +717,40 @@ impl ToJson for Message {
         if let Some(thread) = &self.thread {
             out.put_json("thread", thread.to_json());
         }
-        out.opt("activity", self.activity.as_ref())
-            .opt("application", self.application.as_ref())
-            .put("attachments", &self.attachments)
-            .put_json("author", self.author.as_ref().map_or(Value::Null, |u| u.to_json()))
+        let r = |key| self.seen.has_json(SEEN, key);
+        // The mentions are assigned with the content only.
+        let mentions = r("content").then(|| users(&self.mentions));
+        out.seen("activity", self.activity.as_ref(), r("activity"))
+            .seen("application", self.application.as_ref(), r("application"))
+            .seen("attachments", r("attachments").then_some(&self.attachments), false)
+            // Assigned only from a truthy `author`.
+            .opt("author", self.author.as_ref().map(|u| u.to_json()).as_ref())
             .opt("call", self.call.as_ref())
             .put("content", &self.content)
             .opt("editedTimestamp", self.edited_timestamp.as_ref())
-            .put("embeds", &self.embeds)
+            .seen("embeds", r("embeds").then_some(&self.embeds), false)
             .put("flags", &self.flags)
             .opt("guildID", self.guild_id.as_ref())
             .put("interactionMetadata", &self.interaction_metadata)
             .put_json("member", self.member.as_ref().map_or(Value::Null, |m| m.to_json()))
-            .put("mentionEveryone", &self.mention_everyone)
-            .put_json("mentions", users(&self.mentions))
+            .seen("mentionEveryone", r("content").then_some(&self.mention_everyone), false)
+            .seen("mentions", mentions.as_ref(), false)
             .put("messageReference", &self.message_reference)
-            .opt("nonce", self.nonce.as_ref())
+            .seen("nonce", self.nonce.as_ref(), r("nonce"))
             .opt("pinned", self.pinned.as_ref())
             .opt("poll", self.poll.as_ref())
-            .opt("position", self.position.as_ref())
+            .seen("position", self.position.as_ref(), r("position"))
             .put("reactions", &self.reactions)
-            .put("roleMentions", &self.role_mentions)
+            .seen("roleMentions", r("content").then_some(&self.role_mentions), false)
             .opt("roleSubscriptionData", self.role_subscription_data.as_ref())
-            .opt("sharedClientTheme", self.shared_client_theme.as_ref())
+            .seen(
+                "sharedClientTheme",
+                self.shared_client_theme.as_ref(),
+                r("sharedClientTheme"),
+            )
             .opt("stickerItems", self.sticker_items.as_ref())
             .put("timestamp", &self.timestamp)
-            .opt("tts", self.tts.as_ref())
+            .seen("tts", self.tts.as_ref(), r("tts"))
             .put("type", &self.kind)
             .opt("webhookID", self.webhook_id.as_ref())
             .build()

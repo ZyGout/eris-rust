@@ -307,16 +307,16 @@ pub struct Reaction {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
 pub struct MessageReference {
     /// Reply (0) or forward (1).
-    #[serde(rename = "type")]
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
     pub kind: Option<MessageReferenceType>,
     /// The referenced message.
-    #[serde(rename = "messageID")]
+    #[serde(rename = "messageID", skip_serializing_if = "Option::is_none")]
     pub message_id: Option<MessageId>,
     /// Its channel.
-    #[serde(rename = "channelID")]
+    #[serde(rename = "channelID", skip_serializing_if = "Option::is_none")]
     pub channel_id: Option<ChannelId>,
-    /// Its guild.
-    #[serde(rename = "guildID")]
+    /// Its guild (left out of the JSON form when absent, as Eris's undefined).
+    #[serde(rename = "guildID", skip_serializing_if = "Option::is_none")]
     pub guild_id: Option<GuildId>,
 }
 

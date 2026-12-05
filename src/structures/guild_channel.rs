@@ -167,6 +167,14 @@ impl AnyChannel {
         } else {
             Some(self)
         };
+        // A channel of a kind the library does not type (directory, server hub, a new kind) keeps
+        // no overwrites: Eris throws on it rather than answer without the ones Discord sent.
+        if let Some(c @ AnyChannel::Guild(_)) = source {
+            return Err(Error::Invalid(format!(
+                "Channel {} has no permission overwrites to compute permissions from",
+                c.id()
+            )));
+        }
         Ok(permissions_of(
             &guild,
             &member,
