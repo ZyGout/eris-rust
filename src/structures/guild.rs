@@ -591,8 +591,6 @@ const SEEN: &[json::SeenKey] = &[
     ("premiumProgressBarEnabled", "premium_progress_bar_enabled", false),
     ("premiumSubscriptionCount", "premium_subscription_count", false),
     ("premiumTier", "premium_tier", false),
-    // primaryCategory is set with primaryCategoryID, from the same key.
-    ("primaryCategory", "primary_category_id", true),
     ("primaryCategoryID", "primary_category_id", true),
     ("publicUpdatesChannelID", "public_updates_channel_id", false),
     ("rulesChannelID", "rules_channel_id", false),
@@ -676,7 +674,8 @@ impl ToJson for Guild {
                 r("premiumSubscriptionCount"),
             )
             .seen("premiumTier", self.premium_tier.as_ref(), r("premiumTier"))
-            .seen("primaryCategory", self.primary_category.as_ref(), r("primaryCategory"))
+            // Set only from a truthy `primary_category`, so present exactly when kept.
+            .opt("primaryCategory", self.primary_category.as_ref())
             .seen(
                 "primaryCategoryID",
                 self.primary_category_id.as_ref(),

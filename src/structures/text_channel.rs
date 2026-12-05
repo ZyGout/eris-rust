@@ -57,8 +57,9 @@ impl TextChannel {
     /// without it sets it to `None`, as in Eris.
     pub fn update(&mut self, data: &Value) {
         self.base.update(data);
-        if let Some(position) = data.get("position").and_then(Value::as_i64) {
-            self.position = Some(position);
+        // `data.position !== undefined`: a null is stored too.
+        if json::has(data, "position") {
+            self.position = data.get("position").and_then(Value::as_i64);
         }
         if let Some(overwrites) = read_overwrites(data) {
             self.permission_overwrites = Some(overwrites);

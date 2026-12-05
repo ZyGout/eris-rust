@@ -419,6 +419,12 @@ async fn channel_info() {
     );
     assert_eq!(w.channel(201).voice_status().as_deref(), Some("Chilling"));
     assert_eq!(w.channel(201).voice_start_time(), Some(1_717_243_200_000));
+    // Received as null, so assigned: the JSON form writes null, as Eris's.
+    let nulls = w.channel(channels[1].id.get()).to_json();
+    assert_eq!(
+        (nulls.get("status"), nulls.get("voiceStartTime")),
+        (Some(&Value::Null), Some(&Value::Null))
+    );
     assert_eq!(rx.await.unwrap(), channels);
     assert!(w.shard.request_channel_info_promise().is_empty());
 }

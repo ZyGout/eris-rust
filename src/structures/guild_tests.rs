@@ -531,6 +531,13 @@ fn json_form() {
     }
     assert_eq!(j2["features"], json!([]));
     assert!(j2.get("widgetChannelID").is_none() && j2.get("icon").is_none());
+    // primaryCategory only comes from a truthy primary_category, not with its id.
+    let g3 = Guild::new(
+        &json!({ "id": "1", "primary_category_id": 2, "primary_category": null }),
+        &c,
+    );
+    assert_eq!(g3.to_json()["primaryCategoryID"], 2);
+    assert!(g3.to_json().get("primaryCategory").is_none());
     // GUILD_UPDATE does not assign the constructor-only properties.
     g2.update(&json!({ "widget_channel_id": null }));
     assert!(g2.to_json().get("widgetChannelID").is_none());

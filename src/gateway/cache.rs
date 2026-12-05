@@ -128,18 +128,34 @@ impl AnyChannel {
         }
     }
 
+    /// CHANNEL_INFO's status: assigned, `null` included, so the JSON form writes it.
     pub(crate) fn set_voice_status(&mut self, status: Option<String>) {
+        let received = serde_json::json!({ "status": null });
         match self {
-            AnyChannel::Voice(c) => c.status = status,
-            AnyChannel::Stage(c) => c.base.status = status,
+            AnyChannel::Voice(c) => {
+                c.status = status;
+                c.base.base.base.note(&received);
+            }
+            AnyChannel::Stage(c) => {
+                c.base.status = status;
+                c.base.base.base.base.note(&received);
+            }
             _ => {}
         }
     }
 
+    /// CHANNEL_INFO's start time: assigned, `null` included, so the JSON form writes it.
     pub(crate) fn set_voice_start_time(&mut self, time: Option<u64>) {
+        let received = serde_json::json!({ "voice_start_time": null });
         match self {
-            AnyChannel::Voice(c) => c.voice_start_time = time,
-            AnyChannel::Stage(c) => c.base.voice_start_time = time,
+            AnyChannel::Voice(c) => {
+                c.voice_start_time = time;
+                c.base.base.base.note(&received);
+            }
+            AnyChannel::Stage(c) => {
+                c.base.voice_start_time = time;
+                c.base.base.base.base.note(&received);
+            }
             _ => {}
         }
     }

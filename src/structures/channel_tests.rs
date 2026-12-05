@@ -824,3 +824,32 @@ fn group_channel_fields() {
         assert!(j.get(k).is_some(), "{k}");
     }
 }
+
+#[test]
+fn keys_read_by_constructors_only_stay_out_after_an_update() {
+    // Eris assigns lastMessageID (DM) and ownerID (thread) in their constructors only: an
+    // update carrying them does not define them.
+    let c = client();
+    let mut dm = DmChannel::new(&json!({ "id": "1", "type": 1 }), &c);
+    dm.update(&json!({ "last_message_id": "5" }));
+    assert!(dm.to_json().get("lastMessageID").is_none());
+    let received = DmChannel::new(&json!({ "id": "1", "type": 1, "last_message_id": null }), &c);
+    assert_eq!(received.to_json()["lastMessageID"], Value::Null);
+    let mut thread = ThreadChannel::new(&json!({ "id": "3", "type": 11, "guild_id": "2", "parent_id": "4" }), &c);
+    thread.update(&json!({ "owner_id": "9" }));
+    assert!(thread.to_json().get("ownerID").is_none());
+    let owned = ThreadChannel::new(&json!({ "id": "3", "type": 11, "guild_id": "2", "owner_id": "9" }), &c);
+    assert_eq!(owned.to_json()["ownerID"], "9");
+}
+
+#[test]
+fn a_null_position_is_stored() {
+    // `data.position !== undefined`: Eris stores the null.
+    let c = client();
+    let mut text = TextChannel::new(&json!({ "id": "1", "type": 0, "guild_id": "2", "position": 3 }), &c);
+    text.update(&json!({ "position": null }));
+    assert_eq!((text.position, text.to_json()["position"].clone()), (None, Value::Null));
+    let mut voice = VoiceChannel::new(&json!({ "id": "1", "type": 2, "guild_id": "2", "position": 3 }), &c);
+    voice.update(&json!({ "position": null }));
+    assert_eq!(voice.position, None);
+}

@@ -67,13 +67,14 @@ const SEEN: &[json::SeenKey] = &[
         false,
     ),
     ("defaultForumLayout", "default_forum_layout", false),
-    ("ownerID", "owner_id", false),
+    // Read by the constructors only (thread, group), as lastMessageID.
+    ("ownerID", "owner_id", true),
     ("messageCount", "message_count", false),
     ("memberCount", "member_count", false),
     ("threadMetadata", "thread_metadata", false),
     ("totalMessageSent", "total_message_sent", false),
     ("member", "member", false),
-    ("lastMessageID", "last_message_id", false),
+    ("lastMessageID", "last_message_id", true),
     ("applicationID", "application_id", false),
     ("icon", "icon", false),
     ("managed", "managed", false),
@@ -94,7 +95,7 @@ impl Channel {
             client,
             seen: json::Seen::default(),
         };
-        channel.note(data);
+        channel.seen.note_table(data, SEEN, true);
         channel
     }
 
