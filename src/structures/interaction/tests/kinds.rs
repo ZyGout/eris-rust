@@ -113,7 +113,7 @@ async fn component_interaction() {
             "guild_id": "100", "channel_id": "200", "member": member("Ally"),
             "message": { "id": "901", "channel_id": "200", "content": "pick", "timestamp": "2024-01-01T00:00:00Z", "author": user(1, "bot"),
                          "components": [{ "type": 1, "components": [{ "type": 5, "custom_id": "who" }] }] },
-            "data": { "component_type": 5, "custom_id": "who", "values": ["12"], "resolved": resolved() },
+            "data": { "component_type": 5, "custom_id": "who", "values": ["12"], "resolved": resolved(), "id": 7 },
         }),
     );
     let i = ComponentInteraction::new(&data, &c);
@@ -125,6 +125,8 @@ async fn component_interaction() {
         (ComponentType::UserSelect, "who")
     );
     assert_eq!(i.data.values.as_deref(), Some(&["12".to_string()][..]));
+    // The other keys are kept as received (Eris keeps the whole object).
+    assert_eq!(i.data.extra.get("id"), Some(&json!(7)));
     check_resolved(&c, i.data.resolved.as_ref().unwrap());
     let message = i.message.as_ref().expect("the message");
     assert_eq!(

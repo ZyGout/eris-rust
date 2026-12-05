@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde::Serialize;
 
 use crate::util::latency::{LatencyRef, now_ms};
+use crate::util::serial::Serial;
 
 /// A queued job: called with the [`Done`] handle it must call when its request is over.
 pub type Job = Box<dyn FnOnce(Done) + Send + 'static>;
@@ -60,6 +61,10 @@ impl State {
 pub struct SequentialBucket {
     state: Mutex<State>,
     latency_ref: Arc<Mutex<LatencyRef>>,
+    /// Releases run one at a time: a job whose `Done` is dropped at once (a task dropped as the
+    /// runtime shuts down) releases from inside the release that started it, and asks it for
+    /// one more round instead of nesting a call per queued job.
+    releases: Serial,
 }
 
 impl fmt::Debug for SequentialBucket {
@@ -94,18 +99,20 @@ impl Done {
     }
 
     fn release(bucket: &Arc<SequentialBucket>) {
-        let more = {
-            let mut s = bucket.lock();
-            if s.queue.is_empty() {
-                s.set_processing(Processing::Idle);
-                false
-            } else {
-                true
+        bucket.releases.run(|| {
+            let more = {
+                let mut s = bucket.lock();
+                if s.queue.is_empty() {
+                    s.set_processing(Processing::Idle);
+                    false
+                } else {
+                    true
+                }
+            };
+            if more {
+                bucket.check(true);
             }
-        };
-        if more {
-            bucket.check(true);
-        }
+        });
     }
 }
 
@@ -157,6 +164,7 @@ impl SequentialBucket {
                 next_timer: 0,
             }),
             latency_ref: latency_ref.unwrap_or_else(|| Arc::new(Mutex::new(LatencyRef::with_latency(0)))),
+            releases: Serial::default(),
         })
     }
 
@@ -470,5 +478,35 @@ mod tests {
         }
         assert_eq!(finished.load(Ordering::SeqCst), 600, "every job ran");
         assert_eq!(overlaps.load(Ordering::SeqCst), 0, "never two jobs at once");
+    }
+}
+
+#[cfg(test)]
+mod release_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn jobs_that_end_at_once_are_released_without_nesting() {
+        // As the runtime shuts down, each queued job's task is dropped at once with its Done:
+        // the releases follow one another instead of nesting one call per queued job.
+        let bucket = SequentialBucket::new(u64::MAX, None);
+        let held = Arc::new(Mutex::new(None));
+        let keep = Arc::clone(&held);
+        bucket.queue(Box::new(move |done| *keep.lock().unwrap() = Some(done)), false);
+        let ran = Arc::new(AtomicUsize::new(0));
+        for _ in 0..50_000 {
+            let ran = Arc::clone(&ran);
+            bucket.queue(
+                Box::new(move |done| {
+                    ran.fetch_add(1, Ordering::SeqCst);
+                    drop(done);
+                }),
+                false,
+            );
+        }
+        drop(held.lock().unwrap().take());
+        assert_eq!(ran.load(Ordering::SeqCst), 50_000);
+        assert_eq!(bucket.queued(), 0);
     }
 }

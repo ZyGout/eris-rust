@@ -104,6 +104,9 @@ pub struct ComponentInteractionData {
     pub values: Option<Vec<String>>,
     /// What the values refer to (user, role, mentionable and channel selects).
     pub resolved: Option<InteractionResolvedData>,
+    /// The other keys Discord sends (such as the component's numeric `id`), kept as received
+    /// (Eris keeps the whole object).
+    pub extra: serde_json::Map<String, Value>,
 }
 
 /// The data of an autocomplete interaction (`AutocompleteInteractionData`), as Discord sends

@@ -568,6 +568,14 @@ impl SharedStream {
                 speaking,
                 packet,
             } => {
+                // A stop (or another play) from another thread since the tick was decided: this
+                // playback is over, and its frame is not sent (Eris's stop and tick never meet).
+                {
+                    let st = self.state();
+                    if st.current.is_none() || st.playback != playback {
+                        return;
+                    }
+                }
                 // The counters advance on every tick, before the frame is sent.
                 Self::increment_timestamps(&connections, timestamps);
                 Self::increment_sequences(&connections);
