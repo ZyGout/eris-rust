@@ -705,18 +705,13 @@ impl ToJson for Message {
     fn to_json(&self) -> Value {
         let users = |list: &[Arc<User>]| Value::Array(list.iter().map(|u| u.to_json()).collect());
         let mut out = JsonOut::with_id(self.id.get());
-        match &self.referenced_message {
-            ReferencedMessage::NotReceived => {}
-            ReferencedMessage::Deleted => {
-                out.put_json("referencedMessage", Value::Null);
-            }
-            ReferencedMessage::Message(m) => {
-                out.put_json("referencedMessage", m.to_json());
-            }
-        }
-        if let Some(thread) = &self.thread {
-            out.put_json("thread", thread.to_json());
-        }
+        // In Eris's order: referencedMessage after reactions, thread after stickerItems.
+        let referenced = match &self.referenced_message {
+            ReferencedMessage::NotReceived => None,
+            ReferencedMessage::Deleted => Some(Value::Null),
+            ReferencedMessage::Message(m) => Some(m.to_json()),
+        };
+        let thread = self.thread.as_ref().map(|t| t.to_json());
         let r = |key| self.seen.has_json(SEEN, key);
         // The mentions are assigned with the content only.
         let mentions = r("content").then(|| users(&self.mentions));
@@ -741,6 +736,7 @@ impl ToJson for Message {
             .opt("poll", self.poll.as_ref())
             .seen("position", self.position.as_ref(), r("position"))
             .put("reactions", &self.reactions)
+            .seen("referencedMessage", referenced.as_ref(), false)
             .seen("roleMentions", r("content").then_some(&self.role_mentions), false)
             .opt("roleSubscriptionData", self.role_subscription_data.as_ref())
             .seen(
@@ -749,6 +745,7 @@ impl ToJson for Message {
                 r("sharedClientTheme"),
             )
             .opt("stickerItems", self.sticker_items.as_ref())
+            .opt("thread", thread.as_ref())
             .put("timestamp", &self.timestamp)
             .seen("tts", self.tts.as_ref(), r("tts"))
             .put("type", &self.kind)

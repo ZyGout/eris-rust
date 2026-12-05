@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use crate::client::{Client, ClientRef};
 use crate::constants::ChannelType;
-use crate::id::{ChannelId, GuildId};
+use crate::id::{ChannelId, GuildId, UserId};
 use crate::structures::category_channel::CategoryChannel;
 use crate::structures::dm_channel::DmChannel;
 use crate::structures::forum_channel::ForumChannel;
@@ -184,6 +184,12 @@ pub enum AnyThreadChannel {
 }
 
 impl AnyThreadChannel {
+    /// The permissions of a member in this thread: those of its parent channel (Eris's
+    /// `permissionsOf` on a thread). See [`AnyChannel::permissions_of`].
+    pub fn permissions_of(&self, member: UserId) -> crate::error::Result<crate::structures::permission::Permission> {
+        AnyChannel::from(self.clone()).permissions_of(member)
+    }
+
     /// The thread fields.
     pub fn thread(&self) -> &ThreadChannel {
         match self {

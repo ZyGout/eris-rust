@@ -326,6 +326,9 @@ fn channel_permissions_follow_the_overwrite_order() {
     assert_eq!(both.allow, Permissions::from_bits_retain(1024));
     let member = g.members.get(&UserId::new(3)).unwrap();
     assert_eq!(general.permissions_of_member(&member).unwrap(), both);
+    // A thread as the guild holds it uses its parent's overwrites.
+    let thread = g.threads.get(&ChannelId::new(20)).unwrap();
+    assert_eq!(thread.permissions_of(UserId::new(3)).unwrap(), both);
     assert_eq!(general.permissions_of(UserId::new(4)).unwrap().allow, Permissions::ALL);
     assert!(general.permissions_of(UserId::new(999)).is_err());
     // A directory channel keeps no overwrites: an error (Eris throws), not the guild's permissions.

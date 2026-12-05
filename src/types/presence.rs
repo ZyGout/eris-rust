@@ -77,6 +77,10 @@ pub struct ClientStatus {
     /// Status on the web client.
     #[serde(default)]
     pub web: Status,
+    /// The other platforms Discord sends (such as `embedded`), kept as received (Eris keeps the
+    /// whole object).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The images of an activity.

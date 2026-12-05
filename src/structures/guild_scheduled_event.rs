@@ -72,6 +72,16 @@ const SEEN: &[json::SeenKey] = &[
 display_id!(GuildScheduledEvent);
 
 impl GuildScheduledEvent {
+    /// The guild, when cached (Eris's `guild` property).
+    pub fn guild(&self) -> Option<std::sync::Arc<crate::structures::guild::Guild>> {
+        self.client.get()?.guilds().get(&self.guild_id)
+    }
+
+    /// The channel of the event, when cached (Eris's `channel` property).
+    pub fn channel(&self) -> Option<crate::structures::channel::AnyChannel> {
+        self.client.get()?.get_channel(self.channel_id?)
+    }
+
     /// An event from a payload; the creator is merged into the client user cache.
     pub fn new(data: &Value, client: &Client) -> Self {
         let creator = json::non_null(data, "creator").and_then(|c| client.users().update(c, client).ok());

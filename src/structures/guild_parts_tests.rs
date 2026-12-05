@@ -878,6 +878,12 @@ fn json_forms_write_received_keys_only() {
         &json!({ "id": "2", "guild_id": "100", "channel_id": null, "description": null, "entity_id": null, "entity_metadata": null }),
         &c,
     );
+    // Eris's `guild` and `channel`: the cached ones (no channel here).
+    assert_eq!(
+        event.guild().map(|g| g.id),
+        c.guilds().get(&GuildId::new(100)).map(|g| g.id)
+    );
+    assert!(event.channel().is_none());
     let j = event.to_json();
     for key in ["channel", "description", "entityID", "entityMetadata"] {
         assert_eq!(j[key], Value::Null, "{key}");

@@ -247,10 +247,13 @@ fn invite_dates_json_and_string() {
     // Eris copies data.channel as is: no channel key, no channel property.
     assert!(j.get("channel").is_none());
     let null_channel = Invite::new(
-        &json!({ "code": "n", "channel": null, "guild_scheduled_event": null }),
+        &json!({ "code": "n", "channel": null, "guild_scheduled_event": null, "flags": null, "type": null, "role_ids": null }),
         &c,
     );
     assert_eq!(null_channel.to_json().get("channel"), Some(&Value::Null));
+    for key in ["flags", "type", "roleIDs"] {
+        assert_eq!(null_channel.to_json().get(key), Some(&Value::Null), "{key}");
+    }
     // A null scheduled event is no event (Eris throws on it), not an event with id 0.
     assert!(null_channel.guild_scheduled_event.is_none());
     // The partial channel of an uncached guild is written back as received.
@@ -411,6 +414,8 @@ fn audit_log_entry_options() {
         matches!(&old_role.role, Some(AuditLogRole::Partial { id, name }) if id.get() == 51 && name.as_deref() == Some("old"))
     );
     assert_eq!(old_role.to_json()["role"], json!({ "id": "51", "name": "old" }));
+    // Eris's `guild`: the cached guild of the entry.
+    assert!(unnamed_guild_check(&c, &old_role));
     // Without role_name, Eris's `name` is undefined: left out.
     let unnamed = entry(&c, json!({ "action_type": 14, "options": { "type": "0", "id": "52" } }));
     assert_eq!(unnamed.to_json()["role"], json!({ "id": "52" }));
@@ -565,4 +570,8 @@ fn audit_log_entry_json() {
         ),
         (json!("mod"), Value::Null, Value::Null)
     );
+}
+
+fn unnamed_guild_check(c: &Client, entry: &GuildAuditLogEntry) -> bool {
+    entry.guild().map(|g| g.id) == c.guilds().get(&entry.guild_id).map(|g| g.id)
 }

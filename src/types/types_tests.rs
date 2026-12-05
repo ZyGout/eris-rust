@@ -1107,3 +1107,21 @@ fn a_new_poll_answer_has_no_id() {
         serde_json::from_value(serde_json::json!({ "answer_id": 2, "poll_media": { "text": "x" } })).unwrap();
     assert_eq!(serde_json::to_value(&read).unwrap()["answer_id"], 2);
 }
+
+#[test]
+fn role_tags_read_null_as_true() {
+    // Discord sends a true tag as null: serde reads it as Eris's from_payload does.
+    let tags: crate::types::role::RoleTags =
+        serde_json::from_value(json!({ "premium_subscriber": null, "guild_connections": false, "bot_id": "5" }))
+            .unwrap();
+    assert!(tags.premium_subscriber && !tags.guild_connections && !tags.available_for_purchase);
+}
+
+#[test]
+fn client_status_keeps_other_platforms() {
+    // Eris keeps the whole object: a platform the struct does not name is kept too.
+    let status: crate::types::presence::ClientStatus =
+        serde_json::from_value(json!({ "desktop": "online", "embedded": "idle" })).unwrap();
+    assert_eq!(status.extra.get("embedded"), Some(&json!("idle")));
+    assert_eq!(serde_json::to_value(&status).unwrap()["embedded"], "idle");
+}

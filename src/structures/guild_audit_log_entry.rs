@@ -117,6 +117,11 @@ fn number(v: &Value, key: &str) -> Option<u64> {
 }
 
 impl GuildAuditLogEntry {
+    /// The guild, when cached (Eris's `guild` property).
+    pub fn guild(&self) -> Option<std::sync::Arc<crate::structures::guild::Guild>> {
+        self.client.get()?.guilds().get(&self.guild_id)
+    }
+
     /// An entry from a payload.
     pub fn new(data: &Value, client: &Client) -> Self {
         let guild_id: GuildId = json::id(data, "guild_id").unwrap_or_default();

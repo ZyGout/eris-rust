@@ -152,7 +152,12 @@ structure! {
 }
 
 /// The properties Eris assigns only when a payload has their key (`null` included).
-const SEEN: &[json::SeenKey] = &[("channel", "channel", false)];
+const SEEN: &[json::SeenKey] = &[
+    ("channel", "channel", false),
+    ("flags", "flags", false),
+    ("roleIDs", "role_ids", false),
+    ("type", "type", false),
+];
 
 impl std::fmt::Display for Invite {
     /// `[Invite code]`.
@@ -288,7 +293,7 @@ impl ToJson for Invite {
         out.seen("channel", channel_received.then_some(&channel), false)
             .put("code", &self.code)
             .put("createdAt", &self.created_at());
-        out.opt("flags", self.flags.as_ref());
+        out.seen("flags", self.flags.as_ref(), self.seen.has_json(SEEN, "flags"));
         if self.guild.is_some() {
             out.put_json("guild", guild);
         }
@@ -299,7 +304,7 @@ impl ToJson for Invite {
             .put("maxUses", &self.max_uses)
             .put("memberCount", &self.member_count)
             .put("presenceCount", &self.presence_count)
-            .opt("roleIDs", self.role_ids.as_ref());
+            .seen("roleIDs", self.role_ids.as_ref(), self.seen.has_json(SEEN, "roleIDs"));
         if let Some(roles) = &self.roles {
             out.put_json("roles", Value::Array(roles.iter().map(|r| r.to_json()).collect()));
         }
@@ -310,7 +315,7 @@ impl ToJson for Invite {
                 self.target_user.as_ref().map_or(Value::Null, |u| u.to_json()),
             )
             .put("temporary", &self.temporary)
-            .opt("type", self.kind.as_ref())
+            .seen("type", self.kind.as_ref(), self.seen.has_json(SEEN, "type"))
             .put("uses", &self.uses)
             .build()
     }

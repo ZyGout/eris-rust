@@ -625,6 +625,11 @@ fn json_form() {
         assert!(j.get(key).is_some(), "missing {key}");
     }
     assert!(j.get("stickers").is_none(), "deprecated");
+    // Eris's key order: referencedMessage after reactions, thread after stickerItems.
+    let keys: Vec<&str> = j.as_object().unwrap().keys().map(String::as_str).collect();
+    let at = |k: &str| keys.iter().position(|x| *x == k).unwrap();
+    assert!(at("reactions") < at("referencedMessage") && at("referencedMessage") < at("roleMentions"));
+    assert!(at("stickerItems") < at("thread") && at("thread") < at("timestamp"));
     assert_eq!(
         (j["guildID"].clone(), j["type"].clone(), j["member"]["nick"].clone()),
         (json!("100"), json!(0), json!("Auth"))
