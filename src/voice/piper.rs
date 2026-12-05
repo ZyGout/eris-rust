@@ -140,12 +140,21 @@ impl PlayOptions {
         let frame_size = self
             .frame_size
             .filter(|s| *s != 0)
-            .unwrap_or(rate as usize * duration as usize / 1000);
+            .unwrap_or((rate as usize).saturating_mul(duration as usize) / 1000);
         self.frame_size = Some(frame_size);
-        self.pcm_size = Some(self.pcm_size.filter(|s| *s != 0).unwrap_or(frame_size * 2 * channels));
+        // Saturates: a size this large is refused by `encode`, as Node refuses such a Buffer.
+        self.pcm_size = Some(
+            self.pcm_size
+                .filter(|s| *s != 0)
+                .unwrap_or(frame_size.saturating_mul(2).saturating_mul(channels)),
+        );
         self
     }
 }
+
+/// The largest buffer Node allocates (`buffer.constants.MAX_LENGTH` on 32-bit builds, 2^31 - 1),
+/// past which a frame size is refused.
+const MAX_PCM_SIZE: usize = (1 << 31) - 1;
 
 /// An event of a [`Piper`].
 #[derive(Debug, Clone)]
@@ -515,6 +524,10 @@ impl Piper {
             piper.reset();
             false
         };
+        // A frame larger than Node allows a Buffer (Eris's allocation throws a RangeError).
+        if options.pcm_size.is_some_and(|s| s > MAX_PCM_SIZE) || options.frame_size.is_some_and(|s| s > MAX_PCM_SIZE) {
+            return fail(self, "Invalid frame size: larger than a buffer may be");
+        }
         let format = options.format.clone();
         let raw_format = matches!(
             format,

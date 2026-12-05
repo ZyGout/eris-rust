@@ -469,3 +469,24 @@ async fn converter_to_pcm() {
     assert_eq!(n, 3);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[tokio::test]
+async fn an_absurd_frame_size_is_refused() {
+    // The sizes saturate instead of overflowing, and a frame too large for a buffer fails the
+    // encode, as Eris's allocation throws.
+    let options = PlayOptions {
+        frame_size: Some(usize::MAX / 2),
+        ..PlayOptions::default()
+    }
+    .resolved(48000, 20, 2);
+    assert_eq!(options.pcm_size, Some(usize::MAX));
+    let piper = Piper::new(None, factory());
+    let mut events = piper.events().subscribe();
+    assert!(!piper.encode(reader(ogg_pages(1)), &options));
+    let event = events.recv().await.unwrap();
+    assert!(
+        matches!(&*event, PiperEvent::Error(e) if e.to_string().contains("Invalid frame size")),
+        "{event:?}"
+    );
+    assert!(!piper.encoding());
+}

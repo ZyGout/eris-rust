@@ -57,6 +57,9 @@ struct StreamState {
     next_timer: u64,
     /// Changes with each play and stop: a tick acts only on the playback it was computed for.
     playback: u64,
+    /// The pipeline of the current playback: ending it stops and empties that one only, never
+    /// one a `play` started meanwhile on another thread.
+    pipeline: Option<u64>,
 }
 
 struct StreamInner {
@@ -141,6 +144,7 @@ impl SharedStream {
                 timer: None,
                 next_timer: 0,
                 playback: 0,
+                pipeline: None,
             }),
         });
         let weak = Arc::downgrade(&inner);
@@ -320,6 +324,7 @@ impl SharedStream {
             });
             st.playing = true;
             st.playback += 1;
+            st.pipeline = Some(self.inner.piper.generation());
             // A tick of an earlier playback, if one is pending, is cancelled: this one starts
             // its own.
             st.timer = None;
@@ -360,7 +365,7 @@ impl SharedStream {
     /// Stops the playback, only if it is still `playback` when one is given (a tick that found
     /// the end must not stop a playback started meanwhile).
     fn stop_playback(&self, playback: Option<u64>) {
-        {
+        let pipeline = {
             let mut st = self.state();
             if st.ended || playback.is_some_and(|p| p != st.playback) {
                 return;
@@ -370,9 +375,18 @@ impl SharedStream {
             st.timer = None;
             st.current = None;
             st.playing = false;
+            st.pipeline.take()
+        };
+        match pipeline {
+            Some(generation) => {
+                self.inner.piper.stop(None, Some(generation));
+                self.inner.piper.reset_packets_of(generation);
+            }
+            None => {
+                self.inner.piper.stop(None, None);
+                self.inner.piper.reset_packets();
+            }
         }
-        self.inner.piper.stop(None, None);
-        self.inner.piper.reset_packets();
         self.set_speaking(false);
         self.inner.events.emit(SharedStreamEvent::End);
     }

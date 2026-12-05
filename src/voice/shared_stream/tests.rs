@@ -317,3 +317,27 @@ fn the_bitrate_is_settable() {
     vc.set_bitrate(-1);
     assert_eq!(vc.bitrate(), -1);
 }
+
+#[tokio::test]
+async fn ending_a_playback_leaves_a_pipeline_started_meanwhile() {
+    // A play on another thread starts its pipeline just as the ending playback is torn down:
+    // only the ending playback's pipeline stops.
+    use crate::voice::voice_connection::{CHANNELS, FRAME_DURATION, SAMPLING_RATE};
+    let stream = SharedStream::new();
+    let (_tx, rx) = tokio::sync::mpsc::channel::<Vec<u8>>(4);
+    stream.play(AudioSource::Packets(rx), packets(-1));
+    let playback = stream.state().playback;
+    // The playback's source is done (the frame timer is about to find it so), and the racing
+    // play's encode runs before it takes the stream's lock.
+    let old = stream.inner.piper.generation();
+    stream.inner.piper.stop(None, Some(old));
+    assert!(!stream.inner.piper.encoding());
+    let (_tx2, rx2) = tokio::sync::mpsc::channel::<Vec<u8>>(4);
+    let options = packets(-1).resolved(SAMPLING_RATE, FRAME_DURATION, CHANNELS);
+    assert!(stream.inner.piper.encode(AudioSource::Packets(rx2), &options));
+    let newer = stream.inner.piper.generation();
+    stream.stop_playback(Some(playback));
+    assert!(stream.ended());
+    assert!(stream.inner.piper.encoding(), "the newer pipeline keeps running");
+    assert_eq!(stream.inner.piper.generation(), newer);
+}
