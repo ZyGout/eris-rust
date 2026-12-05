@@ -81,6 +81,13 @@ impl Ctx<'_> {
         });
         self.st.playing = true;
         self.emit(VoiceConnectionEvent::Start);
+        // `play` checked readiness before starting the player, outside the lock: a disconnect
+        // from another task in between found nothing to stop. Eris's disconnect then comes after
+        // the play, and stops it.
+        if !self.st.ready {
+            self.stop_playing();
+            return;
+        }
         self.send_next();
     }
 

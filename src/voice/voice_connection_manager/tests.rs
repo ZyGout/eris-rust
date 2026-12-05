@@ -293,3 +293,26 @@ async fn add_keeps_the_existing_connection() {
     assert!(manager.remove(guild()).is_some_and(|c| c == first));
     assert!(manager.is_empty() && manager.remove(guild()).is_none());
 }
+
+#[tokio::test]
+async fn a_dropped_join_still_disconnects_its_connection_on_error() {
+    // Eris's join attaches `once` listeners; a promise cannot be cancelled, so they act whatever
+    // the caller does. Here the join future is dropped, and the error still disconnects.
+    let server = VoiceServer::start().await;
+    let manager = manager();
+    let join = spawn_join(&manager, CHANNEL, JoinVoiceChannelOptions::default()).await;
+    manager.voice_server_update(update(&server));
+    let _socket = handshake(&server).await;
+    let vc = joined(join).await.unwrap();
+    // The connection is not ready again (a reconnection), so a join waits for it.
+    vc.run(|ctx| ctx.st.ready = false);
+    let wait = spawn_join(&manager, 202, JoinVoiceChannelOptions::default()).await;
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    wait.abort();
+    let _ = wait.await;
+    vc.events()
+        .emit(crate::voice::VoiceConnectionEvent::Error(std::sync::Arc::new(
+            crate::error::Error::Voice("boom".into()),
+        )));
+    assert!(vc.channel_id().is_none(), "disconnected by the join's hook");
+}

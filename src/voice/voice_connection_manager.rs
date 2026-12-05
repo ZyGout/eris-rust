@@ -95,29 +95,6 @@ impl fmt::Debug for VoiceConnectionManager {
     }
 }
 
-/// How a join settles from the events of its connection.
-async fn settle(
-    connection: VoiceConnection,
-    mut events: tokio::sync::mpsc::UnboundedReceiver<Arc<VoiceConnectionEvent>>,
-) -> Result<VoiceConnection> {
-    while let Some(event) = events.recv().await {
-        match &*event {
-            VoiceConnectionEvent::Ready => return Ok(connection),
-            VoiceConnectionEvent::Disconnect(error) => {
-                return Err(error
-                    .as_ref()
-                    .map_or_else(|| Error::Voice("Disconnected".into()), |e| Error::Voice(e.to_string())));
-            }
-            VoiceConnectionEvent::Error(error) => {
-                connection.disconnect(None, false);
-                return Err(Error::Voice(error.to_string()));
-            }
-            _ => {}
-        }
-    }
-    Err(Error::Voice("Disconnected".into()))
-}
-
 /// Whether the test transport is plain UDP (tests only).
 fn insecure(_st: &ManagerState) -> bool {
     #[cfg(test)]
@@ -214,12 +191,41 @@ impl VoiceConnectionManager {
         options: JoinVoiceChannelOptions,
     ) -> Result<VoiceConnection> {
         if let Some(connection) = self.get(guild_id).filter(VoiceConnection::has_ws) {
-            let events = connection.subscribe();
+            // Hooked synchronously, as Eris's `once` listeners: an error disconnects the
+            // connection when it happens, even if this future is dropped before.
+            let (tx, rx) = oneshot::channel();
+            let weak = Arc::downgrade(&connection.inner);
+            let mut tx = Some(tx);
+            let hook = connection.events().once(move |event| {
+                let result = match event {
+                    VoiceConnectionEvent::Ready => Ok(()),
+                    VoiceConnectionEvent::Disconnect(error) => Err(error
+                        .as_ref()
+                        .map_or_else(|| "Disconnected".to_string(), ToString::to_string)),
+                    VoiceConnectionEvent::Error(error) => {
+                        if let Some(inner) = weak.upgrade() {
+                            VoiceConnection { inner }.disconnect(None, false);
+                        }
+                        Err(error.to_string())
+                    }
+                    _ => return false,
+                };
+                if let Some(tx) = tx.take() {
+                    let _ = tx.send(result);
+                }
+                true
+            });
             connection.switch_channel(Some(channel_id), false);
             if connection.ready() {
+                // Eris listens only to a connection that is not ready.
+                connection.events().off(hook);
                 return Ok(connection);
             }
-            return settle(connection, events).await;
+            return match rx.await {
+                Ok(Ok(())) => Ok(connection),
+                Ok(Err(e)) => Err(Error::Voice(e)),
+                Err(_) => Err(Error::Voice("Disconnected".into())),
+            };
         }
         let (tx, rx) = oneshot::channel();
         {
