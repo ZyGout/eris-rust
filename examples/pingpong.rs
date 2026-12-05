@@ -28,8 +28,9 @@ async fn main() -> eris_rust::Result<()> {
     client.connect().await?; // Get the bot to connect to Discord
 
     while let Some(event) = events.recv().await {
-        // Each event in its own task, as Eris runs its listeners: a slow answer does not hold
-        // the next events back.
+        // Each event in its own task: a slow answer does not hold the next events back. Unlike
+        // Eris's listeners, which start in order on one thread, two quick commands may be
+        // answered out of order.
         let client = client.clone();
         tokio::spawn(async move {
             if let Err(err) = handle(&client, &event).await {

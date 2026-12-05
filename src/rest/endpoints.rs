@@ -10,7 +10,8 @@
 //! inserts arguments as given), apart from an empty one, which leaves its segment empty as in
 //! Eris (`.../reactions/`). Encoded reserved characters such as `%2F` stay as they are: they
 //! are data for Discord, and arguments encoded on purpose (reactions, identities) rely on them.
-//! CDN paths take Discord's asset hashes and paths as given.
+//! CDN paths take Discord's asset hashes and paths as given, except [`achievement_icon`], whose
+//! arguments are segments; [`message_link`] takes its typed ids as given.
 
 use std::fmt::Display;
 

@@ -92,10 +92,12 @@ Eris's names as data: `ComponentType::from_eris_name("STRING_SELECT")` finds `St
 
 ## Options and overloads
 
-An Eris options object is a struct. When all its fields are optional, it has a `Default`: set
-what you need, end with `..Default::default()`. A struct with required fields, such as
+An Eris options object is a struct, most often with a `Default`: set what you need, end with
+`..Default::default()`. Fill in the fields Discord requires yourself (a thread's `name`, a
+lobby's `secret`): their default is an empty value, which Discord refuses. A few structs whose
+required fields have no sensible empty value, such as
 [`AutoModerationCreateOptions`](crate::client::rest::auto_moderation::AutoModerationCreateOptions),
-has no `Default`: write all of its fields. A key you leave out is `None`, as Eris leaves
+have no `Default`: write all of their fields. A key you leave out is `None`, as Eris leaves
 `undefined` keys out. Where Eris sends `null` to clear a value, the field is an
 `Option<Option<T>>` and `Some(None)` sends `null`.
 

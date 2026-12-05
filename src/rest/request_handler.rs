@@ -154,7 +154,7 @@ impl Default for RestOptions {
 /// A file to upload (Eris's `FileContent`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct FileContent {
-    /// The data. Empty data counts as no file (Eris skips a file object without data).
+    /// The data. Empty data is uploaded as an empty file, as Eris does with an empty buffer.
     pub file: Bytes,
     /// The file name.
     pub name: String,
