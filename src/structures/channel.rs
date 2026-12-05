@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use crate::client::{Client, ClientRef};
 use crate::constants::ChannelType;
-use crate::id::{ChannelId, GuildId};
+use crate::id::{ChannelId, GuildId, UserId};
 use crate::structures::category_channel::CategoryChannel;
 use crate::structures::dm_channel::DmChannel;
 use crate::structures::forum_channel::ForumChannel;
@@ -35,7 +35,50 @@ structure! {
         pub kind: ChannelType,
     }
     client;
+    seen;
 }
+
+/// The channel properties Eris assigns only when a payload has their key (`null` included),
+/// for every kind: each kind's JSON form writes its own once received.
+const SEEN: &[json::SeenKey] = &[
+    ("type", "type", false),
+    ("name", "name", false),
+    ("parentID", "parent_id", false),
+    ("flags", "flags", false),
+    ("position", "position", false),
+    ("permissionOverwrites", "permission_overwrites", false),
+    ("nsfw", "nsfw", false),
+    ("topic", "topic", false),
+    ("rateLimitPerUser", "rate_limit_per_user", false),
+    ("defaultAutoArchiveDuration", "default_auto_archive_duration", false),
+    ("bitrate", "bitrate", false),
+    ("userLimit", "user_limit", false),
+    ("rtcRegion", "rtc_region", false),
+    ("videoQualityMode", "video_quality_mode", false),
+    ("status", "status", false),
+    ("voiceStartTime", "voice_start_time", false),
+    ("availableTags", "available_tags", false),
+    ("defaultReactionEmoji", "default_reaction_emoji", false),
+    ("defaultSortOrder", "default_sort_order", false),
+    ("defaultTagSetting", "default_tag_setting", false),
+    (
+        "defaultThreadRateLimitPerUser",
+        "default_thread_rate_limit_per_user",
+        false,
+    ),
+    ("defaultForumLayout", "default_forum_layout", false),
+    // Read by the constructors only (thread, group), as lastMessageID.
+    ("ownerID", "owner_id", true),
+    ("messageCount", "message_count", false),
+    ("memberCount", "member_count", false),
+    ("threadMetadata", "thread_metadata", false),
+    ("totalMessageSent", "total_message_sent", false),
+    ("member", "member", false),
+    ("lastMessageID", "last_message_id", true),
+    ("applicationID", "application_id", false),
+    ("icon", "icon", false),
+    ("managed", "managed", false),
+];
 
 display_id!(Channel);
 
@@ -46,11 +89,24 @@ impl Channel {
     }
 
     pub(crate) fn with_handle(data: &Value, client: ClientRef) -> Self {
-        Self {
+        let mut channel = Self {
             id: json::id(data, "id").unwrap_or_default(),
             kind: ChannelType::from_value(json::uint(data, "type").unwrap_or(u64::MAX)),
             client,
-        }
+            seen: json::Seen::default(),
+        };
+        channel.seen.note_table(data, SEEN, true);
+        channel
+    }
+
+    /// Records the keys of a payload the channel received (called by each kind's update).
+    pub(crate) fn note(&mut self, data: &Value) {
+        self.seen.note_table(data, SEEN, false);
+    }
+
+    /// Whether the property with this JSON name was received.
+    pub(crate) fn received(&self, json: &str) -> bool {
+        self.seen.has_json(SEEN, json)
     }
 
     /// The channel mention, `<#id>`.
@@ -61,8 +117,26 @@ impl Channel {
 
 impl ToJson for Channel {
     fn to_json(&self) -> Value {
-        JsonOut::with_id(self.id.get()).put("type", &self.kind).build()
+        JsonOut::with_id(self.id.get())
+            .opt("type", type_json(self.kind).as_ref())
+            .build()
     }
+}
+
+/// The `type` of a payload as a JavaScript template literal writes `data.type` (`undefined` when
+/// absent, `null`, or the value).
+pub(crate) fn type_text(data: &Value) -> String {
+    match data.get("type") {
+        None => "undefined".to_string(),
+        Some(Value::String(s)) => s.clone(),
+        Some(v) => v.to_string(),
+    }
+}
+
+/// The channel type for a JSON form: a payload without a numeric `type` has none (Eris keeps
+/// `undefined`, which `toJSON` skips), stored as `Unknown(u64::MAX)`.
+pub(crate) fn type_json(kind: ChannelType) -> Option<ChannelType> {
+    (kind != ChannelType::Unknown(u64::MAX)).then_some(kind)
 }
 
 /// Any channel, by kind (`AnyChannel` of `index.d.ts`, what Eris's `Channel.from` builds).
@@ -110,6 +184,12 @@ pub enum AnyThreadChannel {
 }
 
 impl AnyThreadChannel {
+    /// The permissions of a member in this thread: those of its parent channel (Eris's
+    /// `permissionsOf` on a thread). See [`AnyChannel::permissions_of`].
+    pub fn permissions_of(&self, member: UserId) -> crate::error::Result<crate::structures::permission::Permission> {
+        AnyChannel::from(self.clone()).permissions_of(member)
+    }
+
     /// The thread fields.
     pub fn thread(&self) -> &ThreadChannel {
         match self {
@@ -128,6 +208,27 @@ impl AnyThreadChannel {
         }
     }
 
+    /// The thread of a payload built by Eris's `Channel.from` (THREAD_CREATE, THREAD_UPDATE of an
+    /// uncached thread, the threads of GUILD_CREATE): a type the library does not know emits the
+    /// warning `Channel.from` emits for it, and a type that is not a thread type is built as a
+    /// public thread.
+    pub(crate) fn from_channel_payload(data: &Value, client: &Client) -> Self {
+        let kind = ChannelType::from_value(json::uint(data, "type").unwrap_or(u64::MAX));
+        if matches!(kind, ChannelType::Unknown(_)) {
+            let raw = type_text(data);
+            if json::non_null(data, "guild_id").is_some_and(json::is_truthy) {
+                if json::has(data, "last_message_id") {
+                    client.warn(format!("Unknown guild text channel type: {raw}\n{data}"));
+                } else {
+                    client.warn(format!("Unknown guild channel type: {raw}\n{data}"));
+                }
+            } else {
+                client.warn(format!("Unknown channel type: {raw}\n{data}"));
+            }
+        }
+        Self::from_payload(data, client)
+    }
+
     /// The thread of a payload, by its `type` (public when the type is not a thread type).
     pub fn from_payload(data: &Value, client: &Client) -> Self {
         match ChannelType::from_value(json::uint(data, "type").unwrap_or(0)) {
@@ -143,6 +244,39 @@ impl AnyThreadChannel {
             AnyThreadChannel::News(t) => t.update(data),
             AnyThreadChannel::Public(t) => t.update(data),
             AnyThreadChannel::Private(t) => t.update(data),
+        }
+    }
+}
+
+/// The string form of the channel's class (`[TextChannel id]`...), as Eris's `toString`.
+impl std::fmt::Display for AnyChannel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            AnyChannel::Text(c) => c.fmt(f),
+            AnyChannel::News(c) => c.fmt(f),
+            AnyChannel::Voice(c) => c.fmt(f),
+            AnyChannel::Stage(c) => c.fmt(f),
+            AnyChannel::Category(c) => c.fmt(f),
+            AnyChannel::Forum(c) => c.fmt(f),
+            AnyChannel::Media(c) => c.fmt(f),
+            AnyChannel::NewsThread(c) => c.fmt(f),
+            AnyChannel::PublicThread(c) => c.fmt(f),
+            AnyChannel::PrivateThread(c) => c.fmt(f),
+            AnyChannel::Guild(c) => c.fmt(f),
+            AnyChannel::Dm(c) => c.fmt(f),
+            AnyChannel::Group(c) => c.fmt(f),
+            AnyChannel::Unknown(c) => c.fmt(f),
+        }
+    }
+}
+
+/// The string form of the thread's class (`[PublicThreadChannel id]`...).
+impl std::fmt::Display for AnyThreadChannel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            AnyThreadChannel::News(t) => t.fmt(f),
+            AnyThreadChannel::Public(t) => t.fmt(f),
+            AnyThreadChannel::Private(t) => t.fmt(f),
         }
     }
 }
@@ -191,8 +325,8 @@ impl AnyChannel {
             T::GuildForum => AnyChannel::Forum(ForumChannel::new(data, client)),
             T::GuildMedia => AnyChannel::Media(MediaChannel::new(data, client)),
             T::GuildDirectory | T::GuildServerHub => AnyChannel::Guild(GuildChannel::new(data, client)),
-            kind => {
-                let raw = kind.value();
+            _ => {
+                let raw = type_text(data);
                 if json::non_null(data, "guild_id").is_some_and(json::is_truthy) {
                     if json::has(data, "last_message_id") {
                         client.warn(format!("Unknown guild text channel type: {raw}\n{data}"));
@@ -418,6 +552,16 @@ impl ToJson for GuildChannel {
     fn to_json(&self) -> Value {
         let mut out = JsonOut::with_id(self.id.get());
         self.json_fields(&mut out);
+        out.build()
+    }
+}
+
+/// Its own form, so it does not fall back to [`GuildChannel`]'s through `Deref`: the message
+/// fields included, `lastPinTimestamp` left out (only its subclasses set it).
+impl ToJson for crate::structures::guild_textable_channel::GuildTextableChannel {
+    fn to_json(&self) -> Value {
+        let mut out = JsonOut::with_id(self.id.get());
+        self.json_fields(&mut out, None);
         out.build()
     }
 }

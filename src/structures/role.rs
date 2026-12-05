@@ -46,11 +46,31 @@ structure! {
         pub flags: Option<RoleFlags>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included).
+/// A partial role (an invite's role of an uncached guild) leaves the others undefined.
+const SEEN: &[json::SeenKey] = &[
+    ("icon", "icon", false),
+    ("unicodeEmoji", "unicode_emoji", false),
+    ("color", "color", false),
+    ("hoist", "hoist", false),
+    ("managed", "managed", false),
+    ("mentionable", "mentionable", false),
+    ("name", "name", false),
+    ("permissions", "permissions", false),
+    ("position", "position", false),
+];
 
 display_id!(Role);
 
 impl Role {
+    /// The guild, when cached (Eris's `guild` property).
+    pub fn guild(&self) -> Option<std::sync::Arc<crate::structures::guild::Guild>> {
+        self.client.get()?.guilds().get(&self.guild_id)
+    }
+
     /// A role of a guild from a payload.
     pub fn new(data: &Value, guild_id: GuildId, client: &Client) -> Self {
         let mut role = Self {
@@ -69,6 +89,7 @@ impl Role {
             unicode_emoji: None,
             flags: None,
             client: client.handle(),
+            seen: json::Seen::default(),
         };
         role.update(data);
         role
@@ -76,6 +97,7 @@ impl Role {
 
     /// Applies a partial payload: each field changes only when the payload has it.
     pub fn update(&mut self, data: &Value) {
+        self.seen.note_table(data, SEEN, false);
         if let Some(name) = json::string(data, "name") {
             self.name = name;
         }
@@ -138,18 +160,24 @@ impl Role {
 
 impl ToJson for Role {
     fn to_json(&self) -> Value {
+        let r = |key| self.seen.has_json(SEEN, key);
+        let permissions = self.permissions.to_json();
         JsonOut::with_id(self.id.get())
-            .put("color", &self.color)
+            .seen("color", r("color").then_some(&self.color), false)
             .opt("colors", self.colors.as_ref())
-            .put("hoist", &self.hoist)
-            .opt("icon", self.icon.as_ref())
-            .put("managed", &self.managed)
-            .put("mentionable", &self.mentionable)
-            .put("name", &self.name)
-            .put_json("permissions", self.permissions.to_json())
-            .put("position", &self.position)
+            .seen("hoist", r("hoist").then_some(&self.hoist), false)
+            .seen("icon", self.icon.as_ref(), r("icon"))
+            .seen("managed", r("managed").then_some(&self.managed), false)
+            .seen("mentionable", r("mentionable").then_some(&self.mentionable), false)
+            .seen("name", r("name").then_some(&self.name), false)
+            .seen("permissions", r("permissions").then_some(&permissions), false)
+            .seen("position", r("position").then_some(&self.position), false)
             .opt("tags", self.tags.as_ref())
-            .opt("unicodeEmoji", self.unicode_emoji.as_ref())
+            .seen(
+                "unicodeEmoji",
+                self.unicode_emoji.as_ref(),
+                self.seen.has_json(SEEN, "unicodeEmoji"),
+            )
             .build()
     }
 }
@@ -199,6 +227,12 @@ mod tests {
         let mut r = Role::new(&data(), GuildId::new(41771983423143937), &c);
         assert_eq!(r.id, RoleId::new(41771983423143936));
         assert_eq!(r.guild_id, GuildId::new(41771983423143937));
+        assert!(r.guild().is_none(), "the guild is not cached");
+        let guild = c
+            .guilds()
+            .add_raw(&serde_json::json!({ "id": "41771983423143937" }), &c, false)
+            .unwrap();
+        assert!(r.guild().is_some_and(|g| std::sync::Arc::ptr_eq(&g, &guild)));
         assert_eq!(r.name, "Moderators");
         assert!(r.mentionable && r.hoist && !r.managed);
         assert_eq!(r.color, 3447003);

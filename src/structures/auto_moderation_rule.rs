@@ -90,6 +90,11 @@ impl AutoModerationRule {
         }
     }
 
+    /// The guild, when cached (Eris's `guild` property).
+    pub fn guild(&self) -> Option<Arc<crate::structures::guild::Guild>> {
+        self.client.get()?.guilds().get(&self.guild_id)
+    }
+
     /// The creator, when cached.
     pub fn creator(&self) -> Option<Arc<User>> {
         self.client.get()?.users().get(&self.creator_id)

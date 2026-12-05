@@ -32,7 +32,10 @@ fn external() -> ExternalAuthOptions {
 async fn current_application() {
     let (server, c) = mock().await;
     server.respond_json(application());
-    server.respond_json(application());
+    // -1 is "no limit": the answer keeps it.
+    let mut edited = application();
+    edited["max_participants"] = json!(-1);
+    server.respond_json(edited);
     assert_eq!(c.get_current_application().await.unwrap().name.as_deref(), Some("app"));
     let options = EditApplicationOptions {
         cover_image: Some(None),
@@ -58,7 +61,8 @@ async fn current_application() {
         tags: Some(vec!["fun".into()]),
         team_id: Some(None),
     };
-    c.edit_current_application(options).await.unwrap();
+    let edited = c.edit_current_application(options).await.unwrap();
+    assert_eq!(edited.max_participants, Some(-1));
     let r = server.requests();
     assert_eq!(
         (r[0].method.as_str(), r[0].path.as_str()),
@@ -384,5 +388,20 @@ async fn identity_profiles() {
         c.request_handler()
             .ratelimit("/applications/:id/users/:id/identities/:id/profile")
             .is_some()
+    );
+}
+
+#[tokio::test]
+async fn an_application_keeps_the_keys_it_does_not_type() {
+    // Eris returns the whole object: keys the struct does not declare are kept in `extra`.
+    let (server, c) = mock().await;
+    let mut answer = application();
+    answer["hook"] = json!(true);
+    answer["summary"] = json!("");
+    server.respond_json(answer);
+    let app = c.get_oauth_application().await.unwrap();
+    assert_eq!(
+        (app.extra.get("hook"), app.extra.get("summary")),
+        (Some(&json!(true)), Some(&json!("")))
     );
 }

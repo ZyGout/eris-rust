@@ -132,3 +132,26 @@ fn rest_flatten_errors() {
         vec!["p.: m"]
     );
 }
+
+#[test]
+fn errors_follow_javascript_key_order_and_text() {
+    // for...in visits integer keys first, in ascending order; an array is walked by index.
+    let errors = json!({ "name": ["n"], "10": ["ten"], "2": ["two"], "02": ["not an index"] });
+    assert_eq!(
+        DiscordRestError::flatten_errors(&errors, ""),
+        vec!["2: two", "10: ten", "name: n", "02: not an index"]
+    );
+    assert_eq!(
+        DiscordHttpError::flatten_errors(&errors, ""),
+        vec!["2: two", "10: ten", "name: n", "02: not an index"]
+    );
+    assert_eq!(
+        DiscordRestError::flatten_errors(&json!([{ "a": ["x"] }, ["y"]]), ""),
+        vec!["0.a: x", "1: y"]
+    );
+    // A missing message is `undefined`; nulls inside a list join as empty strings; 1.0 is 1.
+    assert_eq!(
+        DiscordRestError::flatten_errors(&json!({ "f": { "_errors": [{}] }, "g": [[1.0, null, 2]] }), ""),
+        vec!["f: undefined", "g: 1,,2"]
+    );
+}

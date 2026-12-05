@@ -108,6 +108,19 @@ async fn constructor() {
     assert_eq!(stream.piper().converter_command(), converter.cmd.as_deref());
     assert_eq!(stream.piper().libopus(), converter.libopus);
     assert_eq!(stream.piper().opus_factory()().unwrap().bitrate(), 64000);
+    // Eris's writable samplingRate, frameDuration and channels: the next playback's defaults
+    // and its encoder's.
+    stream.set_sampling_rate(24000);
+    stream.set_frame_duration(40);
+    stream.set_channels(1);
+    assert_eq!(
+        (stream.sampling_rate(), stream.frame_duration(), stream.channels()),
+        (24000, 40, 1)
+    );
+    assert!(stream.piper().opus_factory()().is_ok());
+    stream.set_sampling_rate(48000);
+    stream.set_frame_duration(20);
+    stream.set_channels(2);
     // Its errors are the stream's.
     let mut events = stream.subscribe();
     stream
@@ -279,4 +292,65 @@ async fn buffering() {
     stream.stop_playing();
     assert!(!stream.speaking() && stream.ended());
     drop(tx);
+}
+
+#[tokio::test]
+async fn a_connection_added_again_after_its_ready_hook_fired_is_hooked_again() {
+    // Eris registers a once("ready") listener on every add of a connection that is not ready.
+    let stream = SharedStream::new();
+    let vc = crate::voice::test_support::connection(crate::voice::VoiceConnectionOptions {
+        shared: true,
+        ..Default::default()
+    });
+    assert!(!vc.ready());
+    stream.add(vc.clone());
+    let hooked = |s: &SharedStream| {
+        s.state()
+            .connections
+            .get(&GuildId::new(GUILD))
+            .unwrap()
+            .ready_hook
+            .is_some()
+    };
+    assert!(hooked(&stream));
+    vc.events().emit(VoiceConnectionEvent::Ready);
+    assert!(!hooked(&stream), "the spent hook is forgotten");
+    stream.add(vc.clone());
+    assert!(hooked(&stream), "a new hook for the next ready");
+}
+
+#[test]
+fn the_bitrate_is_settable() {
+    // Eris's bitrate is a writable property, read when the next encoder is made.
+    let stream = SharedStream::new();
+    assert_eq!(stream.bitrate(), 64000);
+    stream.set_bitrate(96000);
+    assert_eq!(stream.bitrate(), 96000);
+    let vc = crate::voice::test_support::connection(crate::voice::VoiceConnectionOptions::default());
+    vc.set_bitrate(-1);
+    assert_eq!(vc.bitrate(), -1);
+}
+
+#[tokio::test]
+async fn ending_a_playback_leaves_a_pipeline_started_meanwhile() {
+    // A play on another thread starts its pipeline just as the ending playback is torn down:
+    // only the ending playback's pipeline stops.
+    use crate::voice::voice_connection::{CHANNELS, FRAME_DURATION, SAMPLING_RATE};
+    let stream = SharedStream::new();
+    let (_tx, rx) = tokio::sync::mpsc::channel::<Vec<u8>>(4);
+    stream.play(AudioSource::Packets(rx), packets(-1));
+    let playback = stream.state().playback;
+    // The playback's source is done (the frame timer is about to find it so), and the racing
+    // play's encode runs before it takes the stream's lock.
+    let old = stream.inner.piper.generation();
+    stream.inner.piper.stop(None, Some(old));
+    assert!(!stream.inner.piper.encoding());
+    let (_tx2, rx2) = tokio::sync::mpsc::channel::<Vec<u8>>(4);
+    let options = packets(-1).resolved(SAMPLING_RATE, FRAME_DURATION, CHANNELS);
+    assert!(stream.inner.piper.encode(AudioSource::Packets(rx2), &options));
+    let newer = stream.inner.piper.generation();
+    stream.stop_playback(Some(playback));
+    assert!(stream.ended());
+    assert!(stream.inner.piper.encoding(), "the newer pipeline keeps running");
+    assert_eq!(stream.inner.piper.generation(), newer);
 }

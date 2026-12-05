@@ -37,6 +37,16 @@ pub struct InvitePartialChannel {
     /// Whether the channel is age-restricted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nsfw: Option<bool>,
+    /// The object as received, which the invite's JSON form writes back as Eris does.
+    #[serde(skip)]
+    pub(crate) raw: Option<Value>,
+}
+
+/// The partial channel of a payload, keeping the object as received.
+fn partial_channel(data: &Value) -> Option<InviteChannel> {
+    let mut channel: InvitePartialChannel = serde_json::from_value(data.clone()).ok()?;
+    channel.raw = Some(data.clone());
+    Some(InviteChannel::Partial(channel))
 }
 
 /// A member of the group DM of an invite: only its name.
@@ -138,7 +148,16 @@ structure! {
         pub target_user: Option<Arc<User>>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included).
+const SEEN: &[json::SeenKey] = &[
+    ("channel", "channel", false),
+    ("flags", "flags", false),
+    ("roleIDs", "role_ids", false),
+    ("type", "type", false),
+];
 
 impl std::fmt::Display for Invite {
     /// `[Invite code]`.
@@ -160,14 +179,19 @@ impl Invite {
                 let id: Option<ChannelId> = json::id(c, "id");
                 match id.and_then(|i| g.channels.modify(&i, |ch| ch.update(c, client))) {
                     Some(ch) => Some(InviteChannel::Cached(Box::new((*ch).clone()))),
-                    None => serde_json::from_value(c.clone()).ok().map(InviteChannel::Partial),
+                    None => partial_channel(c),
                 }
             }
-            (None, Some(c)) => serde_json::from_value(c.clone()).ok().map(InviteChannel::Partial),
+            (None, Some(c)) => partial_channel(c),
             _ => None,
         };
-        let guild = guild_data.map(|g| match &cached {
-            Some(_) => InviteGuild::Cached(client.guilds().update(g, client).expect("the guild has an id")),
+        // The cached guild is updated in place only if it is still cached: a shard task can remove
+        // it after the lookup above, and the invite's partial guild must not be cached then.
+        let updated = cached
+            .as_ref()
+            .and_then(|c| guild_data.and_then(|g| client.guilds().modify(&c.id, |guild| guild.update(g))));
+        let guild = guild_data.map(|g| match updated {
+            Some(guild) => InviteGuild::Cached(guild),
             None if g.as_object().is_some_and(|o| o.len() != 1) => InviteGuild::Built(Box::new(Guild::new(g, client))),
             None => InviteGuild::Id(guild_id.unwrap_or_default()),
         });
@@ -193,7 +217,7 @@ impl Invite {
                 .collect()
         });
 
-        Self {
+        let mut invite = Self {
             code: json::string(data, "code").unwrap_or_default(),
             channel,
             guild,
@@ -207,8 +231,7 @@ impl Invite {
             presence_count: json::uint(data, "approximate_presence_count"),
             member_count: json::uint(data, "approximate_member_count"),
             flags: json::uint(data, "flags").map(InviteFlags::from_bits_retain),
-            guild_scheduled_event: data
-                .get("guild_scheduled_event")
+            guild_scheduled_event: json::non_null(data, "guild_scheduled_event")
                 .map(|e| Box::new(GuildScheduledEvent::new(e, client))),
             role_ids: json::typed(data, "role_ids"),
             roles,
@@ -221,7 +244,10 @@ impl Invite {
             target_type: json::uint(data, "target_type").map(InviteTargetType::from_value),
             target_user: json::non_null(data, "target_user").and_then(|u| client.users().update(u, client).ok()),
             client: client.handle(),
-        }
+            seen: json::Seen::default(),
+        };
+        invite.seen.note_table(data, SEEN, true);
+        invite
     }
 
     /// When the invite was created (Unix milliseconds), `None` when absent or unparseable.
@@ -249,9 +275,14 @@ impl ToJson for Invite {
     fn to_json(&self) -> Value {
         let channel = match &self.channel {
             Some(InviteChannel::Cached(c)) => c.to_json(),
-            Some(InviteChannel::Partial(p)) => serde_json::to_value(p).unwrap_or(Value::Null),
+            Some(InviteChannel::Partial(p)) => p
+                .raw
+                .clone()
+                .unwrap_or_else(|| serde_json::to_value(p).unwrap_or(Value::Null)),
             None => Value::Null,
         };
+        // `data.channel` as received: null when received as null, left out when absent.
+        let channel_received = self.channel.is_some() || self.seen.has_json(SEEN, "channel");
         let guild = match &self.guild {
             Some(InviteGuild::Cached(g)) => g.to_json(),
             Some(InviteGuild::Built(g)) => g.to_json(),
@@ -259,10 +290,10 @@ impl ToJson for Invite {
             None => Value::Null,
         };
         let mut out = JsonOut::new();
-        out.put_json("channel", channel)
+        out.seen("channel", channel_received.then_some(&channel), false)
             .put("code", &self.code)
             .put("createdAt", &self.created_at());
-        out.opt("flags", self.flags.as_ref());
+        out.seen("flags", self.flags.as_ref(), self.seen.has_json(SEEN, "flags"));
         if self.guild.is_some() {
             out.put_json("guild", guild);
         }
@@ -273,7 +304,7 @@ impl ToJson for Invite {
             .put("maxUses", &self.max_uses)
             .put("memberCount", &self.member_count)
             .put("presenceCount", &self.presence_count)
-            .opt("roleIDs", self.role_ids.as_ref());
+            .seen("roleIDs", self.role_ids.as_ref(), self.seen.has_json(SEEN, "roleIDs"));
         if let Some(roles) = &self.roles {
             out.put_json("roles", Value::Array(roles.iter().map(|r| r.to_json()).collect()));
         }
@@ -284,7 +315,7 @@ impl ToJson for Invite {
                 self.target_user.as_ref().map_or(Value::Null, |u| u.to_json()),
             )
             .put("temporary", &self.temporary)
-            .opt("type", self.kind.as_ref())
+            .seen("type", self.kind.as_ref(), self.seen.has_json(SEEN, "type"))
             .put("uses", &self.uses)
             .build()
     }

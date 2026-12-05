@@ -30,7 +30,12 @@ It returns the sent [`Message`](crate::structures::message::Message). Text chann
 and DMs also have a shortcut: `channel.create_message(...)`.
 
 Every content type of the crate has a `Default`: set the fields you need and end with
-`..Default::default()`, as Eris's objects leave out the keys you don't set.
+`..Default::default()`. A field that is an `Option` and left `None` is not sent, as Eris leaves
+out the keys you don't set; give a value to the ones Discord requires, such as an answer's
+`text`. A field that is not an `Option` (a poll's `duration`, for example) is sent with its value,
+apart from an answer's `answer_id`, left out at 0. For messages sent by the bot,
+`allowed_mentions` left `None` sends the client's default allowed mentions, as Eris does; a
+webhook message sends none then, and Discord's own default applies.
 
 ## Embeds
 
@@ -144,7 +149,8 @@ client.create_message(message.channel_id, reply, None).await?;
 # }
 ```
 
-The replied user is pinged by default. Turn it off with `replied_user: Some(false)` in the
+The replied user is not pinged: the client's default allowed mentions do not include it, and
+Discord does not ping without it. Ping them with `replied_user: Some(true)` in the
 `allowed_mentions` of the message. `MessageReferenceOptions::Forward` forwards a message
 instead.
 
@@ -238,7 +244,7 @@ let answer = |answer: &str| PollAnswer {
 let poll = PollCreateOptions {
     question: text("Next game night?"),
     answers: vec![answer("Friday"), answer("Saturday")],
-    duration: 24, // hours
+    duration: 24, // hours: always sent, so set it
     allow_multiselect: false,
     ..PollCreateOptions::default()
 };

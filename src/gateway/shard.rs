@@ -951,6 +951,7 @@ impl Core<'_> {
             "compress": options.compress(),
             "large_threshold": options.large_threshold,
             "intents": self.intents().bits(),
+            // browser and device name the library: Eris sends "Eris", this crate its own name.
             "properties": {
                 "os": platform(),
                 "browser": "eris-rust",
@@ -1051,7 +1052,13 @@ impl Core<'_> {
                 let d = packet.get("d").cloned().unwrap_or(Value::Null);
                 let interval = d.get("heartbeat_interval").and_then(Value::as_f64).unwrap_or(0.0);
                 if interval > 0.0 {
-                    let ms = interval as u64;
+                    // setInterval clamps a delay below 1 ms or above 2^31 - 1 ms to 1 ms: no
+                    // value can make a zero or overflowing period.
+                    let ms = if (1.0..=2_147_483_647.0).contains(&interval) {
+                        interval as u64
+                    } else {
+                        1
+                    };
                     self.st.heartbeat_interval = Some(self.interval(ms));
                     self.st.heartbeat_interval_ms = Some(ms);
                 }
@@ -1491,8 +1498,13 @@ impl RawPacket {
 }
 
 impl Shard {
-    /// A shard of the client, hard-reset (Eris's constructor).
-    pub(crate) fn new(id: u32, client: &Client) -> Self {
+    /// A shard of the client, hard-reset (Eris's constructor, public in `index.d.ts`). The
+    /// client creates its shards itself ([`Client::connect`](crate::Client::connect)); a shard
+    /// made here is not in its shard manager until added to it. Unlike Eris, where only the
+    /// shards its manager spawned relay their events, such a shard reports to the client like
+    /// the others: its ready, resume and disconnect events reach the client and count toward
+    /// its ready state.
+    pub fn new(id: u32, client: &Client) -> Self {
         let inner = Arc::new_cyclic(|me| ShardInner {
             id,
             client: client.handle(),
@@ -1814,8 +1826,8 @@ impl Shard {
     /// Eris's `toJSON` (the token is never included).
     pub fn to_json(&self) -> Value {
         let session = self.session_id();
-        let (ready, connecting, status) = (self.ready(), self.connecting(), self.status());
-        self.state(|s| {
+        let (ready, connecting, status, id) = (self.ready(), self.connecting(), self.status(), self.id());
+        let mut out = self.state(|s| {
             json!({
                 "connectAttempts": s.connect_attempts,
                 "connecting": connecting,
@@ -1834,7 +1846,22 @@ impl Shard {
                 "sessionID": session,
                 "status": status.as_str(),
             })
-        })
+        });
+        // Base.toJSON writes the id first when it is truthy (every shard but 0), and skips the
+        // trace until a HELLO sets it. Its `createdAt` is undefined on a shard (an EventEmitter,
+        // not a Base), so JSON.stringify leaves it out.
+        let mut map = serde_json::Map::new();
+        if id != 0 {
+            map.insert("id".into(), json!(id));
+        }
+        if let Some(fields) = out.as_object_mut() {
+            for (key, value) in std::mem::take(fields) {
+                if !(key == "discordServerTrace" && value.is_null()) {
+                    map.insert(key, value);
+                }
+            }
+        }
+        Value::Object(map)
     }
 }
 

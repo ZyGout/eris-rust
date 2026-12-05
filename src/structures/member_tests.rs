@@ -6,7 +6,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::client::Client;
-use crate::constants::{MemberFlags, Permissions};
+use crate::constants::{ActivityType, MemberFlags, Permissions};
 use crate::id::{ChannelId, GuildId, RoleId, UserId};
 use crate::structures::guild::Guild;
 use crate::structures::member::{Member, MemberCtx};
@@ -148,6 +148,72 @@ fn update_applies_only_present_fields() {
     m.update(&json!({ "joined_at": "2021-01-01T00:00:00Z" }), ctx(&c, &g));
     m.update(&json!({ "joined_at": "" }), ctx(&c, &g));
     assert_eq!(m.joined_at, None, "an empty date gives null");
+}
+
+#[test]
+fn activities_that_do_not_fit_the_type_are_kept() {
+    let (c, g) = setup();
+    let mut m = Member::new(&json!({ "user": user("2"), "roles": [] }), ctx(&c, &g)).unwrap();
+    // The second activity has a creation time as a string and a one-number party size: Eris keeps
+    // it as sent, so the list is not dropped and its other keys stay readable.
+    m.update(
+        &json!({ "activities": [
+            { "name": "a", "type": 0, "created_at": 1 },
+            { "name": "b", "type": 3, "created_at": "x", "party": { "size": [1] }, "state": "s" },
+            "not an activity"
+        ] }),
+        ctx(&c, &g),
+    );
+    let activities = m.activities.as_ref().unwrap();
+    assert_eq!(activities.len(), 2);
+    assert_eq!((activities[0].name.as_str(), activities[0].created_at), ("a", 1));
+    let odd = &activities[1];
+    assert_eq!(
+        (odd.name.as_str(), odd.kind, odd.created_at),
+        ("b", ActivityType::Watching, 0)
+    );
+    assert_eq!(odd.extra["party"], json!({ "size": [1] }));
+    assert_eq!(odd.extra["state"], "s");
+}
+
+#[test]
+fn json_forms_write_received_keys_only() {
+    let (c, g) = setup();
+    // Eris's User assigns each property only when the payload has the key, null included.
+    let partial = crate::structures::user::User::new(&json!({ "id": "7", "avatar": null }), &c);
+    let j = partial.to_json();
+    assert_eq!(j["avatar"], Value::Null);
+    for key in ["username", "discriminator", "globalName", "banner", "publicFlags"] {
+        assert!(j.get(key).is_none(), "{key}");
+    }
+    let me = crate::structures::extended_user::ExtendedUser::new(
+        &json!({ "id": "8", "username": "bot", "discriminator": "0", "email": null }),
+        &c,
+    );
+    assert_eq!(me.to_json()["email"], Value::Null);
+    assert!(me.to_json().get("locale").is_none());
+    // A member from a presence: nick and roles always, the rest once received.
+    let m = Member::new(&json!({ "user": user("9"), "status": "online" }), ctx(&c, &g)).unwrap();
+    let j = m.to_json();
+    assert_eq!((j["nick"].clone(), j["roles"].clone()), (Value::Null, json!([])));
+    for key in [
+        "avatar",
+        "joinedAt",
+        "premiumSince",
+        "communicationDisabledUntil",
+        "pending",
+    ] {
+        assert!(j.get(key).is_none(), "{key}");
+    }
+    let m = Member::new(
+        &json!({ "user": user("10"), "roles": [], "joined_at": null, "avatar": null, "communication_disabled_until": null }),
+        ctx(&c, &g),
+    )
+    .unwrap();
+    let j = m.to_json();
+    for key in ["avatar", "joinedAt", "communicationDisabledUntil"] {
+        assert_eq!(j[key], Value::Null, "{key}");
+    }
 }
 
 // parity: Member.update:user-updated, Member.update:user-null-update

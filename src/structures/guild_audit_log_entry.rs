@@ -117,6 +117,11 @@ fn number(v: &Value, key: &str) -> Option<u64> {
 }
 
 impl GuildAuditLogEntry {
+    /// The guild, when cached (Eris's `guild` property).
+    pub fn guild(&self) -> Option<std::sync::Arc<crate::structures::guild::Guild>> {
+        self.client.get()?.guilds().get(&self.guild_id)
+    }
+
     /// An entry from a payload.
     pub fn new(data: &Value, client: &Client) -> Self {
         let guild_id: GuildId = json::id(data, "guild_id").unwrap_or_default();
@@ -293,7 +298,11 @@ impl ToJson for GuildAuditLogEntry {
     fn to_json(&self) -> Value {
         let role = self.role.as_ref().map(|r| match r {
             AuditLogRole::Cached(role) => role.to_json(),
-            AuditLogRole::Partial { id, name } => serde_json::json!({ "id": id, "name": name }),
+            // `{ id, name: role_name }`: an undefined name is left out.
+            AuditLogRole::Partial { id, name } => match name {
+                Some(name) => serde_json::json!({ "id": id, "name": name }),
+                None => serde_json::json!({ "id": id }),
+            },
         });
         let mut out = JsonOut::with_id(self.id.get());
         out.put("actionType", &self.action_type)
@@ -318,7 +327,7 @@ impl ToJson for GuildAuditLogEntry {
             out.put_json("role", r);
         }
         out.opt("targetID", self.target_id.as_ref())
-            .put_json("user", self.user.as_ref().map_or(Value::Null, |u| u.to_json()))
+            .opt("user", self.user.as_ref().map(|u| u.to_json()).as_ref())
             .build()
     }
 }

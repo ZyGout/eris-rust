@@ -16,11 +16,11 @@ use crate::structures::extended_user::ExtendedUser;
 use crate::types::presence::{ActivityPartial, Status};
 use crate::util::collection::ToJson;
 
-/// Eris's `sleep`: waits `ms` milliseconds.
+/// Eris's `sleep` (a `setTimeout`): waits `ms` milliseconds. Like Node's timers, a delay below
+/// 1 ms, not a number, or above 2^31 - 1 ms waits 1 ms (so no delay can overflow a `Duration`).
 pub(crate) async fn sleep(ms: f64) {
-    if ms.is_finite() && ms > 0.0 {
-        tokio::time::sleep(Duration::from_secs_f64(ms / 1000.0)).await;
-    }
+    let ms = if (1.0..=2_147_483_647.0).contains(&ms) { ms } else { 1.0 };
+    tokio::time::sleep(Duration::from_secs_f64(ms / 1000.0)).await;
 }
 
 impl Client {
@@ -77,7 +77,7 @@ impl Client {
     }
 
     async fn connect_once(&self) -> Result<()> {
-        let auto_shards = self.options().max_shards == MaxShards::Auto;
+        let auto_shards = self.options().max_shards == MaxShards::Auto && !self.state().auto_shards_resolved;
         let auto_concurrency = self.options().shard_concurrency == ShardConcurrency::Auto;
         let data = if auto_shards || (auto_concurrency && self.bot()) {
             {
@@ -121,6 +121,7 @@ impl Client {
                 .shard_count
                 .store(shards, std::sync::atomic::Ordering::Relaxed);
             let mut state = self.state();
+            state.auto_shards_resolved = true;
             if state.last_shard_id.is_none() {
                 state.last_shard_id = Some(shards - 1);
             }
@@ -222,17 +223,14 @@ impl Client {
         self.state().application = application;
     }
 
-    /// Eris's `toJSON` (the token is never included; `groupChannels`, `notes`,
-    /// `userGuildSettings` and `userSettings` are never set, so never serialized).
+    /// Eris's `toJSON`. The token and the WebSocket header values are never included;
+    /// `groupChannels`, `notes`, `userGuildSettings` and `userSettings` are never set, so never
+    /// serialized.
     pub fn to_json(&self) -> Value {
-        // The shards lock their own state and may lock the client's: serialize them first, so the
-        // client's state is never held while a shard is locked.
-        let shards: serde_json::Map<String, Value> = self
-            .shards()
-            .values()
-            .iter()
-            .map(|s| (s.id().to_string(), s.to_json()))
-            .collect();
+        // The shards lock their own state and may lock the client's: serialize the shard manager
+        // (and its queued shards) first, so the client's state is never held while a shard is
+        // locked. Eris's `shards` is the ShardManager, whose JSON form is its own.
+        let shards = self.shards().to_json();
         let state = self.state();
         let map = |pairs: Vec<(String, String)>| -> Value {
             Value::Object(pairs.into_iter().map(|(k, v)| (k, Value::String(v))).collect())
@@ -242,7 +240,41 @@ impl Client {
             .as_ref()
             .map(|a| json!({ "id": a.id.to_string(), "flags": a.flags }));
         let options = self.options();
-        json!({
+        let disable_events: serde_json::Map<String, Value> = options
+            .disable_events
+            .iter()
+            .map(|e| (e.clone(), Value::Bool(true)))
+            .collect();
+        let mut ws = serde_json::Map::new();
+        if let Some(timeout) = options.ws.handshake_timeout {
+            ws.insert("handshakeTimeout".into(), json!(timeout));
+        }
+        // The handshake header values can carry credentials (a proxy's authorization): like the
+        // token, they stay out of the JSON form; only their names are written.
+        if !options.ws.headers.is_empty() {
+            let names: Vec<&str> = options.ws.headers.iter().map(|(k, _)| k.as_str()).collect();
+            ws.insert("headers".into(), json!(names));
+        }
+        // Eris replaces maxShards "auto" with Discord's count at the first connect.
+        let max_shards = if options.max_shards == MaxShards::Auto && !state.auto_shards_resolved {
+            json!("auto")
+        } else {
+            json!(self.max_shards())
+        };
+        // Base.toJSON skips what is still undefined: the application before READY, the gateway
+        // URL before connect, the last shard id while maxShards is an unresolved "auto" (with 0
+        // shards Eris's last shard id is -1).
+        let last_shard_id = match state.last_shard_id {
+            Some(n) => Some(json!(n)),
+            None if options.max_shards == MaxShards::Count(0) => Some(json!(-1)),
+            None => None,
+        };
+        let undefined = (
+            application.is_none(),
+            state.gateway_url.is_none(),
+            last_shard_id.is_none(),
+        );
+        let mut out = json!({
             "application": application,
             "bot": state.bot,
             "channelGuildMap": map(self.inner.channel_guild_map.entries().into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()),
@@ -252,22 +284,34 @@ impl Client {
             "lastConnect": state.last_connect,
             "lastReconnectDelay": state.last_reconnect_delay,
             "options": {
+                "allowedMentions": crate::client::rest::messages::format_allowed_mentions(&options.allowed_mentions)
+                    .unwrap_or(Value::Null),
                 "autoreconnect": options.autoreconnect,
                 "compress": options.compress(),
                 "connectionTimeout": options.connection_timeout,
                 "defaultImageFormat": options.default_image_format,
                 "defaultImageSize": options.default_image_size,
+                "disableEvents": disable_events,
                 "firstShardID": options.first_shard_id,
                 "getAllUsers": options.get_all_users,
                 "guildCreateTimeout": options.guild_create_timeout,
                 "intents": self.intents().bits(),
                 "largeThreshold": options.large_threshold,
-                "lastShardID": state.last_shard_id,
+                "lastShardID": last_shard_id,
+                // Infinity (no limit) is written null by JSON.stringify.
+                "maxReconnectAttempts": options.max_reconnect_attempts,
                 "maxResumeAttempts": options.max_resume_attempts,
-                "maxShards": self.max_shards(),
+                "maxShards": max_shards,
                 "messageLimit": options.message_limit,
+                "opusOnly": options.opus_only,
                 "requestTimeout": options.request_timeout,
                 "restMode": options.rest_mode,
+                "seedVoiceConnections": options.seed_voice_connections,
+                "shardConcurrency": match options.shard_concurrency {
+                    crate::client::ShardConcurrency::Auto => json!("auto"),
+                    crate::client::ShardConcurrency::Count(n) => json!(n),
+                },
+                "ws": ws,
             },
             "presence": state.presence,
             "dmChannelMap": map(self.inner.dm_channel_map.entries().into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()),
@@ -275,12 +319,26 @@ impl Client {
             "ready": state.ready,
             "reconnectAttempts": state.reconnect_attempts,
             "requestHandler": self.request_handler().to_json(),
-            "shards": Value::Object(shards),
+            "shards": shards,
             "startTime": state.start_time,
             "unavailableGuilds": self.unavailable_guilds().to_json(),
             "users": self.users().to_json(),
             "voiceConnections": self.voice_connections_json(),
-        })
+        });
+        if let Some(o) = out.as_object_mut() {
+            if undefined.0 {
+                o.shift_remove("application");
+            }
+            if undefined.1 {
+                o.shift_remove("gatewayURL");
+            }
+            if undefined.2
+                && let Some(options) = o.get_mut("options").and_then(Value::as_object_mut)
+            {
+                options.shift_remove("lastShardID");
+            }
+        }
+        out
     }
 }
 

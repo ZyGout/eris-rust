@@ -27,8 +27,15 @@ async fn a_new_manager_is_empty() {
     assert_eq!(shards.to_string(), "[ShardManager 0]");
     assert_eq!(
         shards.to_json(),
-        json!({ "buckets": {}, "connectQueue": [], "connectTimeout": false, "options": { "concurrency": 16 } })
+        json!({ "buckets": [], "connectQueue": [], "connectTimeout": null, "options": { "concurrency": 16 } })
     );
+    // Buckets keep the order they were first used in (Eris's Map), not their key order.
+    shards.set_concurrency(2);
+    shards.ready_packet(1);
+    shards.ready_packet(0);
+    assert_eq!(shards.buckets().keys().copied().collect::<Vec<_>>(), vec![1, 0]);
+    let at = shards.buckets();
+    assert_eq!(shards.to_json()["buckets"], json!([at[&1], at[&0]]));
 }
 
 // parity: ShardManager.tryConnect:empty, ShardManager.tryConnect:bucket-key, ShardManager.tryConnect:bucket-wait, ShardManager.tryConnect:retry-timer, ShardManager.tryConnect:bucket-busy, ShardManager.tryConnect:eris-skip-bug, ShardManager._readyPacketCB:bucket, ShardManager._readyPacketCB:retry
@@ -126,4 +133,37 @@ async fn the_client_is_ready_when_every_shard_is() {
     assert!(!client.ready());
     assert_eq!(client.start_time(), 0);
     assert!(drain(&mut events).iter().any(|e| matches!(**e, Event::Disconnect)));
+}
+
+#[test]
+fn two_shards_turning_ready_together_emit_ready_once() {
+    // Eris's single thread runs each listener to completion; here two shards may finish at the
+    // same moment on two threads, and the client must still turn ready once.
+    for _ in 0..200 {
+        let client = client();
+        let mut events = client.subscribe();
+        for id in 0..2 {
+            let shard = Shard::new(id, &client);
+            shard.inner.ready.store(true, std::sync::atomic::Ordering::SeqCst);
+            client.shards().add(shard, false);
+        }
+        let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+        let threads: Vec<_> = (0..2)
+            .map(|id| {
+                let (client, barrier) = (client.clone(), std::sync::Arc::clone(&barrier));
+                std::thread::spawn(move || {
+                    barrier.wait();
+                    client.shards().on_shard_ready(&client, id);
+                })
+            })
+            .collect();
+        for t in threads {
+            t.join().unwrap();
+        }
+        let readies = drain(&mut events)
+            .iter()
+            .filter(|e| matches!(***e, Event::Ready))
+            .count();
+        assert_eq!(readies, 1);
+    }
 }

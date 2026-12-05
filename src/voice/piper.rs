@@ -9,8 +9,7 @@ use std::collections::VecDeque;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use bytes::Bytes;
-use http_body_util::{BodyExt, Full};
+use http_body_util::BodyExt;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::AbortHandle;
@@ -101,7 +100,36 @@ pub struct PlayOptions {
     pub voice_data_timeout: Option<i64>,
 }
 
+impl AudioFormat {
+    /// Eris's name of the format (`"dca"`, `"ogg"`, `"webm"`, `"pcm"`, `"opusPackets"`).
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Dca => "dca",
+            Self::Ogg => "ogg",
+            Self::Webm => "webm",
+            Self::Pcm => "pcm",
+            Self::OpusPackets => "opusPackets",
+            Self::Unknown(name) => name,
+        }
+    }
+}
+
 impl PlayOptions {
+    /// Eris's `current.options` in a connection's JSON form.
+    pub(crate) fn to_json(&self) -> serde_json::Value {
+        serde_json::json!({
+            "format": self.format.as_ref().map(AudioFormat::as_str),
+            "voiceDataTimeout": self.voice_data_timeout,
+            "inlineVolume": self.inline_volume,
+            "inputArgs": self.input_args,
+            "encoderArgs": self.encoder_args,
+            "samplingRate": self.sampling_rate,
+            "frameDuration": self.frame_duration,
+            "frameSize": self.frame_size,
+            "pcmSize": self.pcm_size,
+        })
+    }
+
     /// The options with Eris's defaults for a sampling rate, frame duration and channel count.
     pub(crate) fn resolved(mut self, sampling_rate: u32, frame_duration: u32, channels: usize) -> Self {
         self.voice_data_timeout = Some(self.voice_data_timeout.unwrap_or(2000));
@@ -112,12 +140,21 @@ impl PlayOptions {
         let frame_size = self
             .frame_size
             .filter(|s| *s != 0)
-            .unwrap_or(rate as usize * duration as usize / 1000);
+            .unwrap_or((rate as usize).saturating_mul(duration as usize) / 1000);
         self.frame_size = Some(frame_size);
-        self.pcm_size = Some(self.pcm_size.filter(|s| *s != 0).unwrap_or(frame_size * 2 * channels));
+        // Saturates: a size this large is refused by `encode`, as Node refuses such a Buffer.
+        self.pcm_size = Some(
+            self.pcm_size
+                .filter(|s| *s != 0)
+                .unwrap_or(frame_size.saturating_mul(2).saturating_mul(channels)),
+        );
         self
     }
 }
+
+/// The largest buffer Node allocates (`buffer.constants.MAX_LENGTH` on 32-bit builds, 2^31 - 1),
+/// past which a frame size is refused.
+const MAX_PCM_SIZE: usize = (1 << 31) - 1;
 
 /// An event of a [`Piper`].
 #[derive(Debug, Clone)]
@@ -180,6 +217,9 @@ struct PiperState {
     volume: Option<Arc<Mutex<VolumeTransformer>>>,
     pipeline: Option<Pipeline>,
     generation: u64,
+    /// An encode is building its pipeline: Eris checks and installs in one synchronous call,
+    /// so a second encode meanwhile is refused too.
+    starting: bool,
 }
 
 struct PiperInner {
@@ -187,6 +227,17 @@ struct PiperInner {
     events: Emitter<PiperEvent>,
     converter_command: Option<String>,
     opus_factory: OpusFactory,
+}
+
+/// The last handle dropped while playing: the pipeline task stops (and its converter with it),
+/// as nothing would read its packets anymore.
+impl Drop for PiperInner {
+    fn drop(&mut self) {
+        let state = self.state.get_mut().unwrap_or_else(PoisonError::into_inner);
+        if let Some(Pipeline { task: Some(task), .. }) = state.pipeline.take() {
+            task.abort();
+        }
+    }
 }
 
 /// The audio pipeline of a voice connection or a shared stream (Eris's `Piper`). Cloning gives
@@ -244,6 +295,7 @@ impl Piper {
                 volume: None,
                 pipeline: None,
                 generation: 0,
+                starting: false,
             }),
             events: Emitter::default(),
             converter_command,
@@ -314,9 +366,20 @@ impl Piper {
     /// Queues an Opus packet from the end of the pipeline (Eris's `addDataPacket`). Below the
     /// high mark, the held step of the last transformer is released on the next tick.
     pub fn add_data_packet(&self, packet: Vec<u8>) {
+        self.add_packet_of(None, packet);
+    }
+
+    /// Queues a packet of the pipeline `generation`: a pipeline stopped or replaced meanwhile
+    /// (still running on another thread) adds nothing (Eris detaches its end stream at once).
+    fn add_packet_of(&self, generation: Option<u64>, packet: Vec<u8>) {
         let release = {
             let mut s = self.state();
             if !s.encoding {
+                return;
+            }
+            if let Some(g) = generation
+                && s.pipeline.as_ref().is_none_or(|p| p.generation != g)
+            {
                 return;
             }
             s.data_packets.push_back(packet);
@@ -374,6 +437,21 @@ impl Piper {
         s.data_packets.clear();
     }
 
+    /// The number of the latest pipeline (0 before the first).
+    pub(crate) fn generation(&self) -> u64 {
+        self.state().generation
+    }
+
+    /// Drops the queued packets, unless a pipeline newer than `generation` started (its packets
+    /// stay).
+    pub(crate) fn reset_packets_of(&self, generation: u64) {
+        let mut s = self.state();
+        if s.generation == generation {
+            s.opus = None;
+            s.data_packets.clear();
+        }
+    }
+
     /// Sets the inline volume (Eris's `setVolume`): kept for the next pipeline and applied to a
     /// running volume transformer. An invalid level is refused at once.
     pub fn set_volume(&self, volume: f64) -> Result<()> {
@@ -400,14 +478,22 @@ impl Piper {
         if let Some(e) = error {
             self.error(e);
         }
-        if self.state().pipeline.is_none() {
-            return;
-        }
-        self.reset();
-        let stopped = {
+        // Checked again with the teardown, in one lock: a pipeline started meanwhile (from the
+        // error's listeners or another thread) is not torn down for the old one's end.
+        let (pipeline, stopped) = {
             let mut s = self.state();
-            std::mem::replace(&mut s.encoding, false)
+            match &s.pipeline {
+                None => return,
+                Some(p) if generation.is_some_and(|g| g != p.generation) => return,
+                Some(_) => {}
+            }
+            s.volume = None;
+            let pipeline = s.pipeline.take();
+            (pipeline, std::mem::replace(&mut s.encoding, false))
         };
+        if let Some(Pipeline { task: Some(task), .. }) = pipeline {
+            task.abort();
+        }
         if stopped {
             self.0.events.emit(PiperEvent::Stop);
         }
@@ -417,18 +503,31 @@ impl Piper {
     /// `error` event) when it cannot start.
     pub fn encode(&self, source: AudioSource, options: &PlayOptions) -> bool {
         {
-            let s = self.state();
-            if s.encoding || s.pipeline.is_some() {
+            let mut s = self.state();
+            if s.encoding || s.pipeline.is_some() || s.starting {
                 drop(s);
                 self.error(Error::Voice("Already encoding".to_string()));
                 return false;
             }
+            s.starting = true;
         }
+        // The slot is released whatever way this returns.
+        struct Starting<'a>(&'a Piper);
+        impl Drop for Starting<'_> {
+            fn drop(&mut self) {
+                self.0.state().starting = false;
+            }
+        }
+        let _starting = Starting(self);
         let fail = |piper: &Piper, message: &str| {
             piper.error(Error::Voice(message.to_string()));
             piper.reset();
             false
         };
+        // A frame larger than Node allows a Buffer (Eris's allocation throws a RangeError).
+        if options.pcm_size.is_some_and(|s| s > MAX_PCM_SIZE) || options.frame_size.is_some_and(|s| s > MAX_PCM_SIZE) {
+            return fail(self, "Invalid frame size: larger than a buffer may be");
+        }
         let format = options.format.clone();
         let raw_format = matches!(
             format,
@@ -509,12 +608,14 @@ impl Piper {
             Some(AudioFormat::Ogg) => (input.expect("bytes"), vec![Box::new(OggOpusTransformer::default())]),
             Some(AudioFormat::Webm) => (input.expect("bytes"), vec![Box::new(WebmOpusTransformer::default())]),
             None | Some(AudioFormat::Pcm) => {
-                let encoder = match pcm_encoder() {
-                    Ok(e) => e,
+                // The Opus encoder is made only for the paths that encode PCM here (Eris builds
+                // the PCMOpusTransformer only there; the libopus path never calls the factory).
+                let encoder = || match pcm_encoder() {
+                    Ok(e) => Some(e),
                     Err(e) => {
                         self.error(e);
                         self.reset();
-                        return false;
+                        None
                     }
                 };
                 if options.inline_volume {
@@ -535,6 +636,7 @@ impl Piper {
                         self.error(e);
                         return false;
                     }
+                    let Some(encoder) = encoder() else { return false };
                     let shared = SharedVolume::new(transformer);
                     volume = Some(Arc::clone(&shared.transformer));
                     let mut s = self.state();
@@ -551,11 +653,18 @@ impl Piper {
                         }
                         Some(Ok(c)) => (Input::Bytes(c), vec![Box::new(OggOpusTransformer::default())]),
                     }
-                } else if format == Some(AudioFormat::Pcm) {
-                    // Raw PCM needs no converter to be encoded (Eris passes it through FFmpeg
-                    // without its input format).
+                } else if format == Some(AudioFormat::Pcm)
+                    && options.input_args.is_empty()
+                    && options.encoder_args.is_empty()
+                {
+                    // Raw PCM without converter arguments is encoded here: Eris passes it
+                    // through FFmpeg without its input format, which FFmpeg cannot probe.
+                    let Some(encoder) = encoder() else { return false };
                     (input.expect("bytes"), vec![Box::new(encoder)])
                 } else {
+                    // With input or encoder arguments (to resample or filter the PCM), FFmpeg
+                    // runs with them, as in Eris.
+                    let Some(encoder) = encoder() else { return false };
                     match converter(true, input, resource) {
                         None => return fail(self, no_converter),
                         Some(Err(e)) => {
@@ -584,12 +693,14 @@ impl Piper {
             s.encoding = true;
             s.generation
         };
-        let weak = Arc::downgrade(&self.0);
-        let task = tokio::spawn(drive(weak, generation, input, chain, end_stream)).abort_handle();
-        if let Some(p) = self.state().pipeline.as_mut().filter(|p| p.generation == generation) {
-            p.task = Some(task);
-        }
+        // Start comes first, as Eris emits it inside encode, before any end of the pipeline.
         self.0.events.emit(PiperEvent::Start);
+        let weak = Arc::downgrade(&self.0);
+        let mut s = self.state();
+        // A listener of Start may have stopped it already: then nothing runs.
+        if let Some(p) = s.pipeline.as_mut().filter(|p| p.generation == generation) {
+            p.task = Some(tokio::spawn(drive(weak, generation, input, chain, end_stream)).abort_handle());
+        }
         true
     }
 }
@@ -607,11 +718,11 @@ async fn drive(
         Input::Packets(mut rx) => {
             while let Some(packet) = rx.recv().await {
                 let Some(p) = handle() else { return };
-                p.add_data_packet(packet);
+                p.add_packet_of(Some(generation), packet);
             }
             Ok(())
         }
-        Input::Bytes(bytes) => run_bytes(&handle, bytes, &mut chain, end_stream.as_ref()).await,
+        Input::Bytes(bytes) => run_bytes(&handle, generation, bytes, &mut chain, end_stream.as_ref()).await,
     };
     if let Some(p) = handle() {
         p.stop(outcome.err(), Some(generation));
@@ -619,33 +730,65 @@ async fn drive(
 }
 
 /// A task aborted when dropped.
-struct AbortOnDrop(tokio::task::JoinHandle<()>);
+struct AbortOnDrop<T>(tokio::task::JoinHandle<T>);
 
-impl Drop for AbortOnDrop {
+impl<T> Drop for AbortOnDrop<T> {
     fn drop(&mut self) {
         self.0.abort();
     }
 }
 
+/// The error of the converter's source, once it fails; pending while it feeds or after it ended
+/// well.
+async fn source_error(failed: &mut Option<oneshot::Receiver<std::io::Error>>) -> std::io::Error {
+    if let Some(rx) = failed.as_mut() {
+        match rx.await {
+            Ok(e) => return e,
+            Err(_) => *failed = None,
+        }
+    }
+    std::future::pending().await
+}
+
 /// Reads a byte input through the transformers until its end.
 async fn run_bytes(
     handle: &impl Fn() -> Option<Piper>,
+    generation: u64,
     input: ByteInput,
     chain: &mut [Box<dyn Transformer>],
     end_stream: Option<&BaseTransformer>,
 ) -> Result<()> {
     let mut converter: Option<FfmpegDuplex> = None;
     // The feed task stops with the pipeline, even when its source stalls.
-    let mut _feed: Option<AbortOnDrop> = None;
+    let mut feed_task: Option<AbortOnDrop<()>> = None;
+    // A read error of the converter's source stops the playback at once with it, as the source's
+    // `error` event does in Eris (`stop(e)` kills FFmpeg).
+    let mut source_failed: Option<oneshot::Receiver<std::io::Error>> = None;
     let mut reader = match input {
         ByteInput::Converter { command, args, feed } => {
             let mut duplex = FfmpegDuplex::create(command, &args, &FfmpegOptions::default())?;
             let writer = duplex.take_writer();
             if let (Some(feed), Some(mut writer)) = (feed, writer) {
                 let mut feed = open(*feed).await?;
-                _feed = Some(AbortOnDrop(tokio::spawn(async move {
+                let (failed_tx, failed_rx) = oneshot::channel();
+                source_failed = Some(failed_rx);
+                feed_task = Some(AbortOnDrop(tokio::spawn(async move {
                     // The converter may stop reading: its stdin errors are ignored, as in Eris.
-                    let _ = tokio::io::copy(&mut feed, &mut writer).await;
+                    let mut buf = vec![0u8; 16 * 1024];
+                    loop {
+                        match feed.read(&mut buf).await {
+                            Ok(0) => break,
+                            Ok(n) => {
+                                if writer.write_all(&buf[..n]).await.is_err() {
+                                    break;
+                                }
+                            }
+                            Err(e) => {
+                                let _ = failed_tx.send(e);
+                                return;
+                            }
+                        }
+                    }
                     let _ = writer.shutdown().await;
                 })));
             }
@@ -660,16 +803,29 @@ async fn run_bytes(
     };
     let mut buf = vec![0u8; 16 * 1024];
     loop {
-        let n = reader.read(&mut buf).await?;
+        let n = tokio::select! {
+            biased;
+            e = source_error(&mut source_failed) => {
+                if let Some(duplex) = converter.as_mut() {
+                    duplex.kill();
+                }
+                return Err(e.into());
+            }
+            n = reader.read(&mut buf) => n?,
+        };
         if n == 0 {
             break;
         }
-        let (packets, step) = transform_chain(chain, &buf[..n])?;
+        let (packets, step) = transform_through(chain, vec![buf[..n].to_vec()]);
         let Some(piper) = handle() else { return Ok(()) };
-        for packet in packets {
-            piper.add_data_packet(packet);
+        // Node drops a zero-length push on a byte stream: an empty frame of a demuxer is not
+        // sent (it would shift the timing by one frame).
+        for packet in packets.into_iter().filter(|p| !p.is_empty()) {
+            piper.add_packet_of(Some(generation), packet);
         }
         drop(piper);
+        // The packets read before an error are played, then the error stops the pipeline.
+        let step = step?;
         if step == Some(Step::Held)
             && let Some(end) = end_stream
         {
@@ -677,14 +833,32 @@ async fn run_bytes(
             end.set_transform_cb(move || {
                 let _ = tx.send(());
             });
-            if rx.await.is_err() {
-                return Ok(());
+            tokio::select! {
+                biased;
+                e = source_error(&mut source_failed) => {
+                    if let Some(duplex) = converter.as_mut() {
+                        duplex.kill();
+                    }
+                    return Err(e.into());
+                }
+                released = rx => {
+                    if released.is_err() {
+                        return Ok(());
+                    }
+                }
             }
         }
+    }
+    // A source error that came before the converter's end wins, as Eris stops on it first.
+    if let Some(Ok(e)) = source_failed.as_mut().map(oneshot::Receiver::try_recv) {
+        return Err(e.into());
     }
     if let Some(mut duplex) = converter {
         duplex.wait().await?;
     }
+    // The converter is done: the playback ends now, and its source goes with the feed task
+    // (Eris's reset destroys it), whether or not it still had something to give.
+    drop(feed_task);
     // The end of the input: each transformer flushes, its output going through the next ones.
     let mut packets = Vec::new();
     for i in 0..chain.len() {
@@ -698,8 +872,8 @@ async fn run_bytes(
         }
     }
     if let Some(piper) = handle() {
-        for packet in packets {
-            piper.add_data_packet(packet);
+        for packet in packets.into_iter().filter(|p| !p.is_empty()) {
+            piper.add_packet_of(Some(generation), packet);
         }
     }
     Ok(())
@@ -708,16 +882,31 @@ async fn run_bytes(
 /// Runs a chunk through the transformers: the packets of the last one, and its last step (`None`
 /// without transformers, where the chunk itself is the output).
 fn transform_chain(chain: &mut [Box<dyn Transformer>], chunk: &[u8]) -> Result<(Vec<Vec<u8>>, Option<Step>)> {
-    let mut data = vec![chunk.to_vec()];
+    let (packets, step) = transform_through(chain, vec![chunk.to_vec()]);
+    step.map(|step| (packets, step))
+}
+
+/// Runs pieces through the transformers. When one fails, what it produced before failing still
+/// goes through the rest and is returned with the error, as Eris pushes it before the error.
+fn transform_through(
+    chain: &mut [Box<dyn Transformer>],
+    mut data: Vec<Vec<u8>>,
+) -> (Vec<Vec<u8>>, Result<Option<Step>>) {
     let mut step = None;
-    for transformer in chain.iter_mut() {
+    for i in 0..chain.len() {
         let mut out = TransformOutput::default();
         for piece in &data {
-            step = Some(transformer.transform(piece, &mut out)?);
+            match chain[i].transform(piece, &mut out) {
+                Ok(s) => step = Some(s),
+                Err(e) => {
+                    let (packets, _) = transform_through(&mut chain[i + 1..], out.packets);
+                    return (packets, Err(e));
+                }
+            }
         }
         data = out.packets;
     }
-    Ok((data, step))
+    (data, Ok(step))
 }
 
 /// Opens a byte input that is not a converter.
@@ -730,29 +919,89 @@ async fn open(input: ByteInput) -> Result<Box<dyn AsyncRead + Send + Unpin>> {
     })
 }
 
+/// A URL as Node's parser sends it: the characters it percent-encodes (a space, `"`, `<`, `>`,
+/// `` ` ``, `{`, `}`), which a strict URI parser refuses, are encoded. Credentials in the URL
+/// are not turned into Basic authorization as Node does.
+fn node_url(url: &str) -> String {
+    let mut out = String::with_capacity(url.len());
+    for c in url.trim().chars() {
+        match c {
+            ' ' => out.push_str("%20"),
+            '"' => out.push_str("%22"),
+            '<' => out.push_str("%3C"),
+            '>' => out.push_str("%3E"),
+            '`' => out.push_str("%60"),
+            '{' => out.push_str("%7B"),
+            '}' => out.push_str("%7D"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 /// Streams the body of a GET request (the HTTP status is not checked, as in Eris).
 async fn http_reader(url: &str) -> Result<Box<dyn AsyncRead + Send + Unpin>> {
     let client = HttpAgent::build(None);
-    let request = hyper::Request::get(url)
-        .body(Full::new(Bytes::new()))
+    let request = hyper::Request::get(node_url(url))
+        .body(crate::rest::request_handler::ActiveBody::empty())
         .map_err(|e| Error::Request(format!("Invalid URL {url}: {e}")))?;
     let response = client
         .request(request)
         .await
         .map_err(|e| Error::Request(format!("Request to {url} failed: {e}")))?;
-    let (reader, mut writer) = tokio::io::duplex(64 * 1024);
+    // A failure of the download reaches the reader as an error, as Eris's response stream emits
+    // error: the track does not end as if the file were complete.
+    let (tx, rx) = mpsc::channel(4);
     let mut body = response.into_body();
     tokio::spawn(async move {
-        while let Some(Ok(frame)) = body.frame().await {
-            if let Ok(data) = frame.into_data()
-                && writer.write_all(&data).await.is_err()
-            {
+        while let Some(frame) = body.frame().await {
+            let item = match frame {
+                Ok(frame) => match frame.into_data() {
+                    Ok(data) => Ok(data),
+                    Err(_) => continue,
+                },
+                Err(e) => Err(std::io::Error::other(format!("Download of the source failed: {e}"))),
+            };
+            let failed = item.is_err();
+            if tx.send(item).await.is_err() || failed {
                 return;
             }
         }
-        let _ = writer.shutdown().await;
     });
-    Ok(Box::new(reader))
+    Ok(Box::new(BodyReader {
+        rx,
+        chunk: bytes::Bytes::new(),
+    }))
+}
+
+/// The body of a download read as bytes, with its errors.
+struct BodyReader {
+    rx: mpsc::Receiver<std::io::Result<bytes::Bytes>>,
+    chunk: bytes::Bytes,
+}
+
+impl AsyncRead for BodyReader {
+    fn poll_read(
+        mut self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+        buf: &mut tokio::io::ReadBuf<'_>,
+    ) -> std::task::Poll<std::io::Result<()>> {
+        use std::task::Poll;
+        loop {
+            if !self.chunk.is_empty() {
+                let n = buf.remaining().min(self.chunk.len());
+                buf.put_slice(&self.chunk[..n]);
+                self.chunk = self.chunk.slice(n..);
+                return Poll::Ready(Ok(()));
+            }
+            match self.rx.poll_recv(cx) {
+                Poll::Ready(Some(Ok(data))) => self.chunk = data,
+                Poll::Ready(Some(Err(e))) => return Poll::Ready(Err(e)),
+                Poll::Ready(None) => return Poll::Ready(Ok(())),
+                Poll::Pending => return Poll::Pending,
+            }
+        }
+    }
 }
 
 #[cfg(test)]

@@ -419,13 +419,15 @@ fn update_reactions() {
     let mut m = Message::new(
         &json!({ "id": "1", "channel_id": "99", "reactions": [
             { "emoji": { "id": null, "name": "👍" }, "count": 2, "me": true, "me_burst": false, "burst_colors": [], "count_details": { "burst": 0, "normal": 2 } },
-            { "emoji": { "id": "77", "name": "party" }, "count": 1, "me": false, "me_burst": true, "burst_colors": ["#fff"], "count_details": { "burst": 1, "normal": 0 } }
+            { "emoji": { "id": "77", "name": "party" }, "count": 1, "me": false, "me_burst": true, "burst_colors": ["#fff"], "count_details": { "burst": 1, "normal": 0 } },
+            // A deleted custom emoji has a null name: Eris's template literal writes "null".
+            { "emoji": { "id": "78", "name": null }, "count": 1, "me": false, "me_burst": false, "burst_colors": [], "count_details": { "burst": 0, "normal": 1 } }
         ] }),
         &c,
     );
     assert_eq!(
         m.reactions.keys().cloned().collect::<Vec<_>>(),
-        vec!["👍".to_string(), "party:77".to_string()]
+        vec!["👍".to_string(), "party:77".to_string(), "null:78".to_string()]
     );
     assert_eq!((m.reactions["👍"].count, m.reactions["👍"].me), (2, true));
     assert_eq!(
@@ -441,7 +443,7 @@ fn update_reactions() {
         json!({ "burst_colors": ["#fff"], "count": 1, "count_details": { "burst": 1, "normal": 0 }, "me": false, "me_burst": true })
     );
     m.update(&json!({ "reactions": [{ "emoji": { "name": "🔥" }, "count": 1, "me": false, "me_burst": false, "burst_colors": [], "count_details": { "burst": 0, "normal": 1 } }] }), &c);
-    assert_eq!(m.reactions.len(), 3, "merged, nothing removed");
+    assert_eq!(m.reactions.len(), 4, "merged, nothing removed");
 }
 
 // parity: Message.update:resolved-users, Message.update:resolved-members, Message.update:resolved-members-no-guild, Message.update:resolved-roles, Message.update:resolved-channels
@@ -465,6 +467,16 @@ fn update_resolved() {
     assert_eq!((role.name.as_str(), role.guild_id), ("picked", GuildId::new(100)));
     let channels = r.channels.unwrap();
     assert!(matches!(&channels[0], AnyChannel::Text(_)), "the cached channel");
+    // The copy has a message cache of its own: sharing the channel's cache would let a cached
+    // message keep its channel's cache alive (an Arc cycle).
+    let cached = c.get_channel(ChannelId::new(12)).unwrap();
+    let probe = guild_message(&c, json!({ "id": "777", "channel_id": "12" }));
+    cached.messages().unwrap().add(probe, false);
+    assert!(channels[0].messages().unwrap().is_empty());
+    assert_eq!(
+        channels[0].messages().unwrap().limit(),
+        cached.messages().unwrap().limit()
+    );
     assert!(
         matches!(&channels[1], AnyChannel::Unknown(ch) if ch.id == ChannelId::new(88)),
         "a generic channel"
@@ -569,6 +581,7 @@ fn json_form() {
     let m = guild_message(
         &c,
         json!({ "content": "hi", "mentions": [], "mention_roles": [], "nonce": "n", "pinned": false, "tts": false, "position": 1,
+                "attachments": [], "embeds": [],
                 "edited_timestamp": "2021-01-01T00:00:00Z", "webhook_id": "9", "sticker_items": [], "call": { "participants": [] },
                 "activity": { "type": 1 }, "application": { "id": "7", "name": "A" }, "role_subscription_data": { "tier_name": "t" },
                 "shared_client_theme": { "colors": [] }, "poll": { "question": { "text": "q" }, "answers": [], "expiry": null, "allow_multiselect": false, "layout_type": 1 },
@@ -612,9 +625,40 @@ fn json_form() {
         assert!(j.get(key).is_some(), "missing {key}");
     }
     assert!(j.get("stickers").is_none(), "deprecated");
+    // Eris's key order: referencedMessage after reactions, thread after stickerItems.
+    let keys: Vec<&str> = j.as_object().unwrap().keys().map(String::as_str).collect();
+    let at = |k: &str| keys.iter().position(|x| *x == k).unwrap();
+    assert!(at("reactions") < at("referencedMessage") && at("referencedMessage") < at("roleMentions"));
+    assert!(at("stickerItems") < at("thread") && at("thread") < at("timestamp"));
     assert_eq!(
         (j["guildID"].clone(), j["type"].clone(), j["member"]["nick"].clone()),
         (json!("100"), json!(0), json!("Auth"))
+    );
+    // What Eris never assigned stays out, and what it received as null is written as null.
+    let bare = Message::new(
+        &json!({ "id": "5", "channel_id": "300", "shared_client_theme": null, "nonce": null, "tts": null,
+                 "message_reference": { "type": 0, "message_id": "4", "channel_id": "300" } }),
+        &c,
+    );
+    let j = bare.to_json();
+    for key in [
+        "author",
+        "attachments",
+        "embeds",
+        "mentions",
+        "mentionEveryone",
+        "roleMentions",
+        "activity",
+        "position",
+    ] {
+        assert!(j.get(key).is_none(), "{key} was never assigned");
+    }
+    for key in ["sharedClientTheme", "nonce", "tts"] {
+        assert_eq!(j.get(key), Some(&Value::Null), "{key}");
+    }
+    assert_eq!(
+        j["messageReference"],
+        json!({ "type": 0, "messageID": "4", "channelID": "300" })
     );
 }
 
@@ -647,6 +691,14 @@ fn interaction_metadata() {
             command.interacted_message_id
         ),
         (Some(UserId::new(6)), None)
+    );
+    // The users are written in their JSON form, as JSON.stringify writes Eris's User objects.
+    let j = serde_json::to_value(&command).unwrap();
+    assert_eq!(j["user"]["id"], "5");
+    assert_eq!(j["targetUser"]["id"], "6");
+    assert_eq!(
+        j["targetUser"]["username"],
+        c.users().get(&UserId::new(6)).unwrap().username
     );
     let bare_command = parse_interaction_metadata(&c, &json!({ "id": "1", "type": 2 }));
     assert_eq!(

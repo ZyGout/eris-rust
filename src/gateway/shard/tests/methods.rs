@@ -767,7 +767,6 @@ async fn shard_forms() {
         vec![
             "connectAttempts",
             "connecting",
-            "discordServerTrace",
             "getAllUsersCount",
             "getAllUsersLength",
             "getAllUsersQueue",
@@ -787,6 +786,16 @@ async fn shard_forms() {
     assert!(!json.to_string().contains("test-token"));
     assert!(!format!("{shard:?}").contains("test-token"));
     assert!(format!("{shard:?}").starts_with("Shard { id: 0"));
+    // Shard 0 has no id key (Base.toJSON skips a falsy id); the trace comes with HELLO.
+    assert!(json.get("id").is_none() && json.get("discordServerTrace").is_none());
+    let other = crate::gateway::shard::Shard::new(3, &_client);
+    assert_eq!(
+        other.to_json().as_object().unwrap().keys().next().map(String::as_str),
+        Some("id")
+    );
+    assert_eq!(other.to_json()["id"], 3);
+    // No createdAt: Base.toJSON reads it from the shard, an EventEmitter without one.
+    assert!(other.to_json().get("createdAt").is_none() && json.get("createdAt").is_none());
 }
 
 // parity: getOldUserData:fields, hasUserChanged:basic, hasUserChanged:decoration, hasUserChanged:nameplate, hasUserChanged:primary-guild, hasUserChanged:unchanged

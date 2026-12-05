@@ -2,13 +2,14 @@
 
 use std::sync::Arc;
 
-use serde_json::json;
+use serde_json::{Value, json};
 
 use super::world::*;
 use crate::events::{Event, PossiblyUncached};
 use crate::gateway::test_support::*;
 use crate::id::{ChannelId, GuildId, UserId};
 use crate::structures::channel::AnyChannel;
+use crate::util::collection::ToJson;
 
 // parity: dispatch:CHANNEL_CREATE, Shard.wsEvent:CHANNEL_CREATE-guild
 #[tokio::test]
@@ -274,6 +275,33 @@ async fn channel_pins_update() {
     assert_eq!((timestamp, old), (None, Some(1_717_243_200_000)));
     let events = w.dispatch("CHANNEL_PINS_UPDATE", json!({ "channel_id": "999" }));
     assert!(debugs(&events).contains(&("CHANNEL_PINS_UPDATE target channel 999 not found".to_string(), None)));
+    // Voice and stage channels have a text chat: Eris sets lastPinTimestamp on them too, and
+    // gives it back as the old timestamp of the next update.
+    for id in ["201", "202"] {
+        assert!(
+            w.channel(id.parse::<u64>().unwrap())
+                .to_json()
+                .get("lastPinTimestamp")
+                .is_none()
+        );
+        w.dispatch(
+            "CHANNEL_PINS_UPDATE",
+            json!({ "channel_id": id, "last_pin_timestamp": "2024-06-01T12:00:00.000Z" }),
+        );
+        let events = w.dispatch(
+            "CHANNEL_PINS_UPDATE",
+            json!({ "channel_id": id, "last_pin_timestamp": null }),
+        );
+        let old = one(&events, |e| match e {
+            Event::ChannelPinUpdate { old_timestamp, .. } => Some(*old_timestamp),
+            _ => None,
+        });
+        assert_eq!(old, Some(1_717_243_200_000));
+        assert_eq!(
+            w.channel(id.parse::<u64>().unwrap()).to_json()["lastPinTimestamp"],
+            Value::Null
+        );
+    }
 }
 
 // parity: dispatch:VOICE_CHANNEL_STATUS_UPDATE, Shard.wsEvent:VOICE_CHANNEL_STATUS_UPDATE-event, Shard.wsEvent:VOICE_CHANNEL_STATUS_UPDATE-uncached
@@ -391,6 +419,12 @@ async fn channel_info() {
     );
     assert_eq!(w.channel(201).voice_status().as_deref(), Some("Chilling"));
     assert_eq!(w.channel(201).voice_start_time(), Some(1_717_243_200_000));
+    // Received as null, so assigned: the JSON form writes null, as Eris's.
+    let nulls = w.channel(channels[1].id.get()).to_json();
+    assert_eq!(
+        (nulls.get("status"), nulls.get("voiceStartTime")),
+        (Some(&Value::Null), Some(&Value::Null))
+    );
     assert_eq!(rx.await.unwrap(), channels);
     assert!(w.shard.request_channel_info_promise().is_empty());
 }

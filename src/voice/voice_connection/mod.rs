@@ -113,8 +113,9 @@ impl fmt::Debug for VoiceConnectionOptions {
     }
 }
 
-/// What a voice server update gives to connect (Eris's `VoiceConnectData`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+/// What a voice server update gives to connect (Eris's `VoiceConnectData`). Its `Debug` form
+/// hides the token.
+#[derive(Clone, Default, PartialEq, Eq)]
 pub struct VoiceConnectData {
     /// The voice channel.
     pub channel_id: Option<ChannelId>,
@@ -126,6 +127,18 @@ pub struct VoiceConnectData {
     pub session_id: Option<String>,
     /// The bot user.
     pub user_id: Option<UserId>,
+}
+
+impl fmt::Debug for VoiceConnectData {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("VoiceConnectData")
+            .field("channel_id", &self.channel_id)
+            .field("endpoint", &self.endpoint)
+            .field("token", &self.token.as_ref().map(|_| "[REDACTED]"))
+            .field("session_id", &self.session_id)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 
 impl VoiceConnectData {
@@ -315,6 +328,8 @@ pub(crate) struct VcInner {
     pub events: Emitter<VoiceConnectionEvent>,
     /// The voice server is reached with `ws://` (tests).
     pub insecure: AtomicBool,
+    /// The Opus bitrate of the next encoder (Eris's `bitrate`, read when an encoder is made).
+    pub bitrate: Arc<std::sync::atomic::AtomicI32>,
 }
 
 /// A connection to a voice server (Eris's `VoiceConnection`). Cloning gives a handle to the same
@@ -338,9 +353,10 @@ pub(crate) struct Ctx<'a> {
     pub out: Vec<VoiceConnectionEvent>,
     /// Received voice to deliver to the receive streams.
     pub data: Vec<(VoiceDataStream, VoiceData)>,
-    /// Whether the player stops once the lock is released (its events reach hooks at once,
-    /// and a hook may call back into the connection).
-    pub stop_piper: bool,
+    /// The pipeline the player stops once the lock is released (its events reach hooks at
+    /// once, and a hook may call back into the connection): the one current when the playback
+    /// stopped, so a playback started meanwhile on another thread is left alone.
+    pub stop_piper: Option<u64>,
 }
 
 impl Ctx<'_> {
@@ -456,11 +472,12 @@ impl Ctx<'_> {
     /// Sets the speaking flags and sends them (Eris's `setSpeaking`).
     pub fn set_speaking(&mut self, value: u32, delay: u64) {
         self.st.speaking = value;
-        let ssrc = self.st.ssrc;
-        self.send_ws(
-            VoiceOpcode::Speaking,
-            json!({ "speaking": value, "delay": delay, "ssrc": ssrc }),
-        );
+        // Before READY the ssrc is undefined in Eris, so the key is left out.
+        let mut payload = json!({ "speaking": value, "delay": delay });
+        if let Some(ssrc) = self.st.ssrc {
+            payload["ssrc"] = json!(ssrc);
+        }
+        self.send_ws(VoiceOpcode::Speaking, payload);
     }
 
     /// Eris's `disconnect`.
@@ -542,6 +559,19 @@ pub(crate) fn now() -> i64 {
     crate::util::latency::now_ms()
 }
 
+/// The state of a DAVE session (`VoiceDaveSession` of `index.d.ts`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DaveSessionState {
+    /// Whether frames can be encrypted for the call (the group is formed).
+    pub can_encrypt: bool,
+    /// The DAVE protocol version of the session.
+    pub protocol_version: u16,
+    /// Whether the session is ready.
+    pub ready: bool,
+    /// The voice privacy code, once the group is formed.
+    pub voice_privacy_code: Option<String>,
+}
+
 impl VoiceConnection {
     /// A connection for a guild (Eris's constructor): 48 kHz stereo, 20 ms frames, 64 kbit/s;
     /// an unshared connection gets its own player, whose errors it emits.
@@ -559,11 +589,13 @@ impl VoiceConnection {
             state: Mutex::new(VcState::new()),
             events: Emitter::default(),
             insecure: AtomicBool::new(false),
+            bitrate: Arc::new(std::sync::atomic::AtomicI32::new(BITRATE)),
         });
         if let Some(converter) = converter {
+            let bitrate = Arc::clone(&inner.bitrate);
             let piper = Piper::new(
                 converter.cmd.clone(),
-                Arc::new(|| create_opus(SAMPLING_RATE, CHANNELS, BITRATE)),
+                Arc::new(move || create_opus(SAMPLING_RATE, CHANNELS, bitrate.load(Ordering::Relaxed))),
             );
             if !converter.libopus {
                 piper.set_libopus(false);
@@ -586,7 +618,7 @@ impl VoiceConnection {
             st: self.inner.state.lock().unwrap_or_else(PoisonError::into_inner),
             out: Vec::new(),
             data: Vec::new(),
-            stop_piper: false,
+            stop_piper: None,
         };
         let result = f(&mut ctx);
         let Ctx {
@@ -597,9 +629,11 @@ impl VoiceConnection {
             ..
         } = ctx;
         drop(st);
-        if stop_piper && let Some(piper) = self.piper() {
-            piper.stop(None, None);
-            piper.reset_packets();
+        if let Some(generation) = stop_piper
+            && let Some(piper) = self.piper()
+        {
+            piper.stop(None, Some(generation));
+            piper.reset_packets_of(generation);
         }
         for event in out {
             self.inner.events.emit(event);
@@ -705,9 +739,15 @@ impl VoiceConnection {
         FRAME_SIZE * CHANNELS * 2
     }
 
-    /// The Opus bitrate (64000).
+    /// The Opus bitrate of the next playback (Eris's `bitrate`, 64000 by default).
     pub fn bitrate(&self) -> i32 {
-        BITRATE
+        self.inner.bitrate.load(Ordering::Relaxed)
+    }
+
+    /// Sets the Opus bitrate (Eris's writable `bitrate`): the encoder of the next playback uses
+    /// it; -1 is the highest rate and -1000 lets the encoder decide, as in libopus.
+    pub fn set_bitrate(&self, bitrate: i32) {
+        self.inner.bitrate.store(bitrate, Ordering::Relaxed);
     }
 
     /// Whether the connection plays a shared stream.
@@ -881,6 +921,23 @@ impl VoiceConnection {
         self.st().dave_session.is_some()
     }
 
+    /// The state of the DAVE session (Eris's `daveSession`, `VoiceDaveSession` of `index.d.ts`),
+    /// `None` when the call is not end-to-end encrypted. Until it `can_encrypt`, the frames
+    /// sent are dropped.
+    pub fn dave_session(&self) -> Option<DaveSessionState> {
+        let st = self.st();
+        let session = st.dave_session.as_ref()?;
+        Some(DaveSessionState {
+            can_encrypt: session.can_encrypt(),
+            protocol_version: session.protocol_version().get(),
+            ready: session.is_ready(),
+            voice_privacy_code: session
+                .voice_privacy_code()
+                .filter(|c| !c.is_empty())
+                .map(str::to_string),
+        })
+    }
+
     /// The users that decoders exist for (Eris's `opus` map).
     pub fn decoder_users(&self) -> Vec<Option<UserId>> {
         self.st().decoders.keys().copied().collect()
@@ -917,15 +974,25 @@ impl VoiceConnection {
     }
 
     /// The verification code of a user in the end-to-end encrypted call (Eris's
-    /// `getVerificationCode`).
-    pub fn get_verification_code(&self, user_id: UserId) -> Result<String> {
-        let st = self.st();
-        let Some(session) = st.dave_session.as_ref() else {
-            return Err(Error::Voice("The call is not end-to-end encrypted".into()));
+    /// `getVerificationCode`, which returns a promise). The key derivation (scrypt) is slow: it
+    /// runs on a blocking thread, without the connection's lock, so playback and receive go on.
+    pub async fn get_verification_code(&self, user_id: UserId) -> Result<String> {
+        let fingerprints = {
+            let st = self.st();
+            let Some(session) = st.dave_session.as_ref() else {
+                return Err(Error::Voice("The call is not end-to-end encrypted".into()));
+            };
+            session
+                .get_key_fingerprint_pair(0, user_id.get())
+                .map_err(|e| Error::Voice(e.to_string()))?
         };
-        session
-            .get_verification_code(user_id.get())
-            .map_err(|e| Error::Voice(e.to_string()))
+        tokio::task::spawn_blocking(move || {
+            let output =
+                davey::pairwise_fingerprints_internal(fingerprints).map_err(|e| Error::Voice(e.to_string()))?;
+            davey::generate_displayable_code_internal(&output, 45, 5).map_err(|e| Error::Voice(e.to_string()))
+        })
+        .await
+        .map_err(|e| Error::Voice(e.to_string()))?
     }
 
     /// Connects with a voice server update (Eris's `connect`).
@@ -996,6 +1063,9 @@ impl VoiceConnection {
                 "pausedTimestamp": c.paused_timestamp,
                 "pausedTime": c.paused_time,
                 "bufferingTicks": c.buffering_ticks,
+                "options": c.options.to_json(),
+                // A Buffer is written by JSON.stringify as { type: "Buffer", data: [...] }.
+                "buffer": c.buffer.as_ref().map(|b| json!({ "type": "Buffer", "data": b })),
             })),
             "daveProtocolVersion": st.dave_protocol_version,
             "id": self.inner.id,

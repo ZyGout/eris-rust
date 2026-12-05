@@ -1,12 +1,12 @@
 //! `ShardManager`: the shards of the client and their connection queue (Eris's
 //! `ShardManager`).
 
-use std::collections::BTreeMap;
 use std::fmt;
 use std::ops::Deref;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use indexmap::IndexMap;
 use serde_json::{Value, json};
 
 use crate::client::{Client, ClientRef};
@@ -15,6 +15,7 @@ use crate::events::Event;
 use crate::gateway::shard::Shard;
 use crate::util::collection::Collection;
 use crate::util::latency::now_ms;
+use crate::util::serial::Serial;
 
 /// The options of the shard manager (Eris's `ShardManagerOptions`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -44,9 +45,12 @@ pub struct ShardManager {
     client: ClientRef,
     shards: Collection<Shard>,
     options: Mutex<ShardManagerOptions>,
-    buckets: Mutex<BTreeMap<u32, i64>>,
+    buckets: Mutex<IndexMap<u32, i64>>,
     connect_queue: Mutex<Vec<Shard>>,
     connect_timeout: Mutex<Option<tokio::task::JoinHandle<()>>>,
+    /// Eris's single thread runs `try_connect` to completion, so two calls never interleave: a
+    /// call that finds another running asks it for one more round.
+    tries: Serial,
 }
 
 impl fmt::Debug for ShardManager {
@@ -85,9 +89,10 @@ impl ShardManager {
             client,
             shards: Collection::new(None),
             options: Mutex::new(options.into()),
-            buckets: Mutex::new(BTreeMap::new()),
+            buckets: Mutex::new(IndexMap::new()),
             connect_queue: Mutex::new(Vec::new()),
             connect_timeout: Mutex::new(None),
+            tries: Serial::default(),
         }
     }
 
@@ -97,8 +102,9 @@ impl ShardManager {
     }
 
     /// When each identify bucket (`id % concurrency`) last connected a shard (Unix
-    /// milliseconds; Eris's `buckets`).
-    pub fn buckets(&self) -> BTreeMap<u32, i64> {
+    /// milliseconds; Eris's `buckets`), in the order the buckets were first used, as Eris's
+    /// `Map`.
+    pub fn buckets(&self) -> IndexMap<u32, i64> {
         lock(&self.buckets).clone()
     }
 
@@ -149,6 +155,10 @@ impl ShardManager {
     /// while another of its bucket is connecting. The rest is tried again 500 ms later (Eris's
     /// `tryConnect`; Eris skips the shard after each one it connects, this checks them all).
     pub fn try_connect(&self) {
+        self.tries.run(|| self.try_connect_once());
+    }
+
+    fn try_connect_once(&self) {
         let queue = lock(&self.connect_queue).clone();
         if queue.is_empty() {
             return;
@@ -162,12 +172,19 @@ impl ShardManager {
             if self.shards.some(|s| s.connecting() && self.bucket_of(s.id()) == key) {
                 continue;
             }
+            // Taken out of the queue before connecting: a round works on a copy of the queue,
+            // and a shard that `disconnect` dropped from it meanwhile must not connect.
+            {
+                let mut queue = lock(&self.connect_queue);
+                match queue.iter().position(|s| s.id() == shard.id()) {
+                    Some(at) => {
+                        queue.remove(at);
+                    }
+                    None => continue,
+                }
+            }
             let _ = shard.connect();
             lock(&self.buckets).insert(key, now_ms());
-            let mut queue = lock(&self.connect_queue);
-            if let Some(at) = queue.iter().position(|s| s.id() == shard.id()) {
-                queue.remove(at);
-            }
         }
         let remaining = !lock(&self.connect_queue).is_empty();
         let mut timeout = lock(&self.connect_timeout);
@@ -201,9 +218,18 @@ impl ShardManager {
         self.shards.every(Shard::ready)
     }
 
-    fn client_turns_ready(client: &Client) {
+    /// The client turns ready once every shard is: checked and set under the client's state
+    /// lock, so two shards turning ready together emit `Ready` once (Eris's single thread runs
+    /// each listener to completion).
+    fn try_turn_ready(&self, client: &Client) {
+        if !self.all_ready() {
+            return;
+        }
         {
             let mut state = client.state();
+            if state.ready {
+                return;
+            }
             state.ready = true;
             state.start_time = now_ms();
         }
@@ -213,19 +239,13 @@ impl ShardManager {
     /// A shard turned ready (Eris's `ready` listener of `spawn`).
     pub(crate) fn on_shard_ready(&self, client: &Client, id: u32) {
         client.emit(Event::ShardReady { shard_id: id });
-        if client.ready() || !self.all_ready() {
-            return;
-        }
-        Self::client_turns_ready(client);
+        self.try_turn_ready(client);
     }
 
     /// A shard resumed (Eris's `resume` listener of `spawn`).
     pub(crate) fn on_shard_resume(&self, client: &Client, id: u32) {
         client.emit(Event::ShardResume { shard_id: id });
-        if client.ready() || !self.all_ready() {
-            return;
-        }
-        Self::client_turns_ready(client);
+        self.try_turn_ready(client);
     }
 
     /// A shard disconnected (Eris's `disconnect` listener of `spawn`).
@@ -243,16 +263,19 @@ impl ShardManager {
     }
 
     /// Eris's `toJSON`.
+    ///
+    /// As `Base.toJSON` writes them: `buckets` (a `Map`) as the list of its values, the
+    /// timestamps; `connectQueue` as the queued shards' forms; `connectTimeout` `null` when no
+    /// retry is planned (Eris's pending `Timeout` object, which `JSON.stringify` cannot even
+    /// write, is `true` here).
     pub fn to_json(&self) -> Value {
-        let buckets: serde_json::Map<String, Value> = self
-            .buckets()
-            .into_iter()
-            .map(|(k, v)| (k.to_string(), json!(v)))
-            .collect();
+        let buckets: Vec<i64> = self.buckets().into_values().collect();
+        let queue: Vec<Shard> = lock(&self.connect_queue).iter().cloned().collect();
+        let queue: Vec<Value> = queue.iter().map(Shard::to_json).collect();
         json!({
             "buckets": buckets,
-            "connectQueue": self.connect_queue(),
-            "connectTimeout": self.connect_timeout(),
+            "connectQueue": queue,
+            "connectTimeout": if self.connect_timeout() { Value::Bool(true) } else { Value::Null },
             "options": { "concurrency": self.options().concurrency },
         })
     }

@@ -58,6 +58,15 @@ impl ComponentInteraction {
             custom_id: json::string(raw, "custom_id").unwrap_or_default(),
             values: json::typed(raw, "values"),
             resolved: json::non_null(raw, "resolved").map(|r| base.resolve_data(r, Some(&channel), data, client)),
+            extra: raw
+                .as_object()
+                .map(|o| {
+                    o.iter()
+                        .filter(|(k, _)| !matches!(k.as_str(), "component_type" | "custom_id" | "values" | "resolved"))
+                        .map(|(k, v)| (k.clone(), v.clone()))
+                        .collect()
+                })
+                .unwrap_or_default(),
         };
         let member = data
             .get("member")
@@ -160,8 +169,8 @@ impl ComponentInteraction {
     }
 
     /// Answers by launching the application's Activity and returns the callback response
-    /// (Eris's `launchActivity`).
-    pub async fn launch_activity(&self) -> Result<InteractionCallbackResponse> {
+    /// (Eris's `launchActivity`), `None` when Discord answers without one.
+    pub async fn launch_activity(&self) -> Result<Option<InteractionCallbackResponse>> {
         self.base.activity().await
     }
 

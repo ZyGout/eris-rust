@@ -129,11 +129,10 @@ impl CommandReactionButtons {
             filter: self.filter.clone(),
         }
         .to_json();
-        if self.execute.is_some() {
-            out.insert("execute".into(), Value::Bool(true));
-        }
+        // `execute` is a function, left out; `responses` is an array of functions, each null in
+        // `JSON.stringify`.
         if let Some(r) = &self.responses {
-            out.insert("responses".into(), json!(vec![true; r.len()]));
+            out.insert("responses".into(), Value::Array(vec![Value::Null; r.len()]));
         }
         Value::Object(out)
     }
@@ -485,9 +484,8 @@ impl Command {
         }
     }
 
-    /// The users on cooldown.
-    #[cfg(test)]
-    pub(crate) fn users_on_cooldown(&self) -> Vec<UserId> {
+    /// The users on cooldown (Eris's `usersOnCooldown`), sorted; empty without cooldown.
+    pub fn users_on_cooldown(&self) -> Vec<UserId> {
         let mut users: Vec<UserId> = self
             .state()
             .cooldown
@@ -496,6 +494,27 @@ impl Command {
             .unwrap_or_default();
         users.sort();
         users
+    }
+
+    /// The attempts of each user during their cooldown (Eris's `cooldownAmounts`), counted with
+    /// `cooldown_returns` only (`None` otherwise).
+    pub fn cooldown_amounts(&self) -> Option<std::collections::HashMap<UserId, u64>> {
+        self.state().cooldown.as_ref()?.amounts.clone()
+    }
+
+    /// The users whose cooldown timer is kept to be restarted (the keys of Eris's
+    /// `cooldownTimeouts`), with `restart_cooldown` only (`None` otherwise); sorted.
+    pub fn cooldown_timeouts(&self) -> Option<Vec<UserId>> {
+        let state = self.state();
+        let mut users: Vec<UserId> = state.cooldown.as_ref()?.timeouts.as_ref()?.keys().copied().collect();
+        users.sort();
+        Some(users)
+    }
+
+    /// How many users have a cooldown timer number.
+    #[cfg(test)]
+    pub(crate) fn timer_numbers(&self) -> usize {
+        self.state().cooldown.as_ref().map_or(0, |c| c.timer_numbers.len())
     }
 
     /// The attempt count of a user during the cooldown, and whether their timer is kept.
@@ -588,6 +607,9 @@ impl Command {
                 && c.timer_numbers.get(&user) == Some(&number)
             {
                 c.users.remove(&user);
+                // The number only exists to tell an older timer apart: it goes with the user,
+                // so nothing per user outlives the cooldown (as in Eris without the options).
+                c.timer_numbers.remove(&user);
             }
         })
         .abort_handle()
@@ -605,14 +627,24 @@ impl Command {
 
     /// Runs the command once the checks passed (Eris's `executeCommand`): the `postCheck` hook
     /// (which may replace the message and the arguments), the response, then the
-    /// `postExecution` hook, called before the response is awaited, as in Eris.
+    /// `postExecution` hook, called before the response is awaited, as in Eris. The response
+    /// starts first (polled once, as Eris calls the generator, which runs up to its first
+    /// `await`), and a failing hook does not stop it: it runs to its end, then the hook's error
+    /// is returned (Eris's promise keeps running while `executeCommand` rejects).
     pub async fn execute_command(&self, msg: CommandMessage, args: Vec<String>) -> Result<Option<CommandResponse>> {
         let (msg, args) = self.post_check(msg, args, true).await?;
-        let ret = self.execute(msg.clone(), args.clone());
-        if let Some(hook) = &self.0.hooks.post_execution {
-            hook(&msg, &args, true)?;
-        }
-        ret.await
+        let mut ret = self.execute(msg.clone(), args.clone());
+        let early = std::future::poll_fn(|cx| std::task::Poll::Ready(ret.as_mut().poll(cx))).await;
+        let hooked = match &self.0.hooks.post_execution {
+            Some(hook) => hook(&msg, &args, true),
+            None => Ok(()),
+        };
+        let result = match early {
+            std::task::Poll::Ready(result) => result,
+            std::task::Poll::Pending => ret.await,
+        };
+        hooked?;
+        result
     }
 
     /// Runs the `postCheck` hook, if any, and applies what it replaces.
@@ -717,14 +749,15 @@ impl Command {
         if self.0.cooldown != 0 && !self.cooldown_check(&msg) {
             let (msg, _) = self.post_check(msg, args, true).await?;
             if let Some(reply) = &self.0.cooldown_message {
+                // `cooldownAmounts[id] <= cooldownReturns`: an author without a count (a message
+                // swapped in by postCheck) compares `undefined`, which is false.
                 let attempts_ok = self.0.cooldown_returns == 0 || {
                     let user = author_id(&msg);
                     self.state()
                         .cooldown
                         .as_ref()
                         .and_then(|c| c.amounts.as_ref()?.get(&user).copied())
-                        .unwrap_or(0)
-                        <= self.0.cooldown_returns
+                        .is_some_and(|n| n <= self.0.cooldown_returns)
                 };
                 if attempts_ok && let Some(content) = reply.resolve(&msg).await? {
                     send(&msg, content);
@@ -754,7 +787,10 @@ impl Command {
                     && let Some(content) = reply.resolve(&msg).await?
                 {
                     let label = self.full_label();
-                    let fill = |text: &str| text.replace("%prefix%", &msg.prefix).replace("%label%", &label);
+                    // String.replace: `$` patterns in the prefix or label are expanded.
+                    let fill = |text: &str| {
+                        super::js_replace_all(&super::js_replace_all(text, "%prefix%", &msg.prefix), "%label%", &label)
+                    };
                     let content = match content {
                         MessageContent::Text(text) => MessageContent::Text(fill(&text)),
                         MessageContent::Advanced(mut c) => {
@@ -833,6 +869,8 @@ impl Command {
         for alias in aliases {
             state.subcommand_aliases.insert(alias, label.clone());
         }
+        state.subcommands.sort_by(|a, _, b, _| super::js_key_order(a, b));
+        state.subcommand_aliases.sort_by(|a, _, b, _| super::js_key_order(a, b));
         Ok(subcommand)
     }
 
@@ -847,6 +885,7 @@ impl Command {
             return Err(Error::Invalid(format!("Alias {label} already registered")));
         }
         state.subcommand_aliases.insert(alias.clone(), label.to_string());
+        state.subcommand_aliases.sort_by(|a, _, b, _| super::js_key_order(a, b));
         drop(state);
         subcommand.add_alias(alias);
         Ok(())
@@ -884,8 +923,9 @@ impl Command {
         }
     }
 
-    /// Eris's `toJSON`: the command's properties; functions appear as `true`, and the parent
-    /// command as its label (Eris's form would recurse between parent and subcommands).
+    /// Eris's `toJSON`, as `JSON.stringify` writes it: functions are left out (`null` inside an
+    /// array), and the parent command is its label (Eris's form would recurse between parent and
+    /// subcommands).
     pub fn to_json(&self) -> Value {
         let state = self.state();
         let inner = &self.0;
@@ -895,7 +935,9 @@ impl Command {
         out.insert("caseInsensitive".into(), json!(inner.case_insensitive));
         out.insert("cooldown".into(), json!(inner.cooldown));
         out.insert("cooldownExclusions".into(), inner.cooldown_exclusions.to_json());
-        out.insert("cooldownMessage".into(), reply_json(inner.cooldown_message.as_ref()));
+        if let Some(reply) = reply_json(inner.cooldown_message.as_ref()) {
+            out.insert("cooldownMessage".into(), reply);
+        }
         out.insert("cooldownReturns".into(), json!(inner.cooldown_returns));
         out.insert(
             "defaultSubcommandOptions".into(),
@@ -904,24 +946,23 @@ impl Command {
         out.insert("deleteCommand".into(), json!(inner.delete_command));
         out.insert("description".into(), json!(inner.description));
         out.insert("dmOnly".into(), json!(inner.dm_only));
-        out.insert("errorMessage".into(), error_reply_json(inner.error_message.as_ref()));
-        out.insert("execute".into(), Value::Bool(true));
+        if let Some(reply) = error_reply_json(inner.error_message.as_ref()) {
+            out.insert("errorMessage".into(), reply);
+        }
         out.insert("fullDescription".into(), json!(inner.full_description));
         out.insert("guildOnly".into(), json!(inner.guild_only));
         out.insert("hidden".into(), json!(inner.hidden));
         out.insert("hooks".into(), inner.hooks.to_json());
-        out.insert(
-            "invalidUsageMessage".into(),
-            reply_json(inner.invalid_usage_message.as_ref()),
-        );
+        if let Some(reply) = reply_json(inner.invalid_usage_message.as_ref()) {
+            out.insert("invalidUsageMessage".into(), reply);
+        }
         out.insert("label".into(), json!(inner.label));
         if let Some(parent) = self.parent_command() {
             out.insert("parentCommand".into(), json!(parent.label()));
         }
-        out.insert(
-            "permissionMessage".into(),
-            reply_json(inner.permission_message.as_ref()),
-        );
+        if let Some(reply) = reply_json(inner.permission_message.as_ref()) {
+            out.insert("permissionMessage".into(), reply);
+        }
         out.insert(
             "reactionButtons".into(),
             match &inner.reaction_buttons {

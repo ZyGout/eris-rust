@@ -10,5 +10,6 @@ pub mod multipart_data;
 pub mod opus;
 pub mod sequential_bucket;
 pub(crate) mod serde;
+pub(crate) mod serial;
 pub(crate) mod time;
 pub(crate) mod uri;

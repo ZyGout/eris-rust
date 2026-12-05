@@ -77,6 +77,10 @@ pub struct ClientStatus {
     /// Status on the web client.
     #[serde(default)]
     pub web: Status,
+    /// The other platforms Discord sends (such as `embedded`), kept as received (Eris keeps the
+    /// whole object).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The images of an activity.
@@ -150,6 +154,9 @@ pub struct ActivityTimestamps {
 }
 
 /// An activity, as Discord sends it (`Activity`, which extends `ActivityPartial`).
+///
+/// It is typed where Eris keeps Discord's object as is: in its JSON form, a key received as
+/// `null` is left out, and a missing `created_at` reads 0.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Activity {
     /// Name of the activity.
@@ -215,6 +222,64 @@ fn playing() -> ActivityType {
     ActivityType::Playing
 }
 
+impl Activity {
+    /// Reads one activity. Eris keeps the activities exactly as Discord sends them, so one that
+    /// does not fit this type is kept too: its name, type and creation time are read when they
+    /// can be, and every other key goes to `extra`, as received. A value that is not an object
+    /// gives `None`.
+    pub(crate) fn from_value_lenient(value: &Value) -> Option<Self> {
+        let object = value.as_object()?;
+        if let Ok(activity) = serde_json::from_value(value.clone()) {
+            return Some(activity);
+        }
+        let mut extra = object.clone();
+        let name = extra.remove("name");
+        let kind = extra.remove("type");
+        let created_at = extra.remove("created_at");
+        Some(Self {
+            name: name.as_ref().and_then(Value::as_str).unwrap_or_default().to_string(),
+            kind: kind
+                .as_ref()
+                .and_then(crate::util::json::value_u64)
+                .map_or(ActivityType::Playing, ActivityType::from_value),
+            url: None,
+            created_at: created_at
+                .as_ref()
+                .and_then(crate::util::json::value_u64)
+                .unwrap_or_default(),
+            application_id: None,
+            buttons: None,
+            assets: None,
+            details: None,
+            details_url: None,
+            emoji: None,
+            flags: None,
+            instance: None,
+            party: None,
+            secrets: None,
+            state: None,
+            state_url: None,
+            status_display_type: None,
+            timestamps: None,
+            extra,
+        })
+    }
+
+    /// Reads a list of activities, one by one (see [`Activity::from_value_lenient`]); `None` when
+    /// the value is not an array.
+    pub(crate) fn list_lenient(value: &Value) -> Option<Vec<Self>> {
+        value
+            .as_array()
+            .map(|items| items.iter().filter_map(Self::from_value_lenient).collect())
+    }
+}
+
+/// `deserialize_with` for an optional list of activities read one by one.
+fn lenient_activities<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<Vec<Activity>>, D::Error> {
+    let value = <Option<Value> as Deserialize>::deserialize(deserializer)?;
+    Ok(value.as_ref().and_then(Activity::list_lenient))
+}
+
 /// The activity of the bot's own presence (`ActivityPartial`): name, kind, state, URL.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct ActivityPartial {
@@ -235,7 +300,11 @@ pub struct ActivityPartial {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct Presence {
     /// Activities.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_activities"
+    )]
     pub activities: Option<Vec<Activity>>,
     /// Status per client.
     #[serde(rename = "clientStatus", default, skip_serializing_if = "Option::is_none")]

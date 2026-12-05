@@ -476,21 +476,14 @@ fn json_form() {
     for key in [
         "id",
         "createdAt",
-        "afkChannelID",
         "applicationID",
         "approximateMemberCount",
         "approximatePresenceCount",
         "autoModerationRules",
         "autoRemoved",
-        "banner",
         "categories",
         "channels",
-        "description",
-        "discoverySplash",
         "emojiCount",
-        "emojis",
-        "features",
-        "icon",
         "incidentsData",
         "joinedAt",
         "keywords",
@@ -500,15 +493,8 @@ fn json_form() {
         "ownerID",
         "primaryCategory",
         "primaryCategoryID",
-        "publicUpdatesChannelID",
         "roles",
-        "rulesChannelID",
-        "splash",
-        "stickers",
-        "systemChannelFlags",
-        "systemChannelID",
         "unavailable",
-        "vanityURL",
         "voiceStates",
         "welcomeScreen",
         "widgetChannelID",
@@ -516,6 +502,45 @@ fn json_form() {
     ] {
         assert!(j.get(key).is_some(), "missing {key}");
     }
+    // Eris assigns these only when the payload has the key: this one has none of them.
+    let never_received = [
+        "afkChannelID",
+        "banner",
+        "description",
+        "discoverySplash",
+        "emojis",
+        "features",
+        "icon",
+        "publicUpdatesChannelID",
+        "rulesChannelID",
+        "splash",
+        "stickers",
+        "systemChannelFlags",
+        "systemChannelID",
+        "vanityURL",
+    ];
+    for key in never_received {
+        assert!(j.get(key).is_none(), "{key} was never received");
+    }
+    // A key received as null is written as null.
+    let mut g2 = Guild::new(&json!({ "id": "1", "application_id": null, "name": "n" }), &c);
+    g2.update(&json!({ "banner": null, "afk_channel_id": null, "features": [], "max_presences": null }));
+    let j2 = g2.to_json();
+    for key in ["applicationID", "banner", "afkChannelID", "maxPresences"] {
+        assert_eq!(j2[key], Value::Null, "{key}");
+    }
+    assert_eq!(j2["features"], json!([]));
+    assert!(j2.get("widgetChannelID").is_none() && j2.get("icon").is_none());
+    // primaryCategory only comes from a truthy primary_category, not with its id.
+    let g3 = Guild::new(
+        &json!({ "id": "1", "primary_category_id": 2, "primary_category": null }),
+        &c,
+    );
+    assert_eq!(g3.to_json()["primaryCategoryID"], 2);
+    assert!(g3.to_json().get("primaryCategory").is_none());
+    // GUILD_UPDATE does not assign the constructor-only properties.
+    g2.update(&json!({ "widget_channel_id": null }));
+    assert!(g2.to_json().get("widgetChannelID").is_none());
     for key in ["stageInstances", "threads", "events", "nsfw", "homeHeader"] {
         assert!(j.get(key).is_none(), "{key} is not in Eris's list");
     }

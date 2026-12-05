@@ -76,10 +76,7 @@ impl DiscordHttpError {
     /// and `code`; other fields are ignored.
     pub fn flatten_errors(errors: &Value, key_prefix: &str) -> Vec<String> {
         let mut messages = Vec::new();
-        let Some(object) = errors.as_object() else {
-            return messages;
-        };
-        for (field, value) in object {
+        for (field, value) in js_entries(errors) {
             if field == "message" || field == "code" {
                 continue;
             }
@@ -165,16 +162,13 @@ impl DiscordRestError {
     /// Flattens Discord's nested error object into `path.to.field: message` lines.
     pub fn flatten_errors(errors: &Value, key_prefix: &str) -> Vec<String> {
         let mut messages = Vec::new();
-        let Some(object) = errors.as_object() else {
-            return messages;
-        };
-        for (field, value) in object {
+        for (field, value) in js_entries(errors) {
             if field == "message" || field == "code" {
                 continue;
             }
             if field == "_errors" {
                 for e in value.as_array().into_iter().flatten() {
-                    let text = js_string(e.get("message").unwrap_or(&Value::Null));
+                    let text = message_text(e);
                     messages.push(if key_prefix.is_empty() {
                         text
                     } else {
@@ -185,7 +179,7 @@ impl DiscordRestError {
             }
             if let Some(list) = value.get("_errors").filter(|v| crate::util::json::is_truthy(v)) {
                 for e in list.as_array().into_iter().flatten() {
-                    let text = js_string(e.get("message").unwrap_or(&Value::Null));
+                    let text = message_text(e);
                     messages.push(format!("{key_prefix}{field}: {text}"));
                 }
             } else if let Some(list) = value.as_array() {
@@ -211,9 +205,47 @@ fn js_string(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
         Value::Null => "null".to_string(),
-        Value::Array(list) => list.iter().map(js_string).collect::<Vec<_>>().join(","),
+        // Array.prototype.join writes null (and undefined) elements as empty strings.
+        Value::Array(list) => list
+            .iter()
+            .map(|e| if e.is_null() { String::new() } else { js_string(e) })
+            .collect::<Vec<_>>()
+            .join(","),
         Value::Object(_) => "[object Object]".to_string(),
-        other => other.to_string(),
+        Value::Number(n) => match n.as_f64() {
+            // JSON.parse("1.0") is the number 1, written "1".
+            Some(f) if n.is_f64() && f.fract() == 0.0 && f.abs() < 1e21 => format!("{f:.0}"),
+            _ => n.to_string(),
+        },
+        Value::Bool(b) => b.to_string(),
+    }
+}
+
+/// `${obj.message}`: `undefined` when the error object has no message.
+fn message_text(error: &Value) -> String {
+    error.get("message").map_or_else(|| "undefined".to_string(), js_string)
+}
+
+/// The entries `for...in` visits, in its order: an object's integer keys first, in ascending
+/// order, then its other keys in insertion order; an array's indexes. Nothing for other values.
+fn js_entries(value: &Value) -> Vec<(String, &Value)> {
+    match value {
+        Value::Object(map) => {
+            let is_index = |k: &str| k.parse::<u32>().is_ok_and(|n| n != u32::MAX && n.to_string() == k);
+            let mut indexes: Vec<(u32, &String, &Value)> = map
+                .iter()
+                .filter(|(k, _)| is_index(k))
+                .map(|(k, v)| (k.parse().unwrap_or_default(), k, v))
+                .collect();
+            indexes.sort_by_key(|(n, _, _)| *n);
+            indexes
+                .into_iter()
+                .map(|(_, k, v)| (k.clone(), v))
+                .chain(map.iter().filter(|(k, _)| !is_index(k)).map(|(k, v)| (k.clone(), v)))
+                .collect()
+        }
+        Value::Array(list) => list.iter().enumerate().map(|(i, v)| (i.to_string(), v)).collect(),
+        _ => Vec::new(),
     }
 }
 

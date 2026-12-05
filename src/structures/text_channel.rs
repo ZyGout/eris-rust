@@ -31,6 +31,7 @@ structure! {
 }
 
 inherits!(TextChannel => GuildTextableChannel);
+display_id!(TextChannel);
 
 impl TextChannel {
     /// A text channel from a payload.
@@ -56,8 +57,9 @@ impl TextChannel {
     /// without it sets it to `None`, as in Eris.
     pub fn update(&mut self, data: &Value) {
         self.base.update(data);
-        if let Some(position) = data.get("position").and_then(Value::as_i64) {
-            self.position = Some(position);
+        // `data.position !== undefined`: a null is stored too.
+        if json::has(data, "position") {
+            self.position = data.get("position").and_then(Value::as_i64);
         }
         if let Some(overwrites) = read_overwrites(data) {
             self.permission_overwrites = Some(overwrites);
@@ -77,17 +79,19 @@ impl TextChannel {
 
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
         self.base.json_fields(out, Some(self.last_pin_timestamp));
-        out.opt(
+        out.seen(
             "defaultAutoArchiveDuration",
             self.default_auto_archive_duration.as_ref(),
+            self.received("defaultAutoArchiveDuration"),
         )
-        .opt("nsfw", self.nsfw.as_ref())
-        .put_json(
+        .seen("nsfw", self.nsfw.as_ref(), self.received("nsfw"))
+        .seen(
             "permissionOverwrites",
-            self.permission_overwrites.as_ref().map_or(Value::Null, ToJson::to_json),
+            self.permission_overwrites.as_ref().map(ToJson::to_json).as_ref(),
+            self.received("permissionOverwrites"),
         )
-        .opt("position", self.position.as_ref())
-        .put("topic", &self.topic);
+        .seen("position", self.position.as_ref(), self.received("position"))
+        .seen("topic", self.topic.as_ref(), self.received("topic"));
     }
 }
 

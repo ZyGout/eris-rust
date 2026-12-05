@@ -15,8 +15,8 @@ pub mod voice_data_stream;
 pub use piper::{AudioFormat, AudioSource, Piper, PiperEvent, PlayOptions};
 pub use shared_stream::{SharedStream, SharedStreamEvent};
 pub use voice_connection::{
-    ConverterCommand, EncryptionMode, PlaybackState, VoiceConnectData, VoiceConnection, VoiceConnectionEvent,
-    VoiceConnectionOptions,
+    ConverterCommand, DaveSessionState, EncryptionMode, PlaybackState, VoiceConnectData, VoiceConnection,
+    VoiceConnectionEvent, VoiceConnectionOptions,
 };
 pub use voice_connection_manager::{JoinVoiceChannelOptions, VoiceConnectionManager, VoiceServerUpdateData};
 pub use voice_data_stream::{VoiceData, VoiceDataStream, VoiceDataType};

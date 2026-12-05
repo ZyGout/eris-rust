@@ -25,6 +25,7 @@ structure! {
 }
 
 inherits!(GuildTextableChannel => GuildChannel);
+display_id!(GuildTextableChannel);
 
 impl GuildTextableChannel {
     /// A textable guild channel from a payload; the message cache holds `message_limit`
@@ -55,6 +56,10 @@ impl GuildTextableChannel {
         self.base.json_fields(out);
         out.put("lastMessageID", &self.last_message_id)
             .opt("lastPinTimestamp", last_pin_timestamp.as_ref())
-            .opt("rateLimitPerUser", self.rate_limit_per_user.as_ref());
+            .seen(
+                "rateLimitPerUser",
+                self.rate_limit_per_user.as_ref(),
+                self.received("rateLimitPerUser"),
+            );
     }
 }

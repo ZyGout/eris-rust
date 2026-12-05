@@ -258,3 +258,81 @@ async fn leave() {
     assert!(!vc.ready() && vc.channel_id().is_none());
     assert!(vc.piper().is_none(), "destroyed");
 }
+
+#[tokio::test]
+async fn a_join_right_after_a_leave_waits_for_its_own_update() {
+    // Eris settles the pending join inside the disconnect leave() emits, so a join made next
+    // starts afresh; here too, without waiting for any task.
+    let server = VoiceServer::start().await;
+    let manager = manager();
+    let first = spawn_join(&manager, CHANNEL, JoinVoiceChannelOptions::default()).await;
+    manager.voice_server_update(update(&server));
+    let mut socket = server.accept().await;
+    let _ = socket.recv_op(0).await;
+    manager.leave(guild());
+    assert!(manager.pending_guilds().is_empty(), "settled by the leave itself");
+    let second = spawn_join(&manager, CHANNEL, JoinVoiceChannelOptions::default()).await;
+    assert_eq!(manager.pending_guilds().len(), 1, "a pending join of its own");
+    assert!(joined(first).await.is_err());
+    assert!(!second.is_finished(), "it waits for its own voice server update");
+    second.abort();
+}
+
+#[tokio::test]
+async fn add_keeps_the_existing_connection() {
+    // Collection.add without replace returns the item already there.
+    let manager = manager();
+    let first = manager.add(connection(VoiceConnectionOptions::default()));
+    let second = manager.add(connection(VoiceConnectionOptions::default()));
+    assert!(first == second);
+    assert_eq!(manager.len(), 1);
+    // The Collection methods Eris's manager inherits.
+    assert!(manager.has(guild()) && manager.keys() == vec![guild()]);
+    assert!(manager.find(|c| c.id() == guild()).is_some());
+    assert_eq!(manager.filter(|c| c.ready()).len(), 0);
+    assert!(manager.remove(guild()).is_some_and(|c| c == first));
+    assert!(manager.is_empty() && manager.remove(guild()).is_none());
+}
+
+#[tokio::test]
+async fn a_dropped_join_still_disconnects_its_connection_on_error() {
+    // Eris's join attaches `once` listeners; a promise cannot be cancelled, so they act whatever
+    // the caller does. Here the join future is dropped, and the error still disconnects.
+    let server = VoiceServer::start().await;
+    let manager = manager();
+    let join = spawn_join(&manager, CHANNEL, JoinVoiceChannelOptions::default()).await;
+    manager.voice_server_update(update(&server));
+    let _socket = handshake(&server).await;
+    let vc = joined(join).await.unwrap();
+    // The connection is not ready again (a reconnection), so a join waits for it.
+    vc.run(|ctx| ctx.st.ready = false);
+    let wait = spawn_join(&manager, 202, JoinVoiceChannelOptions::default()).await;
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    wait.abort();
+    let _ = wait.await;
+    vc.events()
+        .emit(crate::voice::VoiceConnectionEvent::Error(std::sync::Arc::new(
+            crate::error::Error::Voice("boom".into()),
+        )));
+    assert!(vc.channel_id().is_none(), "disconnected by the join's hook");
+}
+
+#[tokio::test]
+async fn a_join_after_its_connection_was_removed_starts_over() {
+    // The voice server answered the first join, then its connection left the manager: nothing
+    // can settle that entry any more. A new join starts over, as Eris writes a fresh entry.
+    let server = VoiceServer::start().await;
+    let manager = manager();
+    let first = spawn_join(&manager, CHANNEL, JoinVoiceChannelOptions::default()).await;
+    manager.voice_server_update(update(&server));
+    let _first_socket = server.accept().await;
+    let removed = manager.remove(guild()).expect("the connection");
+    let second = spawn_join(&manager, 202, JoinVoiceChannelOptions::default()).await;
+    assert_eq!(joined(first).await.unwrap_err().to_string(), "Disconnected");
+    manager.voice_server_update(update(&server));
+    let _second_socket = handshake(&server).await;
+    let vc = joined(second).await.unwrap();
+    assert_eq!(vc.channel_id(), Some(ChannelId::new(202)));
+    assert!(manager.pending_guilds().is_empty());
+    drop(removed);
+}

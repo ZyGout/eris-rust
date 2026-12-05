@@ -362,6 +362,12 @@ async fn sending() {
     vc.send_audio_frame(b"frame", Some(480));
     let got = frames(&server, EncryptionMode::XChaCha20Poly1305Rtpsize, 1).await;
     assert_eq!(got[0], (2, 960 + 480, b"frame".to_vec()));
+    // The connection's own header carries the counters of the last frame (Eris's sendHeader).
+    let header = vc.send_header();
+    assert_eq!(
+        (&header[2..4], &header[4..8]),
+        (&2u16.to_be_bytes()[..], &(960u32 + 480).to_be_bytes()[..])
+    );
     // The heartbeat acknowledges the sequence and keeps the NAT mapping alive.
     vc.heartbeat();
     let beat = socket.recv_op(3).await;
@@ -386,7 +392,12 @@ async fn sending() {
         "{debug:?}"
     );
     assert!(debug.contains(&"Sent binary opcode 26 (2 bytes)".to_string()));
-    // A UDP send error is reported.
+    // A failed send (here an oversized datagram) is dropped, as Node's dgram without callback.
+    vc.send_udp_packet(&vec![0u8; 70_000]);
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    assert!(errors(&drain(&mut events)).is_empty());
+    // An invalid target (an IPv6 address for the IPv4 socket) is reported, as Node emits a failed
+    // lookup on the socket; a failed delivery would not be.
     vc.run(|ctx| ctx.st.udp.as_mut().unwrap().target = "[::1]:9".parse().unwrap());
     vc.send_udp_packet(b"x");
     tokio::time::sleep(Duration::from_millis(20)).await;

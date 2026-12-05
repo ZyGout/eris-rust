@@ -97,6 +97,27 @@ async fn message_update() {
     assert_eq!(cached(&w, 200, 900).unwrap().content, "edited");
 }
 
+// A message whose resolved channels hold its own channel (a channel select menu defaulting to the
+// channel it is posted in): updating it reads that channel while its message cache is locked for
+// the update, which must not wait for itself.
+#[tokio::test]
+async fn message_update_resolving_its_own_channel() {
+    let mut w = world();
+    let mut packet = fixture("MESSAGE_UPDATE");
+    packet["d"]["resolved"] = json!({ "channels": { "200": { "id": "200", "type": 0, "name": "general" } } });
+    let runtime = tokio::runtime::Handle::current();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _runtime = runtime.enter();
+        let events = w.feed(packet);
+        let _ = tx.send(events.len());
+    });
+    let events = rx
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .expect("the update does not deadlock");
+    assert!(events > 0);
+}
+
 // parity: Shard.wsEvent:MESSAGE_UPDATE-uncached-channel, Shard.wsEvent:MESSAGE_UPDATE-partial, Shard.wsEvent:MESSAGE_UPDATE-uncached-full
 #[tokio::test]
 async fn message_update_without_cache() {
@@ -186,11 +207,23 @@ async fn message_delete() {
         _ => None,
     });
     assert_eq!(uncached(&m), (79, 998, None, None, false));
-    w.dispatch(
+    let events = w.dispatch(
         "MESSAGE_DELETE",
         json!({ "id": "80", "channel_id": "300", "guild_id": "100" }),
     );
     assert_eq!(w.channel(300).as_thread().unwrap().message_count, Some(3));
+    // The event's thread is the thread as it now is (Eris's live object).
+    let m = one(&events, |e| match e {
+        Event::MessageDelete { message } => Some(message.clone()),
+        _ => None,
+    });
+    let PossiblyUncachedMessage::Uncached(m) = m else {
+        panic!("not cached")
+    };
+    let MessageChannel::Cached(channel) = &m.channel else {
+        panic!("a cached thread")
+    };
+    assert_eq!(channel.as_thread().unwrap().message_count, Some(3));
 }
 
 // parity: dispatch:MESSAGE_DELETE_BULK, Shard.wsEvent:MESSAGE_DELETE_BULK-event, Shard.wsEvent:MESSAGE_DELETE_BULK-thread-count

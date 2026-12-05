@@ -175,6 +175,9 @@ async fn cooldown_state() {
     assert!(c.cooldown_check(&msg));
     assert_eq!(c.users_on_cooldown(), vec![user]);
     assert_eq!(c.cooldown_entry(user), (Some(0), true));
+    // Readable as Eris's cooldownAmounts and cooldownTimeouts.
+    assert_eq!(c.cooldown_amounts().unwrap().get(&user), Some(&0));
+    assert_eq!(c.cooldown_timeouts(), Some(vec![user]));
     let c = echo(
         "x",
         CommandOptions {
@@ -185,6 +188,7 @@ async fn cooldown_state() {
     assert!(c.cooldown_check(&msg));
     assert_eq!(c.users_on_cooldown(), vec![user]);
     assert_eq!(c.cooldown_entry(user), (None, false));
+    assert!(c.cooldown_amounts().is_none() && c.cooldown_timeouts().is_none());
 }
 
 // parity: Command.constructor:button-string, Command.constructor:button-array, Command.constructor:button-function, Command.constructor:button-cancel, Command.constructor:button-invalid
@@ -477,7 +481,7 @@ async fn execute_command() {
     // postExecution is called before the generator's result is awaited, as in Eris.
     assert_eq!(
         entries(&calls),
-        vec!["postCheck a true", "postExecution replaced true", "generator replaced"]
+        vec!["postCheck a true", "generator replaced", "postExecution replaced true"]
     );
 }
 
@@ -734,7 +738,7 @@ async fn process_runs_the_command() {
     assert_eq!(text(response), "x,y");
     assert_eq!(
         entries(&calls),
-        vec!["preCommand a", "postCheck x,y true", "postExecution true", "run x,y"]
+        vec!["preCommand a", "postCheck x,y true", "run x,y", "postExecution true"]
     );
     // The bot may manage messages in channel 200, so the message is deleted.
     assert_eq!(deletes(&requests(&b.server, 1).await), 1);
@@ -796,12 +800,49 @@ async fn process_cooldown() {
         entries(&calls),
         vec![
             "postCheck a true",
-            "postExecution true",
             "run a",
+            "postExecution true",
             "postCheck a true",
             "postCheck a true"
         ]
     );
+}
+
+#[tokio::test]
+async fn the_cooldown_message_needs_an_attempt_count() {
+    // Eris compares cooldownAmounts[author] <= cooldownReturns: undefined, so false, for an author
+    // that postCheck swapped in without a count of their own.
+    let b = bot().await;
+    let calls = log();
+    let swapped = b.command_message(11, "!cmd a");
+    let calls_seen = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    // The second use is refused by the cooldown, and its postCheck (with `true`, as Eris passes
+    // it there) swaps in bob's message.
+    let hooks = Hooks::default().post_check(move |_msg, _args, _passed| {
+        let swapped = swapped.clone();
+        let later = calls_seen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) > 0;
+        async move {
+            Ok(later.then(|| HookOverride {
+                msg: Some(swapped),
+                args: None,
+            }))
+        }
+    });
+    let c = logged(
+        &calls,
+        CommandOptions {
+            cooldown: Some(60_000),
+            cooldown_returns: Some(1),
+            cooldown_message: Some("wait".into()),
+            hooks: Some(hooks),
+            ..Default::default()
+        },
+    );
+    for _ in 0..2 {
+        c.process(args(&["a"]), b.command_message(10, "!cmd a")).await.unwrap();
+    }
+    pause().await;
+    assert!(sent_contents(&b.server.requests()).is_empty());
 }
 
 // parity: Command.process:permission
@@ -1217,7 +1258,6 @@ fn to_json() {
             "description",
             "dmOnly",
             "errorMessage",
-            "execute",
             "fullDescription",
             "guildOnly",
             "hidden",
@@ -1240,8 +1280,9 @@ fn to_json() {
     assert_eq!(json["cooldownMessage"], "wait");
     assert_eq!(json["invalidUsageMessage"], false);
     assert_eq!(json["errorMessage"], "");
-    assert_eq!(json["execute"], true);
-    assert_eq!(json["hooks"], json!({ "postCommand": true }));
+    // Functions are left out, as JSON.stringify skips them: no execute, an empty hooks object.
+    assert!(json.get("execute").is_none());
+    assert_eq!(json["hooks"], json!({}));
     assert_eq!(json["reactionButtons"], json!([{ "emoji": "❌", "type": "cancel" }]));
     assert_eq!(json["requirements"], json!({ "permissions": {}, "userIDs": [] }));
     assert_eq!(
@@ -1251,4 +1292,79 @@ fn to_json() {
     // A subcommand names its parent by label.
     assert_eq!(json["subcommands"]["s"]["parentCommand"], "p");
     assert_eq!(json["subcommands"]["s"]["label"], "s");
+    // A function reply is left out too, where an unset one has Eris's default.
+    let functions = echo(
+        "f",
+        CommandOptions {
+            cooldown_message: Some(CommandReply::function(|_| async { Ok(None) })),
+            ..Default::default()
+        },
+    );
+    let json = functions.to_json();
+    assert!(json.get("cooldownMessage").is_none());
+    assert_eq!(json["permissionMessage"], false);
+}
+
+#[tokio::test]
+async fn the_response_starts_before_the_post_execution_hook_and_survives_its_failure() {
+    let events = log();
+    let (gen_log, hook_log) = (Arc::clone(&events), Arc::clone(&events));
+    let c = Command::new(
+        "x",
+        CommandGenerator::function(move |_msg, _args| {
+            let gen_log = Arc::clone(&gen_log);
+            async move {
+                gen_log.lock().unwrap().push("start".into());
+                tokio::task::yield_now().await;
+                gen_log.lock().unwrap().push("end".into());
+                Ok(Some("done".into()))
+            }
+        }),
+        CommandOptions {
+            hooks: Some(Hooks {
+                post_execution: Some(Arc::new(move |_msg, _args, _passed| {
+                    hook_log.lock().unwrap().push("hook".into());
+                    Err(crate::error::Error::Invalid("hook failed".into()))
+                })),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    // Eris calls the generator (which runs up to its first await), then the hook; the hook's
+    // error rejects executeCommand, but the generator's promise keeps running to its end.
+    let err = c.execute_command(bare(1), vec![]).await.unwrap_err();
+    assert_eq!(err.to_string(), "hook failed");
+    assert_eq!(entries(&events), vec!["start", "hook", "end"]);
+}
+
+#[test]
+fn subcommands_are_listed_in_javascript_key_order() {
+    // Eris keeps subcommands in a plain object: integer labels first, ascending.
+    let c = echo("x", CommandOptions::default());
+    for label in ["10", "b", "2", "a", "1"] {
+        c.register_subcommand(label, "y".into(), CommandOptions::default())
+            .unwrap();
+    }
+    assert_eq!(
+        c.subcommands().keys().cloned().collect::<Vec<_>>(),
+        vec!["1", "2", "10", "b", "a"]
+    );
+}
+
+#[tokio::test]
+async fn an_ended_cooldown_leaves_nothing_behind() {
+    let c = echo(
+        "x",
+        CommandOptions {
+            cooldown: Some(20),
+            ..Default::default()
+        },
+    );
+    assert!(c.cooldown_check(&bare(1)));
+    assert_eq!(c.timer_numbers(), 1);
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert!(c.users_on_cooldown().is_empty());
+    assert_eq!(c.timer_numbers(), 0, "the timer number goes with the user");
 }

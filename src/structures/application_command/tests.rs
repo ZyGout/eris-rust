@@ -16,7 +16,8 @@ async fn fields_and_json() {
             "default_member_permissions": "8", "type": 1, "guild_id": "100",
             "name_localizations": { "fr": "pong" }, "description_localizations": null,
             "name_localized": "pong", "description_localized": "Pong",
-            "options": [{ "type": 3, "name": "q", "description": "Query", "required": true }],
+            "options": [{ "type": 3, "name": "q", "description": "Query", "required": true, "name_localized": "requête",
+                          "choices": [{ "name": "a", "value": "a", "name_localized": "à" }] }],
             "nsfw": false, "contexts": null, "handler": 2, "integration_types": [0, 1],
         }),
         &c,
@@ -45,6 +46,10 @@ async fn fields_and_json() {
         (options[0].kind, options[0].required),
         (ApplicationCommandOptionType::String, Some(true))
     );
+    // Keys this crate has no field for stay, as in Eris's raw option objects.
+    assert_eq!(options[0].extra["name_localized"], "requête");
+    let choices = options[0].choices.clone().flatten().expect("choices");
+    assert_eq!(choices[0].extra["name_localized"], "à");
     assert_eq!(full.nsfw, Some(false));
     assert_eq!(full.contexts, Some(None));
     assert_eq!(full.handler, Some(EntryPointCommandHandlerType::DiscordLaunchActivity));
@@ -61,7 +66,8 @@ async fn fields_and_json() {
             "id": "5", "createdAt": 1420070400000_u64, "applicationID": "7", "contexts": null, "defaultMemberPermissions": { "allow": "8", "deny": "0" },
             "description": "Ping", "descriptionLocalizations": null, "guild": { "id": "100" }, "handler": 2,
             "integrationTypes": [0, 1], "name": "ping", "nameLocalizations": { "fr": "pong" }, "nsfw": false,
-            "options": [{ "type": 3, "name": "q", "description": "Query", "required": true }], "type": 1, "version": "9",
+            "options": [{ "type": 3, "name": "q", "description": "Query", "required": true, "name_localized": "requête",
+                          "choices": [{ "name": "a", "value": "a", "name_localized": "à" }] }], "type": 1, "version": "9",
         })
     );
     let bare = ApplicationCommand::new(

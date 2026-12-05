@@ -12,19 +12,9 @@ use crate::events::{
 use crate::gateway::shard::Core;
 use crate::id::{ChannelId, GuildId, MessageId, UserId};
 use crate::structures::channel::AnyChannel;
-use crate::structures::message::Message;
+use crate::structures::message::{Message, reaction_key};
 use crate::types::message::{PartialEmoji, PollAnswerCount, Reaction, ReactionCountDetails};
 use crate::util::json;
-
-/// The key of a reaction in a message's reactions: `name:id` for a custom emoji, the name for a
-/// unicode one.
-pub(crate) fn reaction_key(emoji: &Value) -> String {
-    let name = emoji.get("name").and_then(Value::as_str).unwrap_or("");
-    match json::id::<crate::id::EmojiId>(emoji, "id") {
-        Some(id) => format!("{name}:{id}"),
-        None => name.to_string(),
-    }
-}
 
 impl Core<'_> {
     fn message_of(&self, d: &Value) -> (Option<AnyChannel>, Option<Arc<Message>>) {
@@ -109,13 +99,15 @@ impl Core<'_> {
         let channel_id: ChannelId = json::id(d, "channel_id").unwrap_or_default();
         let guild_id: Option<GuildId> = json::id(d, "guild_id");
         let id: MessageId = json::id(d, "id").unwrap_or_default();
-        let channel = self.client.get_channel(channel_id);
+        let mut channel = self.client.get_channel(channel_id);
         if channel.as_ref().is_some_and(AnyChannel::is_thread) {
             self.client.modify_channel(channel_id, |c| {
                 if let Some(t) = c.thread_mut() {
                     t.message_count = t.message_count.map(|n| n.saturating_sub(1));
                 }
             });
+            // The event carries the thread as it now is, as Eris's live object.
+            channel = self.client.get_channel(channel_id);
         }
         let removed = channel
             .as_ref()
@@ -180,7 +172,9 @@ impl Core<'_> {
             && let Some(data) = json::non_null(d, "member")
         {
             let data = with(data, "id", d.get("user_id").cloned().unwrap_or(Value::Null));
-            member = Some(guild.members.update(&data, self.member_ctx(&guild))?);
+            let updated = guild.members.update(&data, self.member_ctx(&guild))?;
+            guild.sync_voice_member(&updated);
+            member = Some(updated);
         }
         let emoji = d.get("emoji").cloned().unwrap_or(Value::Null);
         let burst = d.get("burst").is_some_and(json::is_truthy);

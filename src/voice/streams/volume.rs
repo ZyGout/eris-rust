@@ -83,11 +83,9 @@ impl Transformer for VolumeTransformer {
             .iter()
             .flat_map(|s| {
                 let sample = f64::from(i16::from_le_bytes(*s));
-                // `~~` truncates toward zero.
-                let num = (self.db * sample).trunc();
-                let clamped = num.clamp(-32767.0, 32767.0);
+                let num = to_int32(self.db * sample);
                 #[allow(clippy::cast_possible_truncation)]
-                (clamped as i16).to_le_bytes()
+                (num.clamp(-32767, 32767) as i16).to_le_bytes()
             })
             .collect();
         out.packets.push(scaled);
@@ -95,9 +93,38 @@ impl Transformer for VolumeTransformer {
     }
 }
 
+/// JavaScript's `~~x` (ToInt32): truncated toward zero, wrapped modulo 2^32; `NaN` and the
+/// infinities give 0 (so an infinite volume is silence, as in Eris).
+fn to_int32(x: f64) -> i32 {
+    if !x.is_finite() {
+        return 0;
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    let wrapped = x.trunc().rem_euclid(4_294_967_296.0) as i64;
+    #[allow(clippy::cast_possible_truncation)]
+    if wrapped >= 2_147_483_648 {
+        (wrapped - 4_294_967_296) as i32
+    } else {
+        wrapped as i32
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn scaling_follows_javascripts_to_int32() {
+        assert_eq!((to_int32(1.9), to_int32(-1.9)), (1, -1));
+        assert_eq!((to_int32(f64::INFINITY), to_int32(f64::NAN)), (0, 0));
+        // 3e9 wraps to a negative int32, which Eris then clamps to -32767.
+        assert_eq!(to_int32(3e9), -1_294_967_296);
+        let mut t = VolumeTransformer::default();
+        t.set_volume(f64::INFINITY).unwrap();
+        let mut out = TransformOutput::default();
+        t.transform(&[0x10, 0x00, 0xF0, 0xFF], &mut out).unwrap();
+        assert_eq!(out.packets[0], vec![0, 0, 0, 0], "an infinite volume is silence");
+    }
 
     fn samples(values: &[i16]) -> Vec<u8> {
         values.iter().flat_map(|v| v.to_le_bytes()).collect()

@@ -27,7 +27,11 @@ structure! {
         pub flags: Option<ThreadMemberFlags>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included).
+const SEEN: &[json::SeenKey] = &[("guildMember", "member", false)];
 
 display_id!(ThreadMember);
 
@@ -54,10 +58,12 @@ impl ThreadMember {
                 guild: Some((guild.id, &guild.voice_states)),
             };
             if let Ok(m) = guild.members.update(&member, ctx) {
-                guild_member = Some(match data.get("presence") {
+                let m = match data.get("presence") {
                     Some(presence) => guild.members.modify(&m.id, |m| m.update(presence, ctx)).unwrap_or(m),
                     None => m,
-                });
+                };
+                guild.sync_voice_member(&m);
+                guild_member = Some(m);
             }
         }
         let mut member = Self {
@@ -67,7 +73,9 @@ impl ThreadMember {
             guild_member,
             flags: None,
             client: client.handle(),
+            seen: json::Seen::default(),
         };
+        member.seen.note_table(data, SEEN, false);
         member.update(data);
         member
     }
@@ -84,12 +92,14 @@ impl ToJson for ThreadMember {
     fn to_json(&self) -> Value {
         JsonOut::with_id(self.id.get())
             .opt("flags", self.flags.as_ref())
-            .put_json(
+            .seen(
                 "guildMember",
-                self.guild_member.as_ref().map_or(Value::Null, |m| m.to_json()),
+                self.guild_member.as_ref().map(|m| m.to_json()).as_ref(),
+                self.seen.has_json(SEEN, "guildMember"),
             )
             .put("joinTimestamp", &self.join_timestamp)
-            .put("threadID", &self.thread_id)
+            // `thread_id || id`: undefined, so left out, when the payload has neither.
+            .opt("threadID", self.thread_id.as_ref())
             .build()
     }
 }

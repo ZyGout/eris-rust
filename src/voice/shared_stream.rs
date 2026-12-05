@@ -55,6 +55,11 @@ struct StreamState {
     current: Option<PlaybackState>,
     timer: Option<SendTimer>,
     next_timer: u64,
+    /// Changes with each play and stop: a tick acts only on the playback it was computed for.
+    playback: u64,
+    /// The pipeline of the current playback: ending it stops and empties that one only, never
+    /// one a `play` started meanwhile on another thread.
+    pipeline: Option<u64>,
 }
 
 struct StreamInner {
@@ -62,6 +67,29 @@ struct StreamInner {
     piper: Piper,
     events: Emitter<SharedStreamEvent>,
     state: Mutex<StreamState>,
+    /// The Opus bitrate of the next encoder (Eris's `bitrate`).
+    bitrate: Arc<std::sync::atomic::AtomicI32>,
+    /// Eris's writable `samplingRate`, `frameDuration` and `channels`: the defaults of the next
+    /// playback and of its encoder.
+    audio: Arc<StreamAudio>,
+}
+
+/// The audio defaults of a stream, read by the encoder factory too.
+struct StreamAudio {
+    sampling_rate: std::sync::atomic::AtomicU32,
+    frame_duration: std::sync::atomic::AtomicU32,
+    channels: std::sync::atomic::AtomicUsize,
+}
+
+impl StreamAudio {
+    fn get(&self) -> (u32, u32, usize) {
+        use std::sync::atomic::Ordering::Relaxed;
+        (
+            self.sampling_rate.load(Relaxed),
+            self.frame_duration.load(Relaxed),
+            self.channels.load(Relaxed),
+        )
+    }
 }
 
 /// One audio source played to several voice connections at once (Eris's `SharedStream`).
@@ -92,8 +120,10 @@ impl Default for SharedStream {
 
 /// What a frame tick does once the stream's lock is released.
 enum Tick {
-    Stop,
+    Stop(u64),
     Frame {
+        playback: u64,
+        delay: u64,
         connections: Vec<VoiceConnection>,
         timestamps: u32,
         speaking: Option<bool>,
@@ -106,9 +136,23 @@ impl SharedStream {
     /// converter of the machine; the player's errors are the stream's.
     pub fn new() -> Self {
         let converter = ConverterCommand::get();
+        let bitrate = Arc::new(std::sync::atomic::AtomicI32::new(BITRATE));
+        let audio = Arc::new(StreamAudio {
+            sampling_rate: std::sync::atomic::AtomicU32::new(SAMPLING_RATE),
+            frame_duration: std::sync::atomic::AtomicU32::new(FRAME_DURATION),
+            channels: std::sync::atomic::AtomicUsize::new(CHANNELS),
+        });
+        let (encoder_bitrate, encoder_audio) = (Arc::clone(&bitrate), Arc::clone(&audio));
         let piper = Piper::new(
             converter.cmd.clone(),
-            Arc::new(|| create_opus(SAMPLING_RATE, CHANNELS, BITRATE)),
+            Arc::new(move || {
+                let (rate, _, channels) = encoder_audio.get();
+                create_opus(
+                    rate,
+                    channels,
+                    encoder_bitrate.load(std::sync::atomic::Ordering::Relaxed),
+                )
+            }),
         );
         if !converter.libopus {
             piper.set_libopus(false);
@@ -116,6 +160,8 @@ impl SharedStream {
         let inner = Arc::new_cyclic(|me| StreamInner {
             me: me.clone(),
             piper,
+            bitrate,
+            audio,
             events: Emitter::default(),
             state: Mutex::new(StreamState {
                 connections: IndexMap::new(),
@@ -125,6 +171,8 @@ impl SharedStream {
                 current: None,
                 timer: None,
                 next_timer: 0,
+                playback: 0,
+                pipeline: None,
             }),
         });
         let weak = Arc::downgrade(&inner);
@@ -155,24 +203,56 @@ impl SharedStream {
         &self.inner.piper
     }
 
-    /// The sampling rate (48000).
-    pub fn sampling_rate(&self) -> u32 {
-        SAMPLING_RATE
-    }
-
-    /// The frame duration in milliseconds (20).
-    pub fn frame_duration(&self) -> u32 {
-        FRAME_DURATION
-    }
-
-    /// The channel count (2).
-    pub fn channels(&self) -> usize {
-        CHANNELS
-    }
-
-    /// The bitrate (64000).
+    /// The Opus bitrate of the next playback (Eris's `bitrate`, 64000 by default).
     pub fn bitrate(&self) -> i32 {
-        BITRATE
+        self.inner.bitrate.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Sets the Opus bitrate (Eris's writable `bitrate`): the encoder of the next playback uses
+    /// it; -1 is the highest rate and -1000 lets the encoder decide, as in libopus.
+    pub fn set_bitrate(&self, bitrate: i32) {
+        self.inner.bitrate.store(bitrate, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// The default sampling rate of the next playback and of its encoder (Eris's
+    /// `samplingRate`, 48000).
+    pub fn sampling_rate(&self) -> u32 {
+        self.inner.audio.get().0
+    }
+
+    /// Sets the default sampling rate (Eris's writable `samplingRate`).
+    pub fn set_sampling_rate(&self, rate: u32) {
+        self.inner
+            .audio
+            .sampling_rate
+            .store(rate, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// The default frame duration of the next playback, in milliseconds (Eris's `frameDuration`,
+    /// 20).
+    pub fn frame_duration(&self) -> u32 {
+        self.inner.audio.get().1
+    }
+
+    /// Sets the default frame duration (Eris's writable `frameDuration`).
+    pub fn set_frame_duration(&self, duration: u32) {
+        self.inner
+            .audio
+            .frame_duration
+            .store(duration, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// The channel count of the next playback and of its encoder (Eris's `channels`, 2).
+    pub fn channels(&self) -> usize {
+        self.inner.audio.get().2
+    }
+
+    /// Sets the channel count (Eris's writable `channels`).
+    pub fn set_channels(&self, channels: usize) {
+        self.inner
+            .audio
+            .channels
+            .store(channels, std::sync::atomic::Ordering::Relaxed);
     }
 
     /// The connections the stream plays to.
@@ -220,25 +300,47 @@ impl SharedStream {
             });
             (member.connection.clone(), member.ready_hook.is_some())
         };
-        if connection.ready() {
-            connection.set_speaking(u32::from(self.speaking()), 0);
-        } else if !hooked {
-            // Weak handles: the hook lives in the connection, which must not keep itself alive.
-            let weak = self.inner.me.clone();
-            let target = Arc::downgrade(&connection.inner);
-            let hook = connection.events().once(move |event| {
-                if !matches!(event, VoiceConnectionEvent::Ready) {
-                    return false;
-                }
-                if let (Some(inner), Some(target)) = (weak.upgrade(), target.upgrade()) {
-                    let speaking = SharedStream { inner }.speaking();
-                    VoiceConnection { inner: target }.set_speaking(u32::from(speaking), 0);
-                }
-                true
-            });
-            if let Some(member) = self.state().connections.get_mut(&connection.id()) {
-                member.ready_hook = Some(hook);
+        if hooked {
+            return connection;
+        }
+        // The hook is registered before readiness is read, so a connection turning ready on its
+        // own task in between still gets the speaking state (twice at worst, the same value).
+        // It runs once the connection's ready handling is done: the stream's state comes after
+        // the connection's own SPEAKING 0, so a stream that plays keeps speaking (Eris sends them
+        // in the other order, and its connection ends silent).
+        // Weak handles: the hook lives in the connection, which must not keep itself alive.
+        let weak = self.inner.me.clone();
+        let target = Arc::downgrade(&connection.inner);
+        let id = connection.id();
+        let hook = connection.events().once(move |event| {
+            if !matches!(event, VoiceConnectionEvent::Ready) {
+                return false;
             }
+            if let Some(inner) = weak.upgrade() {
+                let stream = SharedStream { inner };
+                // Spent: a later add of this connection, not ready again, hooks anew (Eris
+                // registers a once listener on every add).
+                if let Some(member) = stream.state().connections.get_mut(&id) {
+                    member.ready_hook = None;
+                }
+                if let Some(target) = target.upgrade() {
+                    VoiceConnection { inner: target }.set_speaking(u32::from(stream.speaking()), 0);
+                }
+            }
+            true
+        });
+        // Stored before readiness is read: the hook, if it fires from now on, clears it.
+        if let Some(member) = self.state().connections.get_mut(&id) {
+            member.ready_hook = Some(hook);
+        }
+        if connection.ready() {
+            connection.events().off(hook);
+            if let Some(member) = self.state().connections.get_mut(&id)
+                && member.ready_hook == Some(hook)
+            {
+                member.ready_hook = None;
+            }
+            connection.set_speaking(u32::from(self.speaking()), 0);
         }
         connection
     }
@@ -260,7 +362,8 @@ impl SharedStream {
     /// Plays a resource to every connection (Eris's `play`); a source the player cannot encode
     /// emits `error` "Unable to encode source".
     pub fn play(&self, source: AudioSource, options: PlayOptions) {
-        let options = options.resolved(SAMPLING_RATE, FRAME_DURATION, CHANNELS);
+        let (rate, duration, channels) = self.inner.audio.get();
+        let options = options.resolved(rate, duration, channels);
         if !self.inner.piper.encode(source, &options) {
             self.inner.events.emit(SharedStreamEvent::Error(Arc::new(Error::Voice(
                 "Unable to encode source".into(),
@@ -275,6 +378,11 @@ impl SharedStream {
                 ..PlaybackState::default()
             });
             st.playing = true;
+            st.playback += 1;
+            st.pipeline = Some(self.inner.piper.generation());
+            // A tick of an earlier playback, if one is pending, is cancelled: this one starts
+            // its own.
+            st.timer = None;
         }
         self.inner.events.emit(SharedStreamEvent::Start);
         self.send_next();
@@ -306,18 +414,34 @@ impl SharedStream {
 
     /// Stops the playback (Eris's `stopPlaying`); nothing when it already ended.
     pub fn stop_playing(&self) {
-        {
+        self.stop_playback(None);
+    }
+
+    /// Stops the playback, only if it is still `playback` when one is given (a tick that found
+    /// the end must not stop a playback started meanwhile).
+    fn stop_playback(&self, playback: Option<u64>) {
+        let pipeline = {
             let mut st = self.state();
-            if st.ended {
+            if st.ended || playback.is_some_and(|p| p != st.playback) {
                 return;
             }
+            st.playback += 1;
             st.ended = true;
             st.timer = None;
             st.current = None;
             st.playing = false;
+            st.pipeline.take()
+        };
+        match pipeline {
+            Some(generation) => {
+                self.inner.piper.stop(None, Some(generation));
+                self.inner.piper.reset_packets_of(generation);
+            }
+            None => {
+                self.inner.piper.stop(None, None);
+                self.inner.piper.reset_packets();
+            }
         }
-        self.inner.piper.stop(None, None);
-        self.inner.piper.reset_packets();
         self.set_speaking(false);
         self.inner.events.emit(SharedStreamEvent::End);
     }
@@ -371,8 +495,9 @@ impl SharedStream {
             if st.current.is_none() {
                 return;
             }
+            let playback = st.playback;
             if !piper.encoding() && piper.data_packet_count() == 0 {
-                Tick::Stop
+                Tick::Stop(playback)
             } else {
                 let connections: Vec<VoiceConnection> = st.connections.values().map(|m| m.connection.clone()).collect();
                 let current = st.current.as_mut().expect("checked");
@@ -413,7 +538,7 @@ impl SharedStream {
                 if stop {
                     Self::increment_timestamps(&connections, timestamps);
                     Self::increment_sequences(&connections);
-                    Tick::Stop
+                    Tick::Stop(playback)
                 } else {
                     if wait.is_none() {
                         current.play_time += duration;
@@ -422,8 +547,9 @@ impl SharedStream {
                         let due = current.start_time + current.paused_time + current.play_time - now();
                         u64::try_from(due.max(0)).unwrap_or(0)
                     });
-                    self.schedule(&mut st, delay);
                     Tick::Frame {
+                        playback,
+                        delay,
                         connections,
                         timestamps,
                         speaking,
@@ -433,13 +559,23 @@ impl SharedStream {
             }
         };
         match tick {
-            Tick::Stop => self.stop_playing(),
+            Tick::Stop(playback) => self.stop_playback(Some(playback)),
             Tick::Frame {
+                playback,
+                delay,
                 connections,
                 timestamps,
                 speaking,
                 packet,
             } => {
+                // A stop (or another play) from another thread since the tick was decided: this
+                // playback is over, and its frame is not sent (Eris's stop and tick never meet).
+                {
+                    let st = self.state();
+                    if st.current.is_none() || st.playback != playback {
+                        return;
+                    }
+                }
                 // The counters advance on every tick, before the frame is sent.
                 Self::increment_timestamps(&connections, timestamps);
                 Self::increment_sequences(&connections);
@@ -450,6 +586,13 @@ impl SharedStream {
                     for connection in connections.iter().filter(|c| c.ready()) {
                         connection.send_frame(&packet);
                     }
+                }
+                // The next tick is scheduled once this one is done, as Eris's _send schedules
+                // itself last: two ticks never overlap. Not for a playback stopped or replaced
+                // meanwhile.
+                let mut st = self.state();
+                if st.current.is_some() && st.playback == playback && st.timer.is_none() {
+                    self.schedule(&mut st, delay);
                 }
             }
         }

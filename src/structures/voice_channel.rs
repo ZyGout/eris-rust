@@ -36,10 +36,15 @@ structure! {
         pub status: Option<String>,
         /// When the current voice session started (Unix milliseconds).
         pub voice_start_time: Option<u64>,
+        /// When the last message of the text chat was pinned (Unix milliseconds): `None` until a
+        /// pin update, `Some(None)` when the last pin was removed. Eris sets `lastPinTimestamp`
+        /// only on a pin update for these channels.
+        pub last_pin_timestamp: Option<Option<u64>>,
     }
 }
 
 inherits!(VoiceChannel => GuildTextableChannel);
+display_id!(VoiceChannel);
 
 impl VoiceChannel {
     /// A voice channel from a payload.
@@ -56,6 +61,7 @@ impl VoiceChannel {
             video_quality_mode: None,
             status: None,
             voice_start_time: None,
+            last_pin_timestamp: None,
         };
         channel.update(data);
         channel
@@ -64,8 +70,9 @@ impl VoiceChannel {
     /// Applies a partial payload. `voice_start_time` is in seconds in the payload.
     pub fn update(&mut self, data: &Value) {
         self.base.update(data);
-        if let Some(position) = data.get("position").and_then(Value::as_i64) {
-            self.position = Some(position);
+        // `data.position !== undefined`: a null is stored too.
+        if json::has(data, "position") {
+            self.position = data.get("position").and_then(Value::as_i64);
         }
         if let Some(overwrites) = read_overwrites(data) {
             self.permission_overwrites = Some(overwrites);
@@ -89,27 +96,37 @@ impl VoiceChannel {
             self.status = json::string(data, "status");
         }
         if json::has(data, "voice_start_time") {
+            // Saturating: a value too large for milliseconds in a u64 must not panic.
             self.voice_start_time = json::uint(data, "voice_start_time")
                 .filter(|s| *s != 0)
-                .map(|s| s * 1000);
+                .map(|s| s.saturating_mul(1000));
         }
     }
 
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
-        self.base.json_fields(out, None);
-        out.opt("bitrate", self.bitrate.as_ref())
-            .opt("nsfw", self.nsfw.as_ref())
-            .put_json(
+        self.base.json_fields(out, self.last_pin_timestamp);
+        out.seen("bitrate", self.bitrate.as_ref(), self.received("bitrate"))
+            .seen("nsfw", self.nsfw.as_ref(), self.received("nsfw"))
+            .seen(
                 "permissionOverwrites",
-                self.permission_overwrites.as_ref().map_or(Value::Null, ToJson::to_json),
+                self.permission_overwrites.as_ref().map(ToJson::to_json).as_ref(),
+                self.received("permissionOverwrites"),
             )
-            .opt("position", self.position.as_ref())
-            .opt("rtcRegion", self.rtc_region.as_ref())
-            .opt("status", self.status.as_ref())
-            .opt("userLimit", self.user_limit.as_ref())
-            .opt("videoQualityMode", self.video_quality_mode.as_ref())
+            .seen("position", self.position.as_ref(), self.received("position"))
+            .seen("rtcRegion", self.rtc_region.as_ref(), self.received("rtcRegion"))
+            .seen("status", self.status.as_ref(), self.received("status"))
+            .seen("userLimit", self.user_limit.as_ref(), self.received("userLimit"))
+            .seen(
+                "videoQualityMode",
+                self.video_quality_mode.as_ref(),
+                self.received("videoQualityMode"),
+            )
             .put_json("voiceMembers", self.voice_members.to_json())
-            .opt("voiceStartTime", self.voice_start_time.as_ref());
+            .seen(
+                "voiceStartTime",
+                self.voice_start_time.as_ref(),
+                self.received("voiceStartTime"),
+            );
     }
 }
 

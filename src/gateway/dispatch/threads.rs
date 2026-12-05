@@ -24,7 +24,7 @@ impl Core<'_> {
     }
 
     pub(super) fn thread_create(&mut self, d: &Value) {
-        let thread = AnyThreadChannel::from_payload(d, self.client);
+        let thread = AnyThreadChannel::from_channel_payload(d, self.client);
         let Some(guild) = self.guild_of(d, "guild_id") else {
             self.debug(
                 format!(
@@ -58,7 +58,9 @@ impl Core<'_> {
                 self.debug(format!("Missing guild {} in THREAD_UPDATE", raw(d, "guild_id")), false);
                 return;
             };
-            let thread = guild.threads.add(AnyThreadChannel::from_payload(d, self.client), false);
+            let thread = guild
+                .threads
+                .add(AnyThreadChannel::from_channel_payload(d, self.client), false);
             self.client.inner.thread_guild_map.insert(id, guild.id);
             self.emit(Event::ThreadUpdate {
                 channel: thread,
@@ -208,6 +210,9 @@ impl Core<'_> {
                 self.client.users().update(user, self.client)?;
             }
             let user_id = added.get("user_id").cloned().unwrap_or(Value::Null);
+            // The member as updated here: Eris updates its one shared object, which a voice
+            // channel and an existing thread member hold too, so both copies are refreshed.
+            let mut updated = None;
             if let Some(guild) = &guild {
                 let ctx = self.member_ctx(guild);
                 if let Some(presence) = presence {
@@ -216,7 +221,9 @@ impl Core<'_> {
                         .and_then(|u| u.get("id"))
                         .cloned()
                         .unwrap_or(Value::Null);
-                    guild.members.update(&with(presence, "id", uid), ctx)?;
+                    let member = guild.members.update(&with(presence, "id", uid), ctx)?;
+                    guild.sync_voice_member(&member);
+                    updated = Some(member);
                 }
                 if let Some(member) = json::non_null(added, "member") {
                     let uid = member
@@ -224,11 +231,21 @@ impl Core<'_> {
                         .and_then(|u| u.get("id"))
                         .cloned()
                         .unwrap_or(Value::Null);
-                    guild.members.update(&with(member, "id", uid), ctx)?;
+                    let member = guild.members.update(&with(member, "id", uid), ctx)?;
+                    guild.sync_voice_member(&member);
+                    updated = Some(member);
                 }
             }
             let data = with(&with(added, "thread_id", id_value(id)), "id", user_id);
-            added_members.push(members.update(&data, self.client)?);
+            let mut thread_member = members.update(&data, self.client)?;
+            if let Some(member) = updated
+                && thread_member.guild_member.as_ref().is_some_and(|m| m.id == member.id)
+            {
+                thread_member = members
+                    .modify(&thread_member.id, |t| t.guild_member = Some(member))
+                    .unwrap_or(thread_member);
+            }
+            added_members.push(thread_member);
         }
         let removed_members = json::typed::<Vec<UserId>>(d, "removed_member_ids")
             .unwrap_or_default()

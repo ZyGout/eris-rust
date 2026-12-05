@@ -19,6 +19,7 @@ structure! {
 }
 
 inherits!(PublicThreadChannel => ThreadChannel);
+display_id!(PublicThreadChannel);
 
 impl PublicThreadChannel {
     /// A public thread from a payload.

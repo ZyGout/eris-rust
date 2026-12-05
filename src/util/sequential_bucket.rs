@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde::Serialize;
 
 use crate::util::latency::{LatencyRef, now_ms};
+use crate::util::serial::Serial;
 
 /// A queued job: called with the [`Done`] handle it must call when its request is over.
 pub type Job = Box<dyn FnOnce(Done) + Send + 'static>;
@@ -54,9 +55,16 @@ impl State {
 
 /// A per-route REST rate limit bucket: requests run one after the other, each waiting for the
 /// previous one to call its [`Done`], and wait for the reset time once the tokens are used.
+///
+/// Its timers are Tokio tasks: a bucket that has to wait needs a Tokio runtime. A job must not
+/// panic.
 pub struct SequentialBucket {
     state: Mutex<State>,
     latency_ref: Arc<Mutex<LatencyRef>>,
+    /// Releases run one at a time: a job whose `Done` is dropped at once (a task dropped as the
+    /// runtime shuts down) releases from inside the release that started it, and asks it for
+    /// one more round instead of nesting a call per queued job.
+    releases: Serial,
 }
 
 impl fmt::Debug for SequentialBucket {
@@ -69,32 +77,77 @@ impl fmt::Debug for SequentialBucket {
             .field("reset", &s.counters.reset)
             .field("processing", &!matches!(s.processing, Processing::Idle))
             .field("last", &s.counters.last)
+            .field(
+                "latency_ref",
+                &*self.latency_ref.lock().unwrap_or_else(PoisonError::into_inner),
+            )
             .finish()
     }
 }
 
-/// The handle a job calls when its request is over, so the bucket goes on.
-pub struct Done(Arc<SequentialBucket>);
+/// The handle a job calls when its request is over, so the bucket goes on. Dropping it without
+/// calling it (a request future cancelled, or a panic while it ran) lets the bucket go on too, so
+/// a route is never blocked for good.
+pub struct Done(Option<Arc<SequentialBucket>>);
 
 impl Done {
     /// Lets the bucket run its next request (Eris's callback given to queued functions).
-    pub fn call(self) {
-        let more = {
-            let mut s = self.0.lock();
-            if s.queue.is_empty() {
-                s.set_processing(Processing::Idle);
-                false
-            } else {
-                true
+    pub fn call(mut self) {
+        if let Some(bucket) = self.0.take() {
+            Self::release(&bucket);
+        }
+    }
+
+    fn release(bucket: &Arc<SequentialBucket>) {
+        bucket.releases.run(|| {
+            let more = {
+                let mut s = bucket.lock();
+                if s.queue.is_empty() {
+                    s.set_processing(Processing::Idle);
+                    false
+                } else {
+                    true
+                }
+            };
+            if more {
+                bucket.check(true);
             }
-        };
-        if more {
-            self.0.check(true);
+        });
+    }
+}
+
+impl Drop for Done {
+    fn drop(&mut self) {
+        if let Some(bucket) = self.0.take() {
+            Self::release(&bucket);
         }
     }
 }
 
 impl SequentialBucket {
+    /// The latency reference (Eris's `latencyRef`).
+    pub fn latency_ref(&self) -> Arc<Mutex<LatencyRef>> {
+        Arc::clone(&self.latency_ref)
+    }
+
+    /// The JSON form of the bucket as Eris's handler writes it: its counters, whether it is
+    /// processing, and its latency reference.
+    pub fn to_json(&self) -> serde_json::Value {
+        let (counters, processing) = {
+            let s = self.lock();
+            (s.counters, !matches!(s.processing, Processing::Idle))
+        };
+        let latency_ref = self.latency_ref.lock().unwrap_or_else(PoisonError::into_inner).clone();
+        serde_json::json!({
+            "limit": counters.limit,
+            "remaining": counters.remaining,
+            "reset": counters.reset,
+            "processing": processing,
+            "latencyRef": latency_ref,
+            "last": counters.last,
+        })
+    }
+
     /// A bucket with `limit` requests per interval, spaced by the latency of `latency_ref`
     /// (Eris's default reference has a latency of 0).
     pub fn new(limit: u64, latency_ref: Option<Arc<Mutex<LatencyRef>>>) -> Arc<Self> {
@@ -102,7 +155,7 @@ impl SequentialBucket {
             state: Mutex::new(State {
                 counters: BucketState {
                     limit,
-                    remaining: limit as i64,
+                    remaining: i64::try_from(limit).unwrap_or(i64::MAX),
                     reset: 0,
                     last: 0,
                 },
@@ -111,6 +164,7 @@ impl SequentialBucket {
                 next_timer: 0,
             }),
             latency_ref: latency_ref.unwrap_or_else(|| Arc::new(Mutex::new(LatencyRef::with_latency(0)))),
+            releases: Serial::default(),
         })
     }
 
@@ -163,7 +217,7 @@ impl SequentialBucket {
             self.next_job(&mut s, override_, offset)
         };
         if let Some(job) = job {
-            job(Done(Arc::clone(self)));
+            job(Done(Some(Arc::clone(self))));
         }
     }
 
@@ -180,7 +234,7 @@ impl SequentialBucket {
         let now = now_ms();
         if s.counters.reset == 0 || s.counters.reset < now - offset {
             s.counters.reset = now - offset;
-            s.counters.remaining = s.counters.limit as i64;
+            s.counters.remaining = i64::try_from(s.counters.limit).unwrap_or(i64::MAX);
         }
         s.counters.last = now;
         if s.counters.remaining <= 0 {
@@ -201,7 +255,7 @@ impl SequentialBucket {
                     me.next_job(&mut s, true, offset)
                 };
                 if let Some(job) = job {
-                    job(Done(Arc::clone(&me)));
+                    job(Done(Some(Arc::clone(&me))));
                 }
             });
             s.set_processing(Processing::Waiting { id, timer });
@@ -281,6 +335,19 @@ mod tests {
         held.lock().unwrap().take().unwrap().call();
         assert!(!b.processing(), "idle once the queue is empty");
         assert_eq!(b.state().remaining, 3);
+        // A job that drops its handle (its request cancelled or panicked) does not block the
+        // bucket: the next job runs.
+        for _ in 0..2 {
+            let ran = Arc::clone(&ran);
+            b.queue(
+                Box::new(move |done: Done| {
+                    ran.fetch_add(1, Ordering::SeqCst);
+                    drop(done);
+                }),
+                false,
+            );
+        }
+        assert_eq!((ran.load(Ordering::SeqCst), b.queued(), b.processing()), (4, 0, false));
     }
 
     // parity: SequentialBucket.queue:short-unshift
@@ -333,10 +400,37 @@ mod tests {
     #[tokio::test]
     async fn debug_shows_public_fields() {
         let b = SequentialBucket::new(2, None);
-        assert_eq!(
-            format!("{b:?}"),
-            "SequentialBucket { limit: 2, remaining: 2, reset: 0, processing: false, last: 0 }"
+        // Eris's latencyRef is a public property, shown too.
+        assert!(
+            format!("{b:?}").starts_with(
+                "SequentialBucket { limit: 2, remaining: 2, reset: 0, processing: false, last: 0, latency_ref: LatencyRef { latency: 0,"
+            ),
+            "{b:?}"
         );
+        assert_eq!(b.latency_ref().lock().unwrap().latency, 0);
+        let json = b.to_json();
+        assert_eq!(
+            (json["processing"].clone(), json["latencyRef"]["latency"].clone()),
+            (false.into(), 0.into())
+        );
+        // A limit too large for remaining saturates instead of going negative (which would hang
+        // the route): the refill gives i64::MAX, and the job runs.
+        b.update(|s| {
+            s.limit = u64::MAX;
+            s.remaining = 0;
+            s.reset = 0;
+        });
+        let ran = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let flag = Arc::clone(&ran);
+        b.queue(
+            Box::new(move |done: Done| {
+                flag.store(true, std::sync::atomic::Ordering::SeqCst);
+                done.call();
+            }),
+            false,
+        );
+        assert!(ran.load(std::sync::atomic::Ordering::SeqCst));
+        assert_eq!(b.state().remaining, i64::MAX - 1);
     }
 
     /// Jobs queued from other threads while reset timers fire never run two at a time, and
@@ -384,5 +478,35 @@ mod tests {
         }
         assert_eq!(finished.load(Ordering::SeqCst), 600, "every job ran");
         assert_eq!(overlaps.load(Ordering::SeqCst), 0, "never two jobs at once");
+    }
+}
+
+#[cfg(test)]
+mod release_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn jobs_that_end_at_once_are_released_without_nesting() {
+        // As the runtime shuts down, each queued job's task is dropped at once with its Done:
+        // the releases follow one another instead of nesting one call per queued job.
+        let bucket = SequentialBucket::new(u64::MAX, None);
+        let held = Arc::new(Mutex::new(None));
+        let keep = Arc::clone(&held);
+        bucket.queue(Box::new(move |done| *keep.lock().unwrap() = Some(done)), false);
+        let ran = Arc::new(AtomicUsize::new(0));
+        for _ in 0..50_000 {
+            let ran = Arc::clone(&ran);
+            bucket.queue(
+                Box::new(move |done| {
+                    ran.fetch_add(1, Ordering::SeqCst);
+                    drop(done);
+                }),
+                false,
+            );
+        }
+        drop(held.lock().unwrap().take());
+        assert_eq!(ran.load(Ordering::SeqCst), 50_000);
+        assert_eq!(bucket.queued(), 0);
     }
 }

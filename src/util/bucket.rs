@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use crate::util::latency::{LatencyRef, now_ms};
+use crate::util::serial::Serial;
 
 /// A queued callback.
 pub type Callback = Box<dyn FnOnce() + Send + 'static>;
@@ -34,6 +35,10 @@ pub struct BucketOptions {
 }
 
 /// A token bucket.
+///
+/// Its timers are Tokio tasks: a bucket that has to wait needs a Tokio runtime (the client's
+/// methods run inside one). A callback must not panic: the panic goes up through the call that
+/// ran it, and the callbacks taken in the same round do not run.
 pub struct Bucket {
     /// The maximum number of callbacks per interval.
     pub token_limit: u64,
@@ -43,6 +48,9 @@ pub struct Bucket {
     pub reserved_tokens: u64,
     latency_ref: Arc<Mutex<LatencyRef>>,
     state: Mutex<State>,
+    /// Eris runs the callbacks in queue order on its one thread, so two checks on two threads
+    /// must not interleave theirs: a check that finds another running asks it for one more round.
+    checks: Serial,
 }
 
 impl fmt::Debug for Bucket {
@@ -56,6 +64,7 @@ impl fmt::Debug for Bucket {
             .field("last_reset", &s.last_reset)
             .field("tokens", &s.tokens)
             .field("last_send", &s.last_send)
+            .field("latency", &self.latency())
             .finish()
     }
 }
@@ -77,7 +86,13 @@ impl Bucket {
                 timeout: None,
                 queue: VecDeque::new(),
             }),
+            checks: Serial::default(),
         })
+    }
+
+    /// The latency reference (Eris's `latencyRef`).
+    pub fn latency_ref(&self) -> Arc<Mutex<LatencyRef>> {
+        Arc::clone(&self.latency_ref)
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, State> {
@@ -118,8 +133,13 @@ impl Bucket {
         self.check();
     }
 
-    /// Runs the callbacks the tokens allow, then re-arms a timer when callbacks remain.
+    /// Runs the callbacks the tokens allow, then re-arms a timer when callbacks remain. The
+    /// callbacks run in queue order, one check at a time.
     pub fn check(self: &Arc<Self>) {
+        self.checks.run(|| self.check_once());
+    }
+
+    fn check_once(self: &Arc<Self>) {
         let latency = self.latency();
         let mut run_now = Vec::new();
         {
@@ -128,8 +148,12 @@ impl Bucket {
                 return;
             }
             let limit = self.token_limit;
-            let window = self.interval as i64 + limit as i64 * latency;
-            if s.last_reset + window < now_ms() {
+            // Saturating: an interval or limit too large for an i64 means "never refill", not a
+            // negative window.
+            let window = i64::try_from(self.interval)
+                .unwrap_or(i64::MAX)
+                .saturating_add(i64::try_from(limit).unwrap_or(i64::MAX).saturating_mul(latency));
+            if s.last_reset.saturating_add(window) < now_ms() {
                 s.last_reset = now_ms();
                 s.tokens = s.tokens.saturating_sub(limit);
             }
@@ -197,7 +221,7 @@ mod tests {
         assert_eq!((b.tokens(), b.last_reset(), b.last_send()), (0, 0, 0));
         assert_eq!(
             format!("{b:?}"),
-            "Bucket { token_limit: 5, interval: 1000, reserved_tokens: 0, last_reset: 0, tokens: 0, last_send: 0 }"
+            "Bucket { token_limit: 5, interval: 1000, reserved_tokens: 0, last_reset: 0, tokens: 0, last_send: 0, latency: 0 }"
         );
     }
 
@@ -266,5 +290,62 @@ mod tests {
         assert!(b.last_send() > now_ms());
         tokio::time::sleep(Duration::from_millis(150)).await;
         assert_eq!(*log.lock().unwrap(), vec![1, 2]);
+    }
+}
+
+#[cfg(test)]
+mod ordering_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[tokio::test]
+    async fn a_callback_that_queues_again_neither_deadlocks_nor_loses_it() {
+        // Callbacks run one check at a time; a callback queueing another (a check from inside)
+        // asks the running check for another round instead of waiting for itself.
+        let b = Bucket::new(10, 1000, BucketOptions::default());
+        let order = Arc::new(Mutex::new(Vec::new()));
+        let ran = Arc::new(AtomicUsize::new(0));
+        let (inner_b, inner_order, inner_ran) = (Arc::clone(&b), Arc::clone(&order), Arc::clone(&ran));
+        b.queue(
+            Box::new(move || {
+                inner_order.lock().unwrap().push(1);
+                inner_ran.fetch_add(1, Ordering::SeqCst);
+                let (o, r) = (Arc::clone(&inner_order), Arc::clone(&inner_ran));
+                inner_b.queue(
+                    Box::new(move || {
+                        o.lock().unwrap().push(2);
+                        r.fetch_add(1, Ordering::SeqCst);
+                    }),
+                    false,
+                );
+            }),
+            false,
+        );
+        assert_eq!(ran.load(Ordering::SeqCst), 2);
+        assert_eq!(*order.lock().unwrap(), vec![1, 2]);
+    }
+}
+
+#[cfg(test)]
+mod saturation_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[tokio::test]
+    async fn an_interval_too_large_for_an_i64_never_refills() {
+        // u64::MAX as "never refill": one token, then the bucket waits, instead of a negative
+        // window that refills at every check.
+        let b = Bucket::new(1, u64::MAX, BucketOptions::default());
+        let ran = Arc::new(AtomicUsize::new(0));
+        for _ in 0..3 {
+            let ran = Arc::clone(&ran);
+            b.queue(
+                Box::new(move || {
+                    ran.fetch_add(1, Ordering::SeqCst);
+                }),
+                false,
+            );
+        }
+        assert_eq!(ran.load(Ordering::SeqCst), 1);
     }
 }

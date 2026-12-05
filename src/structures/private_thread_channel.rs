@@ -17,6 +17,7 @@ structure! {
 }
 
 inherits!(PrivateThreadChannel => ThreadChannel);
+display_id!(PrivateThreadChannel);
 
 impl PrivateThreadChannel {
     /// A private thread from a payload.

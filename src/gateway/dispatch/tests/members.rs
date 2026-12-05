@@ -302,6 +302,61 @@ async fn voice_state_update() {
     assert!(!w.channel(201).voice_members().unwrap().has(&UserId::new(11)));
 }
 
+#[tokio::test]
+async fn voice_members_follow_member_updates() {
+    // Eris's voice channel holds the very Member of guild.members: its updates show there.
+    let mut w = world();
+    let in_voice = |w: &World| w.channel(201).voice_members().unwrap().get(&UserId::new(11)).unwrap();
+    assert!(in_voice(&w).nick.is_none());
+    w.dispatch(
+        "GUILD_MEMBER_UPDATE",
+        json!({ "guild_id": "100", "user": { "id": "11", "username": "u11", "discriminator": "0" }, "roles": [], "nick": "talker" }),
+    );
+    assert_eq!(in_voice(&w).nick.as_deref(), Some("talker"));
+    w.dispatch(
+        "PRESENCE_UPDATE",
+        json!({ "guild_id": "100", "user": { "id": "11" }, "status": "dnd", "activities": [], "client_status": {} }),
+    );
+    assert_eq!(in_voice(&w).status, Some(crate::types::presence::Status::Dnd));
+    // The member of a message.
+    w.dispatch(
+        "MESSAGE_CREATE",
+        json!({
+            "id": "950", "channel_id": "200", "guild_id": "100", "content": "hi", "type": 0,
+            "author": { "id": "11", "username": "u11", "discriminator": "0" },
+            "member": { "roles": [], "nick": "chatty", "joined_at": "2024-01-01T00:00:00.000Z" },
+            "timestamp": "2024-06-01T12:00:00.000Z", "mentions": [], "mention_roles": [], "attachments": [], "embeds": [],
+        }),
+    );
+    assert_eq!(in_voice(&w).nick.as_deref(), Some("chatty"));
+    // The member of a thread member, added once, then again while cached: the thread member's
+    // own copy follows too.
+    let added = |nick: &str| {
+        json!({
+            "id": "300", "guild_id": "100", "member_count": 1,
+            "added_members": [{
+                "user_id": "11", "join_timestamp": "2024-06-01T12:00:00.000Z", "flags": 0,
+                "member": { "user": { "id": "11", "username": "u11", "discriminator": "0" }, "roles": [], "nick": nick, "joined_at": "2024-01-01T00:00:00.000Z" },
+            }],
+        })
+    };
+    w.dispatch("THREAD_MEMBERS_UPDATE", added("threaded"));
+    assert_eq!(in_voice(&w).nick.as_deref(), Some("threaded"));
+    w.dispatch("THREAD_MEMBERS_UPDATE", added("renamed"));
+    assert_eq!(in_voice(&w).nick.as_deref(), Some("renamed"));
+    let thread_member = w
+        .channel(300)
+        .as_thread()
+        .unwrap()
+        .members
+        .get(&UserId::new(11))
+        .unwrap();
+    assert_eq!(
+        thread_member.guild_member.as_ref().unwrap().nick.as_deref(),
+        Some("renamed")
+    );
+}
+
 // parity: Shard.wsEvent:VOICE_STATE_UPDATE-join, Shard.wsEvent:VOICE_STATE_UPDATE-leave, Shard.wsEvent:VOICE_STATE_UPDATE-same-channel, Shard.wsEvent:VOICE_STATE_UPDATE-state-same, Shard.wsEvent:VOICE_STATE_UPDATE-old-not-voice, Shard.wsEvent:VOICE_STATE_UPDATE-new-not-voice
 #[tokio::test]
 async fn voice_channel_moves() {
@@ -372,4 +427,22 @@ async fn voice_state_of_uncached_members() {
     assert!(debugs(&events).contains(&("VOICE_STATE_UPDATE member null but in channel: 13".to_string(), Some(0))));
     assert_eq!(voice(&events), vec!["join 13 201", "state 13 mute=false"]);
     assert!(!w.channel(202).voice_members().unwrap().has(&UserId::new(13)));
+}
+
+#[tokio::test]
+async fn a_partial_user_leaves_a_member_whose_user_left_the_cache_intact() {
+    // Eris updates the member's own User: a presence's `{ id }` changes nothing, and the user
+    // cache (here without that user, as after an eviction) is left alone.
+    let mut w = world();
+    let id = UserId::new(11);
+    let before = w.guild().members.get(&id).unwrap().user.clone().unwrap();
+    assert!(!before.username.is_empty());
+    w.client.users().remove(&id);
+    w.dispatch(
+        "PRESENCE_UPDATE",
+        json!({ "guild_id": "100", "user": { "id": "11" }, "status": "idle", "activities": [], "client_status": {} }),
+    );
+    let member = w.guild().members.get(&id).unwrap();
+    assert_eq!(member.user.as_ref().unwrap().username, before.username);
+    assert!(!w.client.users().has(&id), "not put back into the cache");
 }

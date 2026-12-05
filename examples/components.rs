@@ -102,6 +102,7 @@ async fn send_selects(client: &Client, message: &Message) -> eris_rust::Result<(
         options: Some(options),
         min_values: Some(1),
         max_values: Some(1),
+        disabled: Some(false), // Whether the select menu is disabled (false by default)
         ..SelectMenu::default()
     });
     let channels = Component::ChannelSelect(SelectMenu {
@@ -115,6 +116,7 @@ async fn send_selects(client: &Client, message: &Message) -> eris_rust::Result<(
         }]),
         min_values: Some(1),
         max_values: Some(1),
+        disabled: Some(false),
         ..SelectMenu::default()
     });
     let content = AdvancedMessageContent {

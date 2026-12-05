@@ -38,13 +38,17 @@ pub struct MessageInteractionMetadata {
     #[serde(rename = "type")]
     pub kind: Option<InteractionType>,
     /// The user who triggered it.
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "Option::is_none", serialize_with = "user_json")]
     pub user: Option<Arc<User>>,
     /// The original response, for followup messages.
     #[serde(rename = "originalResponseMessageID", skip_serializing_if = "Option::is_none")]
     pub original_response_message_id: Option<MessageId>,
     /// The user a user command was run on.
-    #[serde(skip)]
+    #[serde(
+        rename = "targetUser",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "user_json"
+    )]
     pub target_user: Option<Arc<User>>,
     /// The message a message command was run on.
     #[serde(rename = "targetMessageID", skip_serializing_if = "Option::is_none")]
@@ -55,6 +59,14 @@ pub struct MessageInteractionMetadata {
     /// The interaction that opened the modal, for modal submits.
     #[serde(rename = "triggeringInteractionMetadata", skip_serializing_if = "Option::is_none")]
     pub triggering_interaction_metadata: Option<Box<MessageInteractionMetadata>>,
+}
+
+/// A user of the metadata in its JSON form (`User.toJSON`, as `JSON.stringify` writes it in Eris).
+fn user_json<S: serde::Serializer>(user: &Option<Arc<User>>, serializer: S) -> std::result::Result<S::Ok, S::Error> {
+    match user {
+        Some(user) => user.to_json().serialize(serializer),
+        None => serializer.serialize_none(),
+    }
 }
 
 /// Eris's `parseInteractionMetadata`.
@@ -230,7 +242,22 @@ structure! {
         pub thread: Option<Box<AnyChannel>>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included). The
+/// mentions come with `content`; the nonce is read by the constructor only.
+const SEEN: &[json::SeenKey] = &[
+    ("activity", "activity", false),
+    ("application", "application", false),
+    ("attachments", "attachments", false),
+    ("content", "content", false),
+    ("embeds", "embeds", false),
+    ("nonce", "nonce", true),
+    ("position", "position", false),
+    ("sharedClientTheme", "shared_client_theme", false),
+    ("tts", "tts", false),
+];
 
 display_id!(Message);
 
@@ -306,7 +333,8 @@ impl Message {
                             o.insert("user".into(), raw.clone());
                         }
                     }
-                    g.members
+                    let member = g
+                        .members
                         .update(
                             &m,
                             MemberCtx {
@@ -314,7 +342,9 @@ impl Message {
                                 guild: Some((g.id, &g.voice_states)),
                             },
                         )
-                        .ok()
+                        .ok()?;
+                    g.sync_voice_member(&member);
+                    Some(member)
                 }),
                 None => author.as_ref().and_then(|a| g.members.get(&a.id)),
             },
@@ -367,13 +397,16 @@ impl Message {
             shared_client_theme: None,
             thread: None,
             client: client.handle(),
+            seen: json::Seen::default(),
         };
+        message.seen.note_table(data, SEEN, true);
         message.update(data, client);
         message
     }
 
     /// Applies a partial payload (also used by `MESSAGE_UPDATE`).
     pub fn update(&mut self, data: &Value, client: &Client) {
+        self.seen.note_table(data, SEEN, false);
         let guild = self.guild_id.and_then(|g| client.guilds().get(&g));
         let channel_guild = client
             .get_channel(self.channel_id)
@@ -394,13 +427,15 @@ impl Message {
                         if let Some(o) = member.as_object_mut() {
                             o.insert("id".into(), Value::String(user.id.to_string()));
                         }
-                        let _ = g.members.update(
+                        if let Ok(member) = g.members.update(
                             &member,
                             MemberCtx {
                                 client,
                                 guild: Some((g.id, &g.voice_states)),
                             },
-                        );
+                        ) {
+                            g.sync_voice_member(&member);
+                        }
                     }
                     Some(user)
                 })
@@ -468,11 +503,7 @@ impl Message {
         }
         for r in data.get("reactions").and_then(Value::as_array).into_iter().flatten() {
             let emoji = r.get("emoji").cloned().unwrap_or(Value::Null);
-            let name = json::string(&emoji, "name").unwrap_or_default();
-            let key = match json::uint(&emoji, "id") {
-                Some(id) => format!("{name}:{id}"),
-                None => name,
-            };
+            let key = reaction_key(&emoji);
             if let Ok(reaction) = serde_json::from_value::<Reaction>(r.clone()) {
                 self.reactions.insert(key, Reaction { kind: None, ..reaction });
             }
@@ -529,6 +560,7 @@ impl Message {
                             guild: Some((g.id, &g.voice_states)),
                         },
                     ) {
+                        g.sync_voice_member(&member);
                         c.set((*member).clone());
                     }
                 }
@@ -550,6 +582,7 @@ impl Message {
                             id.parse()
                                 .ok()
                                 .and_then(|id| client.get_channel(id))
+                                .map(AnyChannel::without_messages)
                                 .unwrap_or_else(|| AnyChannel::Unknown(Channel::new(ch, client)))
                         })
                         .collect(),
@@ -579,10 +612,12 @@ impl Message {
                 .and_then(|i| client.thread_guild_id(i))
                 .and_then(|g| client.guilds().get(&g));
             self.thread = Some(Box::new(match (cached, id) {
-                (Some(g), Some(i)) if g.threads.has(&i) => {
-                    let t = g.threads.modify(&i, |t| t.update(thread)).expect("checked above");
-                    AnyChannel::from((*t).clone())
-                }
+                // The thread can leave the cache between the lookup and the update (another shard
+                // task handles THREAD_DELETE), so a failed update falls back to the payload.
+                (Some(g), Some(i)) => match g.threads.modify(&i, |t| t.update(thread)) {
+                    Some(t) => AnyChannel::from((*t).clone()).without_messages(),
+                    None => AnyChannel::from_payload(thread, client),
+                },
                 _ => AnyChannel::from_payload(thread, client),
             }));
         }
@@ -670,44 +705,49 @@ impl ToJson for Message {
     fn to_json(&self) -> Value {
         let users = |list: &[Arc<User>]| Value::Array(list.iter().map(|u| u.to_json()).collect());
         let mut out = JsonOut::with_id(self.id.get());
-        match &self.referenced_message {
-            ReferencedMessage::NotReceived => {}
-            ReferencedMessage::Deleted => {
-                out.put_json("referencedMessage", Value::Null);
-            }
-            ReferencedMessage::Message(m) => {
-                out.put_json("referencedMessage", m.to_json());
-            }
-        }
-        if let Some(thread) = &self.thread {
-            out.put_json("thread", thread.to_json());
-        }
-        out.opt("activity", self.activity.as_ref())
-            .opt("application", self.application.as_ref())
-            .put("attachments", &self.attachments)
-            .put_json("author", self.author.as_ref().map_or(Value::Null, |u| u.to_json()))
+        // In Eris's order: referencedMessage after reactions, thread after stickerItems.
+        let referenced = match &self.referenced_message {
+            ReferencedMessage::NotReceived => None,
+            ReferencedMessage::Deleted => Some(Value::Null),
+            ReferencedMessage::Message(m) => Some(m.to_json()),
+        };
+        let thread = self.thread.as_ref().map(|t| t.to_json());
+        let r = |key| self.seen.has_json(SEEN, key);
+        // The mentions are assigned with the content only.
+        let mentions = r("content").then(|| users(&self.mentions));
+        out.seen("activity", self.activity.as_ref(), r("activity"))
+            .seen("application", self.application.as_ref(), r("application"))
+            .seen("attachments", r("attachments").then_some(&self.attachments), false)
+            // Assigned only from a truthy `author`.
+            .opt("author", self.author.as_ref().map(|u| u.to_json()).as_ref())
             .opt("call", self.call.as_ref())
             .put("content", &self.content)
             .opt("editedTimestamp", self.edited_timestamp.as_ref())
-            .put("embeds", &self.embeds)
+            .seen("embeds", r("embeds").then_some(&self.embeds), false)
             .put("flags", &self.flags)
             .opt("guildID", self.guild_id.as_ref())
             .put("interactionMetadata", &self.interaction_metadata)
             .put_json("member", self.member.as_ref().map_or(Value::Null, |m| m.to_json()))
-            .put("mentionEveryone", &self.mention_everyone)
-            .put_json("mentions", users(&self.mentions))
+            .seen("mentionEveryone", r("content").then_some(&self.mention_everyone), false)
+            .seen("mentions", mentions.as_ref(), false)
             .put("messageReference", &self.message_reference)
-            .opt("nonce", self.nonce.as_ref())
+            .seen("nonce", self.nonce.as_ref(), r("nonce"))
             .opt("pinned", self.pinned.as_ref())
             .opt("poll", self.poll.as_ref())
-            .opt("position", self.position.as_ref())
+            .seen("position", self.position.as_ref(), r("position"))
             .put("reactions", &self.reactions)
-            .put("roleMentions", &self.role_mentions)
+            .seen("referencedMessage", referenced.as_ref(), false)
+            .seen("roleMentions", r("content").then_some(&self.role_mentions), false)
             .opt("roleSubscriptionData", self.role_subscription_data.as_ref())
-            .opt("sharedClientTheme", self.shared_client_theme.as_ref())
+            .seen(
+                "sharedClientTheme",
+                self.shared_client_theme.as_ref(),
+                r("sharedClientTheme"),
+            )
             .opt("stickerItems", self.sticker_items.as_ref())
+            .opt("thread", thread.as_ref())
             .put("timestamp", &self.timestamp)
-            .opt("tts", self.tts.as_ref())
+            .seen("tts", self.tts.as_ref(), r("tts"))
             .put("type", &self.kind)
             .opt("webhookID", self.webhook_id.as_ref())
             .build()
@@ -732,5 +772,20 @@ impl FromPayload for Message {
     }
     fn apply(&mut self, data: &Value, client: &Client) {
         self.update(data, client);
+    }
+}
+
+/// The key of a reaction in a message's reactions: `name:id` for a custom emoji, the name for a
+/// unicode one. The name is written like a JavaScript template literal writes it, so a deleted
+/// custom emoji (`name: null`) gives `null:<id>` as in Eris.
+pub(crate) fn reaction_key(emoji: &Value) -> String {
+    let name = match emoji.get("name") {
+        Some(Value::String(name)) => name.as_str(),
+        Some(Value::Null) => "null",
+        Some(_) | None => "undefined",
+    };
+    match json::id::<crate::id::EmojiId>(emoji, "id") {
+        Some(id) => format!("{name}:{id}"),
+        None => name.to_string(),
     }
 }

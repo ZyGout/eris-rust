@@ -13,6 +13,7 @@ use crate::rest::RequestFiles;
 use crate::structures::category_channel::CategoryChannel;
 use crate::structures::channel::AnyChannel;
 use crate::structures::dm_channel::DmChannel;
+use crate::structures::forum_channel::ForumChannel;
 use crate::structures::group_channel::GroupChannel;
 use crate::structures::guild_channel::GuildChannel;
 use crate::structures::guild_textable_channel::GuildTextableChannel;
@@ -20,6 +21,9 @@ use crate::structures::invite::Invite;
 use crate::structures::media_channel::MediaChannel;
 use crate::structures::message::Message;
 use crate::structures::news_channel::NewsChannel;
+use crate::structures::news_thread_channel::NewsThreadChannel;
+use crate::structures::private_thread_channel::PrivateThreadChannel;
+use crate::structures::public_thread_channel::PublicThreadChannel;
 use crate::structures::stage_channel::StageChannel;
 use crate::structures::stage_instance::StageInstance;
 use crate::structures::text_channel::TextChannel;
@@ -74,19 +78,27 @@ pub trait Pinnable {
     fn unpin_message(&self, message_id: MessageId) -> impl Future<Output = Result<()>> + Send;
 }
 
-/// Implements the channel traits with the inherent methods of the same names.
+/// Implements the channel traits with the inherent methods of the same names, those of the
+/// type itself or, `via` a parent, those its subclasses inherit through `Deref` (index.d.ts
+/// classes inherit the interfaces of the class they extend).
 macro_rules! channel_traits {
     (invitable $name:ident) => {
+        channel_traits!(invitable $name via $name);
+    };
+    (invitable $name:ident via $parent:ident) => {
         impl Invitable for $name {
             async fn create_invite(&self, options: CreateChannelInviteOptions, reason: Option<&str>) -> Result<Invite> {
-                $name::create_invite(self, options, reason).await
+                $parent::create_invite(self, options, reason).await
             }
             async fn get_invites(&self) -> Result<Vec<Invite>> {
-                $name::get_invites(self).await
+                $parent::get_invites(self).await
             }
         }
     };
     (permissionable $name:ident) => {
+        channel_traits!(permissionable $name via $name);
+    };
+    (permissionable $name:ident via $parent:ident) => {
         impl Permissionable for $name {
             async fn edit_permission(
                 &self,
@@ -96,23 +108,26 @@ macro_rules! channel_traits {
                 kind: PermissionOverwriteType,
                 reason: Option<&str>,
             ) -> Result<()> {
-                $name::edit_permission(self, overwrite_id, allow, deny, kind, reason).await
+                $parent::edit_permission(self, overwrite_id, allow, deny, kind, reason).await
             }
             async fn delete_permission(&self, overwrite_id: Snowflake, reason: Option<&str>) -> Result<()> {
-                $name::delete_permission(self, overwrite_id, reason).await
+                $parent::delete_permission(self, overwrite_id, reason).await
             }
         }
     };
     (pinnable $name:ident) => {
+        channel_traits!(pinnable $name via $name);
+    };
+    (pinnable $name:ident via $parent:ident) => {
         impl Pinnable for $name {
             async fn get_pins(&self, options: GetPinsOptions) -> Result<GetPinsResponse> {
-                $name::get_pins(self, options).await
+                $parent::get_pins(self, options).await
             }
             async fn pin_message(&self, message_id: MessageId) -> Result<()> {
-                $name::pin_message(self, message_id).await
+                $parent::pin_message(self, message_id).await
             }
             async fn unpin_message(&self, message_id: MessageId) -> Result<()> {
-                $name::unpin_message(self, message_id).await
+                $parent::unpin_message(self, message_id).await
             }
         }
     };
@@ -128,6 +143,16 @@ channel_traits!(permissionable CategoryChannel);
 channel_traits!(pinnable TextChannel);
 channel_traits!(pinnable ThreadChannel);
 channel_traits!(pinnable DmChannel);
+channel_traits!(invitable NewsChannel via TextChannel);
+channel_traits!(permissionable NewsChannel via TextChannel);
+channel_traits!(pinnable NewsChannel via TextChannel);
+channel_traits!(invitable StageChannel via VoiceChannel);
+channel_traits!(permissionable StageChannel via VoiceChannel);
+channel_traits!(invitable ForumChannel via MediaChannel);
+channel_traits!(permissionable ForumChannel via MediaChannel);
+channel_traits!(pinnable NewsThreadChannel via ThreadChannel);
+channel_traits!(pinnable PublicThreadChannel via ThreadChannel);
+channel_traits!(pinnable PrivateThreadChannel via ThreadChannel);
 
 impl TextChannel {
     /// Creates or replaces a permission overwrite (Eris's `editPermission`).

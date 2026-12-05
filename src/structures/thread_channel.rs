@@ -35,6 +35,7 @@ structure! {
 }
 
 inherits!(ThreadChannel => GuildTextableChannel);
+display_id!(ThreadChannel);
 
 impl ThreadChannel {
     /// A thread from a payload.
@@ -79,13 +80,29 @@ impl ThreadChannel {
 
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
         self.base.json_fields(out, Some(self.last_pin_timestamp));
-        out.put_json("member", self.member.as_ref().map_or(Value::Null, ToJson::to_json))
-            .opt("memberCount", self.member_count.as_ref())
-            .put_json("members", self.members.to_json())
-            .opt("messageCount", self.message_count.as_ref())
-            .put("ownerID", &self.owner_id)
-            .opt("threadMetadata", self.thread_metadata.as_ref())
-            .opt("totalMessageSent", self.total_message_sent.as_ref());
+        out.seen(
+            "member",
+            self.member.as_ref().map(ToJson::to_json).as_ref(),
+            self.received("member"),
+        )
+        .seen("memberCount", self.member_count.as_ref(), self.received("memberCount"))
+        .put_json("members", self.members.to_json())
+        .seen(
+            "messageCount",
+            self.message_count.as_ref(),
+            self.received("messageCount"),
+        )
+        .seen("ownerID", self.owner_id.as_ref(), self.received("ownerID"))
+        .seen(
+            "threadMetadata",
+            self.thread_metadata.as_ref(),
+            self.received("threadMetadata"),
+        )
+        .seen(
+            "totalMessageSent",
+            self.total_message_sent.as_ref(),
+            self.received("totalMessageSent"),
+        );
     }
 }
 

@@ -39,7 +39,61 @@ impl PermissionQuery for Permissions {
 }
 
 fn bits(v: Option<&Value>) -> Permissions {
-    Permissions::from_bits_retain(v.and_then(json::value_u64).unwrap_or(0))
+    Permissions::from_bits_retain(v.map_or(0, low_bits))
+}
+
+/// The low 64 bits of `BigInt(value)`, which Eris's `Permission` stores: a decimal (or `0x`, `0o`,
+/// `0b`) string, a boolean or an integer number of any size, negative values in two's complement. Bits from 64 up have no
+/// place in a `u64` and are dropped; the low bits are kept exactly (a number too large for a
+/// `u64` gives neither 0 nor every permission). Anything else gives 0.
+fn low_bits(value: &Value) -> u64 {
+    match value {
+        Value::Number(n) => {
+            if let Some(v) = n.as_u64() {
+                v
+            } else if let Some(v) = n.as_i64() {
+                v as u64
+            } else {
+                match n.as_f64() {
+                    // An integer float below 2^128 converts exactly; from 2^128 up, the value is
+                    // a multiple of 2^76, so its low 64 bits are 0.
+                    Some(f) if f.is_finite() && f.fract() == 0.0 && f.abs() < 2f64.powi(128) => {
+                        if f < 0.0 {
+                            (f as i128) as u64
+                        } else {
+                            (f as u128) as u64
+                        }
+                    }
+                    _ => 0,
+                }
+            }
+        }
+        Value::String(s) => {
+            let s = s.trim();
+            // BigInt reads `0x`, `0o` and `0b` (without sign) as well as signed decimals.
+            let prefixed = [("0x", 16), ("0X", 16), ("0o", 8), ("0O", 8), ("0b", 2), ("0B", 2)]
+                .into_iter()
+                .find_map(|(prefix, radix)| s.strip_prefix(prefix).map(|rest| (rest, radix)));
+            let (negative, digits, radix) = match prefixed {
+                Some((rest, radix)) if !rest.is_empty() => (false, rest, radix),
+                Some(_) => return 0,
+                None => match s.strip_prefix('-') {
+                    Some(rest) => (true, rest, 10),
+                    None => (false, s.strip_prefix('+').unwrap_or(s), 10),
+                },
+            };
+            // Arithmetic modulo 2^64 gives the exact low bits of any number.
+            let mut v = 0u64;
+            for c in digits.chars() {
+                let Some(d) = c.to_digit(radix) else { return 0 };
+                v = v.wrapping_mul(u64::from(radix)).wrapping_add(u64::from(d));
+            }
+            if negative { v.wrapping_neg() } else { v }
+        }
+        // BigInt(true) is 1n.
+        Value::Bool(b) => u64::from(*b),
+        _ => 0,
+    }
 }
 
 impl Permission {
@@ -101,6 +155,38 @@ impl ToJson for Permission {
     /// `{ allow, deny }`, the bits as strings.
     fn to_json(&self) -> Value {
         JsonOut::new().put("allow", &self.allow).put("deny", &self.deny).build()
+    }
+}
+
+#[cfg(test)]
+mod low_bits_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn keeps_the_low_bits_of_any_value() {
+        assert_eq!(low_bits(&json!("8")), 8);
+        assert_eq!(low_bits(&json!(" 8 ")), 8);
+        assert_eq!(low_bits(&json!("")), 0);
+        // 2^64 + 8: Eris keeps bit 64 and administrator; the u64 keeps administrator.
+        assert_eq!(low_bits(&json!("18446744073709551624")), 8);
+        assert_eq!(low_bits(&json!("340282366920938463463374607431768211464")), 8);
+        // A number above u64::MAX (an f64 here) is 2^64: no low bit, not every permission.
+        let big: Value = serde_json::from_str("18446744073709551616").unwrap();
+        assert_eq!(low_bits(&big), 0);
+        assert_eq!(low_bits(&json!(-1)), u64::MAX);
+        assert_eq!(low_bits(&json!("-1")), u64::MAX);
+        assert_eq!(low_bits(&json!("1e3")), 0);
+        assert_eq!(low_bits(&json!(1.5)), 0);
+        // BigInt's other forms: radix prefixes (unsigned) and booleans.
+        assert_eq!(low_bits(&json!("0x10")), 16);
+        assert_eq!(low_bits(&json!(" 0o17 ")), 15);
+        assert_eq!(low_bits(&json!("0B101")), 5);
+        assert_eq!(low_bits(&json!("0x1_0")), 0, "not a BigInt string");
+        assert_eq!(low_bits(&json!("-0x10")), 0, "no sign with a prefix");
+        assert_eq!(low_bits(&json!("0x")), 0);
+        assert_eq!(low_bits(&json!("0x10000000000000008")), 8, "low bits of a large hex");
+        assert_eq!((low_bits(&json!(true)), low_bits(&json!(false))), (1, 0));
     }
 }
 

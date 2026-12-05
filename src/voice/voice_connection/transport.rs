@@ -124,19 +124,22 @@ impl Ctx<'_> {
         let weak = self.vc.me.clone();
         let reader = Arc::clone(&socket);
         let task = tokio::spawn(async move {
-            let mut buf = vec![0u8; 4096];
+            // The largest UDP payload: no datagram is cut short (Windows would fail the read).
+            let mut buf = vec![0u8; 65_536];
             loop {
                 match reader.recv_from(&mut buf).await {
                     Ok((n, from)) => match weak.upgrade() {
                         Some(vc) => VoiceConnection { inner: vc }.on_udp_message(generation, from, &buf[..n]),
                         None => return,
                     },
-                    // An ICMP "port unreachable" (Windows) or a spurious wake-up: keep reading.
+                    // What libuv ignores on Windows: an ICMP "port unreachable" (WSAECONNRESET) or
+                    // "TTL expired" (WSAENETRESET, 10052), an oversized datagram (WSAEMSGSIZE,
+                    // 10040); and a spurious wake-up. Keep reading.
                     Err(e)
                         if matches!(
                             e.kind(),
                             std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::WouldBlock
-                        ) => {}
+                        ) || matches!(e.raw_os_error(), Some(10040 | 10052)) => {}
                     Err(e) => {
                         if let Some(vc) = weak.upgrade() {
                             let vc = VoiceConnection { inner: vc };
@@ -244,17 +247,24 @@ impl Ctx<'_> {
         self.st.udp = None;
     }
 
-    /// Eris's `sendUDPPacket`.
+    /// Eris's `sendUDPPacket`. Eris passes no callback: Node's dgram then emits a failed address
+    /// lookup on the socket (a target of the other address family), which Eris reports as
+    /// `error`, but drops every failed send (unreachable network, refused, full buffer, no route,
+    /// oversized) without an event; one would otherwise fire for every frame of a playback during
+    /// an outage.
     pub(crate) fn send_udp_packet(&mut self, packet: &[u8]) {
         let Some(udp) = &self.st.udp else {
             return;
         };
-        match udp.sender.send_to(packet, udp.target) {
-            Ok(_) => {}
-            // The send buffer is full: the datagram is dropped, as UDP may.
-            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
-            Err(e) => self.error(e.into()),
+        let socket_v6 = udp.sender.local_addr().map(|a| a.is_ipv6());
+        if socket_v6.is_ok_and(|v6| v6 != udp.target.is_ipv6()) {
+            let target = udp.target;
+            self.error(Error::Voice(format!(
+                "Cannot send to {target}: not the address family of the socket"
+            )));
+            return;
         }
+        let _ = udp.sender.send_to(packet, udp.target);
     }
 
     /// Eris's `heartbeat`: HEARTBEAT { t, seq_ack }, and the UDP keep-alive.
@@ -301,9 +311,13 @@ impl Ctx<'_> {
                 }
             }
         }
-        let mut header = self.st.send_header;
-        header[2..4].copy_from_slice(&self.st.sequence.to_be_bytes());
-        header[4..8].copy_from_slice(&self.st.timestamp.to_be_bytes());
+        // Written into the connection's own header, as Eris's `sendHeader`: its getter shows the
+        // counters of the last frame sent.
+        let sequence = self.st.sequence.to_be_bytes();
+        let timestamp = self.st.timestamp.to_be_bytes();
+        self.st.send_header[2..4].copy_from_slice(&sequence);
+        self.st.send_header[4..8].copy_from_slice(&timestamp);
+        let header = self.st.send_header;
         self.st.nonce = self.st.nonce.wrapping_add(1);
         let counter = self.st.nonce.to_be_bytes();
         let Some(nonce) = self.st.send_nonce.as_mut() else {

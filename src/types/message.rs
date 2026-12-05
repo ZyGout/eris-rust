@@ -307,16 +307,16 @@ pub struct Reaction {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
 pub struct MessageReference {
     /// Reply (0) or forward (1).
-    #[serde(rename = "type")]
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
     pub kind: Option<MessageReferenceType>,
     /// The referenced message.
-    #[serde(rename = "messageID")]
+    #[serde(rename = "messageID", skip_serializing_if = "Option::is_none")]
     pub message_id: Option<MessageId>,
     /// Its channel.
-    #[serde(rename = "channelID")]
+    #[serde(rename = "channelID", skip_serializing_if = "Option::is_none")]
     pub channel_id: Option<ChannelId>,
-    /// Its guild.
-    #[serde(rename = "guildID")]
+    /// Its guild (left out of the JSON form when absent, as Eris's undefined).
+    #[serde(rename = "guildID", skip_serializing_if = "Option::is_none")]
     pub guild_id: Option<GuildId>,
 }
 
@@ -439,12 +439,17 @@ pub struct PollMedia {
 /// An answer of a poll (`PollAnswer`).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct PollAnswer {
-    /// Id of the answer.
-    #[serde(default)]
+    /// Id of the answer, given by Discord (from 1); 0 when sending a new poll, which is then
+    /// sent without it.
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub answer_id: u64,
     /// Text and emoji.
     #[serde(default)]
     pub poll_media: PollMedia,
+}
+
+fn is_zero(n: &u64) -> bool {
+    *n == 0
 }
 
 /// The votes of an answer (`PollAnswerCount`).

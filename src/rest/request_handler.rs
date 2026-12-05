@@ -6,12 +6,15 @@ use std::backtrace::Backtrace;
 use std::collections::{HashMap, VecDeque};
 use std::fmt;
 use std::io::Read;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::pin::Pin;
+use std::sync::atomic::{AtomicI64, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
+use std::task::{Context, Poll};
 use std::time::Duration;
 
 use bytes::Bytes;
-use http_body_util::{BodyExt, Full};
+use http_body_util::BodyExt;
+use hyper::body::{Frame, SizeHint};
 use hyper_rustls::HttpsConnector;
 use hyper_util::client::legacy::Client as HttpClient;
 use hyper_util::client::legacy::connect::HttpConnector;
@@ -66,8 +69,9 @@ pub struct RestOptions {
 /// `https.Agent`): the Node.js agent options that have a meaning for hyper.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize)]
 pub struct HttpAgent {
-    /// Extra trusted root certificates, in DER (Node's `ca`), added to Mozilla's roots;
-    /// certificates that do not parse are skipped.
+    /// Extra trusted root certificates, in DER, added to Mozilla's roots. Node's `ca` replaces
+    /// Mozilla's roots instead; adding keeps Discord's own certificates trusted. Certificates
+    /// that do not parse are skipped.
     #[serde(skip)]
     pub ca: Vec<Vec<u8>>,
     /// TCP keep-alive interval of the connections, in milliseconds (Node's `keepAlive` and
@@ -108,7 +112,7 @@ pub(crate) fn tls_config(agent: Option<&HttpAgent>) -> std::sync::Arc<rustls::Cl
 
 impl HttpAgent {
     /// The HTTPS client these settings describe.
-    pub(crate) fn build(agent: Option<&HttpAgent>) -> HttpClient<Https, Full<Bytes>> {
+    pub(crate) fn build(agent: Option<&HttpAgent>) -> HttpClient<Https, ActiveBody> {
         let default = HttpAgent::default();
         let agent = agent.unwrap_or(&default);
         let mut http = HttpConnector::new();
@@ -150,7 +154,7 @@ impl Default for RestOptions {
 /// A file to upload (Eris's `FileContent`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct FileContent {
-    /// The data. Empty data counts as no file (Eris skips a file object without data).
+    /// The data. Empty data is uploaded as an empty file, as Eris does with an empty buffer.
     pub file: Bytes,
     /// The file name.
     pub name: String,
@@ -163,8 +167,8 @@ pub struct FileContent {
 pub enum RequestFiles {
     /// One file: in `field_name`, in `file` for a sticker upload, otherwise in `files[0]`.
     One(FileContent),
-    /// Several files, in `files[0]`, `files[1]`...; a file without data is skipped but keeps
-    /// its index.
+    /// Several files, in `files[0]`, `files[1]`... A file of 0 bytes is sent as an empty part,
+    /// as Eris sends an empty `Buffer`.
     Many(Vec<FileContent>),
 }
 
@@ -244,7 +248,82 @@ struct Inner {
     ratelimits: Mutex<HashMap<String, Arc<SequentialBucket>>>,
     latency_ref: Arc<Mutex<LatencyRef>>,
     global: Mutex<GlobalBlock>,
-    http: HttpClient<Https, Full<Bytes>>,
+    http: HttpClient<Https, ActiveBody>,
+}
+
+/// A request body sent in chunks, each one marking the request as active when hyper takes it
+/// to write. Eris's `requestTimeout` is Node's socket timeout, which counts the time without
+/// activity: a long upload that keeps moving must not time out.
+pub(crate) struct ActiveBody {
+    chunks: VecDeque<Bytes>,
+    remaining: u64,
+    activity: Option<Arc<AtomicI64>>,
+}
+
+impl ActiveBody {
+    const CHUNK: usize = 64 * 1024;
+
+    /// A body of these bytes, marking `activity` (Unix milliseconds) as each chunk goes out.
+    pub(crate) fn new(data: Bytes, activity: Option<Arc<AtomicI64>>) -> Self {
+        let remaining = data.len() as u64;
+        let mut chunks = VecDeque::new();
+        let mut rest = data;
+        while !rest.is_empty() {
+            let chunk = rest.split_to(rest.len().min(Self::CHUNK));
+            chunks.push_back(chunk);
+        }
+        Self {
+            chunks,
+            remaining,
+            activity,
+        }
+    }
+
+    /// An empty body (GET downloads of the voice player).
+    #[cfg_attr(not(feature = "voice"), allow(dead_code))]
+    pub(crate) fn empty() -> Self {
+        Self::new(Bytes::new(), None)
+    }
+}
+
+impl hyper::body::Body for ActiveBody {
+    type Data = Bytes;
+    type Error = std::convert::Infallible;
+
+    fn poll_frame(
+        mut self: Pin<&mut Self>,
+        _cx: &mut Context<'_>,
+    ) -> Poll<Option<std::result::Result<Frame<Bytes>, Self::Error>>> {
+        let Some(chunk) = self.chunks.pop_front() else {
+            return Poll::Ready(None);
+        };
+        self.remaining -= chunk.len() as u64;
+        if let Some(activity) = &self.activity {
+            activity.store(now_ms(), Ordering::Relaxed);
+        }
+        Poll::Ready(Some(Ok(Frame::data(chunk))))
+    }
+
+    fn is_end_stream(&self) -> bool {
+        self.chunks.is_empty()
+    }
+
+    fn size_hint(&self) -> SizeHint {
+        SizeHint::with_exact(self.remaining)
+    }
+}
+
+/// An error with the causes it wraps (hyper's client error only names its kind, the cause is in
+/// its source: a DNS failure, a refused connection, a certificate error...).
+fn with_causes(error: &(dyn std::error::Error + 'static)) -> String {
+    let mut text = error.to_string();
+    let mut source = error.source();
+    while let Some(cause) = source {
+        text.push_str(": ");
+        text.push_str(&cause.to_string());
+        source = cause.source();
+    }
+    text
 }
 
 /// The global rate limit: whether authenticated requests are held, and the held requests in
@@ -338,7 +417,7 @@ impl RequestHandler {
         let ratelimits: Map<String, Value> = self
             .lock_ratelimits()
             .iter()
-            .map(|(k, b)| (k.clone(), serde_json::to_value(b.state()).unwrap_or(Value::Null)))
+            .map(|(k, b)| (k.clone(), b.to_json()))
             .collect();
         serde_json::json!({
             "globalBlock": self.global_block(),
@@ -565,16 +644,19 @@ impl Call {
         }
     }
 
-    fn failed(&self, method: &str, path: &str, status: u16, headers: Vec<(String, String)>, response: Value) -> Error {
+    fn failed(
+        &self,
+        method: &str,
+        path: &str,
+        (status, status_message): (u16, String),
+        headers: Vec<(String, String)>,
+        response: Value,
+    ) -> Error {
         let request = FailedRequest {
             method: method.to_string(),
             path: path.to_string(),
             status,
-            status_message: hyper::StatusCode::from_u16(status)
-                .ok()
-                .and_then(|s| s.canonical_reason())
-                .unwrap_or("")
-                .to_string(),
+            status_message,
             headers,
             response,
             backtrace: lock(&self.backtrace).take().unwrap_or_else(Backtrace::disabled),
@@ -652,32 +734,31 @@ impl Call {
         let mut data: Option<Vec<u8>> = None;
         if let Some(file) = &file {
             let mut form = MultipartData::new();
+            // Eris assigns headers["Content-Type"], replacing one given in the options.
+            headers.retain(|(h, _)| !h.eq_ignore_ascii_case("Content-Type"));
             headers.push((
                 "Content-Type".to_string(),
                 format!("multipart/form-data; boundary={}", form.boundary),
             ));
             match file {
                 RequestFiles::Many(files) => {
+                    // An empty Buffer is still a file for Eris (an object is truthy): a 0-byte file
+                    // is sent as an empty part.
                     for (i, f) in files.iter().enumerate() {
-                        if !f.file.is_empty() {
-                            form.attach(
-                                &format!("files[{i}]"),
-                                Some(PartData::Binary(f.file.to_vec())),
-                                Some(&f.name),
-                            );
-                        }
+                        form.attach(
+                            &format!("files[{i}]"),
+                            Some(PartData::Binary(f.file.to_vec())),
+                            Some(&f.name),
+                        );
                     }
                 }
-                RequestFiles::One(f) if !f.file.is_empty() => {
+                RequestFiles::One(f) => {
                     let field = match &f.field_name {
                         Some(name) => name.clone(),
                         None if method == "POST" && url.ends_with("/stickers") => "file".to_string(),
                         None => "files[0]".to_string(),
                     };
                     form.attach(&field, Some(PartData::Binary(f.file.to_vec())), Some(&f.name));
-                }
-                RequestFiles::One(_) => {
-                    return Outcome::Finished(Err(Error::Invalid("Invalid file object".to_string())));
                 }
             }
             if let Some(Value::Object(fields)) = &body {
@@ -692,6 +773,7 @@ impl Call {
                 final_url.push_str(&query_string(body));
             } else {
                 data = Some(body.to_string().into_bytes());
+                headers.retain(|(h, _)| !h.eq_ignore_ascii_case("Content-Type"));
                 headers.push(("Content-Type".to_string(), "application/json".to_string()));
             }
         }
@@ -706,40 +788,74 @@ impl Call {
         for (k, v) in &headers {
             builder = builder.header(k.as_str(), v.as_str());
         }
-        let http_request = match builder.body(Full::new(Bytes::from(data.unwrap_or_default()))) {
+        // Node writes `Content-Length: 0` when a POST, PUT or PATCH ends without a body (those
+        // methods would otherwise be chunked); hyper sends no length at all for an empty body.
+        if matches!(method.as_str(), "POST" | "PUT" | "PATCH")
+            && data.as_ref().is_none_or(Vec::is_empty)
+            && !headers.iter().any(|(h, _)| h.eq_ignore_ascii_case("Content-Length"))
+        {
+            builder = builder.header("Content-Length", "0");
+        }
+        let started = now_ms();
+        // When anything last moved: chunks of the request body taken to be written, the
+        // response's head, each frame of its body.
+        let activity = Arc::new(AtomicI64::new(started));
+        let request_body = ActiveBody::new(Bytes::from(data.unwrap_or_default()), Some(Arc::clone(&activity)));
+        let http_request = match builder.body(request_body) {
             Ok(r) => r,
             Err(e) => return Outcome::Finished(Err(Error::Request(e.to_string()))),
         };
 
-        let timeout = Duration::from_millis(options.request_timeout);
-        let started = now_ms();
+        // The head first: Eris samples the latency, emits rawREST and checks the clock on Node's
+        // `response` event, before the body streams in.
         let exchange = async {
-            let response = handler.inner.http.request(http_request).await;
-            let response = match response {
+            let response = match handler.inner.http.request(http_request).await {
                 Ok(r) => r,
-                Err(e) => return Err(Error::Request(format!("{e}"))),
+                Err(e) => return Err(Error::Request(with_causes(&e))),
             };
-            let latency = now_ms() - started;
-            let (parts, body) = response.into_parts();
-            let bytes = body
-                .collect()
-                .await
-                .map(|b| b.to_bytes())
-                .map_err(|_| Error::Request(format!("Request aborted by server on {method} {url}")));
-            Ok((parts, latency, bytes))
+            activity.store(now_ms(), Ordering::Relaxed);
+            Ok((response, now_ms() - started))
         };
-        let (parts, latency, bytes) = match tokio::time::timeout(timeout, exchange).await {
-            Err(_) => {
-                return Outcome::Finished(Err(Error::Timeout(format!(
-                    "Request timed out (>{}ms) on {method} {url}",
-                    options.request_timeout
-                ))));
+        // Node's socket timeout: it fires once nothing moved for requestTimeout ms, and 0
+        // disables it.
+        let timeout_ms = i64::try_from(options.request_timeout).unwrap_or(i64::MAX);
+        let watchdog = || async {
+            if timeout_ms == 0 {
+                return std::future::pending::<()>().await;
             }
-            Ok(Err(e)) => return Outcome::Finished(Err(e)),
-            Ok(Ok(v)) => v,
+            loop {
+                let last = activity.load(Ordering::Relaxed);
+                let wait = last.saturating_add(timeout_ms) - now_ms();
+                if wait <= 0 {
+                    return;
+                }
+                tokio::time::sleep(Duration::from_millis(u64::try_from(wait).unwrap_or(0))).await;
+            }
         };
+        let timed_out = || {
+            Outcome::Finished(Err(Error::Timeout(format!(
+                "Request timed out (>{}ms) on {method} {url}",
+                options.request_timeout
+            ))))
+        };
+        let (response, latency) = tokio::select! {
+            result = exchange => match result {
+                Err(e) => return Outcome::Finished(Err(e)),
+                Ok(v) => v,
+            },
+            () = watchdog() => return timed_out(),
+        };
+        let (parts, mut incoming) = response.into_parts();
         let header = |name: &str| parts.headers.get(name).and_then(|v| v.to_str().ok());
         let status = parts.status.as_u16();
+        // Node's `statusMessage` is the phrase of the status line: hyper keeps a non-standard
+        // one (Cloudflare's "Origin Error"...) in an extension, the standard one is implied.
+        let status_message = parts
+            .extensions
+            .get::<hyper::ext::ReasonPhrase>()
+            .map(|p| String::from_utf8_lossy(p.as_bytes()).into_owned())
+            .or_else(|| parts.status.canonical_reason().map(str::to_string))
+            .unwrap_or_default();
         let response_headers: Vec<(String, String)> = parts
             .headers
             .iter()
@@ -772,13 +888,14 @@ impl Call {
             .map(|d| d.as_millis() as i64);
         {
             let mut l = lock(&handler.inner.latency_ref);
-            if l.last_time_offset_check < now_ms() - 5000
-                && let Some(header_now) = header_now
-            {
+            if l.last_time_offset_check < now_ms() - 5000 {
                 l.last_time_offset_check = now_ms();
-                let time_offset = header_now + 500 - l.last_time_offset_check;
+                // Without a usable Date header, Eris's offset is NaN: no warning, and it counts
+                // as 0 in the average (`~~(NaN / 10)`), which decays toward 0.
+                let measured = header_now.map(|h| h + 500 - l.last_time_offset_check);
+                let time_offset = measured.unwrap_or(0);
                 if l.time_offset - l.latency >= options.latency_threshold
-                    && time_offset - l.latency >= options.latency_threshold
+                    && measured.is_some_and(|t| t - l.latency >= options.latency_threshold)
                 {
                     let message = format!(
                         "Your clock is {}ms behind Discord's server clock. Please check your connection and system time.",
@@ -797,9 +914,27 @@ impl Call {
             }
         }
 
-        let bytes = match bytes {
-            Ok(b) => b,
-            Err(e) => return Outcome::Finished(Err(e)),
+        let read = async {
+            let mut bytes = Vec::new();
+            while let Some(frame) = incoming.frame().await {
+                activity.store(now_ms(), Ordering::Relaxed);
+                match frame {
+                    Ok(frame) => {
+                        if let Ok(data) = frame.into_data() {
+                            bytes.extend_from_slice(&data);
+                        }
+                    }
+                    Err(_) => return Err(Error::Request(format!("Request aborted by server on {method} {url}"))),
+                }
+            }
+            Ok(Bytes::from(bytes))
+        };
+        let bytes = tokio::select! {
+            result = read => match result {
+                Ok(b) => b,
+                Err(e) => return Outcome::Finished(Err(e)),
+            },
+            () = watchdog() => return timed_out(),
         };
         let text = match decode_body(&bytes, header("content-encoding")) {
             Ok(t) => t,
@@ -809,13 +944,19 @@ impl Call {
         let now = now_ms();
         let bucket = self.bucket();
         let latency_avg = lock(&handler.inner.latency_ref).latency;
-        if let Some(limit) = header("x-ratelimit-limit") {
+        // Eris skips an empty header and stores `+header` as is: a NaN limit never makes the
+        // bucket wait, and a fractional one lets ceil(limit) requests through per window
+        // (`remaining` counts down while above 0).
+        if let Some(limit) = header("x-ratelimit-limit").filter(|l| !l.is_empty()) {
             let limit = js_number(limit);
             bucket.update(|s| {
-                s.limit = if limit.is_finite() && limit >= 0.0 {
-                    limit as u64
-                } else {
+                s.limit = if limit.is_nan() {
+                    u64::MAX
+                } else if limit <= 0.0 {
                     0
+                } else {
+                    // Saturates: Infinity is u64::MAX.
+                    limit.ceil() as u64
                 }
             });
         }
@@ -862,7 +1003,8 @@ impl Call {
                     h.global_unblock();
                 });
             } else {
-                bucket.update(|s| s.reset = wait as i64 + now);
+                // Saturating: an absurd reset-after header must not overflow (and panic).
+                bucket.update(|s| s.reset = (wait as i64).saturating_add(now));
             }
         } else if let Some(reset) = header("x-ratelimit-reset") {
             let reset_seconds = js_number(reset);
@@ -931,7 +1073,13 @@ impl Call {
                 Ok(v) => v,
                 Err(e) => return Outcome::Finished(Err(e)),
             };
-            return Outcome::Finished(Err(self.failed(&method, &path, status, response_headers, response)));
+            return Outcome::Finished(Err(self.failed(
+                &method,
+                &path,
+                (status, status_message),
+                response_headers,
+                response,
+            )));
         }
         Outcome::Finished(parse_answer(&text, header("content-type")))
     }

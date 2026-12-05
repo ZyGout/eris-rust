@@ -17,6 +17,7 @@ structure! {
 }
 
 inherits!(NewsThreadChannel => ThreadChannel);
+display_id!(NewsThreadChannel);
 
 impl NewsThreadChannel {
     /// A thread of an announcement channel from a payload.

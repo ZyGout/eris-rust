@@ -36,6 +36,22 @@ impl AnyChannel {
         })
     }
 
+    /// The channel with a message cache of its own, empty (same limit). A channel kept inside a
+    /// message (resolved channels, a thread) must not share the cache that holds the message:
+    /// the two would keep each other alive, an `Arc` cycle that is never freed. Eris keeps the
+    /// cached channel there, which its garbage collector frees.
+    pub(crate) fn without_messages(mut self) -> Self {
+        match &mut self {
+            AnyChannel::Dm(c) => c.messages = crate::util::collection::Collection::new(c.messages.limit()),
+            other => {
+                if let Some(t) = other.textable_mut() {
+                    t.messages = crate::util::collection::Collection::new(t.messages.limit());
+                }
+            }
+        }
+        self
+    }
+
     /// The thread fields, mutable.
     pub(crate) fn thread_mut(&mut self) -> Option<&mut ThreadChannel> {
         match self {
@@ -66,6 +82,9 @@ impl AnyChannel {
             AnyChannel::Text(c) => c.last_pin_timestamp,
             AnyChannel::News(c) => c.last_pin_timestamp,
             AnyChannel::Dm(c) => c.last_pin_timestamp,
+            AnyChannel::Group(c) => c.last_pin_timestamp,
+            AnyChannel::Voice(c) => c.last_pin_timestamp.flatten(),
+            AnyChannel::Stage(c) => c.last_pin_timestamp.flatten(),
             other => other.as_thread().and_then(|t| t.last_pin_timestamp),
         }
     }
@@ -75,6 +94,9 @@ impl AnyChannel {
             AnyChannel::Text(c) => c.last_pin_timestamp = timestamp,
             AnyChannel::News(c) => c.base.last_pin_timestamp = timestamp,
             AnyChannel::Dm(c) => c.last_pin_timestamp = timestamp,
+            AnyChannel::Group(c) => c.last_pin_timestamp = timestamp,
+            AnyChannel::Voice(c) => c.last_pin_timestamp = Some(timestamp),
+            AnyChannel::Stage(c) => c.base.last_pin_timestamp = Some(timestamp),
             other => {
                 if let Some(t) = other.thread_mut() {
                     t.last_pin_timestamp = timestamp;
@@ -106,18 +128,34 @@ impl AnyChannel {
         }
     }
 
+    /// CHANNEL_INFO's status: assigned, `null` included, so the JSON form writes it.
     pub(crate) fn set_voice_status(&mut self, status: Option<String>) {
+        let received = serde_json::json!({ "status": null });
         match self {
-            AnyChannel::Voice(c) => c.status = status,
-            AnyChannel::Stage(c) => c.base.status = status,
+            AnyChannel::Voice(c) => {
+                c.status = status;
+                c.base.base.base.note(&received);
+            }
+            AnyChannel::Stage(c) => {
+                c.base.status = status;
+                c.base.base.base.base.note(&received);
+            }
             _ => {}
         }
     }
 
+    /// CHANNEL_INFO's start time: assigned, `null` included, so the JSON form writes it.
     pub(crate) fn set_voice_start_time(&mut self, time: Option<u64>) {
+        let received = serde_json::json!({ "voice_start_time": null });
         match self {
-            AnyChannel::Voice(c) => c.voice_start_time = time,
-            AnyChannel::Stage(c) => c.base.voice_start_time = time,
+            AnyChannel::Voice(c) => {
+                c.voice_start_time = time;
+                c.base.base.base.note(&received);
+            }
+            AnyChannel::Stage(c) => {
+                c.base.voice_start_time = time;
+                c.base.base.base.base.note(&received);
+            }
             _ => {}
         }
     }

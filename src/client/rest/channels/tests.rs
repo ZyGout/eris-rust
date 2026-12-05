@@ -66,7 +66,11 @@ async fn edit_and_delete_channel() {
         applied_tags: Some(vec![Snowflake::new(4)]),
         archived: Some(true),
         auto_archive_duration: Some(AutoArchiveDuration::OneHour),
-        available_tags: Some(vec![]),
+        // A new tag (id 0) is sent without id: Discord only needs a name.
+        available_tags: Some(vec![crate::types::channel::ForumTag {
+            name: "new".into(),
+            ..Default::default()
+        }]),
         bitrate: Some(None),
         default_auto_archive_duration: Some(None),
         default_forum_layout: Some(None),
@@ -107,7 +111,7 @@ async fn edit_and_delete_channel() {
     assert_eq!(
         r[0].json(),
         json!({
-            "applied_tags": ["4"], "archived": true, "auto_archive_duration": 60, "available_tags": [], "bitrate": null,
+            "applied_tags": ["4"], "archived": true, "auto_archive_duration": 60, "available_tags": [{ "name": "new", "moderated": false, "emoji_id": null, "emoji_name": null }], "bitrate": null,
             "default_auto_archive_duration": null, "default_forum_layout": null, "default_reaction_emoji": null, "default_sort_order": null,
             "default_tag_setting": null, "default_thread_rate_limit_per_user": 1, "flags": 2, "icon": null, "invitable": false, "type": 5, "locked": true,
             "name": "n", "nsfw": true, "parent_id": null, "position": 1, "rate_limit_per_user": null, "rtc_region": "rotterdam",
@@ -314,6 +318,8 @@ async fn follow_typing_and_status() {
         (r[1].method.as_str(), r[1].path.as_str(), r[1].body.is_empty()),
         ("POST", "/api/v10/channels/10/typing", true)
     );
+    // Node sends `Content-Length: 0` when a POST ends without a body.
+    assert_eq!(r[1].header("content-length"), Some("0"));
     assert_eq!(
         (
             r[2].method.as_str(),
@@ -423,4 +429,10 @@ async fn dm_channels() {
     let cached = c.get_dm_channel(UserId::new(2)).await.unwrap();
     assert_eq!(cached.base.id, ChannelId::new(40));
     assert_eq!(server.requests().len(), 1, "no request for a cached DM");
+    // Eris's recipients are the users of client.users: an update of the user shows there.
+    c.users()
+        .update(&json!({ "id": "2", "username": "renamed", "discriminator": "0" }), &c)
+        .unwrap();
+    let dm = c.dm_channels().get(&ChannelId::new(40)).unwrap();
+    assert_eq!(dm.recipients.get(&UserId::new(2)).unwrap().username, "renamed");
 }

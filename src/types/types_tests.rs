@@ -523,6 +523,24 @@ fn partial_user_and_primary_guild() {
         ),
         (Some("b"), Some(true), Some(GuildId::new(100)), Some("TAG"))
     );
+    // Written back with Discord's keys (Eris keeps such objects as received), and read again.
+    let written = serde_json::to_value(&u).unwrap();
+    assert_eq!(
+        written["primary_guild"],
+        json!({ "identity_guild_id": "100", "identity_enabled": true, "tag": "TAG", "badge": "b" })
+    );
+    let again: PartialUser = serde_json::from_value(written).unwrap();
+    assert_eq!(again.primary_guild, u.primary_guild);
+    // Eris's camelCase form of the tag is read too.
+    let camel: PartialUser = serde_json::from_value(
+        json!({ "id": "5", "primaryGuild": { "identityGuildID": "100", "identityEnabled": false, "tag": "T", "badge": null } }),
+    )
+    .unwrap();
+    let g = camel.primary_guild.unwrap();
+    assert_eq!(
+        (g.identity_guild_id, g.identity_enabled),
+        (Some(GuildId::new(100)), Some(false))
+    );
     let eris: PartialUser = serde_json::from_value(
         json!({ "id": "5", "accentColor": 1, "avatarDecorationData": { "asset": "x" }, "primaryGuild": null }),
     )
@@ -1071,4 +1089,39 @@ fn guild_creation_types_and_integration_options() {
     let options: IntegrationOptions =
         round_trip(json!({ "enableEmoticons": "true", "expireBehavior": "0", "expireGracePeriod": "7" }));
     assert_eq!(options.expire_grace_period.as_deref(), Some("7"));
+}
+
+#[test]
+fn a_new_poll_answer_has_no_id() {
+    use crate::types::message::{PollAnswer, PollMedia};
+    let answer = PollAnswer {
+        poll_media: PollMedia {
+            text: Some("Friday".into()),
+            ..PollMedia::default()
+        },
+        ..PollAnswer::default()
+    };
+    // Discord gives the ids (from 1): a new answer is sent without one.
+    assert!(serde_json::to_value(&answer).unwrap().get("answer_id").is_none());
+    let read: PollAnswer =
+        serde_json::from_value(serde_json::json!({ "answer_id": 2, "poll_media": { "text": "x" } })).unwrap();
+    assert_eq!(serde_json::to_value(&read).unwrap()["answer_id"], 2);
+}
+
+#[test]
+fn role_tags_read_null_as_true() {
+    // Discord sends a true tag as null: serde reads it as Eris's from_payload does.
+    let tags: crate::types::role::RoleTags =
+        serde_json::from_value(json!({ "premium_subscriber": null, "guild_connections": false, "bot_id": "5" }))
+            .unwrap();
+    assert!(tags.premium_subscriber && !tags.guild_connections && !tags.available_for_purchase);
+}
+
+#[test]
+fn client_status_keeps_other_platforms() {
+    // Eris keeps the whole object: a platform the struct does not name is kept too.
+    let status: crate::types::presence::ClientStatus =
+        serde_json::from_value(json!({ "desktop": "online", "embedded": "idle" })).unwrap();
+    assert_eq!(status.extra.get("embedded"), Some(&json!("idle")));
+    assert_eq!(serde_json::to_value(&status).unwrap()["embedded"], "idle");
 }

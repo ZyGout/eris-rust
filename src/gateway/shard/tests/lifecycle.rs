@@ -351,12 +351,18 @@ async fn a_dropped_connection_is_a_reset() {
     })
     .await;
     socket.act(MockAction::Drop);
-    let error = wait_for(&mut events, |e| match &**e {
+    let events = collect_until(&mut events, |e| matches!(**e, Event::ShardDisconnect { .. })).await;
+    let error = events.iter().find_map(|e| match &**e {
         Event::ShardDisconnect { error, .. } => Some(error.as_ref().map(ToString::to_string)),
         _ => None,
-    })
-    .await;
-    assert_eq!(error.as_deref(), Some("Connection reset by peer"));
+    });
+    assert_eq!(error.flatten().as_deref(), Some("Connection reset by peer"));
+    // Node's ws emits no error of its own for a socket that ends without a close frame: the
+    // only error is the shard's "Connection reset by peer".
+    assert_eq!(
+        errors(&events).iter().map(|(m, _)| m.as_str()).collect::<Vec<_>>(),
+        vec!["Connection reset by peer"]
+    );
 }
 
 // parity: Shard._onWSClose:1006
@@ -402,10 +408,25 @@ async fn an_abandoned_handshake_closes_its_socket() {
     client.state().gateway_url = Some(format!("ws://127.0.0.1:{port}/?v=10&encoding=json"));
     shard.connect().unwrap();
     let (mut stream, _) = listener.accept().await.unwrap();
-    wait_for(&mut events, |e| {
-        matches!(**e, Event::ShardDisconnect { .. }).then_some(())
+    let seen = collect_until(&mut events, |e| matches!(**e, Event::ShardDisconnect { .. })).await;
+    // ws aborts the handshake with this error, which Eris's error listener still receives.
+    let reported = tokio::time::timeout(Duration::from_secs(5), async {
+        let mut all = seen;
+        loop {
+            if errors(&all)
+                .iter()
+                .any(|(m, _)| m == "WebSocket was closed before the connection was established")
+            {
+                return;
+            }
+            match events.recv().await {
+                Some(e) => all.push(e),
+                None => return,
+            }
+        }
     })
     .await;
+    assert!(reported.is_ok(), "the abandoned handshake reports ws's error");
     // The shard gave up: the client side of the socket closes instead of waiting forever.
     let closed = tokio::time::timeout(Duration::from_secs(5), async {
         let mut buf = [0u8; 1024];
@@ -580,4 +601,18 @@ async fn socket_errors_are_relayed() {
             .iter()
             .any(|e| matches!(e, ShardEvent::Client(_)))
     );
+}
+
+#[tokio::test]
+async fn heartbeat_intervals_clamp_like_set_interval() {
+    // setInterval runs a delay below 1 ms or above 2^31 - 1 ms every 1 ms: no period can be zero
+    // or overflow (which would panic the heartbeat task).
+    for interval in [0.5, 1e30] {
+        let (_client, shard, _events) = test_shard();
+        shard
+            .on_packet(serde_json::json!({ "op": 10, "d": { "heartbeat_interval": interval } }))
+            .unwrap();
+        assert_eq!(shard.inner.run(|c| c.st.heartbeat_interval_ms).unwrap(), Some(1));
+        let _ = shard.disconnect(crate::gateway::shard::DisconnectOptions::default(), None);
+    }
 }

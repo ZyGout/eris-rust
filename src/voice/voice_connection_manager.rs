@@ -95,27 +95,12 @@ impl fmt::Debug for VoiceConnectionManager {
     }
 }
 
-/// How a join settles from the events of its connection.
-async fn settle(
-    connection: VoiceConnection,
-    mut events: tokio::sync::mpsc::UnboundedReceiver<Arc<VoiceConnectionEvent>>,
-) -> Result<VoiceConnection> {
-    while let Some(event) = events.recv().await {
-        match &*event {
-            VoiceConnectionEvent::Ready => return Ok(connection),
-            VoiceConnectionEvent::Disconnect(error) => {
-                return Err(error
-                    .as_ref()
-                    .map_or_else(|| Error::Voice("Disconnected".into()), |e| Error::Voice(e.to_string())));
-            }
-            VoiceConnectionEvent::Error(error) => {
-                connection.disconnect(None, false);
-                return Err(Error::Voice(error.to_string()));
-            }
-            _ => {}
-        }
-    }
-    Err(Error::Voice("Disconnected".into()))
+/// Whether the test transport is plain UDP (tests only).
+fn insecure(_st: &ManagerState) -> bool {
+    #[cfg(test)]
+    return _st.insecure;
+    #[cfg(not(test))]
+    false
 }
 
 impl VoiceConnectionManager {
@@ -154,15 +139,45 @@ impl VoiceConnectionManager {
         self.state().connections.is_empty()
     }
 
+    /// Whether a guild has a connection (Eris's manager is a `Collection`: `has`).
+    pub fn has(&self, guild_id: GuildId) -> bool {
+        self.state().connections.contains_key(&guild_id)
+    }
+
+    /// The guilds with a connection (`keys`).
+    pub fn keys(&self) -> Vec<GuildId> {
+        self.state().connections.keys().copied().collect()
+    }
+
+    /// Takes a connection out of the manager without disconnecting it (`remove`); `leave`
+    /// disconnects and removes.
+    pub fn remove(&self, guild_id: GuildId) -> Option<VoiceConnection> {
+        self.state().connections.shift_remove(&guild_id)
+    }
+
+    /// The first connection that satisfies the predicate (`find`).
+    pub fn find(&self, mut f: impl FnMut(&VoiceConnection) -> bool) -> Option<VoiceConnection> {
+        self.values().into_iter().find(|c| f(c))
+    }
+
+    /// The connections that satisfy the predicate (`filter`).
+    pub fn filter(&self, mut f: impl FnMut(&VoiceConnection) -> bool) -> Vec<VoiceConnection> {
+        self.values().into_iter().filter(|c| f(c)).collect()
+    }
+
     /// The guilds with a pending join, and the channel each waits for.
     pub fn pending_guilds(&self) -> Vec<(GuildId, ChannelId)> {
         self.state().pending.iter().map(|(g, p)| (*g, p.channel_id)).collect()
     }
 
-    /// Adds a connection (Eris's `add`).
+    /// Adds a connection (Eris's `add`): an existing connection of the guild is kept and
+    /// returned.
     pub fn add(&self, connection: VoiceConnection) -> VoiceConnection {
-        self.state().connections.insert(connection.id(), connection.clone());
-        connection
+        self.state()
+            .connections
+            .entry(connection.id())
+            .or_insert(connection)
+            .clone()
     }
 
     /// Joins a channel of a guild (Eris's `join`): an existing connection with a socket switches
@@ -176,16 +191,55 @@ impl VoiceConnectionManager {
         options: JoinVoiceChannelOptions,
     ) -> Result<VoiceConnection> {
         if let Some(connection) = self.get(guild_id).filter(VoiceConnection::has_ws) {
-            let events = connection.subscribe();
             connection.switch_channel(Some(channel_id), false);
+            // Eris listens only to a connection that is not ready.
             if connection.ready() {
                 return Ok(connection);
             }
-            return settle(connection, events).await;
+            // Hooked synchronously, as Eris's `once` listeners: an error disconnects the
+            // connection when it happens, even if this future is dropped before.
+            let (tx, rx) = oneshot::channel();
+            let weak = Arc::downgrade(&connection.inner);
+            let mut tx = Some(tx);
+            let hook = connection.events().once(move |event| {
+                let result = match event {
+                    VoiceConnectionEvent::Ready => Ok(()),
+                    VoiceConnectionEvent::Disconnect(error) => Err(error
+                        .as_ref()
+                        .map_or_else(|| "Disconnected".to_string(), ToString::to_string)),
+                    VoiceConnectionEvent::Error(error) => {
+                        if let Some(inner) = weak.upgrade() {
+                            VoiceConnection { inner }.disconnect(None, false);
+                        }
+                        Err(error.to_string())
+                    }
+                    _ => return false,
+                };
+                if let Some(tx) = tx.take() {
+                    let _ = tx.send(result);
+                }
+                true
+            });
+            // Ready meanwhile, before the hook was in place: nothing more to wait for.
+            if connection.ready() {
+                connection.events().off(hook);
+                return Ok(connection);
+            }
+            return match rx.await {
+                Ok(Ok(())) => Ok(connection),
+                Ok(Err(e)) => Err(Error::Voice(e)),
+                Err(_) => Err(Error::Voice("Disconnected".into())),
+            };
         }
         let (tx, rx) = oneshot::channel();
         {
             let mut st = self.state();
+            // An entry whose voice server answered waits on a connection's events; once that
+            // connection left the manager (`remove`), nothing settles it any more. Eris writes a
+            // fresh entry for each such join: its old waiters fail, and this join starts over.
+            if st.pending.get(&guild_id).is_some_and(|p| p.waiting) && !st.connections.contains_key(&guild_id) {
+                st.pending.remove(&guild_id);
+            }
             match st.pending.get_mut(&guild_id) {
                 Some(pending) => {
                     pending.channel_id = channel_id;
@@ -249,7 +303,7 @@ impl VoiceConnectionManager {
     /// or error.
     pub fn voice_server_update(&self, data: VoiceServerUpdateData) {
         let guild_id = data.guild_id;
-        let (connection, channel, settle_join) = {
+        let (existing, pending_info, insecure) = {
             let mut st = self.state();
             let pending = st.pending.get_mut(&guild_id);
             let pending_info = pending.map(|p| {
@@ -260,35 +314,66 @@ impl VoiceConnectionManager {
                 p.waiting = true;
                 (p.channel_id, p.options.clone(), first)
             });
-            let connection = match st.connections.get(&guild_id).cloned() {
-                Some(c) => c,
-                None => {
-                    let Some((_, options, _)) = &pending_info else {
-                        return;
-                    };
-                    let connection = VoiceConnection::new(
-                        guild_id,
-                        VoiceConnectionOptions {
-                            shared: options.shared,
-                            shard: data.shard.clone(),
-                            opus_only: options.opus_only.unwrap_or(false),
-                            dave_encryption: options.dave_encryption,
-                            decryption_failure_tolerance: options.decryption_failure_tolerance,
-                        },
-                    );
-                    #[cfg(test)]
-                    if st.insecure {
-                        connection.set_insecure();
-                    }
-                    st.connections.insert(guild_id, connection.clone());
-                    connection
-                }
-            };
-            let channel = pending_info.as_ref().map(|p| p.0);
-            let settle_join = pending_info.is_some_and(|p| p.2);
-            (connection, channel, settle_join)
+            (st.connections.get(&guild_id).cloned(), pending_info, insecure(&st))
         };
-        let events = settle_join.then(|| connection.subscribe());
+        let connection = match existing {
+            Some(c) => c,
+            None => {
+                let Some((_, options, _)) = &pending_info else {
+                    return;
+                };
+                // Built without the manager's lock: a new connection may probe for FFmpeg,
+                // which runs processes.
+                let connection = VoiceConnection::new(
+                    guild_id,
+                    VoiceConnectionOptions {
+                        shared: options.shared,
+                        shard: data.shard.clone(),
+                        opus_only: options.opus_only.unwrap_or(false),
+                        dave_encryption: options.dave_encryption,
+                        decryption_failure_tolerance: options.decryption_failure_tolerance,
+                    },
+                );
+                if insecure {
+                    #[cfg(test)]
+                    connection.set_insecure();
+                }
+                self.state().connections.entry(guild_id).or_insert(connection).clone()
+            }
+        };
+        let channel = pending_info.as_ref().map(|p| p.0);
+        let settle_join = pending_info.is_some_and(|p| p.2);
+        if settle_join {
+            // Settled from the connection's own events, as they are emitted (Eris's `once`
+            // listeners): a leave followed by a join finds no stale pending join.
+            let manager = self.clone();
+            let weak = Arc::downgrade(&connection.inner);
+            connection.events().once(move |event| {
+                let result = match event {
+                    VoiceConnectionEvent::Ready => Ok(()),
+                    VoiceConnectionEvent::Disconnect(error) => Err(error
+                        .as_ref()
+                        .map_or_else(|| "Disconnected".to_string(), ToString::to_string)),
+                    VoiceConnectionEvent::Error(error) => {
+                        if let Some(inner) = weak.upgrade() {
+                            VoiceConnection { inner }.disconnect(None, false);
+                        }
+                        Err(error.to_string())
+                    }
+                    _ => return false,
+                };
+                let pending = manager.state().pending.remove(&guild_id);
+                let connection = weak.upgrade().map(|inner| VoiceConnection { inner });
+                for waiter in pending.into_iter().flat_map(|p| p.waiters) {
+                    let _ = waiter.send(match (&result, &connection) {
+                        (Ok(()), Some(c)) => Ok(c.clone()),
+                        (Ok(()), None) => Err(Error::Voice("Disconnected".into())),
+                        (Err(e), _) => Err(Error::Voice(e.clone())),
+                    });
+                }
+                true
+            });
+        }
         connection.connect(VoiceConnectData {
             channel_id: channel.or_else(|| connection.channel_id()),
             endpoint: data.endpoint,
@@ -296,39 +381,45 @@ impl VoiceConnectionManager {
             session_id: data.session_id,
             user_id: data.user_id,
         });
-        let Some(events) = events else {
-            return;
-        };
-        let manager = self.clone();
-        tokio::spawn(async move {
-            let result = settle(connection, events).await;
-            let pending = manager.state().pending.remove(&guild_id);
-            if let Some(p) = pending {
-                for waiter in p.waiters {
-                    let _ = waiter.send(match &result {
-                        Ok(c) => Ok(c.clone()),
-                        Err(e) => Err(Error::Voice(e.to_string())),
-                    });
-                }
-            }
-        });
     }
 
     /// Eris's `toJSON`: the pending joins (guild, channel and options).
     pub fn to_json(&self) -> Value {
         let st = self.state();
         json!({
-            "pendingGuilds": st.pending.iter().map(|(g, p)| (g.to_string(), json!({
-                "channelID": p.channel_id,
-                "options": {
-                    "daveEncryption": p.options.dave_encryption,
-                    "decryptionFailureTolerance": p.options.decryption_failure_tolerance,
-                    "opusOnly": p.options.opus_only,
-                    "selfDeaf": p.options.self_deaf,
-                    "selfMute": p.options.self_mute,
-                    "shared": p.options.shared,
-                },
-            }))).collect::<serde_json::Map<_, _>>(),
+            "pendingGuilds": st.pending.iter().map(|(g, p)| {
+                // The options as given (the keys set only), `waiting` once the voice server
+                // answered, and `timeout`, null once cleared (a pending timer is `true`: Eris's
+                // Timeout object has no JSON form).
+                let mut options = serde_json::Map::new();
+                if let Some(v) = p.options.dave_encryption {
+                    options.insert("daveEncryption".into(), json!(v));
+                }
+                if let Some(v) = p.options.decryption_failure_tolerance {
+                    options.insert("decryptionFailureTolerance".into(), json!(v));
+                }
+                if let Some(v) = p.options.opus_only {
+                    options.insert("opusOnly".into(), json!(v));
+                }
+                for (key, set) in [
+                    ("selfDeaf", p.options.self_deaf),
+                    ("selfMute", p.options.self_mute),
+                    ("shared", p.options.shared),
+                ] {
+                    if set {
+                        options.insert(key.into(), json!(true));
+                    }
+                }
+                let mut entry = json!({
+                    "channelID": p.channel_id,
+                    "options": options,
+                    "timeout": if p.timeout.is_some() { json!(true) } else { Value::Null },
+                });
+                if p.waiting {
+                    entry["waiting"] = json!(true);
+                }
+                (g.to_string(), entry)
+            }).collect::<serde_json::Map<_, _>>(),
         })
     }
 }

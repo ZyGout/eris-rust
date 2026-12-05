@@ -100,7 +100,12 @@ impl Guild {
     }
 
     /// Edits a member (Eris's `editMember`).
-    pub async fn edit_member(&self, member_id: UserId, options: MemberOptions, reason: Option<&str>) -> Result<Member> {
+    pub async fn edit_member(
+        &self,
+        member_id: impl Into<crate::client::rest::members::MemberTarget>,
+        options: MemberOptions,
+        reason: Option<&str>,
+    ) -> Result<Member> {
         self.client
             .require()?
             .edit_guild_member(self.id, member_id, options, reason)

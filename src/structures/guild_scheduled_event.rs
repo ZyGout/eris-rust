@@ -58,11 +58,30 @@ structure! {
         pub recurrence_rule: Option<GuildScheduledEventRecurrenceRule>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included).
+const SEEN: &[json::SeenKey] = &[
+    ("channel", "channel_id", false),
+    ("description", "description", false),
+    ("entityID", "entity_id", false),
+    ("entityMetadata", "entity_metadata", false),
+];
 
 display_id!(GuildScheduledEvent);
 
 impl GuildScheduledEvent {
+    /// The guild, when cached (Eris's `guild` property).
+    pub fn guild(&self) -> Option<std::sync::Arc<crate::structures::guild::Guild>> {
+        self.client.get()?.guilds().get(&self.guild_id)
+    }
+
+    /// The channel of the event, when cached (Eris's `channel` property).
+    pub fn channel(&self) -> Option<crate::structures::channel::AnyChannel> {
+        self.client.get()?.get_channel(self.channel_id?)
+    }
+
     /// An event from a payload; the creator is merged into the client user cache.
     pub fn new(data: &Value, client: &Client) -> Self {
         let creator = json::non_null(data, "creator").and_then(|c| client.users().update(c, client).ok());
@@ -86,6 +105,7 @@ impl GuildScheduledEvent {
             user_rsvp: None,
             recurrence_rule: None,
             client: client.handle(),
+            seen: json::Seen::default(),
         };
         event.update(data);
         event
@@ -93,6 +113,7 @@ impl GuildScheduledEvent {
 
     /// Applies a partial payload.
     pub fn update(&mut self, data: &Value) {
+        self.seen.note_table(data, SEEN, false);
         if json::has(data, "channel_id") {
             self.channel_id = json::id(data, "channel_id");
         }
@@ -166,11 +187,23 @@ impl ToJson for GuildScheduledEvent {
             .and_then(|c| c.guilds().get(&self.guild_id))
             .map_or_else(|| serde_json::json!({ "id": self.guild_id }), |g| g.to_json());
         JsonOut::with_id(self.id.get())
-            .put_json("channel", channel.unwrap_or(Value::Null))
+            .seen("channel", channel.as_ref(), self.seen.has_json(SEEN, "channel"))
             .put_json("creator", self.creator.as_ref().map_or(Value::Null, |u| u.to_json()))
-            .put("description", &self.description)
-            .opt("entityID", self.entity_id.as_ref())
-            .opt("entityMetadata", self.entity_metadata.as_ref())
+            .seen(
+                "description",
+                self.description.as_ref(),
+                self.seen.has_json(SEEN, "description"),
+            )
+            .seen(
+                "entityID",
+                self.entity_id.as_ref(),
+                self.seen.has_json(SEEN, "entityID"),
+            )
+            .seen(
+                "entityMetadata",
+                self.entity_metadata.as_ref(),
+                self.seen.has_json(SEEN, "entityMetadata"),
+            )
             .opt("entityType", self.entity_type.as_ref())
             .put_json("guild", guild)
             .opt("name", self.name.as_ref())

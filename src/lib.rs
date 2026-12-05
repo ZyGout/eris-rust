@@ -62,6 +62,10 @@
 //! | `command` | The prefix command framework (`CommandClient`, see the [guide](guides::prefix_commands)). |
 //! | `compression` | zlib-stream compression of the gateway (the `compress` option). |
 //!
+//! The crate runs on Tokio: use the client inside a Tokio runtime (`#[tokio::main]`), where its
+//! shards, timers and rate limits run their tasks. Called from a thread without one, the methods
+//! that start a task panic.
+//!
 //! Every item's documentation names its Eris counterpart. `PLAN.md`, at the root of the
 //! repository, records how the port is checked against Eris (`cargo xtask parity`) and every
 //! place where it deliberately differs.

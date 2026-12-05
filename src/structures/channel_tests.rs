@@ -123,6 +123,43 @@ fn from_falls_back_and_warns_on_unknown_types() {
     assert!(warnings[0].starts_with("Unknown guild text channel type: 99\n{"));
     assert!(warnings[1].starts_with("Unknown guild channel type: 98\n{"));
     assert!(warnings[2].starts_with("Unknown channel type: 97\n{"));
+    // Without a numeric type, the warning writes the type as JavaScript does and the JSON form
+    // has no type (Eris keeps undefined, which toJSON skips).
+    let untyped = AnyChannel::from_payload(&json!({ "id": "4" }), &c);
+    let nulled = AnyChannel::from_payload(&json!({ "id": "5", "type": null }), &c);
+    let warnings = drain(&mut rx);
+    assert!(
+        warnings[0].starts_with("Unknown channel type: undefined\n{"),
+        "{warnings:?}"
+    );
+    assert!(warnings[1].starts_with("Unknown channel type: null\n{"), "{warnings:?}");
+    assert_eq!(untyped.to_json(), json!({ "id": "4", "createdAt": 1420070400000u64 }));
+    assert!(nulled.to_json().get("type").is_none());
+}
+
+#[test]
+fn threads_from_channel_payloads_warn_on_unknown_types() {
+    let c = client();
+    let mut rx = c.subscribe();
+    let thread = AnyThreadChannel::from_channel_payload(
+        &json!({ "id": "1", "type": 99, "guild_id": GUILD, "last_message_id": null }),
+        &c,
+    );
+    assert!(matches!(thread, AnyThreadChannel::Public(_)));
+    let known = AnyThreadChannel::from_channel_payload(&json!({ "id": "2", "type": 12, "guild_id": GUILD }), &c);
+    assert!(matches!(known, AnyThreadChannel::Private(_)));
+    // A known type that is not a thread type: Channel.from builds its class without warning.
+    let text = AnyThreadChannel::from_channel_payload(
+        &json!({ "id": "4", "type": 0, "guild_id": GUILD, "last_message_id": null }),
+        &c,
+    );
+    assert!(matches!(text, AnyThreadChannel::Public(_)));
+    let warnings = drain(&mut rx);
+    assert_eq!(warnings.len(), 1);
+    assert!(warnings[0].starts_with("Unknown guild text channel type: 99\n{"));
+    // The collection builder (THREAD_LIST_SYNC, REST merges) builds Eris's ThreadChannel silently.
+    let _ = AnyThreadChannel::from_payload(&json!({ "id": "3", "type": 99, "guild_id": GUILD }), &c);
+    assert!(drain(&mut rx).is_empty());
 }
 
 // parity: Channel.constructor:id-type, Channel.get:mention:format, Channel.toJSON:props
@@ -136,6 +173,110 @@ fn channel_base() {
     let j = ch.to_json();
     assert_eq!(j["type"], 99);
     assert_eq!(j["id"], "41771983423143937");
+}
+
+#[test]
+fn every_kind_prints_its_class_name() {
+    let c = client();
+    let names = [
+        (0, "TextChannel"),
+        (1, "DMChannel"),
+        (2, "VoiceChannel"),
+        (3, "GroupChannel"),
+        (4, "CategoryChannel"),
+        (5, "NewsChannel"),
+        (10, "NewsThreadChannel"),
+        (11, "PublicThreadChannel"),
+        (12, "PrivateThreadChannel"),
+        (13, "StageChannel"),
+        (14, "GuildChannel"),
+        (15, "ForumChannel"),
+        (16, "MediaChannel"),
+    ];
+    for (kind, name) in names {
+        let ch = AnyChannel::from_payload(&json!({ "id": "7", "type": kind, "guild_id": GUILD }), &c);
+        assert_eq!(ch.to_string(), format!("[{name} 7]"));
+    }
+    let thread = AnyThreadChannel::from_payload(&json!({ "id": "8", "type": 12, "guild_id": GUILD }), &c);
+    assert_eq!(thread.to_string(), "[PrivateThreadChannel 8]");
+    let unknown = AnyChannel::from_payload(&json!({ "id": "9", "type": 99 }), &c);
+    assert_eq!(unknown.to_string(), "[Channel 9]");
+}
+
+#[test]
+fn subclasses_implement_the_interfaces_of_their_parents() {
+    use crate::structures::channel_rest::{Invitable, Permissionable, Pinnable};
+    use crate::structures::news_thread_channel::NewsThreadChannel;
+    use crate::structures::private_thread_channel::PrivateThreadChannel;
+    use crate::structures::public_thread_channel::PublicThreadChannel;
+    use crate::structures::stage_channel::StageChannel;
+    // Compiles only when the type implements the traits.
+    fn invitable<T: Invitable + Permissionable>() -> &'static str {
+        std::any::type_name::<T>()
+    }
+    fn pinnable<T: Pinnable>() -> &'static str {
+        std::any::type_name::<T>()
+    }
+    // index.d.ts: NewsChannel extends TextChannel, StageChannel extends VoiceChannel,
+    // ForumChannel extends MediaChannel, the threads extend ThreadChannel.
+    let checked = [
+        invitable::<NewsChannel>(),
+        pinnable::<NewsChannel>(),
+        invitable::<StageChannel>(),
+        invitable::<ForumChannel>(),
+        pinnable::<NewsThreadChannel>(),
+        pinnable::<PublicThreadChannel>(),
+        pinnable::<PrivateThreadChannel>(),
+    ];
+    assert!(checked.iter().all(|name| name.contains("Channel")));
+}
+
+#[test]
+fn json_forms_write_received_keys_only() {
+    let c = client();
+    let json_of = |data: Value| AnyChannel::from_payload(&data, &c).to_json();
+    // A partial text channel: Eris assigns topic, parentID and permissionOverwrites only when
+    // the payload has them.
+    let text = json_of(json!({ "id": "1", "type": 0, "guild_id": GUILD, "name": "t" }));
+    for key in ["topic", "parentID", "permissionOverwrites", "position", "nsfw"] {
+        assert!(text.get(key).is_none(), "{key}");
+    }
+    assert_eq!(text["lastMessageID"], Value::Null, "always assigned (|| null)");
+    let text = json_of(json!({ "id": "1", "type": 0, "guild_id": GUILD, "topic": null, "parent_id": null }));
+    assert_eq!(
+        (text["topic"].clone(), text["parentID"].clone()),
+        (Value::Null, Value::Null)
+    );
+    // A voice channel keeps a received null rtc_region, status and voice_start_time.
+    let voice = json_of(
+        json!({ "id": "2", "type": 2, "guild_id": GUILD, "rtc_region": null, "status": null, "voice_start_time": null }),
+    );
+    for key in ["rtcRegion", "status", "voiceStartTime"] {
+        assert_eq!(voice[key], Value::Null, "{key}");
+    }
+    assert!(voice.get("bitrate").is_none() && voice.get("permissionOverwrites").is_none());
+    // A forum channel keeps the null defaults of its payload.
+    let forum = json_of(
+        json!({ "id": "3", "type": 15, "guild_id": GUILD, "topic": null, "default_reaction_emoji": null,
+                                "default_sort_order": null, "default_forum_layout": null }),
+    );
+    for key in [
+        "topic",
+        "defaultReactionEmoji",
+        "defaultSortOrder",
+        "defaultForumLayout",
+    ] {
+        assert_eq!(forum[key], Value::Null, "{key}");
+    }
+    // A thread the bot has not joined, without owner: no member and no ownerID.
+    let thread = json_of(json!({ "id": "4", "type": 11, "guild_id": GUILD, "parent_id": "10" }));
+    assert!(thread.get("member").is_none() && thread.get("ownerID").is_none());
+    // DM and group channels copy their keys as received.
+    let dm = json_of(json!({ "id": "5", "type": 1 }));
+    assert!(dm.get("lastMessageID").is_none());
+    let group = json_of(json!({ "id": "6", "type": 3, "icon": null }));
+    assert_eq!(group["icon"], Value::Null);
+    assert!(group.get("applicationID").is_none() && group.get("managed").is_none());
 }
 
 // parity: GuildChannel.constructor:guild-from-cache, GuildChannel.constructor:guild-uncached, GuildChannel.update:partial, GuildChannel.update:parent-null, GuildChannel.toJSON:props
@@ -185,8 +326,36 @@ fn channel_permissions_follow_the_overwrite_order() {
     assert_eq!(both.allow, Permissions::from_bits_retain(1024));
     let member = g.members.get(&UserId::new(3)).unwrap();
     assert_eq!(general.permissions_of_member(&member).unwrap(), both);
+    // A thread as the guild holds it uses its parent's overwrites.
+    let thread = g.threads.get(&ChannelId::new(20)).unwrap();
+    assert_eq!(thread.permissions_of(UserId::new(3)).unwrap(), both);
     assert_eq!(general.permissions_of(UserId::new(4)).unwrap().allow, Permissions::ALL);
     assert!(general.permissions_of(UserId::new(999)).is_err());
+    // A directory channel keeps no overwrites: an error (Eris throws), not the guild's permissions.
+    let directory = AnyChannel::from_payload(
+        &json!({ "id": "30", "type": 14, "guild_id": GUILD, "name": "dir" }),
+        &_c,
+    );
+    g.channels.add(directory.clone(), false);
+    let err = directory.permissions_of(UserId::new(3)).unwrap_err();
+    assert!(err.to_string().contains("no permission overwrites"), "{err}");
+}
+
+#[test]
+fn channel_permissions_keep_bits_without_a_name() {
+    // Bit 60 is no Permissions constant: Eris's BigInt keeps it through the overwrites.
+    let unnamed = 1u64 << 60;
+    let mut data = guild_data();
+    data["roles"][0]["permissions"] = json!((unnamed | 1024).to_string());
+    let c = client();
+    let g = c.guilds().add_raw(&data, &c, false).unwrap();
+    let general = g.channels.get(&ChannelId::new(10)).unwrap();
+    // The @everyone overwrite denies 1024 only.
+    assert_eq!(general.permissions_of(UserId::new(2)).unwrap().allow.bits(), unnamed);
+    assert_eq!(
+        general.permissions_of(UserId::new(3)).unwrap().allow.bits(),
+        unnamed | 1024
+    );
 }
 
 // parity: GuildChannel.permissionsOf:thread-uses-parent, GuildChannel.permissionsOf:missing-parent
@@ -236,6 +405,13 @@ fn textable_channel_fields() {
         None
     );
     assert_eq!(t.rate_limit_per_user, Some(3));
+    // Its own JSON form: the message fields come with the guild channel ones.
+    let j = t.to_json();
+    assert_eq!(
+        (j["lastMessageID"].clone(), j["rateLimitPerUser"].clone()),
+        (json!("55"), json!(3))
+    );
+    assert!(j.get("lastPinTimestamp").is_none() && j.get("type").is_some(), "{j}");
     t.update(&json!({ "name": "x" }));
     assert_eq!(t.rate_limit_per_user, Some(3));
     t.update(&json!({ "rate_limit_per_user": 0 }));
@@ -671,4 +847,33 @@ fn group_channel_fields() {
     ] {
         assert!(j.get(k).is_some(), "{k}");
     }
+}
+
+#[test]
+fn keys_read_by_constructors_only_stay_out_after_an_update() {
+    // Eris assigns lastMessageID (DM) and ownerID (thread) in their constructors only: an
+    // update carrying them does not define them.
+    let c = client();
+    let mut dm = DmChannel::new(&json!({ "id": "1", "type": 1 }), &c);
+    dm.update(&json!({ "last_message_id": "5" }));
+    assert!(dm.to_json().get("lastMessageID").is_none());
+    let received = DmChannel::new(&json!({ "id": "1", "type": 1, "last_message_id": null }), &c);
+    assert_eq!(received.to_json()["lastMessageID"], Value::Null);
+    let mut thread = ThreadChannel::new(&json!({ "id": "3", "type": 11, "guild_id": "2", "parent_id": "4" }), &c);
+    thread.update(&json!({ "owner_id": "9" }));
+    assert!(thread.to_json().get("ownerID").is_none());
+    let owned = ThreadChannel::new(&json!({ "id": "3", "type": 11, "guild_id": "2", "owner_id": "9" }), &c);
+    assert_eq!(owned.to_json()["ownerID"], "9");
+}
+
+#[test]
+fn a_null_position_is_stored() {
+    // `data.position !== undefined`: Eris stores the null.
+    let c = client();
+    let mut text = TextChannel::new(&json!({ "id": "1", "type": 0, "guild_id": "2", "position": 3 }), &c);
+    text.update(&json!({ "position": null }));
+    assert_eq!((text.position, text.to_json()["position"].clone()), (None, Value::Null));
+    let mut voice = VoiceChannel::new(&json!({ "id": "1", "type": 2, "guild_id": "2", "position": 3 }), &c);
+    voice.update(&json!({ "position": null }));
+    assert_eq!(voice.position, None);
 }

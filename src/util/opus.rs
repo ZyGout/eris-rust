@@ -17,6 +17,8 @@ pub struct Opus {
     decoder: Option<OpusDecoder>,
     sampling_rate: i32,
     channels: usize,
+    /// OPUS_AUTO: the rate follows each frame's size, as libopus computes it.
+    auto_bitrate: bool,
 }
 
 impl fmt::Debug for Opus {
@@ -37,6 +39,14 @@ impl Opus {
 
     /// Encodes one frame of `frame_size` samples per channel from 16-bit little-endian PCM.
     pub fn encode(&mut self, pcm: &[u8], frame_size: usize) -> Result<Vec<u8>> {
+        if frame_size == 0 || frame_size > MAX_FRAME_SAMPLES {
+            return Err(Error::Voice(format!(
+                "Opus encoding failed: invalid frame size {frame_size}"
+            )));
+        }
+        if self.auto_bitrate {
+            self.encoder.bitrate_bps = auto_bitrate(self.sampling_rate, self.channels, frame_size);
+        }
         let samples: Vec<i16> = pcm.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect();
         let mut out = vec![0u8; MAX_PACKET_BYTES];
         let n = self
@@ -73,13 +83,33 @@ pub fn create_opus(sampling_rate: u32, channels: usize, bitrate: i32) -> Result<
         i32::try_from(sampling_rate).map_err(|_| Error::Voice(format!("Invalid sampling rate: {sampling_rate}")))?;
     let mut encoder = OpusEncoder::new(rate, channels, Application::Audio)
         .map_err(|e| Error::Voice(format!("Opus encoder failed: {e}")))?;
-    encoder.bitrate_bps = bitrate;
+    // libopus's sentinels, which Eris's encoders take: OPUS_BITRATE_MAX (-1) is the highest
+    // rate (the encoder clamps it), OPUS_AUTO (-1000) the rate libopus picks itself,
+    // 60 * Fs / frame_size + Fs * channels, for the 20 ms frames voice sends; any other rate of 0
+    // or less is refused at once (libopus fails), not frame after frame.
+    match bitrate {
+        -1 => encoder.bitrate_bps = i32::MAX,
+        -1000 => encoder.bitrate_bps = auto_bitrate(rate, channels, usize::try_from(rate / 50).unwrap_or(960)),
+        b if b <= 0 => return Err(Error::Voice(format!("Invalid bitrate: {b}"))),
+        b => encoder.bitrate_bps = b,
+    }
     Ok(Opus {
         encoder,
         decoder: None,
         sampling_rate: rate,
         channels,
+        auto_bitrate: bitrate == -1000,
     })
+}
+
+/// libopus's OPUS_AUTO rate for a frame: 60 * Fs / frame_size + Fs * channels.
+fn auto_bitrate(rate: i32, channels: usize, frame_size: usize) -> i32 {
+    let frame = i32::try_from(frame_size.max(1)).unwrap_or(i32::MAX);
+    let channels = i32::try_from(channels).unwrap_or(i32::MAX);
+    rate.saturating_mul(60)
+        .checked_div(frame)
+        .unwrap_or(0)
+        .saturating_add(rate.saturating_mul(channels))
 }
 
 #[cfg(test)]
@@ -115,5 +145,20 @@ mod tests {
         // The codec is compiled in: only invalid parameters fail.
         assert!(create_opus(44100, 2, 64000).is_err());
         assert!(create_opus(48000, 3, 64000).is_err());
+        // The sentinels of libopus; another rate of 0 or less is refused.
+        assert!(create_opus(48000, 2, -1).is_ok() && create_opus(48000, 2, -1000).is_ok());
+        // OPUS_AUTO is libopus's own choice for 20 ms frames: 60 * 48000 / 960 + 48000 * 2.
+        assert_eq!(create_opus(48000, 2, -1000).unwrap().encoder.bitrate_bps, 99_000);
+        // It follows each frame's size: 97 kb/s for 60 ms frames, 108 kb/s for 5 ms ones.
+        let mut auto = create_opus(48000, 2, -1000).unwrap();
+        let _ = auto.encode(&tone(2880), 2880);
+        assert_eq!(auto.bitrate(), 97_000);
+        let _ = auto.encode(&tone(240), 240);
+        assert_eq!(auto.bitrate(), 108_000);
+        // A frame size past the largest Opus frame is refused, not overflowed.
+        assert!(auto.encode(&[], usize::MAX / 2).is_err());
+        assert!(create_opus(48000, 2, 0).is_err() && create_opus(48000, 2, -5).is_err());
+        let mut max = create_opus(48000, 2, -1).unwrap();
+        assert!(max.encode(&tone(960), 960).is_ok());
     }
 }

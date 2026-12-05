@@ -316,7 +316,9 @@ impl Core<'_> {
             },
             Some(guild) => {
                 let changed = guild.events.modify(&event_id, |e| {
-                    e.user_count = e.user_count.map(|c| if add { c + 1 } else { c.saturating_sub(1) });
+                    e.user_count = e
+                        .user_count
+                        .map(|c| if add { c.saturating_add(1) } else { c.saturating_sub(1) });
                 });
                 match changed {
                     Some(event) => PossiblyUncachedGuildScheduledEvent::Cached(event),
@@ -469,7 +471,7 @@ impl Core<'_> {
                 let voice_start_time = json::has(info, "voice_start_time").then(|| {
                     json::uint(info, "voice_start_time")
                         .filter(|s| *s != 0)
-                        .map(|s| s * 1000)
+                        .map(|s| s.saturating_mul(1000))
                 });
                 client.modify_channel(id, |c| {
                     if let Some(status) = &status {

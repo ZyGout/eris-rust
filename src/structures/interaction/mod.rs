@@ -22,7 +22,7 @@ use crate::structures::permission_overwrite::PermissionOverwrite;
 use crate::structures::role::Role;
 use crate::structures::user::User;
 use crate::types::message::AuthorizingIntegrationOwners;
-use crate::util::collection::Collection;
+use crate::util::collection::{Collection, ToJson};
 use crate::util::json;
 
 pub mod autocomplete;
@@ -97,15 +97,38 @@ impl Clone for InteractionBase {
     }
 }
 
+/// Every field but the token: the token answers the interaction for 15 minutes, so it stays out
+/// of logs (`finish_non_exhaustive` marks it as hidden).
 impl fmt::Debug for InteractionBase {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("InteractionBase")
             .field("id", &self.id)
             .field("application_id", &self.application_id)
             .field("kind", &self.kind)
+            .field("version", &self.version)
             .field("acknowledged", &self.acknowledged())
+            .field("app_permissions", &self.app_permissions)
+            .field("attachment_size_limit", &self.attachment_size_limit)
+            .field("authorizing_integration_owners", &self.authorizing_integration_owners)
             .field("context", &self.context)
+            .field("entitlements", &self.entitlements)
+            .field("guild_locale", &self.guild_locale)
+            .field("locale", &self.locale)
             .finish_non_exhaustive()
+    }
+}
+
+/// `{ id, createdAt }`: Eris's interactions inherit `Base.toJSON` with no property of their own.
+impl ToJson for InteractionBase {
+    fn to_json(&self) -> Value {
+        json::JsonOut::with_id(self.id.get()).build()
+    }
+}
+
+/// `{ id, createdAt }`, as every kind.
+impl ToJson for Interaction {
+    fn to_json(&self) -> Value {
+        self.base().to_json()
     }
 }
 
@@ -262,7 +285,10 @@ impl InteractionBase {
             guild: Some((guild.id, &guild.voice_states)),
         };
         match guild.members.update(&member, ctx) {
-            Ok(member) => Some(member),
+            Ok(member) => {
+                guild.sync_voice_member(&member);
+                Some(member)
+            }
             Err(e) => {
                 client.warn(format!("Could not resolve the member of {self}: {e}"));
                 None
@@ -398,6 +424,21 @@ pub enum Interaction {
     Unknown(UnknownInteraction),
 }
 
+/// The string form of the interaction's class (`[CommandInteraction id]`...), as Eris's
+/// `toString`.
+impl fmt::Display for Interaction {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Interaction::Ping(i) => i.fmt(f),
+            Interaction::Command(i) => i.fmt(f),
+            Interaction::Component(i) => i.fmt(f),
+            Interaction::Autocomplete(i) => i.fmt(f),
+            Interaction::ModalSubmit(i) => i.fmt(f),
+            Interaction::Unknown(i) => i.fmt(f),
+        }
+    }
+}
+
 impl Interaction {
     /// The interaction of a payload, by its type (Eris's `Interaction.from`); an unknown type
     /// emits a warning and gives an [`UnknownInteraction`].
@@ -415,7 +456,13 @@ impl Interaction {
                     .get("type")
                     .map(Value::to_string)
                     .unwrap_or_else(|| "undefined".to_string());
-                client.warn(format!("Unknown interaction type: {kind}\n{data}"));
+                // Eris prints the whole payload; its token answers the interaction for 15
+                // minutes, so it is replaced here, as the port keeps tokens out of logs.
+                let mut shown = data.clone();
+                if let Some(token) = shown.get_mut("token").filter(|t| t.is_string()) {
+                    *token = Value::String("[REDACTED]".into());
+                }
+                client.warn(format!("Unknown interaction type: {kind}\n{shown}"));
                 Self::Unknown(UnknownInteraction::new(data, client))
             }
         }
@@ -453,6 +500,13 @@ macro_rules! interaction_kind {
         impl std::fmt::Display for $name {
             fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
                 write!(f, "[{} {}]", stringify!($name), self.base.id)
+            }
+        }
+
+        /// `{ id, createdAt }` (Eris's `Base.toJSON`).
+        impl $crate::util::collection::ToJson for $name {
+            fn to_json(&self) -> serde_json::Value {
+                $crate::util::collection::ToJson::to_json(&self.base)
             }
         }
     };

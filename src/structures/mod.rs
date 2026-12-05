@@ -16,12 +16,35 @@ macro_rules! structure {
             $( $(#[$fmeta:meta])* pub $field:ident : $ty:ty, )*
         }
         client;
+        seen;
+    ) => {
+        structure!(@client
+            $(#[$meta])* $name { $( $(#[$fmeta])* $field: $ty, )* }
+            {
+                /// Which payload keys the structure has received (see [`Seen`](crate::util::json::Seen)).
+                pub(crate) seen: $crate::util::json::Seen,
+            }
+        );
+    };
+    (
+        $(#[$meta:meta])*
+        pub struct $name:ident {
+            $( $(#[$fmeta:meta])* pub $field:ident : $ty:ty, )*
+        }
+        client;
+    ) => {
+        structure!(@client $(#[$meta])* $name { $( $(#[$fmeta])* $field: $ty, )* } {});
+    };
+    (@client
+        $(#[$meta:meta])* $name:ident { $( $(#[$fmeta:meta])* $field:ident : $ty:ty, )* }
+        { $($extra:tt)* }
     ) => {
         $(#[$meta])*
         #[derive(Clone)]
         pub struct $name {
             $( $(#[$fmeta])* pub $field: $ty, )*
             pub(crate) client: $crate::client::ClientRef,
+            $($extra)*
         }
 
         impl $name {
@@ -86,9 +109,12 @@ macro_rules! inherits {
 /// `[Name id]`, the string form of Eris's `Base.toString`.
 macro_rules! display_id {
     ($name:ident) => {
+        display_id!($name = stringify!($name));
+    };
+    ($name:ident = $label:expr) => {
         impl std::fmt::Display for $name {
             fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                write!(f, "[{} {}]", stringify!($name), self.id)
+                write!(f, "[{} {}]", $label, self.id)
             }
         }
     };

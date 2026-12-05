@@ -201,7 +201,10 @@ async fn plays_ogg() {
 async fn plays_dca_webm_and_packets() {
     let piper = Piper::new(None, factory());
     let mut events = piper.events().subscribe();
-    let mut dca = 3i16.to_le_bytes().to_vec();
+    // A zero-length frame comes out of the demuxer empty: Node drops that push, so does the
+    // pipeline.
+    let mut dca = 0i16.to_le_bytes().to_vec();
+    dca.extend_from_slice(&3i16.to_le_bytes());
     dca.extend_from_slice(b"abc");
     assert!(piper.encode(reader(vec![dca]), &opts(Some(AudioFormat::Dca))));
     until_stop(&mut events).await;
@@ -210,8 +213,15 @@ async fn plays_dca_webm_and_packets() {
     let mut webm = vec![0x16, 0x54, 0xAE, 0x6B, 0x40, 8];
     webm.extend_from_slice(&[0xAE, 0x80 | 6, 0xD7, 0x81, 1, 0x83, 0x81, 2]);
     webm.extend_from_slice(&[0xA3, 0x80 | 6, 0x81, 0, 0, 0x80, b'o', b'k']);
-    assert!(piper.encode(reader(vec![webm]), &opts(Some(AudioFormat::Webm))));
+    assert!(piper.encode(reader(vec![webm.clone()]), &opts(Some(AudioFormat::Webm))));
     until_stop(&mut events).await;
+    assert_eq!(drain(&piper), vec![b"ok".to_vec()]);
+    // A bad byte after the block, in the same chunk: the block read before it is still played,
+    // then the error stops the playback.
+    webm.push(0x00);
+    assert!(piper.encode(reader(vec![webm]), &opts(Some(AudioFormat::Webm))));
+    let errors = until_stop(&mut events).await;
+    assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(drain(&piper), vec![b"ok".to_vec()]);
     // Opus packets: each item is a packet; no transformer holds anything.
     let (tx, rx) = tokio::sync::mpsc::channel(4);
@@ -465,4 +475,55 @@ async fn converter_to_pcm() {
     }
     assert_eq!(n, 3);
     let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test]
+async fn an_absurd_frame_size_is_refused() {
+    // The sizes saturate instead of overflowing, and a frame too large for a buffer fails the
+    // encode, as Eris's allocation throws.
+    let options = PlayOptions {
+        frame_size: Some(usize::MAX / 2),
+        ..PlayOptions::default()
+    }
+    .resolved(48000, 20, 2);
+    assert_eq!(options.pcm_size, Some(usize::MAX));
+    let piper = Piper::new(None, factory());
+    let mut events = piper.events().subscribe();
+    assert!(!piper.encode(reader(ogg_pages(1)), &options));
+    let event = events.recv().await.unwrap();
+    assert!(
+        matches!(&*event, PiperEvent::Error(e) if e.to_string().contains("Invalid frame size")),
+        "{event:?}"
+    );
+    assert!(!piper.encoding());
+}
+
+#[tokio::test]
+async fn a_failing_source_stops_the_converter_at_once_with_its_own_error() {
+    // Eris's source `error` stops the piper with it at once, killing FFmpeg: neither FFmpeg's
+    // buffered output nor its failure on the cut input comes first.
+    let Some(ffmpeg) = ffmpeg() else {
+        panic!("FFmpeg is needed for this test");
+    };
+    let piper = Piper::new(Some(ffmpeg), factory());
+    let mut events = piper.events().subscribe();
+    let data = wav(&tone(48000 * 10));
+    let mut source = ChunkReader::new(data.chunks(8192).take(3).map(<[u8]>::to_vec).collect());
+    source.fail = true;
+    let started = tokio::time::Instant::now();
+    assert!(piper.encode(AudioSource::Reader(Box::new(source)), &opts(None)));
+    let errors = until_stop(&mut events).await;
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(errors[0].contains("source broke"), "{errors:?}");
+    assert!(started.elapsed() < Duration::from_secs(5));
+}
+
+#[test]
+fn urls_are_encoded_as_node_sends_them() {
+    // Node's URL parser percent-encodes these characters; a strict URI parser refuses them.
+    assert_eq!(
+        super::node_url(" http://x/my song <1>.ogg "),
+        "http://x/my%20song%20%3C1%3E.ogg"
+    );
+    assert!("http://x/my%20song%20%3C1%3E.ogg".parse::<hyper::Uri>().is_ok());
 }

@@ -266,6 +266,8 @@ impl Client {
             Some(files) => call.body(json!({ "payload_json": payload })).files(Some(files)),
             None => call.body(payload),
         };
+        // With a file, Eris leaves the reason inside payload_json, where Discord never reads it;
+        // the header carries it in both cases here (a divergence the registry records).
         let answer = call.reason(base.reason.as_deref()).send().await?;
         Ok(AnyChannel::from_payload(&answer, self))
     }

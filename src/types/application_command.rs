@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use serde_json::Number;
+use serde_json::{Map, Number, Value};
 
 use crate::constants::{
     ApplicationCommandOptionType, ApplicationCommandPermissionType, ApplicationCommandType, ApplicationIntegrationType,
@@ -172,6 +172,10 @@ pub struct ApplicationCommandOption {
     /// Whether the option must be given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub required: Option<bool>,
+    /// The other keys Discord sends (such as `name_localized` and `description_localized`),
+    /// kept as received like Eris keeps the option objects; sent back as they are.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 impl ApplicationCommandOption {
@@ -193,6 +197,7 @@ impl ApplicationCommandOption {
             name_localizations: None,
             options: None,
             required: None,
+            extra: Map::new(),
         }
     }
 }
@@ -211,6 +216,9 @@ pub struct ApplicationCommandOptionChoice {
     pub name_localizations: Option<Option<Localizations>>,
     /// The value.
     pub value: OptionValue,
+    /// The other keys Discord sends (such as `name_localized`), kept as received.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 impl ApplicationCommandOptionChoice {
@@ -220,6 +228,7 @@ impl ApplicationCommandOptionChoice {
             name: name.into(),
             name_localizations: None,
             value: value.into(),
+            extra: Map::new(),
         }
     }
 }

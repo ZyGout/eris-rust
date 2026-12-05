@@ -320,6 +320,11 @@ fn auto_moderation_rule() {
         (r.guild_id, r.creator().map(|u| u.id)),
         (GuildId::new(100), Some(UserId::new(4)))
     );
+    // Eris's `guild`: the cached guild, when there is one.
+    assert_eq!(
+        r.guild().map(|g| g.id),
+        c.guilds().get(&GuildId::new(100)).map(|g| g.id)
+    );
     assert_eq!(
         (r.trigger_type, r.name.as_deref(), r.event_type, r.enabled),
         (
@@ -411,7 +416,7 @@ fn guild_integration() {
         &json!({ "id": "1", "name": "Twitch", "type": "twitch", "enabled": true, "syncing": false, "role_id": "5", "enable_emoticons": false,
                  "expire_behavior": 1, "expire_grace_period": 3, "user": { "id": "4", "username": "u", "discriminator": "0" },
                  "account": { "id": "acc", "name": "Acc" }, "synced_at": "2021-01-01T00:00:00Z", "subscriber_count": 9, "revoked": false,
-                 "application": { "id": "2", "name": "Bot", "description": "d", "icon": null, "bot": { "id": "9", "username": "bot", "discriminator": "0" } }, "scopes": ["bot"] }),
+                 "application": { "id": "2", "name": "Bot", "description": "d", "icon": null, "bot": { "id": "9", "username": "bot", "discriminator": "0" }, "cover_image": "c" }, "scopes": ["bot"] }),
         GuildId::new(100),
         &c,
     );
@@ -437,7 +442,11 @@ fn guild_integration() {
         (i.subscriber_count, i.synced_at.as_deref(), i.revoked),
         (Some(9), Some("2021-01-01T00:00:00Z"), Some(false))
     );
+    assert!(i.guild().is_none(), "guild 100 is not cached");
+    c.guilds().add_raw(&json!({ "id": "100" }), &c, false).unwrap();
+    assert!(i.guild().is_some_and(|g| g.id == i.guild_id), "the cached guild");
     let app = i.application.clone().unwrap();
+    assert_eq!(app.extra["cover_image"], "c", "kept as received");
     assert_eq!(
         (
             app.id.get(),
@@ -801,7 +810,7 @@ fn debug_and_string_forms() {
         d.contains("name: Some(\"n\")") && !d.contains("slug") && !d.contains("client"),
         "{d}"
     );
-    assert_eq!(s.to_string(), "[Sku 1]");
+    assert_eq!(s.to_string(), "[SKU 1]");
 }
 
 // parity: Base.toJSON:scalars-and-null, Base.toJSON:nested-to-json, Base.toJSON:plain-objects, Base.toJSON:iterables-to-array
@@ -829,4 +838,91 @@ fn generic_json_conversions() {
     assert_eq!(j["activities"][0]["name"], "game", "plain objects copied");
     let s = Sku::new(&json!({ "id": "1", "name": "n" }), &c);
     assert_eq!(s.to_json()["name"], "n");
+}
+
+#[test]
+fn json_forms_write_received_keys_only() {
+    let c = client();
+    // Keys received as null are written as null...
+    let role = crate::structures::role::Role::new(
+        &json!({ "id": "1", "name": "r", "permissions": "0", "icon": null, "unicode_emoji": null,
+                 "tags": { "premium_subscriber": null, "future_tag": 1 } }),
+        GuildId::new(100),
+        &c,
+    );
+    let j = role.to_json();
+    assert_eq!(
+        (j["icon"].clone(), j["unicodeEmoji"].clone()),
+        (Value::Null, Value::Null)
+    );
+    assert_eq!(
+        j["tags"],
+        json!({ "premium_subscriber": true, "future_tag": 1 }),
+        "only the tags sent"
+    );
+    // ...and a partial role (an invite's role of an uncached guild) leaves out what it lacks.
+    let partial = crate::structures::role::Role::new(
+        &json!({ "id": "1", "name": "r", "position": 2, "color": 5 }),
+        GuildId::new(100),
+        &c,
+    );
+    let j = partial.to_json();
+    for key in ["hoist", "managed", "mentionable", "permissions"] {
+        assert!(j.get(key).is_none(), "{key}");
+    }
+    assert_eq!(
+        (j["name"].clone(), j["position"].clone(), j["color"].clone()),
+        (json!("r"), json!(2), json!(5))
+    );
+    let event = GuildScheduledEvent::new(
+        &json!({ "id": "2", "guild_id": "100", "channel_id": null, "description": null, "entity_id": null, "entity_metadata": null }),
+        &c,
+    );
+    // Eris's `guild` and `channel`: the cached ones (no channel here).
+    assert_eq!(
+        event.guild().map(|g| g.id),
+        c.guilds().get(&GuildId::new(100)).map(|g| g.id)
+    );
+    assert!(event.channel().is_none());
+    let j = event.to_json();
+    for key in ["channel", "description", "entityID", "entityMetadata"] {
+        assert_eq!(j[key], Value::Null, "{key}");
+    }
+    let entitlement = Entitlement::new(
+        &json!({ "id": "3", "sku_id": "4", "application_id": "5", "type": 8, "ends_at": null, "starts_at": null }),
+        &c,
+    );
+    let j = entitlement.to_json();
+    assert_eq!((j["endsAt"].clone(), j["startsAt"].clone()), (Value::Null, Value::Null));
+    assert!(j.get("gifterUserID").is_none());
+    let subscription = Subscription::new(&json!({ "id": "6", "user_id": "7", "canceled_at": null }), &c);
+    assert_eq!(subscription.to_json()["canceledAt"], Value::Null);
+    assert!(subscription.to_json().get("country").is_none());
+    // ...and keys never received are left out.
+    let event = GuildScheduledEvent::new(&json!({ "id": "8", "guild_id": "100" }), &c);
+    assert!(event.to_json().get("channel").is_none() && event.to_json().get("description").is_none());
+    let integration = GuildIntegration::new(&json!({ "id": "9", "type": "discord" }), GuildId::new(100), &c);
+    assert!(integration.to_json().get("user").is_none());
+    // An integration writes the keys received as null, and its application as received.
+    let application = json!({ "id": "2", "name": "Bot", "description": "d", "icon": null,
+                               "bot": { "id": "9", "username": "bot", "discriminator": "0", "banner": null,
+                                        "primary_guild": { "identity_guild_id": "1", "identity_enabled": true, "tag": "T", "badge": "b" } } });
+    let nulls = GuildIntegration::new(
+        &json!({ "id": "9", "type": "discord", "role_id": null, "synced_at": null, "application": application }),
+        GuildId::new(100),
+        &c,
+    );
+    let j = nulls.to_json();
+    assert_eq!(
+        (j.get("roleID"), j.get("syncedAt")),
+        (Some(&Value::Null), Some(&Value::Null))
+    );
+    assert!(j.get("syncing").is_none() && j.get("name").is_none(), "never received");
+    assert_eq!(j["application"], application);
+    let member = ThreadMember::new(
+        &json!({ "user_id": "10", "join_timestamp": "2021-01-01T00:00:00Z" }),
+        &c,
+    );
+    let j = member.to_json();
+    assert!(j.get("guildMember").is_none() && j.get("threadID").is_none());
 }

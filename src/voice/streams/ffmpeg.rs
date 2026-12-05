@@ -28,9 +28,11 @@ fn strings(list: &[&str]) -> Vec<String> {
 }
 
 fn command(options: &ConverterOptions) -> Result<String> {
+    // Eris tests the command for truth: an empty one is none.
     options
         .command
         .clone()
+        .filter(|c| !c.is_empty())
         .ok_or_else(|| Error::Voice("Invalid converter command".to_string()))
 }
 
@@ -45,7 +47,11 @@ pub fn ffmpeg_ogg_args(options: &ConverterOptions) -> Result<(String, Vec<String
     }
     args.extend([
         "-i".to_string(),
-        options.input.clone().unwrap_or_else(|| "-".into()),
+        options
+            .input
+            .clone()
+            .filter(|i| !i.is_empty())
+            .unwrap_or_else(|| "-".into()),
         "-vn".into(),
     ]);
     args.extend(options.encoder_args.iter().cloned());
@@ -69,7 +75,11 @@ pub fn ffmpeg_pcm_args(options: &ConverterOptions) -> Result<(String, Vec<String
     args.extend(options.input_args.iter().cloned());
     args.extend([
         "-i".to_string(),
-        options.input.clone().unwrap_or_else(|| "-".into()),
+        options
+            .input
+            .clone()
+            .filter(|i| !i.is_empty())
+            .unwrap_or_else(|| "-".into()),
         "-vn".into(),
     ]);
     args.extend(options.encoder_args.iter().cloned());
@@ -103,6 +113,17 @@ mod tests {
             ffmpeg_ogg_args(&ConverterOptions::default()).unwrap_err().to_string(),
             "Invalid converter command"
         );
+        // Eris tests the command and the input for truth: empty strings are none.
+        let empty = ConverterOptions {
+            command: Some(String::new()),
+            ..ConverterOptions::default()
+        };
+        assert!(ffmpeg_ogg_args(&empty).is_err());
+        let stdin = ConverterOptions {
+            input: Some(String::new()),
+            ..opts()
+        };
+        assert!(ffmpeg_ogg_args(&stdin).unwrap().1.join(" ").contains("-i - -vn"));
         let (cmd, args) = ffmpeg_ogg_args(&opts()).unwrap();
         assert_eq!(cmd, "ffmpeg");
         assert_eq!(

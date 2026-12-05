@@ -34,6 +34,7 @@ structure! {
 }
 
 inherits!(GuildChannel => Channel);
+display_id!(GuildChannel);
 
 /// Reads Discord's `permission_overwrites` array into a collection.
 pub(crate) fn read_overwrites(data: &Value) -> Option<Collection<PermissionOverwrite>> {
@@ -61,6 +62,7 @@ impl GuildChannel {
 
     /// Applies a partial payload (`type`, `name`, `parent_id`, `flags`).
     pub fn update(&mut self, data: &Value) {
+        self.base.note(data);
         if let Some(kind) = json::uint(data, "type") {
             self.base.kind = kind.into();
         }
@@ -81,10 +83,10 @@ impl GuildChannel {
     }
 
     pub(crate) fn json_fields(&self, out: &mut JsonOut) {
-        out.put("type", &self.kind)
-            .opt("flags", self.flags.as_ref())
-            .put("name", &self.name)
-            .put("parentID", &self.parent_id);
+        out.opt("type", crate::structures::channel::type_json(self.kind).as_ref())
+            .seen("flags", self.flags.as_ref(), self.received("flags"))
+            .seen("name", self.received("name").then_some(&self.name), false)
+            .seen("parentID", self.parent_id.as_ref(), self.received("parentID"));
     }
 }
 
@@ -100,8 +102,10 @@ pub(crate) fn permissions_of(
     if permission.contains(Permissions::ADMINISTRATOR) {
         return Permission::new(Permissions::ALL, Permissions::empty());
     }
+    // `difference`, not `& !`: bitflags' `!` keeps only the named bits, while Eris's BigInt keeps
+    // every bit, including permissions Discord added after this crate.
     if let Some(o) = overwrites.and_then(|o| o.get(&guild.id.into())) {
-        permission = (permission & !o.deny) | o.allow;
+        permission = permission.difference(o.deny) | o.allow;
     }
     let (mut deny, mut allow) = (Permissions::empty(), Permissions::empty());
     for role in &member.roles {
@@ -110,9 +114,9 @@ pub(crate) fn permissions_of(
             allow |= o.allow;
         }
     }
-    permission = (permission & !deny) | allow;
+    permission = permission.difference(deny) | allow;
     if let Some(o) = overwrites.and_then(|o| o.get(&member.id.into())) {
-        permission = (permission & !o.deny) | o.allow;
+        permission = permission.difference(o.deny) | o.allow;
     }
     Permission::new(permission, Permissions::empty())
 }
@@ -127,7 +131,10 @@ pub(crate) fn member_of(guild: &Guild, member: UserId) -> Result<Arc<Member>> {
 
 impl AnyChannel {
     /// The permissions of a member in this guild channel (Eris's `GuildChannel.permissionsOf`);
-    /// a thread uses the overwrites of its parent channel.
+    /// a thread uses the overwrites of its parent channel. A channel of a kind the library does
+    /// not type ([`AnyChannel::Guild`]: directory, server hub, a new kind) keeps no overwrites
+    /// and gives an error, as Eris throws for one in its cache (one resolved in an interaction
+    /// gets an empty overwrite set in Eris, and the guild's permissions).
     pub fn permissions_of(&self, member: UserId) -> Result<Permission> {
         let gc = self
             .as_guild_channel()
@@ -163,6 +170,14 @@ impl AnyChannel {
         } else {
             Some(self)
         };
+        // A channel of a kind the library does not type (directory, server hub, a new kind) keeps
+        // no overwrites: Eris throws on it rather than answer without the ones Discord sent.
+        if let Some(c @ AnyChannel::Guild(_)) = source {
+            return Err(Error::Invalid(format!(
+                "Channel {} has no permission overwrites to compute permissions from",
+                c.id()
+            )));
+        }
         Ok(permissions_of(
             &guild,
             &member,

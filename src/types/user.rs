@@ -9,11 +9,15 @@ use crate::id::{GuildId, SkuId, UserId};
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct AvatarDecorationData {
     /// Hash of the decoration image.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::util::serde::null_as_default")]
     pub asset: String,
     /// SKU of the decoration.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sku_id: Option<SkuId>,
+    /// The other keys Discord sends (such as `expires_at`), kept as received like Eris keeps the
+    /// whole object.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// The collectibles of a user, as Discord sends them (`UserCollectibles`).
@@ -22,23 +26,29 @@ pub struct UserCollectibles {
     /// The nameplate shown in the member list.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nameplate: Option<UserCollectiblesNameplate>,
+    /// The other collectibles Discord sends, kept as received like Eris keeps the whole object.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// A nameplate collectible (`UserCollectiblesNameplate`).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct UserCollectiblesNameplate {
     /// Path of the nameplate assets (the file name is appended to it).
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::util::serde::null_as_default")]
     pub asset: String,
     /// Label (accessibility text).
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::util::serde::null_as_default")]
     pub label: String,
     /// Background color palette.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::util::serde::null_as_default")]
     pub palette: String,
     /// SKU of the nameplate.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sku_id: Option<SkuId>,
+    /// The other keys Discord sends (such as `expires_at`), kept as received.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// The guild tag a user shows (`PrimaryGuild`), converted by Eris from `primary_guild`.
@@ -57,13 +67,16 @@ pub struct PrimaryGuild {
 }
 
 impl PrimaryGuild {
-    /// Reads Discord's `primary_guild` object.
+    /// Reads Discord's `primary_guild` object (or Eris's camelCase form of it).
     pub(crate) fn from_payload(data: &serde_json::Value) -> Self {
         use crate::util::json;
         Self {
             badge: json::string(data, "badge"),
-            identity_enabled: data.get("identity_enabled").and_then(serde_json::Value::as_bool),
-            identity_guild_id: json::id(data, "identity_guild_id"),
+            identity_enabled: data
+                .get("identity_enabled")
+                .or_else(|| data.get("identityEnabled"))
+                .and_then(serde_json::Value::as_bool),
+            identity_guild_id: json::id(data, "identity_guild_id").or_else(|| json::id(data, "identityGuildID")),
             tag: json::string(data, "tag"),
         }
     }
@@ -98,6 +111,7 @@ pub struct PartialUser {
         default,
         alias = "primaryGuild",
         deserialize_with = "primary_guild",
+        serialize_with = "primary_guild_out",
         skip_serializing_if = "Option::is_none"
     )]
     pub primary_guild: Option<PrimaryGuild>,
@@ -107,6 +121,22 @@ pub struct PartialUser {
     /// The other fields of the user object (display name, flags, bot...), kept as received.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
+}
+
+/// A user object as Discord sends it keeps Discord's keys (Eris keeps these objects as received);
+/// only a `User`'s own `primaryGuild` has Eris's camelCase form.
+fn primary_guild_out<S: serde::Serializer>(guild: &Option<PrimaryGuild>, s: S) -> Result<S::Ok, S::Error> {
+    guild
+        .as_ref()
+        .map(|g| {
+            serde_json::json!({
+                "identity_guild_id": g.identity_guild_id,
+                "identity_enabled": g.identity_enabled,
+                "tag": g.tag,
+                "badge": g.badge,
+            })
+        })
+        .serialize(s)
 }
 
 fn primary_guild<'de, D: Deserializer<'de>>(d: D) -> Result<Option<PrimaryGuild>, D::Error> {

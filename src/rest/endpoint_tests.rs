@@ -29,8 +29,9 @@ fn arguments_are_single_segments() {
         channel_permissions("a/b?c#d\\e"),
         "/channels/a%2Fb%3Fc%23d%5Ce/permissions"
     );
-    assert_eq!(channel_permissions(".."), "/channels/%2E%2E/permissions");
-    assert_eq!(channel_permissions("."), "/channels/%2E/permissions");
+    // %2E is itself a dot for URL parsers: a dot segment argument is encoded twice.
+    assert_eq!(channel_permissions(".."), "/channels/%252E%252E/permissions");
+    assert_eq!(channel_permissions("."), "/channels/%252E/permissions");
     assert_eq!(
         channel_permissions("%2E%2E"),
         "/channels/%252E%252E/permissions",

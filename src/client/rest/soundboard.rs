@@ -214,6 +214,8 @@ impl Client {
         options: StageInstanceOptions,
     ) -> Result<StageInstance> {
         let body = JsonOut::new()
+            // Eris sends its options as given, so `privacyLevel`, which Discord ignores; this is
+            // Discord's key, as createStageInstance sends it (a divergence the registry records).
             .opt("privacy_level", options.privacy_level.as_ref())
             .opt("topic", options.topic.as_ref())
             .build();

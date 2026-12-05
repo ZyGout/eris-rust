@@ -136,6 +136,9 @@ fn with_query(url: String, params: &[String]) -> String {
 
 /// A webhook request with its token (no bot authorization) or with the bot token.
 fn webhook_call<'a>(client: &'a Client, method: &str, webhook_id: WebhookId, token: Option<&str>) -> Call<'a> {
+    // Eris tests the token for truth, so an empty one falls back to the bot's authorization. Here
+    // a token given is always used, empty or not (Discord refuses an empty one): a token taken
+    // from a user must never turn into the bot's own rights over the webhook.
     match token {
         Some(token) => client
             .call(method, endpoints::webhook_token(webhook_id, token))

@@ -191,7 +191,30 @@ async fn edit_guild_member() {
         .edit_guild_member(GuildId::new(9), UserId::new(3), MemberOptions::default(), None)
         .await
         .unwrap();
-    assert_eq!(lone.guild_id, None, "the guild is not cached");
+    assert_eq!(
+        lone.guild_id,
+        Some(GuildId::new(9)),
+        "the guild is not cached, its id is kept"
+    );
+    // The bot's own member: Eris's "@me", where Discord applies avatar, banner and bio.
+    server.respond_json(member("9"));
+    c.edit_guild_member(
+        GuildId::new(9),
+        MemberTarget::Me,
+        MemberOptions {
+            bio: Some(Some("hi".into())),
+            ..Default::default()
+        },
+        None,
+    )
+    .await
+    .unwrap();
+    let me = server.requests().last().cloned().unwrap();
+    assert_eq!(
+        (me.method.as_str(), me.path.as_str()),
+        ("PATCH", "/api/v10/guilds/9/members/@me")
+    );
+    assert_eq!(me.json(), json!({ "bio": "hi" }));
 }
 
 // parity: Client.editGuildVoiceState:user-default, Client.editGuildVoiceState:body, Client.editGuildVoiceState:endpoint, Client.getGuildVoiceState:user-default, Client.getGuildVoiceState:response, Client.getGuildVoiceState:endpoint, endpoint:GUILD_VOICE_STATE
@@ -329,6 +352,21 @@ async fn get_guild_bans_pages() {
             ("limit".to_string(), "2".to_string())
         ]
     );
+    // limit 0 is sent as 0, as Eris sends it.
+    server.respond_json(json!([]));
+    c.get_guild_bans(
+        GuildId::new(1),
+        GetGuildBansOptions {
+            limit: Some(0),
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        server.requests().last().unwrap().query(),
+        vec![("limit".to_string(), "0".to_string())]
+    );
 }
 
 // parity: Client.getGuildMemberPermissions:response, Client.getGuildMemberPermissions:endpoint, endpoint:GUILD_PERMISSIONS_MEMBER
@@ -368,6 +406,18 @@ async fn prunes() {
     c.get_prune_count(GuildId::new(1), GetPruneOptions::default())
         .await
         .unwrap();
+    // An empty role list sends no pair in Eris: no key.
+    server.respond_json(json!({ "pruned": 0 }));
+    c.get_prune_count(
+        GuildId::new(1),
+        GetPruneOptions {
+            days: Some(7),
+            include_roles: Some(vec![]),
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(server.requests().pop().unwrap().path, "/api/v10/guilds/1/prune?days=7");
     server.respond_json(json!({ "pruned": null }));
     let options = PruneMemberOptions {
         days: Some(30),
@@ -376,7 +426,7 @@ async fn prunes() {
         reason: Some("inactive".into()),
     };
     assert_eq!(c.prune_members(GuildId::new(1), options).await.unwrap(), None);
-    let r = &server.requests()[2];
+    let r = &server.requests()[3];
     assert_eq!(
         (r.method.as_str(), r.path.as_str(), r.header("x-audit-log-reason")),
         ("POST", "/api/v10/guilds/1/prune", Some("inactive"))
@@ -392,7 +442,7 @@ async fn prunes() {
             .unwrap(),
         Some(2)
     );
-    assert_eq!(server.requests()[3].json(), json!({}));
+    assert_eq!(server.requests()[4].json(), json!({}));
 }
 
 // parity: Client.getRESTGuildMember:rest-mode, Client.getRESTGuildMember:response, Client.getRESTGuildMember:endpoint, Client.getRESTGuildMembers:rest-mode, Client.getRESTGuildMembers:query, Client.getRESTGuildMembers:options-default, Client.getRESTGuildMembers:response, Client.getRESTGuildMembers:endpoint, endpoint:GUILD_MEMBERS
@@ -427,7 +477,7 @@ async fn rest_mode_members() {
         .get_rest_guild_member(GuildId::new(1), UserId::new(2))
         .await
         .unwrap();
-    assert_eq!((m.id, m.guild_id), (UserId::new(2), None));
+    assert_eq!((m.id, m.guild_id), (UserId::new(2), Some(GuildId::new(1))));
     server.respond_json(json!([member("3"), member("4")]));
     let list = rest
         .get_rest_guild_members(

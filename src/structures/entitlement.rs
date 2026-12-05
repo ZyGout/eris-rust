@@ -41,7 +41,18 @@ structure! {
         pub starts_at: Option<u64>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included).
+const SEEN: &[json::SeenKey] = &[
+    ("endsAt", "ends_at", false),
+    ("fulfilledAt", "fulfilled_at", false),
+    ("fulfillmentStatus", "fulfillment_status", false),
+    ("gifterUserID", "gifter_user_id", false),
+    ("parentID", "parent_id", false),
+    ("startsAt", "starts_at", false),
+];
 
 display_id!(Entitlement);
 
@@ -64,6 +75,7 @@ impl Entitlement {
             parent_id: None,
             starts_at: None,
             client: client.handle(),
+            seen: json::Seen::default(),
         };
         e.update(data);
         e
@@ -71,6 +83,7 @@ impl Entitlement {
 
     /// Applies a partial payload.
     pub fn update(&mut self, data: &Value) {
+        self.seen.note_table(data, SEEN, false);
         if json::has(data, "consumed") {
             self.consumed = data.get("consumed").and_then(Value::as_bool);
         }
@@ -105,14 +118,34 @@ impl ToJson for Entitlement {
             .opt("applicationID", self.application_id.as_ref())
             .opt("consumed", self.consumed.as_ref())
             .opt("deleted", self.deleted.as_ref())
-            .opt("endsAt", self.ends_at.as_ref())
-            .opt("fulfilledAt", self.fulfilled_at.as_ref())
-            .opt("fulfillmentStatus", self.fulfillment_status.as_ref())
-            .opt("gifterUserID", self.gifter_user_id.as_ref())
+            .seen("endsAt", self.ends_at.as_ref(), self.seen.has_json(SEEN, "endsAt"))
+            .seen(
+                "fulfilledAt",
+                self.fulfilled_at.as_ref(),
+                self.seen.has_json(SEEN, "fulfilledAt"),
+            )
+            .seen(
+                "fulfillmentStatus",
+                self.fulfillment_status.as_ref(),
+                self.seen.has_json(SEEN, "fulfillmentStatus"),
+            )
+            .seen(
+                "gifterUserID",
+                self.gifter_user_id.as_ref(),
+                self.seen.has_json(SEEN, "gifterUserID"),
+            )
             .put("guildID", &self.guild_id)
-            .opt("parentID", self.parent_id.as_ref())
+            .seen(
+                "parentID",
+                self.parent_id.as_ref(),
+                self.seen.has_json(SEEN, "parentID"),
+            )
             .opt("skuID", self.sku_id.as_ref())
-            .opt("startsAt", self.starts_at.as_ref())
+            .seen(
+                "startsAt",
+                self.starts_at.as_ref(),
+                self.seen.has_json(SEEN, "startsAt"),
+            )
             .opt("type", self.kind.as_ref())
             .put("userID", &self.user_id)
             .build()

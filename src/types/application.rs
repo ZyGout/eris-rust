@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::constants::{
     ApplicationEventWebhookStatus, ApplicationExplicitContentFilterType, ApplicationFlags, MembershipState,
@@ -135,7 +135,7 @@ pub struct OAuthApplicationInfo {
     pub interactions_endpoint_url: Option<String>,
     /// Maximum number of participants of an activity.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub max_participants: Option<u64>,
+    pub max_participants: Option<i64>,
     /// Name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -175,6 +175,9 @@ pub struct OAuthApplicationInfo {
     /// Hex key to verify interactions.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub verify_key: Option<String>,
+    /// The other keys Discord sends, kept as received (Eris returns the whole object).
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// The application of a bot integration (`IntegrationApplication`).
@@ -194,6 +197,12 @@ pub struct IntegrationApplication {
     /// Name.
     #[serde(default)]
     pub name: String,
+    /// The other keys Discord sends, kept as received (Eris keeps the whole object).
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+    /// The object as received, which the integration's JSON form writes back as Eris does.
+    #[serde(skip)]
+    pub(crate) raw: Option<Value>,
 }
 
 /// How a provisional account signs in (`ProvisionalAccountAuthTypes`).

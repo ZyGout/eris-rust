@@ -7,7 +7,7 @@ use crate::structures::channel::AnyChannel;
 use crate::structures::guild_channel::{GuildChannel, read_overwrites};
 use crate::structures::permission_overwrite::PermissionOverwrite;
 use crate::util::collection::{Collection, ToJson};
-use crate::util::json::JsonOut;
+use crate::util::json::{self, JsonOut};
 
 structure! {
     /// A guild category (Eris's `CategoryChannel`). Dereferences to [`GuildChannel`].
@@ -22,6 +22,7 @@ structure! {
 }
 
 inherits!(CategoryChannel => GuildChannel);
+display_id!(CategoryChannel);
 
 impl CategoryChannel {
     /// A category from a payload.
@@ -38,8 +39,9 @@ impl CategoryChannel {
     /// Applies a partial payload.
     pub fn update(&mut self, data: &Value) {
         self.base.update(data);
-        if let Some(position) = data.get("position").and_then(Value::as_i64) {
-            self.position = Some(position);
+        // `data.position !== undefined`: a null is stored too.
+        if json::has(data, "position") {
+            self.position = data.get("position").and_then(Value::as_i64);
         }
         if let Some(overwrites) = read_overwrites(data) {
             self.permission_overwrites = Some(overwrites);
@@ -62,11 +64,12 @@ impl ToJson for CategoryChannel {
     fn to_json(&self) -> Value {
         let mut out = JsonOut::with_id(self.id.get());
         self.base.json_fields(&mut out);
-        out.put_json(
+        out.seen(
             "permissionOverwrites",
-            self.permission_overwrites.as_ref().map_or(Value::Null, ToJson::to_json),
+            self.permission_overwrites.as_ref().map(ToJson::to_json).as_ref(),
+            self.received("permissionOverwrites"),
         )
-        .opt("position", self.position.as_ref())
+        .seen("position", self.position.as_ref(), self.received("position"))
         .build()
     }
 }

@@ -595,12 +595,15 @@ fn endpoints(p: &Parity) -> Result<String, String> {
     );
     out.push_str(
         "//! [`CLIENT_URL`]. Each argument of a REST or client path is one path segment: `/`, `\\`, `?` and `#` in it are
-//! percent-encoded, and so is an argument that is `.` or `..`, or whose percent-encoded form
-//! decodes to one (its `%` become `%25`, so a server or proxy that normalizes the path cannot
-//! read it as a dot segment), so that no argument can lead the request to another endpoint (Eris
-//! inserts arguments as given). Encoded reserved characters such as `%2F` stay as they are: they
+//! percent-encoded. An argument that is `.` or `..` is sent as `%252E` or `%252E%252E`, and one
+//! whose percent-encoded form decodes to a dot segment has its `%` sent as `%25`: URL parsers
+//! read `%2E` itself as a dot, so only a doubly encoded dot stays data once a server or proxy
+//! normalizes the path. No argument can lead the request to another endpoint (Eris
+//! inserts arguments as given), apart from an empty one, which leaves its segment empty as in
+//! Eris (`.../reactions/`). Encoded reserved characters such as `%2F` stay as they are: they
 //! are data for Discord, and arguments encoded on purpose (reactions, identities) rely on them.
-//! CDN paths take Discord's asset hashes and paths as given.
+//! CDN paths take Discord's asset hashes and paths as given, except [`achievement_icon`], whose
+//! arguments are segments; [`message_link`] takes its typed ids as given.
 
 ",
     );
@@ -611,7 +614,7 @@ fn endpoints(p: &Parity) -> Result<String, String> {
 fn segment(value: impl Display) -> String {
     let s = value.to_string();
     if s == \".\" || s == \"..\" {
-        return s.replace('.', \"%2E\");
+        return s.replace('.', \"%252E\");
     }
     let escape_percent = s.contains('%') && decodes_to_dot_segment(&s);
     let mut out = String::with_capacity(s.len());
