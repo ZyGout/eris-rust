@@ -35,6 +35,10 @@ pub struct BucketOptions {
 }
 
 /// A token bucket.
+///
+/// Its timers are Tokio tasks: a bucket that has to wait needs a Tokio runtime (the client's
+/// methods run inside one). A callback must not panic: the panic goes up through the call that
+/// ran it, and the callbacks taken in the same round do not run.
 pub struct Bucket {
     /// The maximum number of callbacks per interval.
     pub token_limit: u64,

@@ -30,9 +30,11 @@ It returns the sent [`Message`](crate::structures::message::Message). Text chann
 and DMs also have a shortcut: `channel.create_message(...)`.
 
 Every content type of the crate has a `Default`: set the fields you need and end with
-`..Default::default()`. The optional fields you leave unset are not sent, as Eris leaves out
-the keys you don't set; a field `index.d.ts` requires (a poll's `duration`, for example) is
-always sent, so give it a value.
+`..Default::default()`. A field that is an `Option` and left `None` is not sent, as Eris leaves
+out the keys you don't set; give a value to the ones Discord requires, such as a poll's
+`layout_type` or an answer's `text`. A field that is not an `Option` (a poll's `duration`, for
+example) is always sent. One exception: `allowed_mentions` left `None` sends the client's default
+allowed mentions, as Eris does.
 
 ## Embeds
 

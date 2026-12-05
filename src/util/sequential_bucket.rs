@@ -54,6 +54,9 @@ impl State {
 
 /// A per-route REST rate limit bucket: requests run one after the other, each waiting for the
 /// previous one to call its [`Done`], and wait for the reset time once the tokens are used.
+///
+/// Its timers are Tokio tasks: a bucket that has to wait needs a Tokio runtime. A job must not
+/// panic.
 pub struct SequentialBucket {
     state: Mutex<State>,
     latency_ref: Arc<Mutex<LatencyRef>>,

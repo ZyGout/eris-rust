@@ -599,7 +599,8 @@ fn endpoints(p: &Parity) -> Result<String, String> {
 //! whose percent-encoded form decodes to a dot segment has its `%` sent as `%25`: URL parsers
 //! read `%2E` itself as a dot, so only a doubly encoded dot stays data once a server or proxy
 //! normalizes the path. No argument can lead the request to another endpoint (Eris
-//! inserts arguments as given). Encoded reserved characters such as `%2F` stay as they are: they
+//! inserts arguments as given), apart from an empty one, which leaves its segment empty as in
+//! Eris (`.../reactions/`). Encoded reserved characters such as `%2F` stay as they are: they
 //! are data for Discord, and arguments encoded on purpose (reactions, identities) rely on them.
 //! CDN paths take Discord's asset hashes and paths as given.
 

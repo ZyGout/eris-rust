@@ -5,6 +5,17 @@ maintained fork of Eris: the same classes, methods, options and events, in their
 translates mostly line by line, and the documentation of each item names its Eris counterpart
 (*"Sends a message to a channel (Eris's `createMessage`)"*).
 
+## Installing
+
+Where you ran `npm install @zygout/eris`, add the crate and a Tokio runtime to `Cargo.toml`, as
+[Getting started](crate::guides::getting_started) shows:
+
+```toml
+[dependencies]
+eris-rust = { git = "https://github.com/ZyGout/eris-rust" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
 ## The same bot, both ways
 
 ```js
@@ -81,10 +92,12 @@ Eris's names as data: `ComponentType::from_eris_name("STRING_SELECT")` finds `St
 
 ## Options and overloads
 
-An Eris options object is a struct with a `Default`: set what you need, end with
-`..Default::default()`. A key you leave out is `None`, as Eris leaves `undefined` keys out. Where
-Eris sends `null` to clear a value, the field is an `Option<Option<T>>` and `Some(None)` sends
-`null`.
+An Eris options object is a struct. When all its fields are optional, it has a `Default`: set
+what you need, end with `..Default::default()`. A struct with required fields, such as
+[`AutoModerationCreateOptions`](crate::client::rest::auto_moderation::AutoModerationCreateOptions),
+has no `Default`: write all of its fields. A key you leave out is `None`, as Eris leaves
+`undefined` keys out. Where Eris sends `null` to clear a value, the field is an
+`Option<Option<T>>` and `Some(None)` sends `null`.
 
 Where an Eris method takes a string or an object (`createMessage(channelID, "text")` or
 `createMessage(channelID, { content })`), the Rust method takes anything that converts into its
@@ -183,7 +196,8 @@ them:
   [`StringSelectOption`](crate::types::component::StringSelectOption),
   [`AutoModerationCreateOptions`](crate::client::rest::auto_moderation::AutoModerationCreateOptions)
   and [`AutoModerationEditOptions`](crate::client::rest::auto_moderation::AutoModerationEditOptions).
-  Eris keeps the old names as deprecated aliases; the crate only has the new ones.
+  Eris keeps the old names as deprecated aliases. The crate has no `SelectMenuOptions`, and keeps
+  the two auto moderation names as aliases of the new types.
 - **New since 0.18:** components V2 messages, modals with labels, text displays, file uploads,
   radio groups and checkboxes; entitlements, SKUs, subscriptions and premium buttons; lobbies
   and the Social SDK, user-installable apps, entry point commands, message search, recurring

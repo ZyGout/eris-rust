@@ -159,9 +159,10 @@ bot.register_command(
 # }
 ```
 
-`role_ids`, `role_names`, `user_ids` and a `custom` function are also available. Each
-requirement is a value, or a function computing it for each message
-(`Requirement::function`).
+`role_ids`, `role_names` and `user_ids` are also available. Each of these is a value, or a
+function computing it for each message (`Requirement::function`). `custom` is always a function
+deciding for itself, made with
+[`check_function`](crate::command::options::check_function).
 
 ## Per-server prefixes
 

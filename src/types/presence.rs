@@ -150,6 +150,9 @@ pub struct ActivityTimestamps {
 }
 
 /// An activity, as Discord sends it (`Activity`, which extends `ActivityPartial`).
+///
+/// It is typed where Eris keeps Discord's object as is: in its JSON form, a key received as
+/// `null` is left out, and a missing `created_at` reads 0.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Activity {
     /// Name of the activity.

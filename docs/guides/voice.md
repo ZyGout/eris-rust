@@ -130,8 +130,10 @@ unencrypted. `connection.dave_session()` tells whether the group can encrypt yet
 
 ## Troubleshooting
 
-- **No sound, no error:** FFmpeg is not on the `PATH`, or the file is in a format it cannot read.
-  Watch the connection's `Debug` and `Warn` events to see why.
+- **No sound:** FFmpeg is not on the `PATH`, or the file is in a format it cannot read. `play`
+  still returns `Ok(())`; the connection's `Error` events say why: "FFmpeg/avconv was not found on
+  this system…" then "Unable to encode source" for a missing FFmpeg, "Command failed: …" with
+  FFmpeg's own message for a file it cannot read.
 - **`4017` when joining:** the `dave_encryption` option of
   [`JoinVoiceChannelOptions`](crate::voice::JoinVoiceChannelOptions) is off; Discord requires
   DAVE.

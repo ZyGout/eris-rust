@@ -109,10 +109,16 @@ async fn play(client: &Client, message: &Message) -> eris_rust::Result<()> {
         connection.stop_playing(); // Stop playing if the connection is playing something
     }
     let mut voice_events = connection.subscribe();
-    connection.play(
+    // In Eris, play runs inside the join's then: its error reaches the same catch.
+    if let Err(err) = connection.play(
         AudioSource::from(path.to_string_lossy().into_owned()),
         PlayOptions::default(),
-    )?;
+    ) {
+        client
+            .create_message(channel, format!("Error joining voice channel: {err}"), None)
+            .await?;
+        return Err(err);
+    }
     client
         .create_message(channel, format!("Now playing **{name}**"), None)
         .await?;
