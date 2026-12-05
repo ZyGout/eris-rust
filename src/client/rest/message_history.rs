@@ -358,17 +358,22 @@ impl Client {
         if let Some(old) = message_ids.iter().find(|id| too_old(**id)) {
             return Err(Error::Invalid(format!("Message {old} is more than 2 weeks old.")));
         }
+        // Eris calls itself again on what is left after each 100; a loop sends the same requests
+        // without nesting a call per batch (a purge can pass thousands of ids).
         let mut rest = message_ids;
-        let batch: Vec<MessageId> = rest.drain(..rest.len().min(100)).collect();
-        self.call("POST", endpoints::channel_bulk_delete(channel_id))
-            .body(json!({ "messages": batch }))
-            .reason(reason)
-            .done()
-            .await?;
-        if !rest.is_empty() {
-            Box::pin(self.delete_messages(channel_id, rest, reason)).await?;
+        loop {
+            let batch: Vec<MessageId> = rest.drain(..rest.len().min(100)).collect();
+            self.call("POST", endpoints::channel_bulk_delete(channel_id))
+                .body(json!({ "messages": batch }))
+                .reason(reason)
+                .done()
+                .await?;
+            match rest.len() {
+                0 => return Ok(()),
+                1 => return self.delete_message(channel_id, rest[0], reason).await,
+                _ => {}
+            }
         }
-        Ok(())
     }
 
     /// Fetches a message (Eris's `getMessage`).

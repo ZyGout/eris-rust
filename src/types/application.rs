@@ -135,7 +135,7 @@ pub struct OAuthApplicationInfo {
     pub interactions_endpoint_url: Option<String>,
     /// Maximum number of participants of an activity.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub max_participants: Option<u64>,
+    pub max_participants: Option<i64>,
     /// Name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,

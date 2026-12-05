@@ -176,6 +176,10 @@ async fn delete_messages() {
         ("DELETE", format!("/api/v10/channels/10/messages/{}", ids[200]).as_str()),
         "the last single id is deleted alone"
     );
+    // A long purge: one request per 100, sent one after the other without nesting a call each.
+    let ids: Vec<MessageId> = (0..10_000).map(fresh).collect();
+    c.delete_messages(ChannelId::new(10), ids, None).await.unwrap();
+    assert_eq!(server.requests().len(), 4 + 100);
 }
 
 // parity: Client.getMessages:limit-default, Client.getMessages:single-request, Client.getMessages:query, Client.getMessages:message-error, Client.getMessages:options-default, Client.getMessages:endpoint-1, endpoint:CHANNEL_MESSAGES

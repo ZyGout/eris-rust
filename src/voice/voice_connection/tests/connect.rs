@@ -128,6 +128,16 @@ async fn handshake() {
         .expect("SESSION_DESCRIPTION");
     assert!(description.contains("\"secret_key\":\"[REDACTED]\""), "{description}");
     let _ = KEY;
+    // Nor the voice token, by the Debug form of the connect data.
+    let data = crate::voice::VoiceConnectData {
+        token: Some("voice-token".into()),
+        ..Default::default()
+    };
+    let shown = format!("{data:?}");
+    assert!(
+        shown.contains("[REDACTED]") && !shown.contains("voice-token"),
+        "{shown}"
+    );
 }
 
 // parity: VoiceConnection.connect:no-endpoint, VoiceConnection.connect:malformed, VoiceConnection.connect:timeout

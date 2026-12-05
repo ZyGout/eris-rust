@@ -107,6 +107,13 @@ async fn webhook_with_and_without_token() {
         (json!({ "name": "n", "avatar": null, "channel_id": "11" }), Some("move"))
     );
     assert_eq!(r[4].header("x-audit-log-reason"), Some("bye"));
+    // An empty token is no token (Eris tests it for truth): the bot route, authorized.
+    c.delete_webhook(WebhookId::new(5), Some(""), None).await.unwrap();
+    let last = server.requests().pop().unwrap();
+    assert_eq!(
+        (last.path.as_str(), last.header("authorization").is_some()),
+        ("/api/v10/webhooks/5?", true)
+    );
 }
 
 #[tokio::test]

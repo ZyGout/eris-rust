@@ -89,7 +89,8 @@ async fn from_builds_the_kind_of_the_type() {
     assert_eq!(unknown.data, Some(json!({})));
     let warn = warnings.try_recv().expect("a warning");
     assert!(
-        matches!(&*warn, crate::events::Event::Warn { message, .. } if message.starts_with("Unknown interaction type: 6\n{")),
+        matches!(&*warn, crate::events::Event::Warn { message, .. } if message.starts_with("Unknown interaction type: 6\n{")
+            && message.contains(r#""token":"[REDACTED]""#) && !message.contains("tok\"")),
         "{warn:?}"
     );
     assert_eq!(kinds[1].id.get(), 1);

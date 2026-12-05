@@ -553,6 +553,11 @@ fn client_forms() {
         json!({ "headers": ["Proxy-Authorization"] }),
         "header values stay out"
     );
+    let debug = format!("{with_headers:?}");
+    assert!(
+        debug.contains("Proxy-Authorization") && !debug.contains("c2VjcmV0"),
+        "{debug}"
+    );
     assert_eq!(options["shardConcurrency"], "auto");
     assert_eq!(options["maxReconnectAttempts"], Value::Null, "Infinity");
     assert_eq!(options["allowedMentions"]["parse"], json!(["roles", "users"]));

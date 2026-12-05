@@ -456,7 +456,13 @@ impl Interaction {
                     .get("type")
                     .map(Value::to_string)
                     .unwrap_or_else(|| "undefined".to_string());
-                client.warn(format!("Unknown interaction type: {kind}\n{data}"));
+                // Eris prints the whole payload; its token answers the interaction for 15
+                // minutes, so it is replaced here, as the port keeps tokens out of logs.
+                let mut shown = data.clone();
+                if let Some(token) = shown.get_mut("token").filter(|t| t.is_string()) {
+                    *token = Value::String("[REDACTED]".into());
+                }
+                client.warn(format!("Unknown interaction type: {kind}\n{shown}"));
                 Self::Unknown(UnknownInteraction::new(data, client))
             }
         }

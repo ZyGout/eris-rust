@@ -5,6 +5,7 @@
 //! of a connection it already dropped, which is what Eris gets by removing its `message` and
 //! `close` listeners before closing a socket.
 
+use std::fmt;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, Weak};
@@ -35,8 +36,9 @@ pub const CLOSING: u8 = 2;
 pub const CLOSED: u8 = 3;
 
 /// The options of the gateway WebSocket (Eris's `ws` client option, which it passes to the `ws`
-/// package): the ones that have a meaning for this client.
-#[derive(Debug, Clone, Default)]
+/// package): the ones that have a meaning for this client. Its `Debug` form shows the header
+/// names only: their values can be credentials (a proxy's authorization).
+#[derive(Clone, Default)]
 pub struct WsOptions {
     /// Connection settings (the `agent` of `ws`): extra root certificates and connect timeout.
     pub agent: Option<HttpAgent>,
@@ -45,6 +47,21 @@ pub struct WsOptions {
     pub handshake_timeout: Option<u64>,
     /// Extra headers of the handshake request (`headers`).
     pub headers: Vec<(String, String)>,
+}
+
+impl fmt::Debug for WsOptions {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let headers: Vec<(&str, &str)> = self
+            .headers
+            .iter()
+            .map(|(name, _)| (name.as_str(), "[REDACTED]"))
+            .collect();
+        f.debug_struct("WsOptions")
+            .field("agent", &self.agent)
+            .field("handshake_timeout", &self.handshake_timeout)
+            .field("headers", &headers)
+            .finish()
+    }
 }
 
 /// What a connection reports.

@@ -113,8 +113,9 @@ impl fmt::Debug for VoiceConnectionOptions {
     }
 }
 
-/// What a voice server update gives to connect (Eris's `VoiceConnectData`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+/// What a voice server update gives to connect (Eris's `VoiceConnectData`). Its `Debug` form
+/// hides the token.
+#[derive(Clone, Default, PartialEq, Eq)]
 pub struct VoiceConnectData {
     /// The voice channel.
     pub channel_id: Option<ChannelId>,
@@ -126,6 +127,18 @@ pub struct VoiceConnectData {
     pub session_id: Option<String>,
     /// The bot user.
     pub user_id: Option<UserId>,
+}
+
+impl fmt::Debug for VoiceConnectData {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("VoiceConnectData")
+            .field("channel_id", &self.channel_id)
+            .field("endpoint", &self.endpoint)
+            .field("token", &self.token.as_ref().map(|_| "[REDACTED]"))
+            .field("session_id", &self.session_id)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 
 impl VoiceConnectData {
