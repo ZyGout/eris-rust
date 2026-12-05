@@ -157,8 +157,8 @@ impl ModalSubmitInteraction {
     }
 
     /// Answers by launching the application's Activity and returns the callback response
-    /// (Eris's `launchActivity`).
-    pub async fn launch_activity(&self) -> Result<InteractionCallbackResponse> {
+    /// (Eris's `launchActivity`), `None` when Discord answers without one.
+    pub async fn launch_activity(&self) -> Result<Option<InteractionCallbackResponse>> {
         self.base.activity().await
     }
 

@@ -227,19 +227,18 @@ impl InteractionBase {
     }
 
     /// `launchActivity`: a `LAUNCH_ACTIVITY` response, returning the callback response.
-    pub(crate) async fn activity(&self) -> Result<InteractionCallbackResponse> {
+    /// The launch succeeded once Discord answered: without a body, Eris resolves `undefined`.
+    pub(crate) async fn activity(&self) -> Result<Option<InteractionCallbackResponse>> {
         self.ensure_not_acknowledged()?;
-        let answer = self
-            .respond(
-                InteractionOptions {
-                    kind: InteractionResponseType::LaunchActivity,
-                    data: None,
-                    with_response: true,
-                },
-                None,
-            )
-            .await?;
-        answer.ok_or_else(|| Error::Invalid("Discord did not return the callback response".to_string()))
+        self.respond(
+            InteractionOptions {
+                kind: InteractionResponseType::LaunchActivity,
+                data: None,
+                with_response: true,
+            },
+            None,
+        )
+        .await
     }
 
     /// `pong`: a `PONG` response.

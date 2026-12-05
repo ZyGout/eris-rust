@@ -88,7 +88,7 @@ trait Messages {
     async fn edit(&self, id: MessageId, c: InteractionContentEdit, f: Option<RequestFiles>) -> Result<Message>;
     async fn edit_original(&self, c: InteractionContentEdit, f: Option<RequestFiles>) -> Result<Message>;
     async fn original(&self) -> Result<Message>;
-    async fn activity(&self) -> Result<InteractionCallbackResponse>;
+    async fn activity(&self) -> Result<Option<InteractionCallbackResponse>>;
 }
 
 macro_rules! messages {
@@ -121,7 +121,7 @@ macro_rules! messages {
             async fn original(&self) -> Result<Message> {
                 self.get_original_message().await
             }
-            async fn activity(&self) -> Result<InteractionCallbackResponse> {
+            async fn activity(&self) -> Result<Option<InteractionCallbackResponse>> {
                 self.launch_activity().await
             }
         }
@@ -332,7 +332,7 @@ async fn check_activity<T: Messages>(make: fn(&Client) -> T) {
         "interaction": { "id": "1", "type": 2, "activity_instance_id": "i-1" },
         "resource": { "type": 12, "activity_instance": { "id": "i-1" } },
     }));
-    let response = i.activity().await.unwrap();
+    let response = i.activity().await.unwrap().expect("a callback response");
     assert_eq!(response.interaction.activity_instance_id.as_deref(), Some("i-1"));
     let instance = response.resource.and_then(|r| r.activity_instance).map(|a| a.id);
     assert_eq!(instance.as_deref(), Some("i-1"));
@@ -344,6 +344,11 @@ async fn check_activity<T: Messages>(make: fn(&Client) -> T) {
     let r = server.single();
     assert_eq!(r.path, format!("{CALLBACK}?with_response=true"));
     assert_eq!(r.json(), json!({ "type": 12 }));
+    // An answer without body: launched all the same (Eris resolves undefined), not an error.
+    let other = make(&c);
+    server.respond(crate::test_util::MockResponse::empty(204));
+    assert!(other.activity().await.unwrap().is_none());
+    assert!(other.base().acknowledged());
 }
 
 /// `deferUpdate` and `editParent`.

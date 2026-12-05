@@ -296,7 +296,8 @@ impl<V: FromPayload> Collection<V> {
         if !replace && let Some(existing) = self.get(&key) {
             return Ok(existing);
         }
-        Ok(self.add(V::build(data, ctx)?, true))
+        // Built without the lock: an item another task stored meanwhile is kept unless replacing.
+        Ok(self.add(V::build(data, ctx)?, replace))
     }
 
     /// Updates the item with the payload's id in place and returns it, or adds it when absent

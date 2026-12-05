@@ -42,8 +42,8 @@ fn bits(v: Option<&Value>) -> Permissions {
     Permissions::from_bits_retain(v.map_or(0, low_bits))
 }
 
-/// The low 64 bits of `BigInt(value)`, which Eris's `Permission` stores: a decimal string or an
-/// integer number of any size, negative values in two's complement. Bits from 64 up have no
+/// The low 64 bits of `BigInt(value)`, which Eris's `Permission` stores: a decimal (or `0x`, `0o`,
+/// `0b`) string, a boolean or an integer number of any size, negative values in two's complement. Bits from 64 up have no
 /// place in a `u64` and are dropped; the low bits are kept exactly (a number too large for a
 /// `u64` gives neither 0 nor every permission). Anything else gives 0.
 fn low_bits(value: &Value) -> u64 {
@@ -70,19 +70,28 @@ fn low_bits(value: &Value) -> u64 {
         }
         Value::String(s) => {
             let s = s.trim();
-            let (negative, digits) = match s.strip_prefix('-') {
-                Some(rest) => (true, rest),
-                None => (false, s.strip_prefix('+').unwrap_or(s)),
+            // BigInt reads `0x`, `0o` and `0b` (without sign) as well as signed decimals.
+            let prefixed = [("0x", 16), ("0X", 16), ("0o", 8), ("0O", 8), ("0b", 2), ("0B", 2)]
+                .into_iter()
+                .find_map(|(prefix, radix)| s.strip_prefix(prefix).map(|rest| (rest, radix)));
+            let (negative, digits, radix) = match prefixed {
+                Some((rest, radix)) if !rest.is_empty() => (false, rest, radix),
+                Some(_) => return 0,
+                None => match s.strip_prefix('-') {
+                    Some(rest) => (true, rest, 10),
+                    None => (false, s.strip_prefix('+').unwrap_or(s), 10),
+                },
             };
-            if !digits.bytes().all(|b| b.is_ascii_digit()) {
-                return 0;
+            // Arithmetic modulo 2^64 gives the exact low bits of any number.
+            let mut v = 0u64;
+            for c in digits.chars() {
+                let Some(d) = c.to_digit(radix) else { return 0 };
+                v = v.wrapping_mul(u64::from(radix)).wrapping_add(u64::from(d));
             }
-            // Arithmetic modulo 2^64 gives the exact low bits of any decimal number.
-            let v = digits
-                .bytes()
-                .fold(0u64, |acc, b| acc.wrapping_mul(10).wrapping_add(u64::from(b - b'0')));
             if negative { v.wrapping_neg() } else { v }
         }
+        // BigInt(true) is 1n.
+        Value::Bool(b) => u64::from(*b),
         _ => 0,
     }
 }
@@ -169,6 +178,15 @@ mod low_bits_tests {
         assert_eq!(low_bits(&json!("-1")), u64::MAX);
         assert_eq!(low_bits(&json!("1e3")), 0);
         assert_eq!(low_bits(&json!(1.5)), 0);
+        // BigInt's other forms: radix prefixes (unsigned) and booleans.
+        assert_eq!(low_bits(&json!("0x10")), 16);
+        assert_eq!(low_bits(&json!(" 0o17 ")), 15);
+        assert_eq!(low_bits(&json!("0B101")), 5);
+        assert_eq!(low_bits(&json!("0x1_0")), 0, "not a BigInt string");
+        assert_eq!(low_bits(&json!("-0x10")), 0, "no sign with a prefix");
+        assert_eq!(low_bits(&json!("0x")), 0);
+        assert_eq!(low_bits(&json!("0x10000000000000008")), 8, "low bits of a large hex");
+        assert_eq!((low_bits(&json!(true)), low_bits(&json!(false))), (1, 0));
     }
 }
 

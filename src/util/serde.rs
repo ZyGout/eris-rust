@@ -23,7 +23,8 @@ impl Visitor<'_> for U64Visitor {
     }
 
     fn visit_f64<E: de::Error>(self, v: f64) -> Result<u64, E> {
-        if v >= 0.0 && v.fract() == 0.0 && v <= u64::MAX as f64 {
+        // `u64::MAX as f64` rounds up to 2^64, which does not fit: strictly below it.
+        if v >= 0.0 && v.fract() == 0.0 && v < u64::MAX as f64 {
             Ok(v as u64)
         } else {
             Err(E::invalid_value(de::Unexpected::Float(v), &self))
@@ -87,5 +88,8 @@ mod tests {
         assert!(read(json!("abc")).is_err());
         assert!(read(json!(null)).is_err());
         assert!(read(json!([1])).is_err());
+        // 2^64 as a number does not fit: refused, not saturated to every bit.
+        let two_64: serde_json::Value = serde_json::from_str("18446744073709551616").unwrap();
+        assert!(read(two_64).is_err());
     }
 }
