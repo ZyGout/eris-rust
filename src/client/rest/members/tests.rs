@@ -406,6 +406,18 @@ async fn prunes() {
     c.get_prune_count(GuildId::new(1), GetPruneOptions::default())
         .await
         .unwrap();
+    // An empty role list sends no pair in Eris: no key.
+    server.respond_json(json!({ "pruned": 0 }));
+    c.get_prune_count(
+        GuildId::new(1),
+        GetPruneOptions {
+            days: Some(7),
+            include_roles: Some(vec![]),
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(server.requests().pop().unwrap().path, "/api/v10/guilds/1/prune?days=7");
     server.respond_json(json!({ "pruned": null }));
     let options = PruneMemberOptions {
         days: Some(30),
@@ -414,7 +426,7 @@ async fn prunes() {
         reason: Some("inactive".into()),
     };
     assert_eq!(c.prune_members(GuildId::new(1), options).await.unwrap(), None);
-    let r = &server.requests()[2];
+    let r = &server.requests()[3];
     assert_eq!(
         (r.method.as_str(), r.path.as_str(), r.header("x-audit-log-reason")),
         ("POST", "/api/v10/guilds/1/prune", Some("inactive"))
@@ -430,7 +442,7 @@ async fn prunes() {
             .unwrap(),
         Some(2)
     );
-    assert_eq!(server.requests()[3].json(), json!({}));
+    assert_eq!(server.requests()[4].json(), json!({}));
 }
 
 // parity: Client.getRESTGuildMember:rest-mode, Client.getRESTGuildMember:response, Client.getRESTGuildMember:endpoint, Client.getRESTGuildMembers:rest-mode, Client.getRESTGuildMembers:query, Client.getRESTGuildMembers:options-default, Client.getRESTGuildMembers:response, Client.getRESTGuildMembers:endpoint, endpoint:GUILD_MEMBERS

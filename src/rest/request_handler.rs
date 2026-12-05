@@ -788,6 +788,14 @@ impl Call {
         for (k, v) in &headers {
             builder = builder.header(k.as_str(), v.as_str());
         }
+        // Node writes `Content-Length: 0` when a POST, PUT or PATCH ends without a body (those
+        // methods would otherwise be chunked); hyper sends no length at all for an empty body.
+        if matches!(method.as_str(), "POST" | "PUT" | "PATCH")
+            && data.as_ref().is_none_or(Vec::is_empty)
+            && !headers.iter().any(|(h, _)| h.eq_ignore_ascii_case("Content-Length"))
+        {
+            builder = builder.header("Content-Length", "0");
+        }
         let started = now_ms();
         // When anything last moved: chunks of the request body taken to be written, the
         // response's head, each frame of its body.

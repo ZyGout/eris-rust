@@ -54,7 +54,7 @@ async fn create_and_list_webhooks() {
     );
 }
 
-// parity: Client.getWebhook:with-token, Client.getWebhook:without-token, Client.getWebhook:response, Client.getWebhook:endpoint, endpoint:WEBHOOK, endpoint:WEBHOOK_TOKEN, Client.editWebhook:with-token, Client.editWebhook:without-token, Client.editWebhook:body, Client.editWebhook:reason, Client.editWebhook:response, Client.editWebhook:endpoint, Client.deleteWebhook:with-token, Client.deleteWebhook:without-token, Client.deleteWebhook:reason, Client.deleteWebhook:endpoint
+// parity: Client.getWebhook:with-token, Client.getWebhook:without-token, Client.getWebhook:response, Client.getWebhook:endpoint, endpoint:WEBHOOK, endpoint:WEBHOOK_TOKEN, Client.editWebhook:with-token, Client.editWebhook:without-token, Client.editWebhook:body, Client.editWebhook:reason, Client.editWebhook:response, Client.editWebhook:endpoint, Client.deleteWebhook:with-token, Client.deleteWebhook:without-token, Client.deleteWebhook:empty-token, Client.deleteWebhook:reason, Client.deleteWebhook:endpoint
 #[tokio::test]
 async fn webhook_with_and_without_token() {
     let (server, c) = mock().await;
@@ -107,12 +107,13 @@ async fn webhook_with_and_without_token() {
         (json!({ "name": "n", "avatar": null, "channel_id": "11" }), Some("move"))
     );
     assert_eq!(r[4].header("x-audit-log-reason"), Some("bye"));
-    // An empty token is no token (Eris tests it for truth): the bot route, authorized.
+    // An empty token stays a token (Eris falls back to the bot's authorization): never the
+    // bot's rights for a token that came out empty.
     c.delete_webhook(WebhookId::new(5), Some(""), None).await.unwrap();
     let last = server.requests().pop().unwrap();
     assert_eq!(
         (last.path.as_str(), last.header("authorization").is_some()),
-        ("/api/v10/webhooks/5?", true)
+        ("/api/v10/webhooks/5/?", false)
     );
 }
 

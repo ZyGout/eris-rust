@@ -920,6 +920,7 @@ summary = "Deletes a webhook, with its token (no bot auth) or with the bot token
 [fn.cases]
 with-token = "with a token, uses the webhook token route without authorization"
 without-token = "without token, uses the webhook route with the bot authorization"
+empty-token = "an empty token is falsy, so Eris uses the webhook route with the bot authorization; the Rust port keeps a given token on the token route without authorization, which Discord refuses, so a token taken from a user never becomes the bot's rights over the webhook (divergence noted in PLAN.md)"
 reason = "reason sent as X-Audit-Log-Reason"
 endpoint = "DELETE WEBHOOK_TOKEN = /webhooks/{webhookID}/{token} (auth=!token)"
 

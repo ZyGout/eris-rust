@@ -225,7 +225,7 @@ Eris's own error messages are kept word for word wherever the registry records t
 
 The registry records every place where the port does not do what Eris does. Each record says what Eris does and what the port does instead, and there are three tables:
 
-- **Appendix A: 136 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
+- **Appendix A: 137 divergences.** Most are Eris crashes (a TypeError on an uncached object, an infinite loop on a malformed IP discovery answer, NaN values, unhandled rejections) that the port turns into an `Error` or a `None`. The others follow the current Discord API where Eris contradicts it, as you asked.
 - **Appendix B: 104 notes on Rust mappings.** These are places where a JavaScript mechanism has no direct equivalent, such as `undefined`, `util.inspect`, `EventEmitter` streams or optional npm packages.
 - **Appendix C: 17 functions that send only Discord's keys.** In these functions Eris sends the caller's whole camelCase object along with the snake_case keys; the port sends only the snake_case keys.
 
@@ -379,12 +379,13 @@ A separate job runs the Node interop checks of the voice probe, installing `@sna
 
 ## Appendix A. Divergences from Eris recorded in the registry
 
-136 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
+137 cases, generated from the registry (each case says what Eris does and what the Rust port does instead). Most are crashes or silent corruptions in Eris (a TypeError on an uncached object, a NaN, an infinite loop, an unhandled rejection) where the port returns an error or `None`; the rest follow the current Discord API where Eris contradicts it.
 
 | File | Function | Case | Behavior |
 |---|---|---|---|
 | `Client.js` | `Client.addMessageReaction` | `encode` | a reaction that is not already URI-encoded (equal to its decoded form) is URI-component-encoded; Eris sends an already encoded one as is, so a / in it can lead the request to another endpoint, while the Rust port decodes it and encodes it again as a whole, which gives the same URL for valid reactions; security |
 | `Client.js` | `Client.createThread` | `reason-with-file` | with a file, reason stays inside payload_json, so Eris sends no X-Audit-Log-Reason header and the reason is lost; the Rust port sends the header in both cases |
+| `Client.js` | `Client.deleteWebhook` | `empty-token` | an empty token is falsy, so Eris uses the webhook route with the bot authorization; the Rust port keeps a given token on the token route without authorization, which Discord refuses, so a token taken from a user never becomes the bot's rights over the webhook |
 | `Client.js` | `Client.editChannel` | `body` | applied_tags, archived, auto_archive_duration, available_tags, bitrate, default_auto_archive_duration, default_forum_layout, default_reaction_emoji, default_sort_order, default_tag_setting, default_thread_rate_limit_per_user, flags, icon, invitable, locked, name, nsfw, parent_id, position, rate_limit_per_user, rtc_region, topic, user_limit, video_quality_mode, permission_overwrites from the camelCase options; index.d.ts also declares type (EditNewsChannelOptions.type, to turn a text channel into an announcement channel or back), which Eris leaves out, while the Rust port sends it |
 | `Client.js` | `Client.editChannelPosition` | `guild-not-cached` | Eris throws a TypeError when the channel's guild is not cached; the Rust port returns an error |
 | `Client.js` | `Client.editGuildMember` | `response` | resolves with a Member bound to the cached guild (or without guild: its guild image URLs and REST methods then throw; the Rust member keeps the guild id, so they work) |

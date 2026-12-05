@@ -429,8 +429,10 @@ impl Client {
     /// Counts the members a prune would remove (Eris's `getPruneCount`). The roles are sent as
     /// one comma-separated value, as Discord documents.
     pub async fn get_prune_count(&self, guild_id: GuildId, options: GetPruneOptions) -> Result<Option<u64>> {
+        // Eris sends one pair per role, so none for an empty list: the key is left out then.
         let roles = options
             .include_roles
+            .filter(|r| !r.is_empty())
             .map(|r| r.iter().map(ToString::to_string).collect::<Vec<_>>().join(","));
         let query = JsonOut::new()
             .opt("days", options.days.as_ref())

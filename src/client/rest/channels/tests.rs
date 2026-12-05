@@ -318,6 +318,8 @@ async fn follow_typing_and_status() {
         (r[1].method.as_str(), r[1].path.as_str(), r[1].body.is_empty()),
         ("POST", "/api/v10/channels/10/typing", true)
     );
+    // Node sends `Content-Length: 0` when a POST ends without a body.
+    assert_eq!(r[1].header("content-length"), Some("0"));
     assert_eq!(
         (
             r[2].method.as_str(),
