@@ -197,6 +197,9 @@ pub struct IntegrationApplication {
     /// The other keys Discord sends, kept as received (Eris keeps the whole object).
     #[serde(flatten)]
     pub extra: Map<String, Value>,
+    /// The object as received, which the integration's JSON form writes back as Eris does.
+    #[serde(skip)]
+    pub(crate) raw: Option<Value>,
 }
 
 /// How a provisional account signs in (`ProvisionalAccountAuthTypes`).

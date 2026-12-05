@@ -37,6 +37,16 @@ pub struct InvitePartialChannel {
     /// Whether the channel is age-restricted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nsfw: Option<bool>,
+    /// The object as received, which the invite's JSON form writes back as Eris does.
+    #[serde(skip)]
+    pub(crate) raw: Option<Value>,
+}
+
+/// The partial channel of a payload, keeping the object as received.
+fn partial_channel(data: &Value) -> Option<InviteChannel> {
+    let mut channel: InvitePartialChannel = serde_json::from_value(data.clone()).ok()?;
+    channel.raw = Some(data.clone());
+    Some(InviteChannel::Partial(channel))
 }
 
 /// A member of the group DM of an invite: only its name.
@@ -164,10 +174,10 @@ impl Invite {
                 let id: Option<ChannelId> = json::id(c, "id");
                 match id.and_then(|i| g.channels.modify(&i, |ch| ch.update(c, client))) {
                     Some(ch) => Some(InviteChannel::Cached(Box::new((*ch).clone()))),
-                    None => serde_json::from_value(c.clone()).ok().map(InviteChannel::Partial),
+                    None => partial_channel(c),
                 }
             }
-            (None, Some(c)) => serde_json::from_value(c.clone()).ok().map(InviteChannel::Partial),
+            (None, Some(c)) => partial_channel(c),
             _ => None,
         };
         // The cached guild is updated in place only if it is still cached: a shard task can remove
@@ -202,7 +212,7 @@ impl Invite {
                 .collect()
         });
 
-        Self {
+        let mut invite = Self {
             code: json::string(data, "code").unwrap_or_default(),
             channel,
             guild,
@@ -216,8 +226,7 @@ impl Invite {
             presence_count: json::uint(data, "approximate_presence_count"),
             member_count: json::uint(data, "approximate_member_count"),
             flags: json::uint(data, "flags").map(InviteFlags::from_bits_retain),
-            guild_scheduled_event: data
-                .get("guild_scheduled_event")
+            guild_scheduled_event: json::non_null(data, "guild_scheduled_event")
                 .map(|e| Box::new(GuildScheduledEvent::new(e, client))),
             role_ids: json::typed(data, "role_ids"),
             roles,
@@ -231,7 +240,9 @@ impl Invite {
             target_user: json::non_null(data, "target_user").and_then(|u| client.users().update(u, client).ok()),
             client: client.handle(),
             seen: json::Seen::default(),
-        }
+        };
+        invite.seen.note_table(data, SEEN, true);
+        invite
     }
 
     /// When the invite was created (Unix milliseconds), `None` when absent or unparseable.
@@ -259,7 +270,10 @@ impl ToJson for Invite {
     fn to_json(&self) -> Value {
         let channel = match &self.channel {
             Some(InviteChannel::Cached(c)) => c.to_json(),
-            Some(InviteChannel::Partial(p)) => serde_json::to_value(p).unwrap_or(Value::Null),
+            Some(InviteChannel::Partial(p)) => p
+                .raw
+                .clone()
+                .unwrap_or_else(|| serde_json::to_value(p).unwrap_or(Value::Null)),
             None => Value::Null,
         };
         // `data.channel` as received: null when received as null, left out when absent.

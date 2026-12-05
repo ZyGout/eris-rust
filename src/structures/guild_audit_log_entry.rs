@@ -293,7 +293,11 @@ impl ToJson for GuildAuditLogEntry {
     fn to_json(&self) -> Value {
         let role = self.role.as_ref().map(|r| match r {
             AuditLogRole::Cached(role) => role.to_json(),
-            AuditLogRole::Partial { id, name } => serde_json::json!({ "id": id, "name": name }),
+            // `{ id, name: role_name }`: an undefined name is left out.
+            AuditLogRole::Partial { id, name } => match name {
+                Some(name) => serde_json::json!({ "id": id, "name": name }),
+                None => serde_json::json!({ "id": id }),
+            },
         });
         let mut out = JsonOut::with_id(self.id.get());
         out.put("actionType", &self.action_type)

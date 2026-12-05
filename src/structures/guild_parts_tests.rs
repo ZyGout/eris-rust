@@ -855,6 +855,20 @@ fn json_forms_write_received_keys_only() {
         json!({ "premium_subscriber": true, "future_tag": 1 }),
         "only the tags sent"
     );
+    // ...and a partial role (an invite's role of an uncached guild) leaves out what it lacks.
+    let partial = crate::structures::role::Role::new(
+        &json!({ "id": "1", "name": "r", "position": 2, "color": 5 }),
+        GuildId::new(100),
+        &c,
+    );
+    let j = partial.to_json();
+    for key in ["hoist", "managed", "mentionable", "permissions"] {
+        assert!(j.get(key).is_none(), "{key}");
+    }
+    assert_eq!(
+        (j["name"].clone(), j["position"].clone(), j["color"].clone()),
+        (json!("r"), json!(2), json!(5))
+    );
     let event = GuildScheduledEvent::new(
         &json!({ "id": "2", "guild_id": "100", "channel_id": null, "description": null, "entity_id": null, "entity_metadata": null }),
         &c,
@@ -878,6 +892,22 @@ fn json_forms_write_received_keys_only() {
     assert!(event.to_json().get("channel").is_none() && event.to_json().get("description").is_none());
     let integration = GuildIntegration::new(&json!({ "id": "9", "type": "discord" }), GuildId::new(100), &c);
     assert!(integration.to_json().get("user").is_none());
+    // An integration writes the keys received as null, and its application as received.
+    let application = json!({ "id": "2", "name": "Bot", "description": "d", "icon": null,
+                               "bot": { "id": "9", "username": "bot", "discriminator": "0", "banner": null,
+                                        "primary_guild": { "identity_guild_id": "1", "identity_enabled": true, "tag": "T", "badge": "b" } } });
+    let nulls = GuildIntegration::new(
+        &json!({ "id": "9", "type": "discord", "role_id": null, "synced_at": null, "application": application }),
+        GuildId::new(100),
+        &c,
+    );
+    let j = nulls.to_json();
+    assert_eq!(
+        (j.get("roleID"), j.get("syncedAt")),
+        (Some(&Value::Null), Some(&Value::Null))
+    );
+    assert!(j.get("syncing").is_none() && j.get("name").is_none(), "never received");
+    assert_eq!(j["application"], application);
     let member = ThreadMember::new(
         &json!({ "user_id": "10", "join_timestamp": "2021-01-01T00:00:00Z" }),
         &c,

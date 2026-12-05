@@ -65,7 +65,25 @@ structure! {
         pub scopes: Option<Vec<String>>,
     }
     client;
+    seen;
 }
+
+/// The properties Eris assigns only when a payload has their key (`null` included); the first
+/// four in its constructor only.
+const SEEN: &[json::SeenKey] = &[
+    ("account", "account", true),
+    ("name", "name", true),
+    ("roleID", "role_id", true),
+    ("type", "type", true),
+    ("application", "application", false),
+    ("enabled", "enabled", false),
+    ("expireBehavior", "expire_behavior", false),
+    ("expireGracePeriod", "expire_grace_period", false),
+    ("revoked", "revoked", false),
+    ("subscriberCount", "subscriber_count", false),
+    ("syncedAt", "synced_at", false),
+    ("syncing", "syncing", false),
+];
 
 display_id!(GuildIntegration);
 
@@ -98,7 +116,9 @@ impl GuildIntegration {
             application: None,
             scopes: None,
             client: client.handle(),
+            seen: json::Seen::default(),
         };
+        i.seen.note_table(data, SEEN, true);
         i.update(data);
         i
     }
@@ -106,6 +126,7 @@ impl GuildIntegration {
     /// Applies a partial payload: each field changes only when present (Eris also resets
     /// `enabled` when absent and stores `enable_emoticons` only when true).
     pub fn update(&mut self, data: &Value) {
+        self.seen.note_table(data, SEEN, false);
         if json::has(data, "enabled") {
             self.enabled = data.get("enabled").and_then(Value::as_bool);
         }
@@ -131,7 +152,10 @@ impl GuildIntegration {
             self.revoked = data.get("revoked").and_then(Value::as_bool);
         }
         if json::has(data, "application") {
-            self.application = json::typed(data, "application");
+            self.application = json::typed::<IntegrationApplication>(data, "application").map(|mut a| {
+                a.raw = data.get("application").cloned();
+                a
+            });
         }
         if json::has(data, "scopes") {
             self.scopes = json::typed(data, "scopes");
@@ -141,20 +165,31 @@ impl GuildIntegration {
 
 impl ToJson for GuildIntegration {
     fn to_json(&self) -> Value {
+        let r = |key| self.seen.has_json(SEEN, key);
+        // Eris keeps the application object as received.
+        let application = self.application.as_ref().map(|a| {
+            a.raw
+                .clone()
+                .unwrap_or_else(|| serde_json::to_value(a).unwrap_or(Value::Null))
+        });
         JsonOut::with_id(self.id.get())
-            .opt("account", self.account.as_ref())
-            .opt("application", self.application.as_ref())
-            .opt("enabled", self.enabled.as_ref())
+            .seen("account", self.account.as_ref(), r("account"))
+            .seen("application", application.as_ref(), r("application"))
+            .seen("enabled", self.enabled.as_ref(), r("enabled"))
             .opt("enableEmoticons", self.enable_emoticons.as_ref())
-            .opt("expireBehavior", self.expire_behavior.as_ref())
-            .opt("expireGracePeriod", self.expire_grace_period.as_ref())
-            .opt("name", self.name.as_ref())
-            .opt("revoked", self.revoked.as_ref())
-            .opt("roleID", self.role_id.as_ref())
-            .opt("subscriberCount", self.subscriber_count.as_ref())
-            .opt("syncedAt", self.synced_at.as_ref())
-            .opt("syncing", self.syncing.as_ref())
-            .opt("type", self.kind.as_ref())
+            .seen("expireBehavior", self.expire_behavior.as_ref(), r("expireBehavior"))
+            .seen(
+                "expireGracePeriod",
+                self.expire_grace_period.as_ref(),
+                r("expireGracePeriod"),
+            )
+            .seen("name", self.name.as_ref(), r("name"))
+            .seen("revoked", self.revoked.as_ref(), r("revoked"))
+            .seen("roleID", self.role_id.as_ref(), r("roleID"))
+            .seen("subscriberCount", self.subscriber_count.as_ref(), r("subscriberCount"))
+            .seen("syncedAt", self.synced_at.as_ref(), r("syncedAt"))
+            .seen("syncing", self.syncing.as_ref(), r("syncing"))
+            .seen("type", self.kind.as_ref(), r("type"))
             .opt("user", self.user.as_ref().map(|u| u.to_json()).as_ref())
             .build()
     }

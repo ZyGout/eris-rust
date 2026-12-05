@@ -523,6 +523,24 @@ fn partial_user_and_primary_guild() {
         ),
         (Some("b"), Some(true), Some(GuildId::new(100)), Some("TAG"))
     );
+    // Written back with Discord's keys (Eris keeps such objects as received), and read again.
+    let written = serde_json::to_value(&u).unwrap();
+    assert_eq!(
+        written["primary_guild"],
+        json!({ "identity_guild_id": "100", "identity_enabled": true, "tag": "TAG", "badge": "b" })
+    );
+    let again: PartialUser = serde_json::from_value(written).unwrap();
+    assert_eq!(again.primary_guild, u.primary_guild);
+    // Eris's camelCase form of the tag is read too.
+    let camel: PartialUser = serde_json::from_value(
+        json!({ "id": "5", "primaryGuild": { "identityGuildID": "100", "identityEnabled": false, "tag": "T", "badge": null } }),
+    )
+    .unwrap();
+    let g = camel.primary_guild.unwrap();
+    assert_eq!(
+        (g.identity_guild_id, g.identity_enabled),
+        (Some(GuildId::new(100)), Some(false))
+    );
     let eris: PartialUser = serde_json::from_value(
         json!({ "id": "5", "accentColor": 1, "avatarDecorationData": { "asset": "x" }, "primaryGuild": null }),
     )
