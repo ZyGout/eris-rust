@@ -235,3 +235,14 @@ fn whitespace_split_matches_javascript() {
     );
     assert_eq!(super::js_trim("\u{FEFF} a \n"), "a");
 }
+
+#[test]
+fn replace_expands_javascript_dollar_patterns() {
+    use super::js_replace_all;
+    assert_eq!(js_replace_all("Do %prefix%help", "%prefix%", "!"), "Do !help");
+    assert_eq!(js_replace_all("%prefix%x", "%prefix%", "$$"), "$x", "$$ is one $");
+    assert_eq!(js_replace_all("a%p%b", "%p%", "[$&]"), "a[%p%]b");
+    assert_eq!(js_replace_all("a%p%b", "%p%", "[$`|$']"), "a[a|b]b");
+    assert_eq!(js_replace_all("%p% %p%", "%p%", "$1$"), "$1$ $1$", "other $ stay");
+    assert_eq!(js_replace_all("none", "%p%", "$$"), "none");
+}

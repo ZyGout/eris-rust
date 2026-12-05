@@ -55,6 +55,18 @@ struct CommandClientInner {
     events: Mutex<Option<UnboundedReceiver<Arc<Event>>>>,
 }
 
+/// Runs a listener as JavaScript runs an async listener: at once up to its first wait, the rest
+/// in a task. Events are so taken in order, as on Eris's one thread: a command's cooldown is
+/// taken (and its reply started) before the next message is looked at.
+fn start(listener: impl std::future::Future<Output = ()> + Send + 'static) {
+    let mut listener = Box::pin(listener);
+    // The task polls it again at once (spawning schedules it): no wake-up is lost.
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    if listener.as_mut().poll(&mut cx).is_pending() {
+        tokio::spawn(listener);
+    }
+}
+
 /// A client with the prefix command framework (Eris's `CommandClient`). It dereferences to its
 /// [`Client`]; cloning it is cheap, and clones share the same commands.
 ///
@@ -89,6 +101,10 @@ impl CommandClient {
     /// A command client around a client already built, otherwise as [`CommandClient::new`]. It
     /// fails, as Eris's constructor throws, when the default command options hold a reaction
     /// button the `help` command cannot be built with.
+    ///
+    /// Built inside a Tokio runtime, it listens to the client's events at once. Built outside
+    /// one, it listens only from [`CommandClient::connect`]: connect through it, as a client
+    /// connected otherwise would leave the commands unanswered while its events pile up.
     pub fn from_client(client: Client, command_options: CommandClientOptions) -> Result<Self> {
         let events = client.subscribe();
         let help = command_options.default_help_command;
@@ -126,6 +142,11 @@ impl CommandClient {
         }
         if tokio::runtime::Handle::try_current().is_ok() {
             this.listen();
+        }
+        // Built on a client whose shard already processed READY (Eris's command client is the
+        // client, so it never misses it): that shardPreReady came before this listened.
+        if this.inner.client.shards().some(|s| s.pre_ready()) {
+            this.on_shard_pre_ready();
         }
         Ok(this)
     }
@@ -169,7 +190,7 @@ impl CommandClient {
             Event::MessageCreate { message } => {
                 let this = self.clone();
                 let message = Arc::clone(message);
-                tokio::spawn(async move { this.on_message_create(message).await });
+                start(async move { this.on_message_create(message).await });
             }
             Event::MessageReactionAdd {
                 message,
@@ -195,7 +216,7 @@ impl CommandClient {
 
     fn spawn_reaction(&self, message: PossiblyUncachedMessage, emoji: PartialEmoji, reactor: UserId) {
         let this = self.clone();
-        tokio::spawn(async move { this.on_message_reaction_event(message, emoji, reactor).await });
+        start(async move { this.on_message_reaction_event(message, emoji, reactor).await });
     }
 
     /// The first `shardPreReady`: marks the client pre-ready, names the bot `**<username>**`
@@ -337,7 +358,8 @@ impl CommandClient {
                 error: Arc::clone(&error),
                 shard_id: None,
             });
-            let command = msg.command().expect("set before running");
+            // Eris's catch reads `msg.command` again: a command cleared by user code throws there.
+            let Some(command) = msg.command() else { return };
             if let Some(hook) = &command.hooks().post_execution
                 && let Err(e) = hook(&msg, &args, false)
             {
@@ -373,7 +395,11 @@ impl CommandClient {
 
     /// The part of Eris's `onMessageCreate` inside its `try`.
     async fn run_command(&self, msg: &CommandMessage, args: &[String]) -> Result<()> {
-        let command = msg.command().expect("set before running");
+        // User code may clear `msg.command` (a hook): Eris then throws a TypeError, which its
+        // catch reports.
+        let cleared =
+            || Error::Invalid("Cannot read properties of undefined (the message's command was cleared)".into());
+        let command = msg.command().ok_or_else(cleared)?;
         let response = command.process(args.to_vec(), msg.clone()).await?;
         let mut sent = None;
         if let Some(response) = response {
@@ -383,7 +409,7 @@ impl CommandClient {
                     Arc::new(self.inner.client.create_message(msg.channel_id, content, None).await?)
                 }
             };
-            let command = msg.command().expect("set before running");
+            let command = msg.command().ok_or_else(cleared)?;
             if let Some(buttons) = command.reaction_buttons() {
                 let emojis: Vec<String> = buttons.iter().map(|b| b.emoji.clone()).collect();
                 let reacted = Arc::clone(&message);
@@ -402,7 +428,7 @@ impl CommandClient {
             }
             sent = Some(message);
         }
-        let command = msg.command().expect("set before running");
+        let command = msg.command().ok_or_else(cleared)?;
         if let Some(hook) = &command.hooks().post_command {
             hook(msg, args, sent)?;
         }
@@ -722,9 +748,12 @@ impl CommandClient {
     /// Changes the command options while the bot runs, as Eris's `commandOptions` object is
     /// changed in place: the prefix, `ignore_bots`, `ignore_self`, the default command options
     /// of the commands registered from then on... A prefix set here is taken as is (Eris
-    /// replaces `@mention` only at the first `shardPreReady`).
+    /// replaces `@mention` only at the first `shardPreReady`). The closure works on a copy, stored
+    /// once it returns, so it may use the command client itself.
     pub fn edit_command_options(&self, edit: impl FnOnce(&mut CommandClientOptions)) {
-        edit(&mut self.state().command_options);
+        let mut options = self.state().command_options.clone();
+        edit(&mut options);
+        self.state().command_options = options;
     }
 
     /// The command of a label or alias (Eris's `resolveCommand`), else of its lowercase form
@@ -762,6 +791,10 @@ impl CommandClient {
     /// Stops watching a response for its reaction buttons (Eris's `unwatchMessage`), and with a
     /// channel removes its reactions (failures ignored). Unlike Eris, the expiry timer is
     /// cancelled too.
+    ///
+    /// # Panics
+    ///
+    /// With a channel, outside a Tokio runtime: the reactions are removed by a task.
     pub fn unwatch_message(&self, id: MessageId, channel_id: Option<ChannelId>) {
         let removed = self.state().active_messages.shift_remove(&id);
         if let Some(active) = removed {

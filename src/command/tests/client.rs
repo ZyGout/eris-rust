@@ -161,6 +161,17 @@ async fn pre_ready() {
     let o = b.cc.command_options();
     assert_eq!(o.name.as_deref(), Some("Bot"));
     assert_eq!(o.prefix, Prefix::One("<@1> ".into()));
+
+    // Built on a client whose shard already processed READY: completed at once.
+    let server = crate::test_util::MockServer::start().await;
+    let client = super::test_client(&server);
+    let shard = crate::gateway::Shard::new(0, &client);
+    shard.inner.state.lock().unwrap().pre_ready = true;
+    client.shards().add(shard, false);
+    let late = CommandClient::from_client(client, CommandClientOptions::default()).unwrap();
+    assert!(late.pre_ready());
+    assert_eq!(late.command_options().prefix, Prefix::One("<@1> ".into()));
+    assert_eq!(late.command_options().name.as_deref(), Some("**erisbot**"));
 }
 
 // parity: CommandClient.constructor:listeners
@@ -991,6 +1002,9 @@ async fn options_and_guild_prefixes_change_at_runtime() {
     let b = bot_with(bang()).await;
     b.cc.edit_command_options(|o| o.prefix = "?".into());
     assert_eq!(b.cc.command_options().prefix, Prefix::from("?"));
+    // The closure works on a copy: it may use the command client without waiting for itself.
+    b.cc.edit_command_options(|o| o.description = format!("{} (edited)", b.cc.command_options().description));
+    assert!(b.cc.command_options().description.ends_with("(edited)"));
     b.cc.register_guild_prefix(GuildId::new(100), "$");
     assert!(b.cc.guild_prefixes().contains_key(&GuildId::new(100)));
     assert_eq!(b.cc.remove_guild_prefix(GuildId::new(100)), Some(Prefix::from("$")));
@@ -1015,4 +1029,56 @@ async fn invalid_default_buttons_fail_the_constructor() {
     };
     let result = CommandClient::new("Bot t", ClientOptions::default(), options);
     assert!(result.is_err());
+}
+
+#[tokio::test]
+async fn a_hook_that_clears_the_command_gives_an_error() {
+    // Eris then throws a TypeError reading `msg.command`, which its catch reports.
+    let mut b = bot_with(bang()).await;
+    let hooks = Hooks::default().pre_command(|msg, _args| {
+        msg.set_command(None);
+        async move { Ok(None) }
+    });
+    b.cc.register_command(
+        "x",
+        echo(),
+        CommandOptions {
+            hooks: Some(hooks),
+            ..CommandOptions::default()
+        },
+    )
+    .unwrap();
+    b.say(10, "!x").await;
+    let errors = b.errors();
+    assert!(errors.iter().any(|e| e.contains("command was cleared")), "{errors:?}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn messages_take_the_cooldown_in_arrival_order() {
+    // Eris's listener runs up to the cooldown check before the next message is dispatched: of two
+    // quick messages, the first one runs and the second one gets the cooldown message.
+    for _ in 0..10 {
+        let b = bot_with(bang()).await;
+        b.cc.register_command(
+            "echo",
+            echo(),
+            CommandOptions {
+                cooldown: Some(60_000),
+                cooldown_message: Some("wait".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        b.server.respond_json(sent_message(950, 200, "first"));
+        b.server.respond_json(sent_message(951, 200, "wait"));
+        b.client().emit(Event::MessageCreate {
+            message: b.guild_message(10, "!echo first"),
+        });
+        b.client().emit(Event::MessageCreate {
+            message: b.guild_message(10, "!echo second"),
+        });
+        let mut sent = sent_contents(&requests(&b.server, 2).await);
+        sent.sort();
+        assert_eq!(sent, vec!["first", "wait"]);
+    }
 }

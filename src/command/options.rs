@@ -218,10 +218,11 @@ impl<T: fmt::Debug> fmt::Debug for Requirement<T> {
 }
 
 impl<T: serde::Serialize> Requirement<T> {
-    fn to_json(&self) -> Value {
+    /// `None` for a function, which Eris's JSON form leaves out (`JSON.stringify` skips it).
+    fn to_json(&self) -> Option<Value> {
         match self {
-            Self::Value(v) => serde_json::to_value(v).unwrap_or(Value::Null),
-            Self::Function(_) => Value::Bool(true),
+            Self::Value(v) => Some(serde_json::to_value(v).unwrap_or(Value::Null)),
+            Self::Function(_) => None,
         }
     }
 }
@@ -258,20 +259,18 @@ impl fmt::Debug for CommandRequirements {
 impl CommandRequirements {
     pub(crate) fn to_json(&self) -> Value {
         let mut out = serde_json::Map::new();
-        if self.custom.is_some() {
-            out.insert("custom".into(), Value::Bool(true));
+        // `custom` is a function: left out, as `JSON.stringify` skips functions.
+        if let Some(p) = self.permissions.as_ref().and_then(Requirement::to_json) {
+            out.insert("permissions".into(), p);
         }
-        if let Some(p) = &self.permissions {
-            out.insert("permissions".into(), p.to_json());
+        if let Some(r) = self.role_ids.as_ref().and_then(Requirement::to_json) {
+            out.insert("roleIDs".into(), r);
         }
-        if let Some(r) = &self.role_ids {
-            out.insert("roleIDs".into(), r.to_json());
+        if let Some(r) = self.role_names.as_ref().and_then(Requirement::to_json) {
+            out.insert("roleNames".into(), r);
         }
-        if let Some(r) = &self.role_names {
-            out.insert("roleNames".into(), r.to_json());
-        }
-        if let Some(u) = &self.user_ids {
-            out.insert("userIDs".into(), u.to_json());
+        if let Some(u) = self.user_ids.as_ref().and_then(Requirement::to_json) {
+            out.insert("userIDs".into(), u);
         }
         Value::Object(out)
     }
@@ -336,10 +335,10 @@ impl CommandReply {
         }
     }
 
-    fn to_json(&self) -> Value {
+    fn to_json(&self) -> Option<Value> {
         match self {
-            Self::Content(c) => content_json(c),
-            Self::Function(_) => Value::Bool(true),
+            Self::Content(c) => Some(content_json(c)),
+            Self::Function(_) => None,
         }
     }
 }
@@ -399,10 +398,10 @@ impl ErrorReply {
         }
     }
 
-    fn to_json(&self) -> Value {
+    fn to_json(&self) -> Option<Value> {
         match self {
-            Self::Content(c) => content_json(c),
-            Self::Function(_) => Value::Bool(true),
+            Self::Content(c) => Some(content_json(c)),
+            Self::Function(_) => None,
         }
     }
 }
@@ -502,18 +501,8 @@ impl Hooks {
     }
 
     pub(crate) fn to_json(&self) -> Value {
-        let mut out = serde_json::Map::new();
-        for (key, set) in [
-            ("postCheck", self.post_check.is_some()),
-            ("postCommand", self.post_command.is_some()),
-            ("postExecution", self.post_execution.is_some()),
-            ("preCommand", self.pre_command.is_some()),
-        ] {
-            if set {
-                out.insert(key.into(), Value::Bool(true));
-            }
-        }
-        Value::Object(out)
+        // Every hook is a function, which `JSON.stringify` leaves out: an empty object.
+        Value::Object(serde_json::Map::new())
     }
 }
 
@@ -640,7 +629,12 @@ impl CommandReactionButtonsOptions {
         let mut out = serde_json::Map::new();
         out.insert("emoji".into(), Value::String(self.emoji.clone()));
         out.insert("type".into(), Value::String(self.kind.as_str().into()));
-        if let Some(r) = &self.response {
+        // A function response or filter is left out, as `JSON.stringify` skips functions.
+        if let Some(r) = self
+            .response
+            .as_ref()
+            .filter(|r| !matches!(r, ReactionButtonsGenerator::Function(_)))
+        {
             out.insert(
                 "response".into(),
                 match r {
@@ -649,16 +643,14 @@ impl CommandReactionButtonsOptions {
                         l.iter()
                             .map(|i| match i {
                                 ReactionButtonsGeneratorItem::Text(t) => Value::String(t.clone()),
-                                ReactionButtonsGeneratorItem::Function(_) => Value::Bool(true),
+                                // A function in an array becomes null in `JSON.stringify`.
+                                ReactionButtonsGeneratorItem::Function(_) => Value::Null,
                             })
                             .collect(),
                     ),
-                    ReactionButtonsGenerator::Function(_) => Value::Bool(true),
+                    ReactionButtonsGenerator::Function(_) => Value::Null,
                 },
             );
-        }
-        if self.filter.is_some() {
-            out.insert("filter".into(), Value::Bool(true));
         }
         out
     }
@@ -797,7 +789,7 @@ impl CommandOptions {
         );
         put(
             "cooldownMessage",
-            self.cooldown_message.as_ref().map(CommandReply::to_json),
+            self.cooldown_message.as_ref().and_then(CommandReply::to_json),
         );
         put("cooldownReturns", self.cooldown_returns.map(Value::from));
         put(
@@ -807,18 +799,21 @@ impl CommandOptions {
         put("deleteCommand", self.delete_command.map(Value::Bool));
         put("description", self.description.clone().map(Value::String));
         put("dmOnly", self.dm_only.map(Value::Bool));
-        put("errorMessage", self.error_message.as_ref().map(ErrorReply::to_json));
+        put(
+            "errorMessage",
+            self.error_message.as_ref().and_then(ErrorReply::to_json),
+        );
         put("fullDescription", self.full_description.clone().map(Value::String));
         put("guildOnly", self.guild_only.map(Value::Bool));
         put("hidden", self.hidden.map(Value::Bool));
         put("hooks", self.hooks.as_ref().map(Hooks::to_json));
         put(
             "invalidUsageMessage",
-            self.invalid_usage_message.as_ref().map(CommandReply::to_json),
+            self.invalid_usage_message.as_ref().and_then(CommandReply::to_json),
         );
         put(
             "permissionMessage",
-            self.permission_message.as_ref().map(CommandReply::to_json),
+            self.permission_message.as_ref().and_then(CommandReply::to_json),
         );
         put(
             "reactionButtons",
@@ -837,12 +832,14 @@ impl CommandOptions {
     }
 }
 
-pub(crate) fn reply_json(reply: Option<&CommandReply>) -> Value {
-    reply.map_or(Value::Bool(false), CommandReply::to_json)
+/// The JSON of a reply option: Eris's default when unset, `None` (left out) for a function.
+pub(crate) fn reply_json(reply: Option<&CommandReply>) -> Option<Value> {
+    reply.map_or(Some(Value::Bool(false)), CommandReply::to_json)
 }
 
-pub(crate) fn error_reply_json(reply: Option<&ErrorReply>) -> Value {
-    reply.map_or(Value::String(String::new()), ErrorReply::to_json)
+/// The JSON of an error reply: Eris's default when unset, `None` (left out) for a function.
+pub(crate) fn error_reply_json(reply: Option<&ErrorReply>) -> Option<Value> {
+    reply.map_or(Some(Value::String(String::new())), ErrorReply::to_json)
 }
 
 /// The prefix of the commands: one, or several (Eris's `string | string[]`). `@mention` in a

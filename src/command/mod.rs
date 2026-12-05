@@ -183,6 +183,39 @@ pub(crate) fn js_trim(s: &str) -> &str {
     s.trim_matches(is_js_space)
 }
 
+/// JavaScript's `text.replace(/pattern/g, replacement)` for a pattern without special characters:
+/// in the replacement, `$$` is `$`, `$&` the match, `` $` `` the text before it and `$'` the text
+/// after it; any other `$` stays as is.
+pub(crate) fn js_replace_all(text: &str, pattern: &str, replacement: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut last = 0;
+    for (at, matched) in text.match_indices(pattern) {
+        out.push_str(&text[last..at]);
+        let after = &text[at + matched.len()..];
+        let mut chars = replacement.chars().peekable();
+        while let Some(c) = chars.next() {
+            if c != '$' {
+                out.push(c);
+                continue;
+            }
+            match chars.peek() {
+                Some('$') => out.push('$'),
+                Some('&') => out.push_str(matched),
+                Some('`') => out.push_str(&text[..at]),
+                Some('\'') => out.push_str(after),
+                _ => {
+                    out.push('$');
+                    continue;
+                }
+            }
+            chars.next();
+        }
+        last = at + matched.len();
+    }
+    out.push_str(&text[last..]);
+    out
+}
+
 /// JavaScript's `str.split(/\s+/g)`: pieces between runs of whitespace, with the empty pieces
 /// before a leading run and after a trailing one (`""` gives `[""]`).
 pub(crate) fn split_whitespace(s: &str) -> Vec<String> {

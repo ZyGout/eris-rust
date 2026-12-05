@@ -175,6 +175,9 @@ async fn cooldown_state() {
     assert!(c.cooldown_check(&msg));
     assert_eq!(c.users_on_cooldown(), vec![user]);
     assert_eq!(c.cooldown_entry(user), (Some(0), true));
+    // Readable as Eris's cooldownAmounts and cooldownTimeouts.
+    assert_eq!(c.cooldown_amounts().unwrap().get(&user), Some(&0));
+    assert_eq!(c.cooldown_timeouts(), Some(vec![user]));
     let c = echo(
         "x",
         CommandOptions {
@@ -185,6 +188,7 @@ async fn cooldown_state() {
     assert!(c.cooldown_check(&msg));
     assert_eq!(c.users_on_cooldown(), vec![user]);
     assert_eq!(c.cooldown_entry(user), (None, false));
+    assert!(c.cooldown_amounts().is_none() && c.cooldown_timeouts().is_none());
 }
 
 // parity: Command.constructor:button-string, Command.constructor:button-array, Command.constructor:button-function, Command.constructor:button-cancel, Command.constructor:button-invalid
@@ -804,6 +808,43 @@ async fn process_cooldown() {
     );
 }
 
+#[tokio::test]
+async fn the_cooldown_message_needs_an_attempt_count() {
+    // Eris compares cooldownAmounts[author] <= cooldownReturns: undefined, so false, for an author
+    // that postCheck swapped in without a count of their own.
+    let b = bot().await;
+    let calls = log();
+    let swapped = b.command_message(11, "!cmd a");
+    let calls_seen = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    // The second use is refused by the cooldown, and its postCheck (with `true`, as Eris passes
+    // it there) swaps in bob's message.
+    let hooks = Hooks::default().post_check(move |_msg, _args, _passed| {
+        let swapped = swapped.clone();
+        let later = calls_seen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) > 0;
+        async move {
+            Ok(later.then(|| HookOverride {
+                msg: Some(swapped),
+                args: None,
+            }))
+        }
+    });
+    let c = logged(
+        &calls,
+        CommandOptions {
+            cooldown: Some(60_000),
+            cooldown_returns: Some(1),
+            cooldown_message: Some("wait".into()),
+            hooks: Some(hooks),
+            ..Default::default()
+        },
+    );
+    for _ in 0..2 {
+        c.process(args(&["a"]), b.command_message(10, "!cmd a")).await.unwrap();
+    }
+    pause().await;
+    assert!(sent_contents(&b.server.requests()).is_empty());
+}
+
 // parity: Command.process:permission
 #[tokio::test]
 async fn process_permission() {
@@ -1217,7 +1258,6 @@ fn to_json() {
             "description",
             "dmOnly",
             "errorMessage",
-            "execute",
             "fullDescription",
             "guildOnly",
             "hidden",
@@ -1240,8 +1280,9 @@ fn to_json() {
     assert_eq!(json["cooldownMessage"], "wait");
     assert_eq!(json["invalidUsageMessage"], false);
     assert_eq!(json["errorMessage"], "");
-    assert_eq!(json["execute"], true);
-    assert_eq!(json["hooks"], json!({ "postCommand": true }));
+    // Functions are left out, as JSON.stringify skips them: no execute, an empty hooks object.
+    assert!(json.get("execute").is_none());
+    assert_eq!(json["hooks"], json!({}));
     assert_eq!(json["reactionButtons"], json!([{ "emoji": "❌", "type": "cancel" }]));
     assert_eq!(json["requirements"], json!({ "permissions": {}, "userIDs": [] }));
     assert_eq!(
@@ -1251,6 +1292,17 @@ fn to_json() {
     // A subcommand names its parent by label.
     assert_eq!(json["subcommands"]["s"]["parentCommand"], "p");
     assert_eq!(json["subcommands"]["s"]["label"], "s");
+    // A function reply is left out too, where an unset one has Eris's default.
+    let functions = echo(
+        "f",
+        CommandOptions {
+            cooldown_message: Some(CommandReply::function(|_| async { Ok(None) })),
+            ..Default::default()
+        },
+    );
+    let json = functions.to_json();
+    assert!(json.get("cooldownMessage").is_none());
+    assert_eq!(json["permissionMessage"], false);
 }
 
 #[tokio::test]
