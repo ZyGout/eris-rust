@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use crate::util::latency::{LatencyRef, now_ms};
+use crate::util::serial::Serial;
 
 /// A queued callback.
 pub type Callback = Box<dyn FnOnce() + Send + 'static>;
@@ -43,11 +44,9 @@ pub struct Bucket {
     pub reserved_tokens: u64,
     latency_ref: Arc<Mutex<LatencyRef>>,
     state: Mutex<State>,
-    /// Held while callbacks run: Eris runs them in queue order on its one thread, so two checks
-    /// on two threads must not interleave theirs. A check that finds it held asks the running
-    /// one for another round.
-    running: Mutex<()>,
-    recheck: std::sync::atomic::AtomicBool,
+    /// Eris runs the callbacks in queue order on its one thread, so two checks on two threads
+    /// must not interleave theirs: a check that finds another running asks it for one more round.
+    checks: Serial,
 }
 
 impl fmt::Debug for Bucket {
@@ -83,8 +82,7 @@ impl Bucket {
                 timeout: None,
                 queue: VecDeque::new(),
             }),
-            running: Mutex::new(()),
-            recheck: std::sync::atomic::AtomicBool::new(false),
+            checks: Serial::default(),
         })
     }
 
@@ -134,20 +132,7 @@ impl Bucket {
     /// Runs the callbacks the tokens allow, then re-arms a timer when callbacks remain. The
     /// callbacks run in queue order, one check at a time.
     pub fn check(self: &Arc<Self>) {
-        use std::sync::atomic::Ordering;
-        let Ok(_running) = self.running.try_lock() else {
-            // Another check runs callbacks (or this is a callback checking again): it takes
-            // one more round once done.
-            self.recheck.store(true, Ordering::SeqCst);
-            return;
-        };
-        loop {
-            self.recheck.store(false, Ordering::SeqCst);
-            self.check_once();
-            if !self.recheck.load(Ordering::SeqCst) {
-                break;
-            }
-        }
+        self.checks.run(|| self.check_once());
     }
 
     fn check_once(self: &Arc<Self>) {

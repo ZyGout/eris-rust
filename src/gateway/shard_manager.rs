@@ -15,6 +15,7 @@ use crate::events::Event;
 use crate::gateway::shard::Shard;
 use crate::util::collection::Collection;
 use crate::util::latency::now_ms;
+use crate::util::serial::Serial;
 
 /// The options of the shard manager (Eris's `ShardManagerOptions`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -47,10 +48,9 @@ pub struct ShardManager {
     buckets: Mutex<BTreeMap<u32, i64>>,
     connect_queue: Mutex<Vec<Shard>>,
     connect_timeout: Mutex<Option<tokio::task::JoinHandle<()>>>,
-    /// Held while `try_connect` runs: Eris's single thread runs it to completion, so two calls
-    /// never interleave. A call that finds it held asks for one more round instead.
-    trying: Mutex<()>,
-    try_again: std::sync::atomic::AtomicBool,
+    /// Eris's single thread runs `try_connect` to completion, so two calls never interleave: a
+    /// call that finds another running asks it for one more round.
+    tries: Serial,
 }
 
 impl fmt::Debug for ShardManager {
@@ -92,8 +92,7 @@ impl ShardManager {
             buckets: Mutex::new(BTreeMap::new()),
             connect_queue: Mutex::new(Vec::new()),
             connect_timeout: Mutex::new(None),
-            trying: Mutex::new(()),
-            try_again: std::sync::atomic::AtomicBool::new(false),
+            tries: Serial::default(),
         }
     }
 
@@ -155,18 +154,7 @@ impl ShardManager {
     /// while another of its bucket is connecting. The rest is tried again 500 ms later (Eris's
     /// `tryConnect`; Eris skips the shard after each one it connects, this checks them all).
     pub fn try_connect(&self) {
-        use std::sync::atomic::Ordering;
-        let Ok(_running) = self.trying.try_lock() else {
-            self.try_again.store(true, Ordering::SeqCst);
-            return;
-        };
-        loop {
-            self.try_again.store(false, Ordering::SeqCst);
-            self.try_connect_once();
-            if !self.try_again.load(Ordering::SeqCst) {
-                break;
-            }
-        }
+        self.tries.run(|| self.try_connect_once());
     }
 
     fn try_connect_once(&self) {
