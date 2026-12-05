@@ -1847,16 +1847,12 @@ impl Shard {
                 "status": status.as_str(),
             })
         });
-        // Base.toJSON writes the id and createdAt first when the id is truthy (every shard but 0;
-        // createdAt of a small number is the Discord epoch), and skips the trace until a HELLO
-        // sets it.
+        // Base.toJSON writes the id first when it is truthy (every shard but 0), and skips the
+        // trace until a HELLO sets it. Its `createdAt` is undefined on a shard (an EventEmitter,
+        // not a Base), so JSON.stringify leaves it out.
         let mut map = serde_json::Map::new();
         if id != 0 {
             map.insert("id".into(), json!(id));
-            map.insert(
-                "createdAt".into(),
-                json!(crate::structures::base::Base::get_created_at(u64::from(id))),
-            );
         }
         if let Some(fields) = out.as_object_mut() {
             for (key, value) in std::mem::take(fields) {

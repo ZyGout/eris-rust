@@ -1082,3 +1082,48 @@ async fn messages_take_the_cooldown_in_arrival_order() {
         assert_eq!(sent, vec!["first", "wait"]);
     }
 }
+
+#[tokio::test]
+async fn a_command_that_panics_leaves_the_listener_running() {
+    // A panic in the part of a command that runs in the listener ends that command only, as a
+    // panicking task would; the next message is still handled.
+    let b = bot_with(bang()).await;
+    b.cc.register_command(
+        "boom",
+        CommandGenerator::function(
+            |_msg, _args| -> std::pin::Pin<Box<dyn std::future::Future<Output = _> + Send>> {
+                panic!("a command panics")
+            },
+        ),
+        CommandOptions::default(),
+    )
+    .unwrap();
+    b.cc.register_command("ping", "pong".into(), CommandOptions::default())
+        .unwrap();
+    b.server.respond_json(sent_message(950, 200, "pong"));
+    b.client().emit(Event::MessageCreate {
+        message: b.guild_message(10, "!boom"),
+    });
+    b.client().emit(Event::MessageCreate {
+        message: b.guild_message(10, "!ping"),
+    });
+    assert_eq!(sent_contents(&requests(&b.server, 1).await), vec!["pong"]);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_pre_ready_during_an_edit_is_kept() {
+    // The first shardPreReady lands while the closure edits a copy: the stored options are
+    // completed too, instead of putting back the literal @mention.
+    let b = bot_with(CommandClientOptions::default()).await;
+    let client = b.client().clone();
+    b.cc.edit_command_options(|o| {
+        client.emit(Event::ShardPreReady { shard_id: 0 });
+        std::thread::sleep(Duration::from_millis(200));
+        o.description = "edited".into();
+    });
+    let o = b.cc.command_options();
+    assert!(b.cc.pre_ready());
+    assert_eq!(o.description, "edited");
+    assert_eq!(o.name.as_deref(), Some("**erisbot**"));
+    assert_eq!(o.prefix, Prefix::One("<@1> ".into()));
+}

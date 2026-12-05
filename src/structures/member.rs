@@ -248,10 +248,24 @@ impl Member {
             self.flags = json::uint(data, "flags").map(MemberFlags::from_bits_retain);
         }
         if let Some(user) = json::non_null(data, "user") {
-            // Eris updates the shared User object; here the shared cache entry is updated and
-            // the member keeps the result. A member without user gets one (Eris throws).
-            if let Ok(updated) = ctx.client.users().update(user, ctx.client) {
-                self.user = Some(updated);
+            // Eris updates the member's own User object, which the user cache shares while it
+            // holds that user: the cache entry is updated and the member keeps the result. A user
+            // the cache no longer holds (a cache limit) is updated in the member only: a partial
+            // user (a presence's `{ id }`) changes nothing then, and the cache is left alone. A
+            // member without user gets one (Eris throws).
+            let id: Option<UserId> = json::id(user, "id");
+            let cached = id.is_some_and(|id| ctx.client.users().has(&id));
+            match &self.user {
+                Some(own) if !cached => {
+                    let mut own = (**own).clone();
+                    own.update(user);
+                    self.user = Some(Arc::new(own));
+                }
+                _ => {
+                    if let Ok(updated) = ctx.client.users().update(user, ctx.client) {
+                        self.user = Some(updated);
+                    }
+                }
             }
         }
     }

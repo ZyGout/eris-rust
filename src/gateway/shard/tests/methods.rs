@@ -794,9 +794,8 @@ async fn shard_forms() {
         Some("id")
     );
     assert_eq!(other.to_json()["id"], 3);
-    // With its createdAt, as Base.toJSON writes it for a truthy id.
-    assert_eq!(other.to_json()["createdAt"], 1_420_070_400_000u64);
-    assert!(json.get("createdAt").is_none());
+    // No createdAt: Base.toJSON reads it from the shard, an EventEmitter without one.
+    assert!(other.to_json().get("createdAt").is_none() && json.get("createdAt").is_none());
 }
 
 // parity: getOldUserData:fields, hasUserChanged:basic, hasUserChanged:decoration, hasUserChanged:nameplate, hasUserChanged:primary-guild, hasUserChanged:unchanged

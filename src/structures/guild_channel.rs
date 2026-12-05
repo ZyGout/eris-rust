@@ -131,7 +131,10 @@ pub(crate) fn member_of(guild: &Guild, member: UserId) -> Result<Arc<Member>> {
 
 impl AnyChannel {
     /// The permissions of a member in this guild channel (Eris's `GuildChannel.permissionsOf`);
-    /// a thread uses the overwrites of its parent channel.
+    /// a thread uses the overwrites of its parent channel. A channel of a kind the library does
+    /// not type ([`AnyChannel::Guild`]: directory, server hub, a new kind) keeps no overwrites
+    /// and gives an error, as Eris throws for one in its cache (one resolved in an interaction
+    /// gets an empty overwrite set in Eris, and the guild's permissions).
     pub fn permissions_of(&self, member: UserId) -> Result<Permission> {
         let gc = self
             .as_guild_channel()

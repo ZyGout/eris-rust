@@ -428,3 +428,21 @@ async fn voice_state_of_uncached_members() {
     assert_eq!(voice(&events), vec!["join 13 201", "state 13 mute=false"]);
     assert!(!w.channel(202).voice_members().unwrap().has(&UserId::new(13)));
 }
+
+#[tokio::test]
+async fn a_partial_user_leaves_a_member_whose_user_left_the_cache_intact() {
+    // Eris updates the member's own User: a presence's `{ id }` changes nothing, and the user
+    // cache (here without that user, as after an eviction) is left alone.
+    let mut w = world();
+    let id = UserId::new(11);
+    let before = w.guild().members.get(&id).unwrap().user.clone().unwrap();
+    assert!(!before.username.is_empty());
+    w.client.users().remove(&id);
+    w.dispatch(
+        "PRESENCE_UPDATE",
+        json!({ "guild_id": "100", "user": { "id": "11" }, "status": "idle", "activities": [], "client_status": {} }),
+    );
+    let member = w.guild().members.get(&id).unwrap();
+    assert_eq!(member.user.as_ref().unwrap().username, before.username);
+    assert!(!w.client.users().has(&id), "not put back into the cache");
+}

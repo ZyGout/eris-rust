@@ -191,6 +191,11 @@ impl VoiceConnectionManager {
         options: JoinVoiceChannelOptions,
     ) -> Result<VoiceConnection> {
         if let Some(connection) = self.get(guild_id).filter(VoiceConnection::has_ws) {
+            connection.switch_channel(Some(channel_id), false);
+            // Eris listens only to a connection that is not ready.
+            if connection.ready() {
+                return Ok(connection);
+            }
             // Hooked synchronously, as Eris's `once` listeners: an error disconnects the
             // connection when it happens, even if this future is dropped before.
             let (tx, rx) = oneshot::channel();
@@ -215,9 +220,8 @@ impl VoiceConnectionManager {
                 }
                 true
             });
-            connection.switch_channel(Some(channel_id), false);
+            // Ready meanwhile, before the hook was in place: nothing more to wait for.
             if connection.ready() {
-                // Eris listens only to a connection that is not ready.
                 connection.events().off(hook);
                 return Ok(connection);
             }
@@ -230,6 +234,12 @@ impl VoiceConnectionManager {
         let (tx, rx) = oneshot::channel();
         {
             let mut st = self.state();
+            // An entry whose voice server answered waits on a connection's events; once that
+            // connection left the manager (`remove`), nothing settles it any more. Eris writes a
+            // fresh entry for each such join: its old waiters fail, and this join starts over.
+            if st.pending.get(&guild_id).is_some_and(|p| p.waiting) && !st.connections.contains_key(&guild_id) {
+                st.pending.remove(&guild_id);
+            }
             match st.pending.get_mut(&guild_id) {
                 Some(pending) => {
                     pending.channel_id = channel_id;

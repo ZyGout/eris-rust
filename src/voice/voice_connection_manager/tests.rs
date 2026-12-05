@@ -316,3 +316,23 @@ async fn a_dropped_join_still_disconnects_its_connection_on_error() {
         )));
     assert!(vc.channel_id().is_none(), "disconnected by the join's hook");
 }
+
+#[tokio::test]
+async fn a_join_after_its_connection_was_removed_starts_over() {
+    // The voice server answered the first join, then its connection left the manager: nothing
+    // can settle that entry any more. A new join starts over, as Eris writes a fresh entry.
+    let server = VoiceServer::start().await;
+    let manager = manager();
+    let first = spawn_join(&manager, CHANNEL, JoinVoiceChannelOptions::default()).await;
+    manager.voice_server_update(update(&server));
+    let _first_socket = server.accept().await;
+    let removed = manager.remove(guild()).expect("the connection");
+    let second = spawn_join(&manager, 202, JoinVoiceChannelOptions::default()).await;
+    assert_eq!(joined(first).await.unwrap_err().to_string(), "Disconnected");
+    manager.voice_server_update(update(&server));
+    let _second_socket = handshake(&server).await;
+    let vc = joined(second).await.unwrap();
+    assert_eq!(vc.channel_id(), Some(ChannelId::new(202)));
+    assert!(manager.pending_guilds().is_empty());
+    drop(removed);
+}

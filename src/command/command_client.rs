@@ -53,6 +53,8 @@ struct CommandClientInner {
     state: Mutex<CommandClientState>,
     /// The client's events, until the listener takes them.
     events: Mutex<Option<UnboundedReceiver<Arc<Event>>>>,
+    /// Held while `edit_command_options` runs: edits on copies would otherwise lose each other.
+    editing: Mutex<()>,
 }
 
 /// Runs a listener as JavaScript runs an async listener: at once up to its first wait, the rest
@@ -62,9 +64,21 @@ fn start(listener: impl std::future::Future<Output = ()> + Send + 'static) {
     let mut listener = Box::pin(listener);
     // The task polls it again at once (spawning schedules it): no wake-up is lost.
     let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
-    if listener.as_mut().poll(&mut cx).is_pending() {
+    // A listener that panics ends there, as a panicking task would: the client goes on handling
+    // the next events.
+    let polled = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| listener.as_mut().poll(&mut cx)));
+    if matches!(polled, Ok(std::task::Poll::Pending)) {
         tokio::spawn(listener);
     }
+}
+
+/// What the first `shardPreReady` completes in the options: the bot's name, when none was given,
+/// and `@mention` in the prefix.
+fn complete_options(options: &mut CommandClientOptions, user: &crate::structures::extended_user::ExtendedUser) {
+    if options.name.as_deref().is_none_or(str::is_empty) {
+        options.name = Some(format!("**{}**", user.username));
+    }
+    options.prefix.replace_mention(&user.mention());
 }
 
 /// A client with the prefix command framework (Eris's `CommandClient`). It dereferences to its
@@ -120,6 +134,7 @@ impl CommandClient {
                     pre_ready: false,
                 }),
                 events: Mutex::new(Some(events)),
+                editing: Mutex::new(()),
             }),
         };
         let default_invalid_usage = if help {
@@ -231,11 +246,8 @@ impl CommandClient {
             return;
         }
         state.pre_ready = true;
-        if state.command_options.name.as_deref().is_none_or(str::is_empty) {
-            state.command_options.name = Some(format!("**{}**", user.username));
-        }
+        complete_options(&mut state.command_options, &user);
         let mention = user.mention();
-        state.command_options.prefix.replace_mention(&mention);
         for prefix in state.guild_prefixes.values_mut() {
             prefix.replace_mention(&mention);
         }
@@ -749,11 +761,25 @@ impl CommandClient {
     /// changed in place: the prefix, `ignore_bots`, `ignore_self`, the default command options
     /// of the commands registered from then on... A prefix set here is taken as is (Eris
     /// replaces `@mention` only at the first `shardPreReady`). The closure works on a copy, stored
-    /// once it returns, so it may use the command client itself.
+    /// once it returns, so it may use the command client, except `edit_command_options` itself:
+    /// edits run one at a time.
     pub fn edit_command_options(&self, edit: impl FnOnce(&mut CommandClientOptions)) {
-        let mut options = self.state().command_options.clone();
+        let _editing = self.inner.editing.lock().unwrap_or_else(PoisonError::into_inner);
+        let (mut options, was_pre_ready) = {
+            let state = self.state();
+            (state.command_options.clone(), state.pre_ready)
+        };
         edit(&mut options);
-        self.state().command_options = options;
+        let mut state = self.state();
+        // A first shardPreReady handled while the closure ran completed the options it replaced:
+        // these get the same completion.
+        if state.pre_ready
+            && !was_pre_ready
+            && let Some(user) = self.inner.client.user()
+        {
+            complete_options(&mut options, &user);
+        }
+        state.command_options = options;
     }
 
     /// The command of a label or alias (Eris's `resolveCommand`), else of its lowercase form
