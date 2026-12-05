@@ -69,6 +69,27 @@ struct StreamInner {
     state: Mutex<StreamState>,
     /// The Opus bitrate of the next encoder (Eris's `bitrate`).
     bitrate: Arc<std::sync::atomic::AtomicI32>,
+    /// Eris's writable `samplingRate`, `frameDuration` and `channels`: the defaults of the next
+    /// playback and of its encoder.
+    audio: Arc<StreamAudio>,
+}
+
+/// The audio defaults of a stream, read by the encoder factory too.
+struct StreamAudio {
+    sampling_rate: std::sync::atomic::AtomicU32,
+    frame_duration: std::sync::atomic::AtomicU32,
+    channels: std::sync::atomic::AtomicUsize,
+}
+
+impl StreamAudio {
+    fn get(&self) -> (u32, u32, usize) {
+        use std::sync::atomic::Ordering::Relaxed;
+        (
+            self.sampling_rate.load(Relaxed),
+            self.frame_duration.load(Relaxed),
+            self.channels.load(Relaxed),
+        )
+    }
 }
 
 /// One audio source played to several voice connections at once (Eris's `SharedStream`).
@@ -116,13 +137,19 @@ impl SharedStream {
     pub fn new() -> Self {
         let converter = ConverterCommand::get();
         let bitrate = Arc::new(std::sync::atomic::AtomicI32::new(BITRATE));
-        let encoder_bitrate = Arc::clone(&bitrate);
+        let audio = Arc::new(StreamAudio {
+            sampling_rate: std::sync::atomic::AtomicU32::new(SAMPLING_RATE),
+            frame_duration: std::sync::atomic::AtomicU32::new(FRAME_DURATION),
+            channels: std::sync::atomic::AtomicUsize::new(CHANNELS),
+        });
+        let (encoder_bitrate, encoder_audio) = (Arc::clone(&bitrate), Arc::clone(&audio));
         let piper = Piper::new(
             converter.cmd.clone(),
             Arc::new(move || {
+                let (rate, _, channels) = encoder_audio.get();
                 create_opus(
-                    SAMPLING_RATE,
-                    CHANNELS,
+                    rate,
+                    channels,
                     encoder_bitrate.load(std::sync::atomic::Ordering::Relaxed),
                 )
             }),
@@ -134,6 +161,7 @@ impl SharedStream {
             me: me.clone(),
             piper,
             bitrate,
+            audio,
             events: Emitter::default(),
             state: Mutex::new(StreamState {
                 connections: IndexMap::new(),
@@ -175,21 +203,6 @@ impl SharedStream {
         &self.inner.piper
     }
 
-    /// The sampling rate (48000).
-    pub fn sampling_rate(&self) -> u32 {
-        SAMPLING_RATE
-    }
-
-    /// The frame duration in milliseconds (20).
-    pub fn frame_duration(&self) -> u32 {
-        FRAME_DURATION
-    }
-
-    /// The channel count (2).
-    pub fn channels(&self) -> usize {
-        CHANNELS
-    }
-
     /// The Opus bitrate of the next playback (Eris's `bitrate`, 64000 by default).
     pub fn bitrate(&self) -> i32 {
         self.inner.bitrate.load(std::sync::atomic::Ordering::Relaxed)
@@ -199,6 +212,47 @@ impl SharedStream {
     /// it; -1 is the highest rate and -1000 lets the encoder decide, as in libopus.
     pub fn set_bitrate(&self, bitrate: i32) {
         self.inner.bitrate.store(bitrate, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// The default sampling rate of the next playback and of its encoder (Eris's
+    /// `samplingRate`, 48000).
+    pub fn sampling_rate(&self) -> u32 {
+        self.inner.audio.get().0
+    }
+
+    /// Sets the default sampling rate (Eris's writable `samplingRate`).
+    pub fn set_sampling_rate(&self, rate: u32) {
+        self.inner
+            .audio
+            .sampling_rate
+            .store(rate, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// The default frame duration of the next playback, in milliseconds (Eris's `frameDuration`,
+    /// 20).
+    pub fn frame_duration(&self) -> u32 {
+        self.inner.audio.get().1
+    }
+
+    /// Sets the default frame duration (Eris's writable `frameDuration`).
+    pub fn set_frame_duration(&self, duration: u32) {
+        self.inner
+            .audio
+            .frame_duration
+            .store(duration, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// The channel count of the next playback and of its encoder (Eris's `channels`, 2).
+    pub fn channels(&self) -> usize {
+        self.inner.audio.get().2
+    }
+
+    /// Sets the channel count (Eris's writable `channels`).
+    pub fn set_channels(&self, channels: usize) {
+        self.inner
+            .audio
+            .channels
+            .store(channels, std::sync::atomic::Ordering::Relaxed);
     }
 
     /// The connections the stream plays to.
@@ -308,7 +362,8 @@ impl SharedStream {
     /// Plays a resource to every connection (Eris's `play`); a source the player cannot encode
     /// emits `error` "Unable to encode source".
     pub fn play(&self, source: AudioSource, options: PlayOptions) {
-        let options = options.resolved(SAMPLING_RATE, FRAME_DURATION, CHANNELS);
+        let (rate, duration, channels) = self.inner.audio.get();
+        let options = options.resolved(rate, duration, channels);
         if !self.inner.piper.encode(source, &options) {
             self.inner.events.emit(SharedStreamEvent::Error(Arc::new(Error::Voice(
                 "Unable to encode source".into(),

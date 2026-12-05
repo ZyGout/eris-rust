@@ -738,6 +738,18 @@ impl<T> Drop for AbortOnDrop<T> {
     }
 }
 
+/// The error of the converter's source, once it fails; pending while it feeds or after it ended
+/// well.
+async fn source_error(failed: &mut Option<oneshot::Receiver<std::io::Error>>) -> std::io::Error {
+    if let Some(rx) = failed.as_mut() {
+        match rx.await {
+            Ok(e) => return e,
+            Err(_) => *failed = None,
+        }
+    }
+    std::future::pending().await
+}
+
 /// Reads a byte input through the transformers until its end.
 async fn run_bytes(
     handle: &impl Fn() -> Option<Piper>,
@@ -748,31 +760,36 @@ async fn run_bytes(
 ) -> Result<()> {
     let mut converter: Option<FfmpegDuplex> = None;
     // The feed task stops with the pipeline, even when its source stalls.
-    let mut feed_task: Option<AbortOnDrop<std::io::Result<()>>> = None;
+    let mut feed_task: Option<AbortOnDrop<()>> = None;
+    // A read error of the converter's source stops the playback at once with it, as the source's
+    // `error` event does in Eris (`stop(e)` kills FFmpeg).
+    let mut source_failed: Option<oneshot::Receiver<std::io::Error>> = None;
     let mut reader = match input {
         ByteInput::Converter { command, args, feed } => {
             let mut duplex = FfmpegDuplex::create(command, &args, &FfmpegOptions::default())?;
             let writer = duplex.take_writer();
             if let (Some(feed), Some(mut writer)) = (feed, writer) {
                 let mut feed = open(*feed).await?;
+                let (failed_tx, failed_rx) = oneshot::channel();
+                source_failed = Some(failed_rx);
                 feed_task = Some(AbortOnDrop(tokio::spawn(async move {
                     // The converter may stop reading: its stdin errors are ignored, as in Eris.
-                    // A read error of the source stops the playback with it, as the source's
-                    // error event does in Eris.
                     let mut buf = vec![0u8; 16 * 1024];
-                    let result = loop {
+                    loop {
                         match feed.read(&mut buf).await {
-                            Ok(0) => break Ok(()),
+                            Ok(0) => break,
                             Ok(n) => {
                                 if writer.write_all(&buf[..n]).await.is_err() {
-                                    break Ok(());
+                                    break;
                                 }
                             }
-                            Err(e) => break Err(e),
+                            Err(e) => {
+                                let _ = failed_tx.send(e);
+                                return;
+                            }
                         }
-                    };
+                    }
                     let _ = writer.shutdown().await;
-                    result
                 })));
             }
             let reader = duplex.take_reader();
@@ -786,11 +803,20 @@ async fn run_bytes(
     };
     let mut buf = vec![0u8; 16 * 1024];
     loop {
-        let n = reader.read(&mut buf).await?;
+        let n = tokio::select! {
+            biased;
+            e = source_error(&mut source_failed) => {
+                if let Some(duplex) = converter.as_mut() {
+                    duplex.kill();
+                }
+                return Err(e.into());
+            }
+            n = reader.read(&mut buf) => n?,
+        };
         if n == 0 {
             break;
         }
-        let (packets, step) = transform_chain(chain, &buf[..n])?;
+        let (packets, step) = transform_through(chain, vec![buf[..n].to_vec()]);
         let Some(piper) = handle() else { return Ok(()) };
         // Node drops a zero-length push on a byte stream: an empty frame of a demuxer is not
         // sent (it would shift the timing by one frame).
@@ -798,6 +824,8 @@ async fn run_bytes(
             piper.add_packet_of(Some(generation), packet);
         }
         drop(piper);
+        // The packets read before an error are played, then the error stops the pipeline.
+        let step = step?;
         if step == Some(Step::Held)
             && let Some(end) = end_stream
         {
@@ -805,19 +833,32 @@ async fn run_bytes(
             end.set_transform_cb(move || {
                 let _ = tx.send(());
             });
-            if rx.await.is_err() {
-                return Ok(());
+            tokio::select! {
+                biased;
+                e = source_error(&mut source_failed) => {
+                    if let Some(duplex) = converter.as_mut() {
+                        duplex.kill();
+                    }
+                    return Err(e.into());
+                }
+                released = rx => {
+                    if released.is_err() {
+                        return Ok(());
+                    }
+                }
             }
         }
+    }
+    // A source error that came before the converter's end wins, as Eris stops on it first.
+    if let Some(Ok(e)) = source_failed.as_mut().map(oneshot::Receiver::try_recv) {
+        return Err(e.into());
     }
     if let Some(mut duplex) = converter {
         duplex.wait().await?;
     }
-    if let Some(mut feed) = feed_task
-        && let Ok(Err(e)) = (&mut feed.0).await
-    {
-        return Err(e.into());
-    }
+    // The converter is done: the playback ends now, and its source goes with the feed task
+    // (Eris's reset destroys it), whether or not it still had something to give.
+    drop(feed_task);
     // The end of the input: each transformer flushes, its output going through the next ones.
     let mut packets = Vec::new();
     for i in 0..chain.len() {
@@ -841,16 +882,31 @@ async fn run_bytes(
 /// Runs a chunk through the transformers: the packets of the last one, and its last step (`None`
 /// without transformers, where the chunk itself is the output).
 fn transform_chain(chain: &mut [Box<dyn Transformer>], chunk: &[u8]) -> Result<(Vec<Vec<u8>>, Option<Step>)> {
-    let mut data = vec![chunk.to_vec()];
+    let (packets, step) = transform_through(chain, vec![chunk.to_vec()]);
+    step.map(|step| (packets, step))
+}
+
+/// Runs pieces through the transformers. When one fails, what it produced before failing still
+/// goes through the rest and is returned with the error, as Eris pushes it before the error.
+fn transform_through(
+    chain: &mut [Box<dyn Transformer>],
+    mut data: Vec<Vec<u8>>,
+) -> (Vec<Vec<u8>>, Result<Option<Step>>) {
     let mut step = None;
-    for transformer in chain.iter_mut() {
+    for i in 0..chain.len() {
         let mut out = TransformOutput::default();
         for piece in &data {
-            step = Some(transformer.transform(piece, &mut out)?);
+            match chain[i].transform(piece, &mut out) {
+                Ok(s) => step = Some(s),
+                Err(e) => {
+                    let (packets, _) = transform_through(&mut chain[i + 1..], out.packets);
+                    return (packets, Err(e));
+                }
+            }
         }
         data = out.packets;
     }
-    Ok((data, step))
+    (data, Ok(step))
 }
 
 /// Opens a byte input that is not a converter.

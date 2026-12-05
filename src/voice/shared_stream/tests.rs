@@ -108,6 +108,19 @@ async fn constructor() {
     assert_eq!(stream.piper().converter_command(), converter.cmd.as_deref());
     assert_eq!(stream.piper().libopus(), converter.libopus);
     assert_eq!(stream.piper().opus_factory()().unwrap().bitrate(), 64000);
+    // Eris's writable samplingRate, frameDuration and channels: the next playback's defaults
+    // and its encoder's.
+    stream.set_sampling_rate(24000);
+    stream.set_frame_duration(40);
+    stream.set_channels(1);
+    assert_eq!(
+        (stream.sampling_rate(), stream.frame_duration(), stream.channels()),
+        (24000, 40, 1)
+    );
+    assert!(stream.piper().opus_factory()().is_ok());
+    stream.set_sampling_rate(48000);
+    stream.set_frame_duration(20);
+    stream.set_channels(2);
     // Its errors are the stream's.
     let mut events = stream.subscribe();
     stream

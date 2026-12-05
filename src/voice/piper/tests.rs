@@ -213,8 +213,15 @@ async fn plays_dca_webm_and_packets() {
     let mut webm = vec![0x16, 0x54, 0xAE, 0x6B, 0x40, 8];
     webm.extend_from_slice(&[0xAE, 0x80 | 6, 0xD7, 0x81, 1, 0x83, 0x81, 2]);
     webm.extend_from_slice(&[0xA3, 0x80 | 6, 0x81, 0, 0, 0x80, b'o', b'k']);
-    assert!(piper.encode(reader(vec![webm]), &opts(Some(AudioFormat::Webm))));
+    assert!(piper.encode(reader(vec![webm.clone()]), &opts(Some(AudioFormat::Webm))));
     until_stop(&mut events).await;
+    assert_eq!(drain(&piper), vec![b"ok".to_vec()]);
+    // A bad byte after the block, in the same chunk: the block read before it is still played,
+    // then the error stops the playback.
+    webm.push(0x00);
+    assert!(piper.encode(reader(vec![webm]), &opts(Some(AudioFormat::Webm))));
+    let errors = until_stop(&mut events).await;
+    assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(drain(&piper), vec![b"ok".to_vec()]);
     // Opus packets: each item is a packet; no transformer holds anything.
     let (tx, rx) = tokio::sync::mpsc::channel(4);
@@ -489,4 +496,24 @@ async fn an_absurd_frame_size_is_refused() {
         "{event:?}"
     );
     assert!(!piper.encoding());
+}
+
+#[tokio::test]
+async fn a_failing_source_stops_the_converter_at_once_with_its_own_error() {
+    // Eris's source `error` stops the piper with it at once, killing FFmpeg: neither FFmpeg's
+    // buffered output nor its failure on the cut input comes first.
+    let Some(ffmpeg) = ffmpeg() else {
+        panic!("FFmpeg is needed for this test");
+    };
+    let piper = Piper::new(Some(ffmpeg), factory());
+    let mut events = piper.events().subscribe();
+    let data = wav(&tone(48000 * 10));
+    let mut source = ChunkReader::new(data.chunks(8192).take(3).map(<[u8]>::to_vec).collect());
+    source.fail = true;
+    let started = tokio::time::Instant::now();
+    assert!(piper.encode(AudioSource::Reader(Box::new(source)), &opts(None)));
+    let errors = until_stop(&mut events).await;
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(errors[0].contains("source broke"), "{errors:?}");
+    assert!(started.elapsed() < Duration::from_secs(5));
 }
