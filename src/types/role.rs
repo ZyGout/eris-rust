@@ -31,14 +31,13 @@ impl RoleColors {
     }
 }
 
-/// The tags of a role, as Discord sends them (`RoleTags`). Discord sends the boolean tags as
-/// `null` when they are true and leaves them out otherwise; the port reads each present one as
-
 /// A boolean tag: Discord sends a true tag as `null` (the key's presence is the value).
 fn present_tag<'de, D: serde::Deserializer<'de>>(d: D) -> Result<bool, D::Error> {
     Ok(Option::<bool>::deserialize(d)?.unwrap_or(true))
 }
 
+/// The tags of a role, as Discord sends them (`RoleTags`). Discord sends the boolean tags as
+/// `null` when they are true and leaves them out otherwise; the port reads each present one as
 /// `true`.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct RoleTags {
