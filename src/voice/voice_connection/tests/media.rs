@@ -362,6 +362,12 @@ async fn sending() {
     vc.send_audio_frame(b"frame", Some(480));
     let got = frames(&server, EncryptionMode::XChaCha20Poly1305Rtpsize, 1).await;
     assert_eq!(got[0], (2, 960 + 480, b"frame".to_vec()));
+    // The connection's own header carries the counters of the last frame (Eris's sendHeader).
+    let header = vc.send_header();
+    assert_eq!(
+        (&header[2..4], &header[4..8]),
+        (&2u16.to_be_bytes()[..], &(960u32 + 480).to_be_bytes()[..])
+    );
     // The heartbeat acknowledges the sequence and keeps the NAT mapping alive.
     vc.heartbeat();
     let beat = socket.recv_op(3).await;

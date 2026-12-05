@@ -5,7 +5,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use super::base_transformer::{BaseTransformer, Step, TransformOutput, Transformer, TransformerOptions};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::util::opus::Opus;
 
 /// A function that creates an Opus codec (Eris's `opusFactory`).
@@ -58,6 +58,10 @@ impl std::fmt::Debug for PcmOpusTransformer {
 impl PcmOpusTransformer {
     /// An encoder from the factory, with the frame and PCM sizes (Eris's `|| default`).
     pub fn new(options: PcmOpusOptions) -> Result<Self> {
+        // Eris's buffer of `pcmSize` bytes fails to allocate past Node's largest buffer.
+        if options.pcm_size.is_some_and(|n| n > (1 << 31) - 1) {
+            return Err(Error::Voice("Invalid PCM size: larger than a buffer may be".into()));
+        }
         Ok(Self {
             base: BaseTransformer::new(options.stream),
             opus: (options.opus_factory)()?,
@@ -144,6 +148,16 @@ mod tests {
         })
         .unwrap();
         assert_eq!((t.frame_size(), t.pcm_size()), (2880, 11520));
+        // A frame larger than a buffer may be is refused, as Eris's allocation fails.
+        assert!(
+            PcmOpusTransformer::new(PcmOpusOptions {
+                opus_factory: Arc::new(|| create_opus(48000, 2, 64000)),
+                frame_size: None,
+                pcm_size: Some(usize::MAX),
+                stream: TransformerOptions::default(),
+            })
+            .is_err()
+        );
         let failing: OpusFactory = Arc::new(|| create_opus(1, 2, 64000));
         assert!(
             PcmOpusTransformer::new(PcmOpusOptions {

@@ -311,9 +311,13 @@ impl Ctx<'_> {
                 }
             }
         }
-        let mut header = self.st.send_header;
-        header[2..4].copy_from_slice(&self.st.sequence.to_be_bytes());
-        header[4..8].copy_from_slice(&self.st.timestamp.to_be_bytes());
+        // Written into the connection's own header, as Eris's `sendHeader`: its getter shows the
+        // counters of the last frame sent.
+        let sequence = self.st.sequence.to_be_bytes();
+        let timestamp = self.st.timestamp.to_be_bytes();
+        self.st.send_header[2..4].copy_from_slice(&sequence);
+        self.st.send_header[4..8].copy_from_slice(&timestamp);
+        let header = self.st.send_header;
         self.st.nonce = self.st.nonce.wrapping_add(1);
         let counter = self.st.nonce.to_be_bytes();
         let Some(nonce) = self.st.send_nonce.as_mut() else {

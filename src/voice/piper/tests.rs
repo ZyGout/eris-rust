@@ -517,3 +517,13 @@ async fn a_failing_source_stops_the_converter_at_once_with_its_own_error() {
     assert!(errors[0].contains("source broke"), "{errors:?}");
     assert!(started.elapsed() < Duration::from_secs(5));
 }
+
+#[test]
+fn urls_are_encoded_as_node_sends_them() {
+    // Node's URL parser percent-encodes these characters; a strict URI parser refuses them.
+    assert_eq!(
+        super::node_url(" http://x/my song <1>.ogg "),
+        "http://x/my%20song%20%3C1%3E.ogg"
+    );
+    assert!("http://x/my%20song%20%3C1%3E.ogg".parse::<hyper::Uri>().is_ok());
+}

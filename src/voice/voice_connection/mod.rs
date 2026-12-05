@@ -472,11 +472,12 @@ impl Ctx<'_> {
     /// Sets the speaking flags and sends them (Eris's `setSpeaking`).
     pub fn set_speaking(&mut self, value: u32, delay: u64) {
         self.st.speaking = value;
-        let ssrc = self.st.ssrc;
-        self.send_ws(
-            VoiceOpcode::Speaking,
-            json!({ "speaking": value, "delay": delay, "ssrc": ssrc }),
-        );
+        // Before READY the ssrc is undefined in Eris, so the key is left out.
+        let mut payload = json!({ "speaking": value, "delay": delay });
+        if let Some(ssrc) = self.st.ssrc {
+            payload["ssrc"] = json!(ssrc);
+        }
+        self.send_ws(VoiceOpcode::Speaking, payload);
     }
 
     /// Eris's `disconnect`.

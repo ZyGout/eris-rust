@@ -919,10 +919,30 @@ async fn open(input: ByteInput) -> Result<Box<dyn AsyncRead + Send + Unpin>> {
     })
 }
 
+/// A URL as Node's parser sends it: the characters it percent-encodes (a space, `"`, `<`, `>`,
+/// `` ` ``, `{`, `}`), which a strict URI parser refuses, are encoded. Credentials in the URL
+/// are not turned into Basic authorization as Node does.
+fn node_url(url: &str) -> String {
+    let mut out = String::with_capacity(url.len());
+    for c in url.trim().chars() {
+        match c {
+            ' ' => out.push_str("%20"),
+            '"' => out.push_str("%22"),
+            '<' => out.push_str("%3C"),
+            '>' => out.push_str("%3E"),
+            '`' => out.push_str("%60"),
+            '{' => out.push_str("%7B"),
+            '}' => out.push_str("%7D"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 /// Streams the body of a GET request (the HTTP status is not checked, as in Eris).
 async fn http_reader(url: &str) -> Result<Box<dyn AsyncRead + Send + Unpin>> {
     let client = HttpAgent::build(None);
-    let request = hyper::Request::get(url)
+    let request = hyper::Request::get(node_url(url))
         .body(crate::rest::request_handler::ActiveBody::empty())
         .map_err(|e| Error::Request(format!("Invalid URL {url}: {e}")))?;
     let response = client
