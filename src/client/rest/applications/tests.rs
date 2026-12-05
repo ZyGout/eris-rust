@@ -390,3 +390,18 @@ async fn identity_profiles() {
             .is_some()
     );
 }
+
+#[tokio::test]
+async fn an_application_keeps_the_keys_it_does_not_type() {
+    // Eris returns the whole object: keys the struct does not declare are kept in `extra`.
+    let (server, c) = mock().await;
+    let mut answer = application();
+    answer["hook"] = json!(true);
+    answer["summary"] = json!("");
+    server.respond_json(answer);
+    let app = c.get_oauth_application().await.unwrap();
+    assert_eq!(
+        (app.extra.get("hook"), app.extra.get("summary")),
+        (Some(&json!(true)), Some(&json!("")))
+    );
+}

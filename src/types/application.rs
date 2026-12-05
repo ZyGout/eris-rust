@@ -175,6 +175,9 @@ pub struct OAuthApplicationInfo {
     /// Hex key to verify interactions.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub verify_key: Option<String>,
+    /// The other keys Discord sends, kept as received (Eris returns the whole object).
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// The application of a bot integration (`IntegrationApplication`).

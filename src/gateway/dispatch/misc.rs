@@ -316,7 +316,9 @@ impl Core<'_> {
             },
             Some(guild) => {
                 let changed = guild.events.modify(&event_id, |e| {
-                    e.user_count = e.user_count.map(|c| if add { c + 1 } else { c.saturating_sub(1) });
+                    e.user_count = e
+                        .user_count
+                        .map(|c| if add { c.saturating_add(1) } else { c.saturating_sub(1) });
                 });
                 match changed {
                     Some(event) => PossiblyUncachedGuildScheduledEvent::Cached(event),

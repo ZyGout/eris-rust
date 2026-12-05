@@ -635,3 +635,36 @@ async fn dm_moderation_metadata() {
         (json!({ "reason": "kept" }), None)
     );
 }
+
+#[tokio::test]
+async fn forward_paging_debug_text_follows_eris() {
+    // Eris passes `before` on as `(_before || !_after) && id`: `false` once paging forward.
+    let (server, c) = mock().await;
+    let mut rx = c.subscribe();
+    server.respond_json(page((101..=200).rev()));
+    server.respond_json(page((201..=300).rev()));
+    server.respond_json(page((301..=400).rev()));
+    c.get_messages(
+        ChannelId::new(10),
+        GetMessagesOptions {
+            after: Some(MessageId::new(100)),
+            limit: Some(300),
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap();
+    let debug: Vec<String> = std::iter::from_fn(|| rx.try_recv().ok())
+        .filter_map(|e| match &*e {
+            Event::Debug { message, .. } if message.starts_with("Getting") => Some(message.clone()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        debug,
+        vec![
+            "Getting 200 more messages during getMessages for 10: undefined 100",
+            "Getting 100 more messages during getMessages for 10: false 200",
+        ]
+    );
+}

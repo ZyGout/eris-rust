@@ -888,13 +888,14 @@ impl Call {
             .map(|d| d.as_millis() as i64);
         {
             let mut l = lock(&handler.inner.latency_ref);
-            if l.last_time_offset_check < now_ms() - 5000
-                && let Some(header_now) = header_now
-            {
+            if l.last_time_offset_check < now_ms() - 5000 {
                 l.last_time_offset_check = now_ms();
-                let time_offset = header_now + 500 - l.last_time_offset_check;
+                // Without a usable Date header, Eris's offset is NaN: no warning, and it counts
+                // as 0 in the average (`~~(NaN / 10)`), which decays toward 0.
+                let measured = header_now.map(|h| h + 500 - l.last_time_offset_check);
+                let time_offset = measured.unwrap_or(0);
                 if l.time_offset - l.latency >= options.latency_threshold
-                    && time_offset - l.latency >= options.latency_threshold
+                    && measured.is_some_and(|t| t - l.latency >= options.latency_threshold)
                 {
                     let message = format!(
                         "Your clock is {}ms behind Discord's server clock. Please check your connection and system time.",

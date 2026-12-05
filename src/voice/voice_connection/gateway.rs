@@ -51,11 +51,15 @@ impl Ctx<'_> {
             .and_then(|s| s.client().ok())
             .map_or(30_000, |c| c.options().connection_timeout);
         self.st.connection_timeout = Some(self.timer(timeout, TimerKind::Connection));
-        let Some(endpoint) = data.endpoint.clone() else {
+        // Eris tests these for truth: an empty string is missing.
+        let Some(endpoint) = data.endpoint.clone().filter(|e| !e.is_empty()) else {
             // Wait for the next voice server update.
             return;
         };
-        if data.token.is_none() || data.session_id.is_none() || data.user_id.is_none() {
+        if data.token.as_deref().is_none_or(str::is_empty)
+            || data.session_id.as_deref().is_none_or(str::is_empty)
+            || data.user_id.is_none()
+        {
             let message = format!("Malformed voice server update: {}", data.redacted_json());
             self.disconnect(Some(Error::Voice(message)), false);
             return;

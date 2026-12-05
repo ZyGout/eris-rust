@@ -373,6 +373,11 @@ impl Client {
                 1 => return self.delete_message(channel_id, rest[0], reason).await,
                 _ => {}
             }
+            // Eris's call on the rest checks the ages again: an id may have passed the limit
+            // during a long purge.
+            if let Some(old) = rest.iter().find(|id| too_old(**id)) {
+                return Err(Error::Invalid(format!("Message {old} is more than 2 weeks old.")));
+            }
         }
     }
 
@@ -405,6 +410,7 @@ impl Client {
         }
         let mut logs: Vec<Message> = Vec::new();
         let (mut before, mut after) = (options.before, options.after);
+        let mut before_false = false;
         loop {
             let query = JsonOut::new()
                 .put("limit", &100)
@@ -444,12 +450,13 @@ impl Client {
             if n < 100 {
                 return Ok(logs);
             }
-            let shown = |id: Option<MessageId>| id.map_or_else(|| "undefined".to_string(), |i| i.to_string());
+            // Eris passes `before` on as `(_before || !_after) && id`: `false` once paging forward.
+            let shown = |id: Option<MessageId>, falsy: &str| id.map_or_else(|| falsy.to_string(), |i| i.to_string());
             self.debug(
                 format!(
                     "Getting {limit} more messages during getMessages for {channel_id}: {} {}",
-                    shown(before),
-                    shown(after)
+                    shown(before, if before_false { "false" } else { "undefined" }),
+                    shown(after, "undefined")
                 ),
                 None,
             );
@@ -461,6 +468,7 @@ impl Client {
                 None
             };
             after = if after.is_some() { first } else { None };
+            before_false = next_before.is_none();
             before = next_before;
         }
     }

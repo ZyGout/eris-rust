@@ -996,3 +996,30 @@ async fn a_given_content_type_is_replaced_not_doubled() {
         1
     );
 }
+
+#[tokio::test]
+async fn an_answer_without_date_still_counts_in_the_clock_offset() {
+    // Eris's offset is NaN then: no warning, and the average takes it as 0, decaying toward 0.
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    tokio::spawn(async move {
+        if let Ok((mut socket, _)) = listener.accept().await {
+            let mut buf = vec![0u8; 4096];
+            let _ = socket.read(&mut buf).await;
+            let _ = socket
+                .write_all(b"HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: 2\r\n\r\n{}")
+                .await;
+        }
+    });
+    let client = client_on(port, 0);
+    {
+        let mut l = client.request_handler().inner.latency_ref.lock().unwrap();
+        l.time_offset = 300;
+        l.time_offsets = std::iter::repeat_n(1000, 10).collect();
+    }
+    client.request_handler().request(get("/nodate")).await.unwrap();
+    let l = client.request_handler().latency_ref();
+    assert!(l.last_time_offset_check > 0);
+    assert_eq!((l.time_offset, l.time_offsets.back().copied()), (300 - 100, Some(0)));
+}

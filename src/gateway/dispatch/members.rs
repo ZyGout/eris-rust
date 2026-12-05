@@ -252,7 +252,7 @@ impl Core<'_> {
         let index = d.get("chunk_index").and_then(Value::as_i64);
         let count = d.get("chunk_count").and_then(Value::as_i64);
         if let (Some(index), Some(count)) = (index, count)
-            && index >= count - 1
+            && index >= count.saturating_sub(1)
         {
             if let Some(request) = self.st.request_members.shift_remove(&nonce) {
                 request.resolve();

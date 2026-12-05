@@ -172,6 +172,25 @@ async fn waits_and_refuses() {
     .await;
     assert!(error.starts_with("Malformed voice server update: {"), "{error}");
     assert!(!error.contains("secret-token"));
+    // Eris tests these for truth: an empty endpoint waits, an empty session is malformed.
+    vc.connect(VoiceConnectData {
+        endpoint: Some(String::new()),
+        ..VoiceConnectData::default()
+    });
+    assert!(vc.connecting() && !vc.has_ws(), "waits for the next update");
+    vc.connect(VoiceConnectData {
+        endpoint: Some("x:1".into()),
+        token: Some("t".into()),
+        session_id: Some(String::new()),
+        user_id: Some(crate::id::UserId::new(1)),
+        ..VoiceConnectData::default()
+    });
+    let error = until(&mut events, |e| match e {
+        VoiceConnectionEvent::Disconnect(Some(err)) => Some(err.to_string()),
+        _ => None,
+    })
+    .await;
+    assert!(error.starts_with("Malformed voice server update"), "{error}");
 }
 
 /// A server that offers no supported mode.

@@ -148,8 +148,12 @@ impl Bucket {
                 return;
             }
             let limit = self.token_limit;
-            let window = self.interval as i64 + limit as i64 * latency;
-            if s.last_reset + window < now_ms() {
+            // Saturating: an interval or limit too large for an i64 means "never refill", not a
+            // negative window.
+            let window = i64::try_from(self.interval)
+                .unwrap_or(i64::MAX)
+                .saturating_add(i64::try_from(limit).unwrap_or(i64::MAX).saturating_mul(latency));
+            if s.last_reset.saturating_add(window) < now_ms() {
                 s.last_reset = now_ms();
                 s.tokens = s.tokens.saturating_sub(limit);
             }
@@ -319,5 +323,29 @@ mod ordering_tests {
         );
         assert_eq!(ran.load(Ordering::SeqCst), 2);
         assert_eq!(*order.lock().unwrap(), vec![1, 2]);
+    }
+}
+
+#[cfg(test)]
+mod saturation_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[tokio::test]
+    async fn an_interval_too_large_for_an_i64_never_refills() {
+        // u64::MAX as "never refill": one token, then the bucket waits, instead of a negative
+        // window that refills at every check.
+        let b = Bucket::new(1, u64::MAX, BucketOptions::default());
+        let ran = Arc::new(AtomicUsize::new(0));
+        for _ in 0..3 {
+            let ran = Arc::clone(&ran);
+            b.queue(
+                Box::new(move || {
+                    ran.fetch_add(1, Ordering::SeqCst);
+                }),
+                false,
+            );
+        }
+        assert_eq!(ran.load(Ordering::SeqCst), 1);
     }
 }
