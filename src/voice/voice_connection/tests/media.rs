@@ -386,8 +386,12 @@ async fn sending() {
         "{debug:?}"
     );
     assert!(debug.contains(&"Sent binary opcode 26 (2 bytes)".to_string()));
-    // An invalid target (an IPv6 address for the IPv4 socket) is reported, as Eris's try/catch
-    // reports what send throws; a failed delivery would not be.
+    // A failed send (here an oversized datagram) is dropped, as Node's dgram without callback.
+    vc.send_udp_packet(&vec![0u8; 70_000]);
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    assert!(errors(&drain(&mut events)).is_empty());
+    // An invalid target (an IPv6 address for the IPv4 socket) is reported, as Node emits a failed
+    // lookup on the socket; a failed delivery would not be.
     vc.run(|ctx| ctx.st.udp.as_mut().unwrap().target = "[::1]:9".parse().unwrap());
     vc.send_udp_packet(b"x");
     tokio::time::sleep(Duration::from_millis(20)).await;

@@ -124,19 +124,22 @@ impl Ctx<'_> {
         let weak = self.vc.me.clone();
         let reader = Arc::clone(&socket);
         let task = tokio::spawn(async move {
-            let mut buf = vec![0u8; 4096];
+            // The largest UDP payload: no datagram is cut short (Windows would fail the read).
+            let mut buf = vec![0u8; 65_536];
             loop {
                 match reader.recv_from(&mut buf).await {
                     Ok((n, from)) => match weak.upgrade() {
                         Some(vc) => VoiceConnection { inner: vc }.on_udp_message(generation, from, &buf[..n]),
                         None => return,
                     },
-                    // An ICMP "port unreachable" (Windows) or a spurious wake-up: keep reading.
+                    // What libuv ignores on Windows: an ICMP "port unreachable" (WSAECONNRESET) or
+                    // "TTL expired" (WSAENETRESET, 10052), an oversized datagram (WSAEMSGSIZE,
+                    // 10040); and a spurious wake-up. Keep reading.
                     Err(e)
                         if matches!(
                             e.kind(),
                             std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::WouldBlock
-                        ) => {}
+                        ) || matches!(e.raw_os_error(), Some(10040 | 10052)) => {}
                     Err(e) => {
                         if let Some(vc) = weak.upgrade() {
                             let vc = VoiceConnection { inner: vc };
@@ -244,31 +247,24 @@ impl Ctx<'_> {
         self.st.udp = None;
     }
 
-    /// Eris's `sendUDPPacket`: Eris catches what `send` throws (an invalid address or argument)
-    /// and emits it as `error`, but passes no callback, so Node's dgram drops a failed delivery
-    /// (unreachable network, refused, full buffer) without an event; it would otherwise fire for
-    /// every frame of a playback during an outage.
+    /// Eris's `sendUDPPacket`. Eris passes no callback: Node's dgram then emits a failed address
+    /// lookup on the socket (a target of the other address family), which Eris reports as
+    /// `error`, but drops every failed send (unreachable network, refused, full buffer, no route,
+    /// oversized) without an event; one would otherwise fire for every frame of a playback during
+    /// an outage.
     pub(crate) fn send_udp_packet(&mut self, packet: &[u8]) {
-        use std::io::ErrorKind as K;
         let Some(udp) = &self.st.udp else {
             return;
         };
-        match udp.sender.send_to(packet, udp.target) {
-            Ok(_) => {}
-            Err(e)
-                if matches!(
-                    e.kind(),
-                    K::WouldBlock
-                        | K::Interrupted
-                        | K::TimedOut
-                        | K::ConnectionRefused
-                        | K::ConnectionReset
-                        | K::NetworkUnreachable
-                        | K::HostUnreachable
-                        | K::NetworkDown
-                ) => {}
-            Err(e) => self.error(e.into()),
+        let socket_v6 = udp.sender.local_addr().map(|a| a.is_ipv6());
+        if socket_v6.is_ok_and(|v6| v6 != udp.target.is_ipv6()) {
+            let target = udp.target;
+            self.error(Error::Voice(format!(
+                "Cannot send to {target}: not the address family of the socket"
+            )));
+            return;
         }
+        let _ = udp.sender.send_to(packet, udp.target);
     }
 
     /// Eris's `heartbeat`: HEARTBEAT { t, seq_ack }, and the UDP keep-alive.
