@@ -274,6 +274,9 @@ impl Client {
         if let Some(thread) = guild.threads.modify(&id, |t| t.update(data)) {
             return thread;
         }
+        // Eris adds the thread to `guild.threads` only; mapping it too keeps the cache
+        // consistent, so `get_channel` finds every thread its guild holds (a deliberate
+        // difference).
         self.inner.thread_guild_map.insert(id, guild.id);
         guild.threads.add(AnyThreadChannel::from_payload(data, self), false)
     }
