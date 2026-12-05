@@ -318,6 +318,43 @@ async fn voice_members_follow_member_updates() {
         json!({ "guild_id": "100", "user": { "id": "11" }, "status": "dnd", "activities": [], "client_status": {} }),
     );
     assert_eq!(in_voice(&w).status, Some(crate::types::presence::Status::Dnd));
+    // The member of a message.
+    w.dispatch(
+        "MESSAGE_CREATE",
+        json!({
+            "id": "950", "channel_id": "200", "guild_id": "100", "content": "hi", "type": 0,
+            "author": { "id": "11", "username": "u11", "discriminator": "0" },
+            "member": { "roles": [], "nick": "chatty", "joined_at": "2024-01-01T00:00:00.000Z" },
+            "timestamp": "2024-06-01T12:00:00.000Z", "mentions": [], "mention_roles": [], "attachments": [], "embeds": [],
+        }),
+    );
+    assert_eq!(in_voice(&w).nick.as_deref(), Some("chatty"));
+    // The member of a thread member, added once, then again while cached: the thread member's
+    // own copy follows too.
+    let added = |nick: &str| {
+        json!({
+            "id": "300", "guild_id": "100", "member_count": 1,
+            "added_members": [{
+                "user_id": "11", "join_timestamp": "2024-06-01T12:00:00.000Z", "flags": 0,
+                "member": { "user": { "id": "11", "username": "u11", "discriminator": "0" }, "roles": [], "nick": nick, "joined_at": "2024-01-01T00:00:00.000Z" },
+            }],
+        })
+    };
+    w.dispatch("THREAD_MEMBERS_UPDATE", added("threaded"));
+    assert_eq!(in_voice(&w).nick.as_deref(), Some("threaded"));
+    w.dispatch("THREAD_MEMBERS_UPDATE", added("renamed"));
+    assert_eq!(in_voice(&w).nick.as_deref(), Some("renamed"));
+    let thread_member = w
+        .channel(300)
+        .as_thread()
+        .unwrap()
+        .members
+        .get(&UserId::new(11))
+        .unwrap();
+    assert_eq!(
+        thread_member.guild_member.as_ref().unwrap().nick.as_deref(),
+        Some("renamed")
+    );
 }
 
 // parity: Shard.wsEvent:VOICE_STATE_UPDATE-join, Shard.wsEvent:VOICE_STATE_UPDATE-leave, Shard.wsEvent:VOICE_STATE_UPDATE-same-channel, Shard.wsEvent:VOICE_STATE_UPDATE-state-same, Shard.wsEvent:VOICE_STATE_UPDATE-old-not-voice, Shard.wsEvent:VOICE_STATE_UPDATE-new-not-voice

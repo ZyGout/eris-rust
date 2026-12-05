@@ -318,7 +318,8 @@ impl Message {
                             o.insert("user".into(), raw.clone());
                         }
                     }
-                    g.members
+                    let member = g
+                        .members
                         .update(
                             &m,
                             MemberCtx {
@@ -326,7 +327,9 @@ impl Message {
                                 guild: Some((g.id, &g.voice_states)),
                             },
                         )
-                        .ok()
+                        .ok()?;
+                    g.sync_voice_member(&member);
+                    Some(member)
                 }),
                 None => author.as_ref().and_then(|a| g.members.get(&a.id)),
             },

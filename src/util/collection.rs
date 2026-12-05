@@ -3,7 +3,7 @@
 
 use std::fmt;
 use std::hash::Hash;
-use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
+use std::sync::{Arc, Mutex, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use indexmap::IndexMap;
 use serde_json::{Map, Value};
@@ -48,8 +48,14 @@ type UpdateHook<V> = Arc<dyn Fn(&Arc<V>) + Send + Sync>;
 
 struct Inner<V: Cached> {
     map: IndexMap<V::Key, Arc<V>>,
-    limit: Option<usize>,
     on_update: Option<UpdateHook<V>>,
+}
+
+struct Shared<V: Cached> {
+    items: RwLock<Inner<V>>,
+    /// Outside the items' lock: reading the limit never waits for it, so code running while the
+    /// collection is locked (the closure of [`Collection::modify`]) may still read it.
+    limit: Mutex<Option<usize>>,
 }
 
 /// A map from id to structure, in insertion order (Eris's `Collection`).
@@ -62,7 +68,7 @@ struct Inner<V: Cached> {
 /// [`Collection::modify`], which changes the item in place and so runs with the collection
 /// locked: it must not use the same collection.
 pub struct Collection<V: Cached> {
-    inner: Arc<RwLock<Inner<V>>>,
+    inner: Arc<Shared<V>>,
 }
 
 impl<V: Cached> Clone for Collection<V> {
@@ -97,30 +103,32 @@ impl<V: Cached> Collection<V> {
     /// stored).
     pub fn new(limit: Option<usize>) -> Self {
         Self {
-            inner: Arc::new(RwLock::new(Inner {
-                map: IndexMap::new(),
-                limit,
-                on_update: None,
-            })),
+            inner: Arc::new(Shared {
+                items: RwLock::new(Inner {
+                    map: IndexMap::new(),
+                    on_update: None,
+                }),
+                limit: Mutex::new(limit),
+            }),
         }
     }
 
     fn read(&self) -> RwLockReadGuard<'_, Inner<V>> {
-        self.inner.read().unwrap_or_else(PoisonError::into_inner)
+        self.inner.items.read().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn write(&self) -> RwLockWriteGuard<'_, Inner<V>> {
-        self.inner.write().unwrap_or_else(PoisonError::into_inner)
+        self.inner.items.write().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// The size limit.
     pub fn limit(&self) -> Option<usize> {
-        self.read().limit
+        *self.inner.limit.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Changes the size limit (items beyond it are evicted at the next insertion).
     pub fn set_limit(&self, limit: Option<usize>) {
-        self.write().limit = limit;
+        *self.inner.limit.lock().unwrap_or_else(PoisonError::into_inner) = limit;
     }
 
     /// Number of items.
@@ -153,8 +161,8 @@ impl<V: Cached> Collection<V> {
         self.read().map.keys().copied().collect()
     }
 
-    fn evict(inner: &mut Inner<V>) {
-        if let Some(limit) = inner.limit.filter(|l| *l > 0) {
+    fn evict(inner: &mut Inner<V>, limit: Option<usize>) {
+        if let Some(limit) = limit.filter(|l| *l > 0) {
             while inner.map.len() > limit {
                 inner.map.shift_remove_index(0);
             }
@@ -167,7 +175,7 @@ impl<V: Cached> Collection<V> {
     /// are evicted.
     pub fn add(&self, item: V, replace: bool) -> Arc<V> {
         let mut inner = self.write();
-        if inner.limit == Some(0) {
+        if self.limit() == Some(0) {
             return Arc::new(item);
         }
         let key = item.key();
@@ -178,7 +186,7 @@ impl<V: Cached> Collection<V> {
         }
         let item = Arc::new(item);
         inner.map.insert(key, Arc::clone(&item));
-        Self::evict(&mut inner);
+        Self::evict(&mut inner, self.limit());
         item
     }
 
@@ -310,7 +318,7 @@ impl<V: FromPayload> Collection<V> {
             if !inner.map.contains_key(&key) {
                 let item = Arc::new(built);
                 inner.map.insert(key, Arc::clone(&item));
-                Self::evict(&mut inner);
+                Self::evict(&mut inner, self.limit());
                 return Ok(item);
             }
         }

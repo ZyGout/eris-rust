@@ -99,13 +99,15 @@ impl Core<'_> {
         let channel_id: ChannelId = json::id(d, "channel_id").unwrap_or_default();
         let guild_id: Option<GuildId> = json::id(d, "guild_id");
         let id: MessageId = json::id(d, "id").unwrap_or_default();
-        let channel = self.client.get_channel(channel_id);
+        let mut channel = self.client.get_channel(channel_id);
         if channel.as_ref().is_some_and(AnyChannel::is_thread) {
             self.client.modify_channel(channel_id, |c| {
                 if let Some(t) = c.thread_mut() {
                     t.message_count = t.message_count.map(|n| n.saturating_sub(1));
                 }
             });
+            // The event carries the thread as it now is, as Eris's live object.
+            channel = self.client.get_channel(channel_id);
         }
         let removed = channel
             .as_ref()
